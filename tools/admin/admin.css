@@ -91,6 +91,37 @@
   gap: var(--sp--100);
 }
 
+.field_pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
+  gap: var(--sp--200);
+}
+
+/* A select looks like the other fields, with its own small arrow */
+.field_select {
+  position: relative;
+
+  & select {
+    appearance: none;
+    padding-inline-end: var(--sp--400);
+    cursor: pointer;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: var(--sp--200);
+    width: 0.45em;
+    height: 0.45em;
+    border: solid var(--co_mute);
+    border-width: 0 1.5px 1.5px 0;
+    translate: 0 -70%;
+    rotate: 45deg;
+    pointer-events: none;
+  }
+}
+
 .field--check {
   flex-direction: row;
   align-items: center;

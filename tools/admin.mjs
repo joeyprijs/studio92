@@ -416,8 +416,13 @@ function bookmarksPage(url) {
 
   ${field('Address', 'url', url.searchParams.get('url') || '', 'type="url" required placeholder="https://" autofocus')}
   ${field('Title', 'title', url.searchParams.get('title') || '', 'placeholder="left empty, the address is used"')}
-  ${field('Folder: pick one or type a new name', 'folder', folders[0]?.title || '', 'required list="folders"')}
-  <datalist id="folders">${folders.map(folder => `<option value="${escape(folder.title)}">`).join('')}</datalist>
+  ${folders.length ? `<div class="field_pair">
+    <label class="field">
+      <span class="field_label">Folder</span>
+      <span class="field_select"><select class="field_input" name="folder">${folders.map(folder => `<option>${escape(folder.title)}</option>`).join('')}</select></span>
+    </label>
+    ${field('Or start a new folder', 'new_folder', '', 'placeholder="its name"')}
+  </div>` : field('Folder', 'new_folder', '', 'required placeholder="the name of your first folder"')}
   ${area('Note', 'note', url.searchParams.get('note') || '', 'rows="3"')}
 
   <p class="form_actions"><button class="button button--primary" type="submit">Add</button></p>
@@ -443,7 +448,7 @@ function bookmarksAdd(form) {
   writeFileSync(file, addBookmark(existsSync(file) ? readFileSync(file, 'utf8') : '', {
     url,
     title:  (form.get('title') || '').trim() || hostOf(url),
-    folder: (form.get('folder') || '').trim() || 'Unsorted',
+    folder: (form.get('new_folder') || '').trim() || (form.get('folder') || '').trim() || 'Unsorted',
     note:   (form.get('note') || '').trim(),
   }))
 
