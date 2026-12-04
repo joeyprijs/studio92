@@ -26,6 +26,14 @@
   }
 }
 
+/* A heading line with its own button, such as a folder and "new bookmark" */
+.form_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp--200);
+}
+
 .form_kind {
   font-family: var(--ff_code);
   font-size: var(--ms_fs--50);
@@ -49,6 +57,12 @@
 .field_label {
   font-weight: var(--fw--medium);
   color: var(--co_ink);
+}
+
+.field_hint {
+  font-size: var(--ms_fs--50);
+  font-weight: var(--fw--regular);
+  color: var(--co_mute);
 }
 
 .field_input {
@@ -122,6 +136,13 @@
   }
 }
 
+/* The picture of a photo entry, shown small under its field */
+.form_picture {
+  max-height: 12rem;
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--small);
+}
+
 .field--check {
   flex-direction: row;
   align-items: center;
@@ -151,8 +172,18 @@
     padding-inline: var(--sp--100);
   }
 
-  & .field--check {
+  & .field--check,
+  & .form_address {
     grid-column: 1 / -1;
+  }
+}
+
+/* The link the entry will get, filled in as you type */
+.form_address {
+  font-family: var(--ff_code);
+
+  &:empty {
+    display: none;
   }
 }
 
@@ -263,7 +294,73 @@
   line-height: 1.7;
 }
 
-/* A folder in the bookmarks list is a count, not a link */
-span.list_row {
-  cursor: default;
+/*
+** Rows in the content pane
+** Description: The list from the middle pane, without its own frame, so
+**              the text lines up with the form around it
+** ---------------------
+*/
+.form .list--plain {
+  margin-inline: calc((var(--sp--100) + var(--sp--50)) * -1);
+  padding: 0;
+  border: 0;
+
+  & li {
+    margin: 0;
+  }
+
+  /* The rule above a highlighted row is covered with this pane's colour */
+  & .list_row:hover,
+  & .list_row:active {
+    box-shadow: 0 -1px var(--co_paper);
+  }
+}
+
+/*
+** Narrow windows
+** Description: The site hides panes when there is no room. The admin
+**              keeps them all: the sections become a bar, the list gets
+**              a height of its own, and the form follows.
+** ---------------------
+*/
+@media (width < 64em) {
+  .app--admin {
+    max-width: 48rem;
+
+    & .menu {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sp--50);
+      padding: var(--sp--50) var(--sp--100);
+    }
+
+    & .menu_brand {
+      align-self: center;
+      margin-inline-end: var(--sp--100);
+    }
+
+    & .menu_list {
+      flex-direction: row;
+    }
+
+    & .menu_item {
+      min-height: var(--sp--400);
+    }
+
+    & .menu_feed {
+      margin-top: 0;
+      margin-inline-start: auto;
+    }
+
+    & .pane--list {
+      flex: none;
+      max-height: 40dvh;
+      overflow-y: auto;
+    }
+
+    & .form {
+      padding: var(--sp--300) var(--sp--300) var(--sp--800);
+    }
+  }
 }

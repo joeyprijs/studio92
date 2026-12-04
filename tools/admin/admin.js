@@ -7,6 +7,51 @@
 */
 const token = document.querySelector('meta[name="token"]').content
 
+// The same steps the admin takes when it makes a file name from a title
+const slugify = text => text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-')
+
+/*
+** Unsaved changes
+** Description: Once you have typed in a form, leaving the page asks first
+** ---------------------
+*/
+let unsaved = false
+
+document.addEventListener('input', event => {
+  if (event.target.closest('.form form')) unsaved = true
+})
+
+document.addEventListener('submit', () => {
+  unsaved = false
+})
+
+window.addEventListener('beforeunload', event => {
+  if (unsaved) event.preventDefault()
+})
+
+/*
+** Address
+** Description: Shows the link an entry will get, as you type its title
+**              or its address
+** ---------------------
+<p data-address="example.com/notebook/" data-fallback="text"></p>
+** ---------------------
+*/
+const address = document.querySelector('[data-address]')
+
+if (address) {
+  const form = address.closest('form')
+  const text = name => form.elements[name]?.value || ''
+
+  const show = () => {
+    const slug = slugify(text('slug') || text('title') || text('body').split(/\s+/).slice(0, 5).join(' ')) || address.dataset.fallback
+    address.textContent = `${address.dataset.address}${slug}/`
+  }
+
+  form.addEventListener('input', show)
+  show()
+}
+
 /*
 ** Pictures
 ** Description: Sends the chosen file to be saved next to the text, then
@@ -28,14 +73,22 @@ document.addEventListener('change', async event => {
   })
 
   if (!response.ok) {
-    input.closest('label').append(` (${await response.text()})`)
+    input.closest('label').after(Object.assign(document.createElement('span'), { className: 'field_hint', textContent: await response.text() }))
     return
   }
 
   const { name } = await response.json()
   const form     = input.closest('form')
 
-  if (input.dataset.fill) form.elements[input.dataset.fill].value = name
+  if (input.dataset.fill) {
+    form.elements[input.dataset.fill].value = name
+
+    const preview = form.querySelector('[data-preview]')
+    if (preview) {
+      preview.src    = URL.createObjectURL(file)
+      preview.hidden = false
+    }
+  }
 
   if (input.dataset.insert) {
     const text = form.elements[input.dataset.insert]
@@ -44,6 +97,7 @@ document.addEventListener('change', async event => {
   }
 
   input.value = ''
+  unsaved     = true
 })
 
 /*

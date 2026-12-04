@@ -164,11 +164,12 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
 **              lines under it are its note.
 ** ---------------------
 */
-export function readBookmarks({ warn = () => {} } = {}) {
+// Works on any text, so the admin can find a bookmark's lines in the file
+export function parseBookmarks(text, warn = () => {}) {
   const folders = []
   let link
 
-  for (const line of read('bookmarks.md').body.split('\n')) {
+  text.split('\n').forEach((line, index) => {
     const heading  = line.match(/^##\s+(.+)$/)
     const bookmark = line.match(/^[-*]\s+\[(.+?)\]\((\S+?)\)\s*(.*)$/)
 
@@ -176,17 +177,23 @@ export function readBookmarks({ warn = () => {} } = {}) {
       folders.push({ id: slugify(heading[1]), title: heading[1].trim(), links: [] })
       link = null
     } else if (bookmark && folders.length) {
-      link = { title: bookmark[1], url: bookmark[2], host: hostOf(bookmark[2]), note: bookmark[3] }
+      let host = bookmark[2]
+      try { host = hostOf(bookmark[2]) } catch { warn(`bookmarks.md: "${bookmark[1]}" has an address that is not a full address`) }
+
+      link = { title: bookmark[1], url: bookmark[2], host, note: bookmark[3], from: index, to: index }
       folders.at(-1).links.push(link)
     } else if (bookmark) {
       warn(`bookmarks.md: "${bookmark[1]}" comes before the first ## folder and is skipped`)
     } else if (line.trim() && link) {
       link.note += (link.note ? ' ' : '') + line.trim()
+      link.to    = index
     }
-  }
+  })
 
   return folders
 }
+
+export const readBookmarks = ({ warn } = {}) => parseBookmarks(read('bookmarks.md').body, warn)
 
 /*
 ** About

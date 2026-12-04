@@ -12,7 +12,7 @@
 */
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, utimesSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { ROOT } from './content.mjs'
@@ -66,7 +66,10 @@ export function publish({ dryRun = false, all = false } = {}) {
 
   if (!changed.length && !removed.length) {
     console.log('Nothing to publish: the host is up to date.')
-    if (!dryRun) keepHistory()
+    if (!dryRun) {
+      if (existsSync(SENT)) utimesSync(SENT, new Date(), new Date()) // the admin reads this time as "last published"
+      keepHistory()
+    }
     return 0
   }
 
