@@ -8,7 +8,7 @@
 */
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import { CONTENT, ROOT, escape, files, hostOf, parseBookmarks, read, readNotebook, readWork, slugify, write } from './content.mjs'
 import { SITE } from './templates.mjs'
@@ -19,7 +19,6 @@ const TOKEN = randomBytes(16).toString('hex')
 
 const SECTIONS = [['notebook', 'Notebook'], ['work', 'Work'], ['bookmarks', 'Bookmarks'], ['about', 'About']]
 const KINDS    = { text: 'Text', quote: 'Quote', link: 'Link', photo: 'Photo' }
-const PICTURES = ['.jpg', '.jpeg', '.png', '.webp', '.avif', '.gif', '.svg']
 const MONTHS   = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const DOMAIN   = new URL(SITE.url).hostname
 const MARKDOWN = 'Markdown: **bold**, *italic*, [a link](address), ## a heading, - a list'
@@ -50,6 +49,14 @@ const area = (label, name, value = '', extra = '', help = '', modifier = '') => 
   <textarea class="field_input field_input--text ${modifier}" name="${name}" ${extra}>
 ${escape(value ?? '')}</textarea>${hint(help)}
 </label>`
+
+// A long text. It is a plain text box, which admin.js turns into House, the
+// Markdown editor. If that script cannot load, the text box still works.
+const editor = (label, name, value = '', folder = 'notebook', rows = 18) => `<div class="field">
+  <label class="field_label" for="${name}">${label}</label>
+  <textarea class="field_input field_input--text" id="${name}" name="${name}" rows="${rows}" data-house="${folder}">
+${escape(value ?? '')}</textarea>${hint(MARKDOWN)}
+</div>`
 
 const check = (label, name, checked, extra = '') => `<label class="field field--check">
   <input type="checkbox" name="${name}"${checked ? ' checked' : ''} ${extra}>
@@ -93,6 +100,8 @@ function layout({ title, section, list = '', crumbs = [], main }) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="token" content="${TOKEN}">
+    <meta name="csrf-param" content="token">
+    <meta name="csrf-token" content="${TOKEN}">
 
     <title>${escape(title)} · ${SITE.name} admin</title>
 
@@ -195,7 +204,7 @@ function notebookFields(kind, values) {
     return [
       field('Address', 'url', values.url, 'type="url" required placeholder="https://" autofocus'),
       field('Title', 'title', values.title, 'placeholder="left empty, the address is used"'),
-      area('Your note', 'body', values.body, 'rows="6"', MARKDOWN),
+      editor('Your note', 'body', values.body, 'notebook', 6),
     ]
   }
 
@@ -218,8 +227,7 @@ function notebookFields(kind, values) {
   return [
     field('Title', 'title', values.title, 'required autofocus'),
     field('Lede', 'lede', values.lede, '', 'The line under the title'),
-    area('Text', 'body', values.body, 'rows="18"', MARKDOWN),
-    `<label class="button button--quiet">Add a picture to the text<input class="visibility--visually-hidden" type="file" accept="image/*" data-upload="notebook" data-insert="body"></label>`,
+    editor('Text', 'body', values.body),
   ]
 }
 
@@ -350,8 +358,7 @@ function workPage({ project, values, said = '', status = 200 }) {
 
   ${field('Title', 'title', values.title, 'required autofocus')}
   ${field('Lede', 'lede', values.lede, '', 'One line on what it is')}
-  ${area('Text', 'body', values.body, 'rows="18"', MARKDOWN)}
-  <label class="button button--quiet">Add a picture to the text<input class="visibility--visually-hidden" type="file" accept="image/*" data-upload="work" data-insert="body"></label>
+  ${editor('Text', 'body', values.body, 'work')}
 
   ${details([
     field('Place in the list', 'order', values.order, 'type="number" min="1" required'),
@@ -643,7 +650,7 @@ function aboutPage(url) {
   ${field('Title', 'title', head.title, 'autofocus')}
   ${field('Lede', 'lede', head.lede, '', 'The line under the title. Links work here: [words](address)')}
   ${field('Description', 'description', head.description, '', 'Shown by search engines, not on the page')}
-  ${area('Text', 'body', body, 'rows="14"', MARKDOWN)}
+  ${editor('Text', 'body', body, 'home', 14)}
 
   <p class="form_actions">
     <button class="button button--primary" type="submit">Save</button>
@@ -705,23 +712,51 @@ ${!sent && result.status === 0 && (changes.length || history) ? `<form method="p
 
 /*
 ** Pictures
-** Description: A picture is saved next to the text it belongs to
+** Description: A picture is saved next to the text it belongs to. The
+**              photo field sends the file as it is; House sends a form
+**              with the file in it. Both get the same answer.
 ** ---------------------
 */
-function upload(url, bytes) {
-  const folder = ['notebook', 'work'].includes(url.searchParams.get('folder')) ? url.searchParams.get('folder') : 'notebook'
-  const given  = basename(url.searchParams.get('name') || 'picture').toLowerCase()
-  const type   = extname(given)
+const FOLDERS = { notebook: 'notebook', work: 'work', home: '' }
+const TYPES   = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.gif': 'image/gif', '.svg': 'image/svg+xml' }
 
-  if (!PICTURES.includes(type)) return page(415, 'Only pictures can be added: jpg, png, webp, avif, gif or svg.', 'text/plain; charset=utf-8')
+function upload(url, given, bytes) {
+  const folder = join(CONTENT, FOLDERS[url.searchParams.get('folder')] ?? 'notebook')
+  const type   = extname(basename(given || '')).toLowerCase()
+
+  if (!TYPES[type]) return page(415, 'Only pictures can be added: jpg, png, webp, avif, gif or svg.', 'text/plain; charset=utf-8')
 
   // A second picture with the same name gets a number
-  const stem = slugify(given.slice(0, -type.length)) || 'picture'
+  const stem = slugify(basename(given).slice(0, -type.length)) || 'picture'
   let name   = `${stem}${type}`
-  for (let number = 2; existsSync(join(CONTENT, folder, name)); number++) name = `${stem}-${number}${type}`
+  for (let number = 2; existsSync(join(folder, name)); number++) name = `${stem}-${number}${type}`
 
-  writeFileSync(join(CONTENT, folder, name), bytes)
-  return page(200, JSON.stringify({ name }), 'application/json')
+  mkdirSync(folder, { recursive: true })
+  writeFileSync(join(folder, name), bytes)
+
+  // name is for the photo field; the other three are what House asks for
+  return page(200, JSON.stringify({ name, fileName: name, fileUrl: name, mimetype: TYPES[type] }), 'application/json')
+}
+
+// The parts of a form that carries a file: its text fields, and the file
+function multipart(bytes, type) {
+  const found = /boundary=(?:"([^"]+)"|([^;]+))/.exec(type || '')
+  const parts = { fields: {}, file: null }
+  if (!found) return parts
+
+  const mark = Buffer.from(`--${found[1] || found[2]}`)
+
+  for (let at = bytes.indexOf(mark), next; (next = bytes.indexOf(mark, at + mark.length)) !== -1; at = next) {
+    const part  = bytes.subarray(at + mark.length + 2, next - 2)
+    const split = part.indexOf('\r\n\r\n')
+    const head  = part.subarray(0, split).toString('utf8')
+    const file  = /filename="([^"]*)"/.exec(head)
+
+    if (file) parts.file = { name: file[1], bytes: part.subarray(split + 4) }
+    else parts.fields[/name="([^"]*)"/.exec(head)?.[1]] = part.subarray(split + 4).toString('utf8')
+  }
+
+  return parts
 }
 
 /*
@@ -770,7 +805,7 @@ function body(request, limit = 30 * 1024 * 1024) {
 
 export async function admin(request, url, origins) {
   const path = url.pathname.replace(/\/$/, '') || '/admin'
-  const file = { '/admin/admin.css': 'text/css; charset=utf-8', '/admin/admin.js': 'text/javascript; charset=utf-8' }[path]
+  const file = { '/admin/admin.css': 'text/css; charset=utf-8', '/admin/admin.js': 'text/javascript; charset=utf-8', '/admin/house.min.js': 'text/javascript; charset=utf-8' }[path]
 
   if (file) return page(200, readFileSync(join(import.meta.dirname, 'admin', basename(path))), file)
 
@@ -800,12 +835,16 @@ export async function admin(request, url, origins) {
 
   // Anything that changes a file: only from the admin's own pages, and only with the token
   const bytes = await body(request)
-  const form  = new URLSearchParams(request.method === 'POST' ? bytes.toString('utf8') : '')
-  const token = request.headers['x-token'] || form.get('token')
+  const sent  = path === '/admin/upload' && request.method === 'POST' ? multipart(bytes, request.headers['content-type']) : null
+  const form  = new URLSearchParams(request.method === 'POST' && !sent ? bytes.toString('utf8') : '')
+  const token = request.headers['x-token'] || form.get('token') || sent?.fields.token
 
   if (!origins.includes(request.headers.origin) || token !== TOKEN) return page(403, 'Refused: this did not come from the admin.', 'text/plain; charset=utf-8')
 
-  if (request.method === 'PUT' && path === '/admin/upload') return upload(url, bytes)
+  if (path === '/admin/upload') {
+    if (sent) return sent.file ? upload(url, sent.file.name, sent.file.bytes) : page(400, 'No file was sent.', 'text/plain; charset=utf-8')
+    if (request.method === 'PUT') return upload(url, url.searchParams.get('name'), bytes)
+  }
 
   if (request.method === 'POST') {
     if (path === '/admin/notebook/save') return notebookSave(form)

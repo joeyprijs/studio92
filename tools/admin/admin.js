@@ -1,8 +1,9 @@
 /*
 ** ---------------------
 ** Title: admin.js
-** Description: Small extras for the admin. The forms save without them;
-**              only adding a picture needs this script.
+** Description: Extras for the admin. The forms save without them: the
+**              long texts are plain text boxes until this script turns
+**              them into the Markdown editor.
 ** ---------------------
 */
 const token = document.querySelector('meta[name="token"]').content
@@ -17,9 +18,12 @@ const slugify = text => text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g
 */
 let unsaved = false
 
-document.addEventListener('input', event => {
+const typed = event => {
   if (event.target.closest('.form form')) unsaved = true
-})
+}
+
+document.addEventListener('input', typed)
+document.addEventListener('house-md:change', typed)
 
 document.addEventListener('submit', () => {
   unsaved = false
@@ -28,6 +32,24 @@ document.addEventListener('submit', () => {
 window.addEventListener('beforeunload', event => {
   if (unsaved) event.preventDefault()
 })
+
+/*
+** Save with the keyboard
+** Description: Cmd+S or Ctrl+S saves the form you are typing in. It is
+**              caught on the way down, before the Markdown editor sees
+**              it: there the same keys would strike text through.
+** ---------------------
+*/
+document.addEventListener('keydown', event => {
+  if (!(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== 's') return
+
+  const form = event.target.closest('form') || document.querySelector('.form form')
+  if (!form) return
+
+  event.preventDefault()
+  event.stopPropagation()
+  form.requestSubmit()
+}, true)
 
 /*
 ** Address
@@ -53,12 +75,12 @@ if (address) {
 }
 
 /*
-** Pictures
-** Description: Sends the chosen file to be saved next to the text, then
-**              puts its name in a field or a Markdown picture in the text
+** Picture field
+** Description: Sends the chosen file to be saved next to the text, puts
+**              its name in the field and shows the picture
 ** ---------------------
 <input type="file" data-upload="notebook" data-fill="image">
-<input type="file" data-upload="notebook" data-insert="body">
+<img data-preview hidden>
 ** ---------------------
 */
 document.addEventListener('change', async event => {
@@ -79,21 +101,13 @@ document.addEventListener('change', async event => {
 
   const { name } = await response.json()
   const form     = input.closest('form')
+  const preview  = form.querySelector('[data-preview]')
 
-  if (input.dataset.fill) {
-    form.elements[input.dataset.fill].value = name
+  form.elements[input.dataset.fill].value = name
 
-    const preview = form.querySelector('[data-preview]')
-    if (preview) {
-      preview.src    = URL.createObjectURL(file)
-      preview.hidden = false
-    }
-  }
-
-  if (input.dataset.insert) {
-    const text = form.elements[input.dataset.insert]
-    text.setRangeText(`![](${name})\n`, text.selectionStart, text.selectionEnd, 'end')
-    text.focus()
+  if (preview) {
+    preview.src    = URL.createObjectURL(file)
+    preview.hidden = false
   }
 
   input.value = ''
@@ -101,16 +115,40 @@ document.addEventListener('change', async event => {
 })
 
 /*
-** Save with the keyboard
-** Description: Cmd+S or Ctrl+S saves the form you are typing in
+** Markdown editor
+** Description: Turns each long text box into House, 37signals' Markdown
+**              editor: a toolbar, Cmd+B and Cmd+I, and pictures by
+**              button or by dropping them on the text. The value stays
+**              plain Markdown. If House cannot load, the text boxes stay.
+** ---------------------
+<label for="body">Text</label>
+<textarea id="body" name="body" rows="18" data-house="notebook"></textarea>
 ** ---------------------
 */
-document.addEventListener('keydown', event => {
-  if (!(event.metaKey || event.ctrlKey) || event.key !== 's') return
+const areas = document.querySelectorAll('textarea[data-house]')
 
-  const form = event.target.closest('form') || document.querySelector('.form form')
-  if (!form) return
+if (areas.length) {
+  try {
+    await import('/admin/house.min.js')
 
-  event.preventDefault()
-  form.requestSubmit()
-})
+    for (const area of areas) {
+      const editor = document.createElement('house-md')
+      const label  = area.labels[0]
+
+      editor.id = area.id
+      editor.setAttribute('name', area.name)
+      editor.dataset.uploadsUrl = `/admin/upload?folder=${area.dataset.house}`
+      editor.style.setProperty('--rows', area.rows)
+      editor.textContent = area.value
+
+      if (label) {
+        label.id = `${area.id}-label`
+        editor.setAttribute('aria-labelledby', label.id)
+      }
+
+      area.replaceWith(editor)
+    }
+  } catch (error) {
+    console.error('The Markdown editor did not load, so the plain text boxes stay.', error)
+  }
+}

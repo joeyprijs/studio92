@@ -42,6 +42,10 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 browser for the notebook, work, bookmarks and the home page, with a Publish
 button. Every previewed page has an Edit link that opens its form.
 
+Long texts are written in [House](https://github.com/basecamp/writebook), the
+Markdown editor from 37signals: a toolbar, Cmd+B and Cmd+I, and pictures by
+button or by dropping them on the text. What it saves is plain Markdown.
+
 The admin only writes the Markdown files described below, so it and your editor
 can be used side by side. It runs on your machine alone, is never built into the
 site, and refuses a save that does not come from one of its own pages.
@@ -129,6 +133,9 @@ drafts included, so your writing keeps a history.
   [JetBrains Mono](https://www.jetbrains.com/lp/mono/) by JetBrains, both under
   the SIL Open Font License. The licences sit next to the files in `assets/fonts`.
 - Markdown is read by [marked](https://marked.js.org).
+- The admin's Markdown editor is House (MD) by 37signals, copied from
+  [Writebook](https://github.com/basecamp/writebook) under the MIT licence. Its
+  licence is in `tools/admin/HOUSE-LICENSE`.
 
 ## Licence
 

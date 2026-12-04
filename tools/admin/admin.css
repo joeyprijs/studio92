@@ -100,6 +100,120 @@
   line-height: 1.6;
 }
 
+/*
+** Markdown editor
+** Description: House, 37signals' Markdown editor, dressed as one of the
+**              fields. admin.js puts it in place of a long text box.
+** ---------------------
+*/
+house-md {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--small);
+  background: var(--co_pane);
+
+  &:focus-within {
+    outline: 2px solid var(--co_accent);
+    border-color: transparent;
+  }
+}
+
+house-md-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: var(--sp--50);
+  border-bottom: 1px solid var(--co_line);
+
+  & button,
+  & label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--sp--400);
+    height: var(--sp--400);
+    padding: 0;
+    border: 0;
+    border-radius: var(--br--small);
+    background: none;
+    color: var(--co_mute);
+    cursor: pointer;
+  }
+
+  & svg {
+    width: auto;
+    height: 0.95em;
+    fill: currentColor;
+  }
+
+  @media (hover: hover) {
+    & button:hover,
+    & label:hover {
+      background: var(--co_hover);
+      color: var(--co_ink);
+    }
+  }
+
+  & button:active,
+  & label:active {
+    background: var(--co_select);
+  }
+}
+
+.house-md-content {
+  min-height: calc(var(--rows, 12) * 1lh);
+  padding: var(--sp--100) calc(var(--sp--100) + var(--sp--50));
+  font-size: var(--ms_fs--100);
+  line-height: var(--lh--normal);
+  white-space: break-spaces;
+  color: var(--co_ink);
+  caret-color: var(--co_accent);
+  outline: 0;
+}
+
+/* A picture on its way up: its name, a bar, and what went wrong if it did */
+house-md-upload {
+  display: block;
+  position: relative;
+  padding: var(--sp--100) calc(var(--sp--100) + var(--sp--50));
+  border-top: 1px solid var(--co_line);
+  font-family: var(--ff_code);
+  font-size: var(--ms_fs--50);
+  color: var(--co_mute);
+
+  &[status="failed"] {
+    color: var(--co_ink);
+  }
+}
+
+.md-progress-bar {
+  display: block;
+  width: 100%;
+  height: var(--sp--50);
+  margin-block-start: var(--sp--50);
+  accent-color: var(--co_ink);
+
+  house-md-upload[status="failed"] &,
+  house-md-upload[status="complete"] & {
+    display: none;
+  }
+}
+
+.md-close {
+  position: absolute;
+  top: var(--sp--50);
+  right: var(--sp--100);
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &::before {
+    content: "×";
+  }
+}
+
 .field_row {
   display: flex;
   gap: var(--sp--100);
