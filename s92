@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+/*
+** ---------------------
+** Title: s92
+** Description: The one command for the site. Run ./s92 to see what it does.
+** ---------------------
+*/
+const [command, ...rest] = process.argv.slice(2)
+
+const usage = `./s92 dev                      Preview at http://127.0.0.1:8092, rebuilds as you save
+./s92 new [kind] [title]       Start a notebook entry: text, quote, link or photo
+./s92 build                    Write the site to dist/
+./s92 publish                  Build and upload what changed
+./s92 publish --dry-run        Show what would be uploaded, send nothing
+./s92 publish --all            Upload every file again`
+
+if (command === 'dev') {
+  const { dev } = await import('./tools/dev.mjs')
+  dev()
+} else if (command === 'new') {
+  const { create } = await import('./tools/new.mjs')
+  create(rest)
+} else if (command === 'build') {
+  const { build } = await import('./tools/build.mjs')
+  const { pages, warnings } = build({ preview: rest.includes('--preview') })
+
+  warnings.forEach(warning => console.warn(`Warning: ${warning}`))
+  console.log(`Built ${pages} pages`)
+} else if (command === 'publish') {
+  const { publish } = await import('./tools/publish.mjs')
+  process.exitCode = publish({ dryRun: rest.includes('--dry-run'), all: rest.includes('--all') })
+} else {
+  console.log(usage)
+}

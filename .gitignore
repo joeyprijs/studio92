@@ -1,0 +1,16 @@
+# Built on every run
+dist/
+
+# Installed with npm install
+node_modules/
+
+# What the last publish sent: belongs to this machine
+.s92/
+
+.DS_Store
+
+# Where this machine publishes to. Copy publish.example.json to start.
+publish.json
+
+# Your own writing: its own, private repository. Copy example/ to start.
+content/

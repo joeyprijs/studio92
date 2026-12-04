@@ -1,0 +1,6 @@
+{
+  "host": "sftp.example.com",
+  "user": "your-user",
+  "path": "www",
+  "key": "~/.ssh/your_key"
+}

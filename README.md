@@ -1,0 +1,121 @@
+# studio92
+
+A personal site laid out like an app: a menu, a list, and the thing you are
+reading, side by side. You write Markdown, and one command turns it into plain
+HTML pages and uploads them. No CMS, no database, nothing running on the host.
+
+It runs [studio92.dev](https://studio92.dev).
+
+## Try it
+
+```
+git clone https://github.com/joeyprijs/studio92.git
+cd studio92
+npm install
+./s92 dev
+```
+
+That previews the example content at http://127.0.0.1:8092. Needs Node 22 or newer.
+
+## Make it your own
+
+1. **Your writing:** `cp -R example content`. From then on `content/` is what gets
+   built. This repository ignores that folder, so your writing stays yours: keep
+   it private, or make it a repository of its own.
+2. **Name and address:** `SITE` at the top of `tools/templates.mjs`.
+3. **Colours and fonts:** `assets/stylesheets/setup/theme.css`.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `./s92 dev` | Preview at http://127.0.0.1:8092. Rebuilds and reloads the browser when you save. Shows drafts. |
+| `./s92 new [kind] [title]` | Starts a notebook entry and opens it in your editor. Kind is `text` (default), `quote`, `link` or `photo`. |
+| `./s92 build` | Writes the site to `dist/`, without drafts. |
+| `./s92 publish` | Builds and uploads what changed since the last publish. |
+| `./s92 publish --dry-run` | Lists what would be uploaded and removed. Sends nothing. |
+| `./s92 publish --all` | Uploads every file again. |
+
+## Writing
+
+Every file is an optional header between two `---` lines, then the text.
+
+### Notebook: `content/notebook/2026-12-04-a-title.md`
+
+The file name gives the date and the address (`/notebook/a-title/`). The header
+decides what kind of entry it is:
+
+| Kind | Header lines | The text is |
+|---|---|---|
+| Text | `title`, `lede` (optional) | the entry |
+| Quote | `by`, `source` (optional) | the quote, without quote marks |
+| Link | `title`, `url` | your note on the link |
+| Photo | `title`, `image`, `alt` | the caption |
+
+A `url:` line makes it a link, a `by:` line a quote, an `image:` line a photo.
+Anything else is text. `kind:` overrides that.
+
+- **Drafts:** start the file name with `_`. Drafts show in `./s92 dev` and are
+  left out of `build`, `publish` and the feed.
+- **Pictures:** put them next to the text in `content/notebook/` and name them by
+  file: `image: harbour.jpg`, or `![The harbour](harbour.jpg)` inside a text.
+
+### Work: `content/work/01-a-project.md`
+
+Header: `title` and `lede`. The number sets the order and is left out of the
+address (`/work/a-project/`).
+
+### Bookmarks: `content/bookmarks.md`
+
+One file. A `## Heading` starts a folder. A bookmark is a list item with a link,
+and the lines under it are its note:
+
+```
+## Typography
+
+- [Practical Typography](https://practicaltypography.com)
+  Matthew Butterick’s book on type, published as a website.
+```
+
+### About: `content/about.md`
+
+The home page. Header: `title`, `lede` and `description` (for search engines).
+
+## Publishing
+
+Copy `publish.example.json` to `publish.json` and fill it in: the SFTP `host`,
+your `user`, the `path` of the web folder on the host, and the `key` to log in
+with. Without `key` you are asked for the password. Add `"port"` if it is not 22.
+`publish.json` stays on your machine: this repository ignores it.
+
+`./s92 publish` remembers what it uploaded in `.s92/published.json` and only
+sends files whose contents changed. If an upload fails, nothing is marked as
+published and the next run tries again. If the host and that file ever disagree,
+run `./s92 publish --all`.
+
+Publishing only ever touches files it uploaded itself. Anything else in the web
+folder is left alone.
+
+## Where things are
+
+| Folder | What is in it |
+|---|---|
+| `example/` | Example content, built until you have a `content/` folder |
+| `content/` | What you write. Not in this repository |
+| `assets/` | Stylesheets, scripts, fonts and images, copied as they are |
+| `assets/grillplate/` | A copy of Grillplate, the small CSS framework underneath |
+| `tools/` | The build: `content.mjs` reads the files, `templates.mjs` holds the HTML |
+| `dist/` | The built site. Written again on every build: never edit it |
+
+## Credits
+
+- The reset in Grillplate is Andy Bell’s
+  [A more modern CSS reset](https://andy-bell.co.uk/a-more-modern-css-reset/).
+- [Inter](https://rsms.me/inter/) by Rasmus Andersson and
+  [JetBrains Mono](https://www.jetbrains.com/lp/mono/) by JetBrains, both under
+  the SIL Open Font License. The licences sit next to the files in `assets/fonts`.
+- Markdown is read by [marked](https://marked.js.org).
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The fonts keep their own licence.

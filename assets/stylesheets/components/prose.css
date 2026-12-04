@@ -1,0 +1,253 @@
+/*
+** ---------------------
+** Title: prose.css
+** Description: Reading text in the content pane. Sizes come from the
+**              modular scale; spacing is in em so it follows the text.
+** ---------------------
+*/
+.prose {
+  box-sizing: content-box;
+  max-width: 33em;
+  margin-inline: auto;
+  padding: var(--sp--500) var(--sp--300) var(--sp--800);
+  font-size: var(--ms_fs--100);
+  color: var(--co_body);
+  text-wrap: pretty;
+
+  & > * + * {
+    margin-block-start: 1.25em;
+  }
+
+  /*
+  ** Headings
+  ** ---------------------
+  */
+  & h1,
+  & h2 {
+    font-weight: var(--fw--semibold);
+    color: var(--co_ink);
+  }
+
+  & h1 {
+    font-size: var(--ms_fs--400);
+    line-height: var(--lh--tight);
+    letter-spacing: -0.022em;
+  }
+
+  & h2 {
+    margin-block-start: 2em;
+    font-size: var(--ms_fs--200);
+    line-height: var(--lh--snug);
+    letter-spacing: -0.012em;
+  }
+
+  & h2 + * {
+    margin-block-start: 0.6em;
+  }
+
+  /*
+  ** Links
+  ** Description: Plain links only: a link with a class styles itself.
+  **              The underline is faint at rest and full on hover.
+  ** ---------------------
+  */
+  & a:not([class]) {
+    color: var(--co_accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+
+  & a:not([class]):hover {
+    text-decoration-color: currentColor;
+  }
+
+  & h1 a:not([class]) {
+    color: inherit;
+    text-decoration-color: var(--co_line);
+  }
+
+  /*
+  ** Text
+  ** ---------------------
+  */
+  & ul,
+  & ol {
+    padding-inline-start: 1.2em;
+  }
+
+  & li + li {
+    margin-block-start: 0.35em;
+  }
+
+  & blockquote {
+    margin-inline: 0;
+    padding-inline-start: 1em;
+    border-inline-start: 2px solid var(--co_line);
+    color: var(--co_ink);
+  }
+
+  & hr {
+    margin-block: 2em;
+    border: 0;
+    border-top: 1px solid var(--co_line);
+  }
+
+  /*
+  ** Code
+  ** ---------------------
+  */
+  & code {
+    font-family: var(--ff_code);
+    font-size: var(--ms_fs--75);
+  }
+
+  & pre {
+    padding: var(--sp--200);
+    overflow-x: auto;
+    border: 1px solid var(--co_line);
+    border-radius: var(--br--medium);
+    background: var(--co_code);
+    line-height: 1.6;
+  }
+
+  /*
+  ** Figures
+  ** ---------------------
+  */
+  & figure {
+    margin-inline: 0;
+  }
+
+  & img {
+    border-radius: var(--br--medium);
+  }
+
+  & figcaption {
+    margin-block-start: 0.75em;
+    font-size: var(--ms_fs--75);
+    color: var(--co_mute);
+  }
+}
+
+/*
+** Meta
+** Description: The line above a title: kind and date
+** ---------------------
+*/
+.prose_meta {
+  font-family: var(--ff_code);
+  font-size: var(--ms_fs--50);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--co_mute);
+
+  & + h1 {
+    margin-block-start: 0.7em;
+  }
+}
+
+/*
+** Lede
+** Description: The line under a title
+** ---------------------
+*/
+.prose_lede {
+  margin-block-start: 0.6em;
+  font-size: var(--ms_fs--200);
+  line-height: 1.4;
+  color: var(--co_mute);
+
+  & + * {
+    margin-block-start: 1.6em;
+  }
+}
+
+/*
+** Note
+** Description: A small line in the code face: a host, a colophon
+** ---------------------
+*/
+.prose_note {
+  font-family: var(--ff_code);
+  font-size: var(--ms_fs--50);
+  color: var(--co_mute);
+
+  h1 + & {
+    margin-block-start: 1em;
+  }
+}
+
+/*
+** External
+** Description: A small arrow after a host name: this link leaves the site
+** ---------------------
+*/
+.external::after {
+  content: "";
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
+  margin-inline-start: 0.6em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 1H9v6.5M9 1 1 9' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/*
+** Quote
+** Description: A quote entry. The marks are drawn here, so the quote is
+**              written without them. The opening mark hangs in the margin.
+** ---------------------
+*/
+.prose .quote_text {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: var(--ms_fs--500);
+  font-weight: var(--fw--medium);
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+  text-indent: -0.44em;
+  text-wrap: balance;
+
+  & p::before {
+    content: "“";
+  }
+
+  & p:last-child::after {
+    content: "”";
+  }
+
+  & p + p {
+    margin-block-start: 0.5em;
+  }
+}
+
+/*
+** Placeholder
+** Description: Stands in for a picture that is not there yet
+** ---------------------
+*/
+.placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  padding: var(--sp--200);
+  border: 1px dashed var(--co_mute);
+  border-radius: var(--br--medium);
+  background: var(--co_code);
+  font-family: var(--ff_code);
+  font-size: var(--ms_fs--50);
+  color: var(--co_mute);
+}
+
+/*
+** Side by side
+** ---------------------
+*/
+@media (width >= 64em) {
+  .prose {
+    padding: var(--sp--700) var(--sp--500) var(--sp--1200);
+  }
+}

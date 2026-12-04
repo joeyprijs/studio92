@@ -1,0 +1,56 @@
+/*
+** ---------------------
+** Title: grid.css
+** Description: A column grid. Columns sit straight inside .grid and wrap
+**              to a new line when a line is full. Wrap them in a .grid_row
+**              to start a new line sooner.
+**              Spans go from 1 to 12: with more than 12 in --gr_columns,
+**              add spans to match.
+** ---------------------
+*/
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--gr_columns), minmax(0, 1fr));
+
+  &.grid--has_gap,
+  &.grid--has_gap .grid_row {
+    gap: var(--gr_gap);
+  }
+
+  /*
+  ** Rows
+  ** Description: A row takes the full width and passes the grid's
+  **              columns on to its own children
+  ** ---------------------
+  */
+  & .grid_row {
+    display: grid;
+    grid-template-columns: subgrid;
+  }
+
+  /*
+  ** Columns
+  ** Description: Full width on small screens, spans from
+  **              --bp--tablet-portrait up
+  ** ---------------------
+  */
+  & > *,
+  & .grid_row > * {
+    grid-column: 1 / -1;
+  }
+
+  @media (width >= 768px) {
+    & .grid_col--1  { grid-column: span 1; }
+    & .grid_col--2  { grid-column: span 2; }
+    & .grid_col--3  { grid-column: span 3; }
+    & .grid_col--4  { grid-column: span 4; }
+    & .grid_col--5  { grid-column: span 5; }
+    & .grid_col--6  { grid-column: span 6; }
+    & .grid_col--7  { grid-column: span 7; }
+    & .grid_col--8  { grid-column: span 8; }
+    & .grid_col--9  { grid-column: span 9; }
+    & .grid_col--10 { grid-column: span 10; }
+    & .grid_col--11 { grid-column: span 11; }
+    & .grid_col--12 { grid-column: span 12; }
+  }
+}

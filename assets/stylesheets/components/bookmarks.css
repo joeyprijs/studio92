@@ -1,0 +1,109 @@
+/*
+** ---------------------
+** Title: bookmarks.css
+** Description: Links, grouped by collection. A collection's link targets
+**              its group, which hides the other groups.
+** ---------------------
+*/
+.bookmarks {
+  scroll-margin-top: 100vh; /* "All" targets the page itself: stay at the top */
+
+  &:has(.bookmarks_group:target) .bookmarks_group:not(:target) {
+    display: none;
+  }
+}
+
+/*
+** List
+** Description: Rows reach past the text column by their own padding,
+**              so the text lines up with the heading above it
+** ---------------------
+*/
+.prose .bookmarks_list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px; /* room for the rule under each row */
+  margin-inline: calc(var(--sp--200) * -1);
+  padding: 0;
+}
+
+/*
+** Bookmark
+** Description: The title is the link. It is stretched over the whole
+**              row, so the row is the thing you hover and click.
+** ---------------------
+*/
+.prose .bookmark {
+  position: relative;
+  margin: 0;
+  padding: calc(var(--sp--100) + var(--sp--50)) var(--sp--200);
+  border-radius: var(--br--medium);
+
+  /* The rule under a row: as wide as the text, not as the highlight */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: auto var(--sp--200) -1px;
+    height: 1px;
+    background: var(--co_line);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--co_hover);
+    }
+
+    &:hover .bookmark_host {
+      color: var(--co_ink);
+    }
+
+    /* A highlighted row drops its own rule and the one above it */
+    &:hover::before,
+    &:has(+ .bookmark:hover)::before {
+      opacity: 0;
+    }
+  }
+
+  &:active {
+    background: var(--co_select);
+  }
+
+  &:active::before,
+  &:has(+ .bookmark:active)::before {
+    opacity: 0;
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--co_accent);
+    outline-offset: 2px;
+  }
+}
+
+.bookmark_title {
+  font-weight: var(--fw--semibold);
+  color: var(--co_ink);
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: 0;
+  }
+}
+
+.bookmark_host {
+  display: block;
+  margin-block-start: var(--sp--50);
+  font-family: var(--ff_code);
+  font-size: var(--ms_fs--50);
+  color: var(--co_mute);
+}
+
+.bookmark_note {
+  margin-block-start: var(--sp--100);
+  font-size: var(--ms_fs--75);
+}

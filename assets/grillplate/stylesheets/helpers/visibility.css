@@ -1,0 +1,95 @@
+/*
+** ---------------------
+** Title: visibility.css
+** ---------------------
+*/
+
+/*
+** Display - Inline
+** ---------------------
+*/
+.display--inline {
+  display: inline;
+}
+
+/*
+** Display - Block
+** ---------------------
+*/
+.display--block {
+  display: block;
+}
+
+.display--inline-block {
+  display: inline-block;
+}
+
+/*
+** Display - Flex
+** ---------------------
+*/
+.display--flex {
+  display: flex;
+}
+
+.display--inline-flex {
+  display: inline-flex;
+}
+
+/*
+** Display - Grid
+** ---------------------
+*/
+.display--grid {
+  display: grid;
+}
+
+.display--inline-grid {
+  display: inline-grid;
+}
+
+/*
+** Display - Table
+** ---------------------
+*/
+.display--table {
+  display: table;
+}
+
+.display--inline-table {
+  display: inline-table;
+}
+
+/*
+** Display - None
+** ---------------------
+*/
+.display--none {
+  display: none;
+}
+
+/*
+** Visibility
+** ---------------------
+*/
+.visibility--visible {
+  visibility: visible;
+}
+
+.visibility--hidden {
+  visibility: hidden;
+}
+
+/*
+** Visually hidden
+** Description: Off screen, still read out by screen readers
+** ---------------------
+*/
+.visibility--visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,288 @@
+/*
+** ---------------------
+** Title: variables.css
+** Naming convention: --type[_subcategory][--variant]
+** Types may have optional subcategories and/or variants.
+** ---------------------
+*/
+:root {
+  /*
+  ** Font families
+  ** ---------------------
+  */
+  --ff_system:     -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --ff_serif:      Georgia, "Times New Roman", Times, serif;
+  --ff_sans-serif: "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --ff_monospace:  ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /*
+  ** Modular scale - font-sizes
+  ** ---------------------
+  */
+  --ms_fs_root:  16px;
+  --ms_fs_ratio: 1.125;
+
+  /* Negative Steps */
+  --ms_fs--25:   calc(var(--ms_fs--50) / var(--ms_fs_ratio));
+  --ms_fs--50:   calc(var(--ms_fs--75) / var(--ms_fs_ratio));
+  --ms_fs--75:   calc(var(--ms_fs--100) / var(--ms_fs_ratio));
+
+  /* Root step */
+  --ms_fs--100:  var(--ms_fs_root);
+
+  /* Positive steps */
+  --ms_fs--200:  calc(var(--ms_fs--100) * var(--ms_fs_ratio));
+  --ms_fs--300:  calc(var(--ms_fs--200) * var(--ms_fs_ratio));
+  --ms_fs--400:  calc(var(--ms_fs--300) * var(--ms_fs_ratio));
+  --ms_fs--500:  calc(var(--ms_fs--400) * var(--ms_fs_ratio));
+  --ms_fs--600:  calc(var(--ms_fs--500) * var(--ms_fs_ratio));
+  --ms_fs--700:  calc(var(--ms_fs--600) * var(--ms_fs_ratio));
+  --ms_fs--800:  calc(var(--ms_fs--700) * var(--ms_fs_ratio));
+  --ms_fs--900:  calc(var(--ms_fs--800) * var(--ms_fs_ratio));
+  --ms_fs--1000: calc(var(--ms_fs--900) * var(--ms_fs_ratio));
+  --ms_fs--1100: calc(var(--ms_fs--1000) * var(--ms_fs_ratio));
+
+  /*
+  ** Line-heights
+  ** Description: Unitless, so an element that inherits one gets the ratio
+  **              and not a fixed height. Tighter as text gets larger.
+  ** ---------------------
+  */
+  --lh--tight:  1.15;
+  --lh--snug:   1.3;
+  --lh--normal: 1.5;
+
+  /*
+  ** Font weights
+  ** ---------------------
+  */
+  --fw--light:    300;
+  --fw--regular:  400;
+  --fw--medium:   500;
+  --fw--semibold: 600;
+  --fw--bold:     700;
+
+  /*
+  ** Spacers
+  ** ---------------------
+  */
+  --sp_root:  8px;
+
+  /* Negative steps */
+  --sp--50:   calc(var(--sp_root) / 2);
+
+  /* Root step */
+  --sp--100:  calc(var(--sp_root) * 1);
+
+  /* Positive steps */
+  --sp--200:  calc(var(--sp_root) * 2);
+  --sp--300:  calc(var(--sp_root) * 3);
+  --sp--400:  calc(var(--sp_root) * 4);
+  --sp--500:  calc(var(--sp_root) * 5);
+  --sp--600:  calc(var(--sp_root) * 6);
+  --sp--700:  calc(var(--sp_root) * 7);
+  --sp--800:  calc(var(--sp_root) * 8);
+  --sp--900:  calc(var(--sp_root) * 9); 
+  --sp--1000: calc(var(--sp_root) * 10);
+  --sp--1100: calc(var(--sp_root) * 11);
+  --sp--1200: calc(var(--sp_root) * 12);
+  --sp--1300: calc(var(--sp_root) * 13);
+  --sp--1400: calc(var(--sp_root) * 14);
+  --sp--1500: calc(var(--sp_root) * 15);
+  --sp--1600: calc(var(--sp_root) * 16);
+  --sp--1700: calc(var(--sp_root) * 17);
+  --sp--1800: calc(var(--sp_root) * 18);
+  --sp--1900: calc(var(--sp_root) * 19);
+  --sp--2000: calc(var(--sp_root) * 20);
+
+  /*
+  ** Border radius
+  ** ---------------------
+  */
+  --br--small:  4px;
+  --br--medium: 8px;
+  --br--large:  16px;
+  --br--full:   50%;
+
+  /*
+  ** Breakpoints
+  ** Description: For reference and for scripts. CSS cannot read a variable
+  **              inside @media, so write the value there and name its step
+  **              in a comment.
+  ** ---------------------
+  */
+  --bp--mobile-small:     320px;
+  --bp--mobile:           480px;
+  --bp--tablet-portrait:  768px;
+  --bp--tablet-landscape: 900px;
+  --bp--laptop-small:     1024px;
+  --bp--laptop:           1280px;
+  --bp--desktop-large:    1440px;
+  --bp--desktop-hd:       1920px;
+
+  /*
+  ** Grid
+  ** ---------------------
+  */
+  --gr_columns: 12;
+  --gr_gap:     var(--sp--400);
+
+  /*
+  ** Icons
+  ** ---------------------
+  */
+  --ic_size--small:  16px;
+  --ic_size--medium: 24px;
+  --ic_size--large:  32px;
+
+  /*
+  ** Colors - Shadow steps ("light" alpha)
+  ** ---------------------
+  */
+  --co_shadow--00:   rgba(7,7,7,.0);
+  --co_shadow--100:  rgba(7,7,7,.1);
+  --co_shadow--200:  rgba(7,7,7,.2);
+  --co_shadow--300:  rgba(7,7,7,.3);
+  --co_shadow--400:  rgba(7,7,7,.4);
+  --co_shadow--500:  rgba(7,7,7,.5);
+  --co_shadow--600:  rgba(7,7,7,.6);
+  --co_shadow--700:  rgba(7,7,7,.7);
+  --co_shadow--800:  rgba(7,7,7,.8);
+  --co_shadow--900:  rgba(7,7,7,.9);
+  --co_shadow--1000: rgba(7,7,7,1);
+
+  /*
+  ** Colors - Frost steps ("dark" alpha)
+  ** ---------------------
+  */
+  --co_frost--00:   rgba(235,235,235,.0);
+  --co_frost--100:  rgba(235,235,235,.1);
+  --co_frost--200:  rgba(235,235,235,.2);
+  --co_frost--300:  rgba(235,235,235,.3);
+  --co_frost--400:  rgba(235,235,235,.4);
+  --co_frost--500:  rgba(235,235,235,.5);
+  --co_frost--600:  rgba(235,235,235,.6);
+  --co_frost--700:  rgba(235,235,235,.7);
+  --co_frost--800:  rgba(235,235,235,.8);
+  --co_frost--900:  rgba(235,235,235,.9);
+  --co_frost--1000: rgba(235,235,235,1);
+
+  /*
+  ** Colors - Gray steps
+  ** ---------------------
+  */
+  --co_gray--100:  #070707;
+  --co_gray--200:  #171717;
+  --co_gray--300:  #212121;
+  --co_gray--400:  #242424;
+  --co_gray--500:  #3d3d3d;
+  --co_gray--600:  #787878;
+  --co_gray--700:  #828282;
+  --co_gray--800:  #8a8a8a;
+  --co_gray--900:  #9c9c9c;
+  --co_gray--1000: #ebebeb;
+
+  /*
+  ** Colors - Orange steps
+  ** ---------------------
+  */
+  --co_orange--100:  #2a1600;
+  --co_orange--200:  #4d2700;
+  --co_orange--300:  #6f3800;
+  --co_orange--400:  #904900;
+  --co_orange--500:  #b35a00;
+  --co_orange--600:  #d76c00;
+  --co_orange--700:  #e7861a;
+  --co_orange--800:  #f0a43f;
+  --co_orange--900:  #f5c467;
+  --co_orange--1000: #facb8e;
+
+  /*
+  ** Colors - Red steps
+  ** ---------------------
+  */
+  --co_red--100:  #1b0000;
+  --co_red--200:  #400000;
+  --co_red--300:  #640000;
+  --co_red--400:  #890000;
+  --co_red--500:  #ae0000;
+  --co_red--600:  #d30000;
+  --co_red--700:  #e65252;
+  --co_red--800:  #f18f8f;
+  --co_red--900:  #faacac;
+  --co_red--1000: #ffcccc;
+
+  /*
+  ** Colors - Purple steps
+  ** ---------------------
+  */
+  --co_purple--100:  #221322;
+  --co_purple--200:  #3f1e3f;
+  --co_purple--300:  #5b285b;
+  --co_purple--400:  #793379;
+  --co_purple--500:  #9d4b9d;
+  --co_purple--600:  #b86eb8;
+  --co_purple--700:  #d291d2;
+  --co_purple--800:  #e6b4e6;
+  --co_purple--900:  #f4d6f4;
+  --co_purple--1000: #fcf0fc;
+
+  /*
+  ** Colors - Blue steps
+  ** ---------------------
+  */
+  --co_blue--100:  #000033;
+  --co_blue--200:  #000066;
+  --co_blue--300:  #000099;
+  --co_blue--400:  #0000cc;
+  --co_blue--500:  #0000ff;
+  --co_blue--600:  #0066ff;
+  --co_blue--700:  #0080ff;
+  --co_blue--800:  #3399ff;
+  --co_blue--900:  #66b3ff;
+  --co_blue--1000: #99ccff;
+
+  /*
+  ** Colors - Teal steps
+  ** ---------------------
+  */
+  --co_teal--100:  #002b2b;
+  --co_teal--200:  #004d4d;
+  --co_teal--300:  #007070;
+  --co_teal--400:  #009292;
+  --co_teal--500:  #00b5b5;
+  --co_teal--600:  #33c7c7;
+  --co_teal--700:  #66dada;
+  --co_teal--800:  #99ecec;
+  --co_teal--900:  #ccf5f5;
+  --co_teal--1000: #e6fafa;
+
+  /*
+  ** Colors - Green steps
+  ** ---------------------
+  */
+  --co_green--100:  #0a280a;
+  --co_green--200:  #0d3a0d;
+  --co_green--300:  #105010;
+  --co_green--400:  #126312;
+  --co_green--500:  #1a771a;
+  --co_green--600:  #1d9b1d;
+  --co_green--700:  #66cc66;
+  --co_green--800:  #8bff8b;
+  --co_green--900:  #b5ffb5;
+  --co_green--1000: #daffda;
+
+  /*
+  ** Colors - Roles
+  ** Description: What a page is painted with. light-dark(light, dark) picks
+  **              a side from color-scheme, which follows the system unless
+  **              a page sets it.
+  ** ---------------------
+  */
+  color-scheme: light dark;
+
+  --co_background:  light-dark(var(--co_gray--1000), var(--co_gray--100));
+  --co_text:        light-dark(var(--co_gray--100), var(--co_gray--1000));
+  --co_text--muted: light-dark(var(--co_gray--500), var(--co_gray--900));
+  --co_border:      light-dark(var(--co_shadow--200), var(--co_frost--200));
+}

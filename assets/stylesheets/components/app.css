@@ -1,0 +1,248 @@
+/*
+** ---------------------
+** Title: app.css
+** Description: The page shell and its panes
+** ---------------------
+*/
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--ff_text);
+  font-size: var(--ms_fs--75);
+  line-height: var(--lh--normal);
+  color: var(--co_ink);
+  background: var(--co_desk);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--co_accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--co_accent) 25%, transparent);
+}
+
+/*
+** Skip
+** Description: The first tab stop on every page. Hidden until it has focus.
+** ---------------------
+*/
+.skip {
+  position: absolute;
+  top: var(--sp--200);
+  left: var(--sp--200);
+  z-index: 1;
+  padding: var(--sp--100) var(--sp--200);
+  border-radius: var(--br--small);
+  background: var(--co_ink);
+  font-weight: var(--fw--medium);
+  color: var(--co_paper);
+  text-decoration: none;
+
+  &:not(:focus) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/*
+** App
+** Description: Narrow screens stack the panes and show one at a time.
+**              The modifier says which: --home, --list or --entry.
+** ---------------------
+*/
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp--100);
+  max-width: 44rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: var(--sp--100);
+}
+
+/*
+** Panes
+** Description: Every pane opens with a first row of the same height
+**              (--sp--600), so the brand, the list title and the crumbs
+**              sit on one line and the rules under them meet.
+** ---------------------
+*/
+.pane {
+  --pane_inset: calc(var(--sp--200) + var(--sp--50));
+
+  min-width: 0;
+  background: var(--co_pane);
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--medium);
+}
+
+.pane--list,
+.pane--content {
+  flex: 1;
+}
+
+.pane--content {
+  background: var(--co_paper);
+}
+
+.pane_bar {
+  box-sizing: content-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp--200);
+  min-height: var(--sp--600);
+  padding-inline: var(--pane_inset);
+  border-bottom: 1px solid var(--co_line);
+}
+
+.pane_back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp--100);
+  min-height: var(--sp--600);
+  font-weight: var(--fw--medium);
+  color: var(--co_ink);
+  text-decoration: none;
+
+  &::before {
+    content: "←";
+    content: "←" / "";
+    color: var(--co_mute);
+  }
+
+  @media (hover: hover) {
+    &:hover::before {
+      color: var(--co_ink);
+    }
+  }
+}
+
+.pane_header {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--sp--200);
+  min-height: var(--sp--600);
+  padding-inline: var(--pane_inset);
+}
+
+.pane_title {
+  font-size: inherit;
+  font-weight: var(--fw--semibold);
+  line-height: var(--lh--snug);
+}
+
+.pane_count {
+  font-family: var(--ff_code);
+  font-size: var(--ms_fs--50);
+  color: var(--co_mute);
+}
+
+/*
+** Crumbs
+** Description: The page's address, as links
+** ---------------------
+*/
+.crumbs {
+  display: flex;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--ff_code);
+  font-size: var(--ms_fs--50);
+  white-space: nowrap;
+  color: var(--co_mute);
+
+  & li + li::before {
+    content: "/";
+  }
+
+  & a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    & a:hover {
+      color: var(--co_ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+/*
+** Stacked
+** ---------------------
+*/
+@media (width < 64em) {
+  .app--list .pane--menu,
+  .app--list .pane--content,
+  .app--entry .pane--menu,
+  .app--entry .pane--list {
+    display: none;
+  }
+
+  /* The back link covers the way up, so only the last crumb stays */
+  .crumbs li:not(:last-child) {
+    display: none;
+  }
+}
+
+/*
+** Side by side
+** Description: The page itself scrolls with the content pane.
+**              The menu and the list stay put next to it.
+** ---------------------
+*/
+@media (width >= 64em) {
+  .app {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: start;
+    max-width: none;
+
+    &:has(.pane--list) {
+      grid-template-columns: 13rem 20rem minmax(0, 1fr);
+    }
+  }
+
+  .pane--menu,
+  .pane--list {
+    position: sticky;
+    top: var(--sp--100);
+    height: calc(100dvh - var(--sp--200));
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--co_line) transparent;
+  }
+
+  .pane--content {
+    min-height: calc(100dvh - var(--sp--200));
+  }
+
+  .pane_bar--stacked,
+  .pane_back {
+    display: none;
+  }
+}

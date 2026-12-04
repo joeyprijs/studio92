@@ -1,0 +1,13 @@
+{
+  "name": "studio92",
+  "description": "A personal site laid out as three panes, built from Markdown into static pages.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "marked": "^18.4.0"
+  }
+}

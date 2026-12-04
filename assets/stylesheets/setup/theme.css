@@ -1,0 +1,62 @@
+/*
+** ---------------------
+** Title: theme.css
+** Description: studio92's values on top of Grillplate's variables
+** ---------------------
+*/
+:root {
+  /*
+  ** Modular scale - font-sizes
+  ** Description: 17px body, minor third. The interface sits one step
+  **              down (--ms_fs--75), labels two steps down (--ms_fs--50).
+  ** ---------------------
+  */
+  --ms_fs_root:  1.0625rem;
+  --ms_fs_ratio: 1.2;
+
+  /*
+  ** Font families
+  ** ---------------------
+  */
+  --ff_text: "Inter", var(--ff_system);
+  --ff_code: "JetBrains Mono", var(--ff_monospace);
+
+  /*
+  ** Colors
+  ** Description: light-dark(light, dark) follows color-scheme,
+  **              which Grillplate sets to follow the system
+  ** ---------------------
+  */
+  --co_desk:   light-dark(#e3e5e9, #0a0b0d);
+  --co_pane:   light-dark(#f6f7f8, #141518);
+  --co_paper:  light-dark(#ffffff, #181a1d);
+  --co_code:   light-dark(#eef0f3, #0f1012);
+  --co_line:   light-dark(#d3d6dc, #2b2e34);
+  --co_ink:    light-dark(#17181c, #ecedef);
+  --co_body:   light-dark(#2b2d33, #d2d4d9);
+  --co_mute:   light-dark(#5c6069, #9da1ab);
+  --co_accent: light-dark(#2450d0, #8aa8ff);
+
+  /*
+  ** Colors - States
+  ** Description: The same everywhere something can be picked. Hover is a
+  **              light wash of the ink, so it works on any surface.
+  **              Pressed and current are the solid select colour.
+  ** ---------------------
+  */
+  --co_hover:  color-mix(in srgb, var(--co_ink) 4%, transparent);
+  --co_select: light-dark(#dde0e6, #282b31);
+}
+
+/*
+** Theme switch
+** Description: Set by assets/javascript/theme.js. No attribute follows the system.
+** ---------------------
+*/
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}

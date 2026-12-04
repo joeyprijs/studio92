@@ -1,0 +1,31 @@
+/*
+---------------------
+Layers
+Description: Everything in Grillplate sits in a cascade layer, so a site's
+             own styles win without a specificity fight. A site with layers
+             of its own sets the order first, before importing this file:
+             @layer reset, setup, components, helpers;
+---------------------
+*/
+@layer reset, setup, helpers;
+
+/*
+---------------------
+Category: Setup
+---------------------
+*/
+@import "setup/reset.css" layer(reset);
+@import "setup/variables.css" layer(setup);
+@import "setup/globals.css" layer(setup);
+
+/*
+---------------------
+Category: Helpers
+Description: Abstract utilities
+---------------------
+*/
+@import "helpers/grid.css" layer(helpers);
+@import "helpers/visibility.css" layer(helpers);
+@import "helpers/margin.css" layer(helpers);
+@import "helpers/padding.css" layer(helpers);
+@import "helpers/flex-order.css" layer(helpers);

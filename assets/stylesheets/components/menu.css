@@ -1,0 +1,119 @@
+/*
+** ---------------------
+** Title: menu.css
+** Description: The main menu, in the first pane
+** ---------------------
+*/
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp--100);
+  padding: 0 var(--sp--100) var(--sp--100);
+}
+
+.menu_brand {
+  align-self: start;
+  padding-inline: var(--sp--100);
+  font-weight: var(--fw--semibold);
+  line-height: var(--sp--600);
+  letter-spacing: -0.01em;
+  color: var(--co_ink);
+  text-decoration: none;
+
+  & span {
+    font-family: var(--ff_code);
+    font-size: var(--ms_fs--50);
+    font-weight: var(--fw--regular);
+    letter-spacing: 0;
+    color: var(--co_mute);
+  }
+
+  @media (hover: hover) {
+    &:hover span {
+      color: var(--co_ink);
+    }
+  }
+}
+
+.menu_list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+}
+
+.menu_item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp--100);
+  min-height: var(--sp--600);
+  padding-inline: var(--sp--100);
+  border-radius: var(--br--small);
+  font-weight: var(--fw--medium);
+  line-height: var(--lh--snug);
+  color: var(--co_body);
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--co_hover);
+      color: var(--co_ink);
+    }
+  }
+
+  &:active,
+  &[aria-current] {
+    background: var(--co_select);
+  }
+
+  &[aria-current] {
+    font-weight: var(--fw--semibold);
+    color: var(--co_ink);
+  }
+}
+
+.menu_key,
+.menu_value {
+  font-family: var(--ff_code);
+  font-size: var(--ms_fs--50);
+  font-weight: var(--fw--regular);
+  color: var(--co_mute);
+}
+
+.menu_key {
+  display: none;
+}
+
+.menu_value {
+  text-transform: capitalize;
+}
+
+.menu_feed {
+  margin-top: auto;
+  color: var(--co_mute);
+}
+
+.menu_theme {
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--co_mute);
+  cursor: pointer;
+}
+
+/*
+** Side by side
+** ---------------------
+*/
+@media (width >= 64em) {
+  .menu_item {
+    min-height: var(--sp--400);
+  }
+}
+
+@media (width >= 64em) and (hover: hover) {
+  .menu_key {
+    display: inline;
+  }
+}
