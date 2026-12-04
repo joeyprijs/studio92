@@ -1,0 +1,238 @@
+/*
+** ---------------------
+** Title: admin.css
+** Description: Forms for the admin. The panes, lists and chips are the
+**              site's own; this only adds what a form needs. It is served
+**              by ./s92 dev and never copied into the site.
+** ---------------------
+*/
+.form {
+  box-sizing: content-box;
+  max-width: 38em;
+  margin-inline: auto;
+  padding: var(--sp--500) var(--sp--500) var(--sp--1200);
+  font-size: var(--ms_fs--75);
+  color: var(--co_body);
+
+  & form,
+  & form > * + *,
+  & > * + * {
+    margin-block-start: var(--sp--300);
+  }
+
+  & a:not([class]) {
+    color: var(--co_accent);
+    text-underline-offset: 3px;
+  }
+}
+
+.form_kind {
+  font-family: var(--ff_code);
+  font-size: var(--ms_fs--50);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--co_mute);
+}
+
+/*
+** Fields
+** ---------------------
+*/
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp--100);
+  font-weight: var(--fw--regular);
+  line-height: var(--lh--snug);
+}
+
+.field_label {
+  font-weight: var(--fw--medium);
+  color: var(--co_ink);
+}
+
+.field_input {
+  width: 100%;
+  padding: var(--sp--100) calc(var(--sp--100) + var(--sp--50));
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--small);
+  background: var(--co_pane);
+  font: inherit;
+  line-height: var(--lh--normal);
+  color: var(--co_ink);
+
+  &::placeholder {
+    color: var(--co_mute);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--co_accent);
+    outline-offset: 0;
+    border-color: transparent;
+  }
+}
+
+/* Where you write: the reading size, and as tall as the text */
+.field_input--text {
+  min-height: 6lh;
+  font-size: var(--ms_fs--100);
+  field-sizing: content;
+  resize: vertical;
+}
+
+.field_input--code {
+  font-family: var(--ff_code);
+  font-size: var(--ms_fs--75);
+  line-height: 1.6;
+}
+
+.field_row {
+  display: flex;
+  gap: var(--sp--100);
+}
+
+.field--check {
+  flex-direction: row;
+  align-items: center;
+  cursor: pointer;
+
+  & input {
+    width: var(--sp--200);
+    height: var(--sp--200);
+    accent-color: var(--co_ink);
+  }
+}
+
+/*
+** Details
+** Description: The lines that decide the file's name: date, address, draft
+** ---------------------
+*/
+.form_details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
+  gap: var(--sp--200);
+  padding: var(--sp--200);
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--medium);
+
+  & legend {
+    padding-inline: var(--sp--100);
+  }
+
+  & .field--check {
+    grid-column: 1 / -1;
+  }
+}
+
+/*
+** Buttons
+** ---------------------
+*/
+.form_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp--100);
+}
+
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: var(--sp--500);
+  padding-inline: var(--sp--200);
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--small);
+  background: none;
+  font: inherit;
+  font-weight: var(--fw--medium);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--co_ink);
+  text-decoration: none;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--co_mute);
+    }
+  }
+
+  &:active {
+    background: var(--co_select);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--co_accent);
+    outline-offset: 2px;
+  }
+}
+
+.button--primary {
+  border-color: var(--co_ink);
+  background: var(--co_ink);
+  color: var(--co_paper);
+
+  &:active {
+    background: var(--co_body);
+  }
+}
+
+.button--quiet {
+  align-self: start;
+  min-height: var(--sp--400);
+  font-weight: var(--fw--regular);
+  color: var(--co_mute);
+}
+
+/*
+** Delete
+** Description: Set apart from the form, and it needs its box ticked
+** ---------------------
+*/
+.form .form_delete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp--200);
+  margin-block-start: var(--sp--800);
+  padding-block-start: var(--sp--300);
+  border-top: 1px solid var(--co_line);
+
+  & > * {
+    margin: 0;
+  }
+}
+
+/*
+** Notices and output
+** ---------------------
+*/
+.notice {
+  padding: var(--sp--100) calc(var(--sp--100) + var(--sp--50));
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--small);
+  background: var(--co_code);
+  color: var(--co_ink);
+}
+
+.notice--problem {
+  border-color: var(--co_ink);
+}
+
+.output {
+  padding: var(--sp--200);
+  overflow-x: auto;
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--medium);
+  background: var(--co_code);
+  font-family: var(--ff_code);
+  font-size: var(--ms_fs--50);
+  line-height: 1.7;
+}
+
+/* A folder in the bookmarks list is a count, not a link */
+span.list_row {
+  cursor: default;
+}

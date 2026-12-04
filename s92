@@ -7,7 +7,7 @@
 */
 const [command, ...rest] = process.argv.slice(2)
 
-const usage = `./s92 dev                      Preview at http://127.0.0.1:8092, rebuilds as you save
+const usage = `./s92 dev [port]               Preview at http://127.0.0.1:8092, admin at /admin/
 ./s92 new [kind] [title]       Start a notebook entry: text, quote, link or photo
 ./s92 build                    Write the site to dist/
 ./s92 publish                  Build and upload what changed
@@ -16,7 +16,7 @@ const usage = `./s92 dev                      Preview at http://127.0.0.1:8092, 
 
 if (command === 'dev') {
   const { dev } = await import('./tools/dev.mjs')
-  dev()
+  dev({ port: Number(rest[0]) || 8092 })
 } else if (command === 'new') {
   const { create } = await import('./tools/new.mjs')
   create(rest)

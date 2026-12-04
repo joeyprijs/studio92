@@ -6,6 +6,8 @@
 **              and files that are gone are removed from the host.
 **              Where to upload is set in publish.json, which stays on
 **              your machine and out of the repository.
+**              If content/ is a git repository, a publish also commits
+**              what changed there, so your writing has a history.
 ** ---------------------
 */
 import { spawnSync } from 'node:child_process'
@@ -18,6 +20,21 @@ import { DIST, build } from './build.mjs'
 
 const STATE = join(ROOT, '.s92')
 const SENT  = join(STATE, 'published.json') // what the host has: file name and a hash of its contents
+
+// One commit per publish, named after the files that changed. Drafts are included: the repository is yours alone.
+function keepHistory() {
+  const folder = join(ROOT, 'content')
+  if (!existsSync(join(folder, '.git'))) return
+
+  const git = (...words) => spawnSync('git', ['-C', folder, ...words], { encoding: 'utf8' })
+
+  git('add', '-A')
+  const names = git('diff', '--cached', '--name-only').stdout.trim().split('\n').filter(Boolean)
+  if (!names.length) return
+
+  const result = git('commit', '-q', '-m', `Publish: ${names.slice(0, 3).join(', ')}${names.length > 3 ? ` and ${names.length - 3} more` : ''}`)
+  console.log(result.status === 0 ? `Content history: saved ${names.length} changed ${names.length === 1 ? 'file' : 'files'}.` : `Content history: not saved (${result.stderr.trim().split('\n')[0]}).`)
+}
 
 export function publish({ dryRun = false, all = false } = {}) {
   const settings = join(ROOT, 'publish.json')
@@ -49,6 +66,7 @@ export function publish({ dryRun = false, all = false } = {}) {
 
   if (!changed.length && !removed.length) {
     console.log('Nothing to publish: the host is up to date.')
+    if (!dryRun) keepHistory()
     return 0
   }
 
@@ -91,5 +109,6 @@ export function publish({ dryRun = false, all = false } = {}) {
 
   writeFileSync(SENT, `${JSON.stringify(now, null, 1)}\n`)
   console.log(`Published: ${changed.length} uploaded, ${removed.length} removed (${pages} pages in the site).`)
+  keepHistory()
   return 0
 }

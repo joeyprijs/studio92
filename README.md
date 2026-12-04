@@ -29,12 +29,22 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 
 | Command | What it does |
 |---|---|
-| `./s92 dev` | Preview at http://127.0.0.1:8092. Rebuilds and reloads the browser when you save. Shows drafts. |
+| `./s92 dev` | Preview at http://127.0.0.1:8092, admin at http://127.0.0.1:8092/admin/. Rebuilds and reloads the browser when you save. Shows drafts. Add a number for another port. |
 | `./s92 new [kind] [title]` | Starts a notebook entry and opens it in your editor. Kind is `text` (default), `quote`, `link` or `photo`. |
 | `./s92 build` | Writes the site to `dist/`, without drafts. |
 | `./s92 publish` | Builds and uploads what changed since the last publish. |
 | `./s92 publish --dry-run` | Lists what would be uploaded and removed. Sends nothing. |
 | `./s92 publish --all` | Uploads every file again. |
+
+## The admin
+
+`./s92 dev` also serves an admin at http://127.0.0.1:8092/admin/: forms in the
+browser for the notebook, work, bookmarks and the home page, with a Publish
+button. Every previewed page has an Edit link that opens its form.
+
+The admin only writes the Markdown files described below, so it and your editor
+can be used side by side. It runs on your machine alone, is never built into the
+site, and refuses a save that does not come from one of its own pages.
 
 ## Writing
 
@@ -96,6 +106,9 @@ run `./s92 publish --all`.
 Publishing only ever touches files it uploaded itself. Anything else in the web
 folder is left alone.
 
+If `content/` is a git repository, each publish also commits what changed there,
+drafts included, so your writing keeps a history.
+
 ## Where things are
 
 | Folder | What is in it |
@@ -105,7 +118,7 @@ folder is left alone.
 | `assets/` | Stylesheets, scripts, fonts and images, copied as they are |
 | `assets/grillplate/` | A copy of Grillplate, the small CSS framework underneath |
 | `root/` | Files for the top of the site, copied as they are. Its `.htaccess` gives Apache hosts the 404 page and sends `www.` to the bare address |
-| `tools/` | The build: `content.mjs` reads the files, `templates.mjs` holds the HTML |
+| `tools/` | The build: `content.mjs` reads the files, `templates.mjs` holds the HTML, `admin.mjs` is the admin |
 | `dist/` | The built site. Written again on every build: never edit it |
 
 ## Credits

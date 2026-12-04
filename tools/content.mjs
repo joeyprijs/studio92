@@ -3,10 +3,11 @@
 ** Title: content.mjs
 ** Description: Reads the content folder. What you write comes out as plain
 **              data; templates.mjs turns that data into pages.
+**              Also writes a file back, for the admin.
 ** ---------------------
 */
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { marked } from 'marked'
 
 export const ROOT = join(import.meta.dirname, '..')
@@ -39,10 +40,10 @@ const markdown = (text, base) => marked.parse(text).trim().replace(/(<img[^>]*\s
 
 const inline = text => marked.parseInline(text || '')
 
-const files = folder => (existsSync(join(CONTENT, folder)) ? readdirSync(join(CONTENT, folder)).filter(name => name.endsWith('.md')).sort() : [])
+export const files = folder => (existsSync(join(CONTENT, folder)) ? readdirSync(join(CONTENT, folder)).filter(name => name.endsWith('.md')).sort() : [])
 
 // A file is an optional header between two --- lines, then the text. A missing file reads as empty.
-function read(...path) {
+export function read(...path) {
   const file  = join(CONTENT, ...path)
   const text  = existsSync(file) ? readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : ''
   const match = text.match(/^---\n([\s\S]*?)\n---\n?/)
@@ -54,6 +55,16 @@ function read(...path) {
   }
 
   return { head, body: (match ? text.slice(match[0].length) : text).trim() }
+}
+
+// The other way round: header lines and text back into a file
+export function write(path, head, body) {
+  const file  = join(CONTENT, ...path)
+  const lines = Object.entries(head).map(([key, value]) => `${key}: ${String(value).replace(/\s*\n\s*/g, ' ').trim()}`.trimEnd())
+  const text  = body.replace(/\r\n/g, '\n').trim()
+
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, `${lines.length ? `---\n${lines.join('\n')}\n---\n\n` : ''}${text}\n`)
 }
 
 /*
@@ -83,7 +94,7 @@ export function readNotebook({ drafts = false, warn = () => {} } = {}) {
     // The line being there is enough: a quote can have an empty "by:"
     const { head, body } = read('notebook', name)
     const kind  = head.kind || ('url' in head ? 'link' : 'by' in head ? 'quote' : 'image' in head ? 'photo' : 'text')
-    const entry = { slug, date, kind, draft: Boolean(draft) }
+    const entry = { slug, date, kind, draft: Boolean(draft), file: name.slice(0, -3) }
 
     if (kind === 'text') {
       if (!head.title) warn(`notebook/${name} has no title`)
@@ -137,7 +148,7 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
     const { head, body } = read('work', name)
     if (!head.title) warn(`work/${name} has no title`)
 
-    const project = { slug, draft: Boolean(draft), title: head.title || slug, lede: inline(head.lede), html: markdown(body, '/work/') }
+    const project = { slug, draft: Boolean(draft), file: name.slice(0, -3), title: head.title || slug, lede: inline(head.lede), html: markdown(body, '/work/') }
     project.sub = plain(project.lede)
 
     projects.push(project)

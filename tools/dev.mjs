@@ -4,6 +4,7 @@
 ** Description: A preview on your own machine. Builds the site with drafts
 **              into its own folder and serves that, builds again when a
 **              file changes, and reloads the page in the browser.
+**              The admin (admin.mjs) is served from here too, at /admin/.
 ** ---------------------
 */
 import { spawnSync } from 'node:child_process'
@@ -12,6 +13,7 @@ import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
 import { ROOT } from './content.mjs'
 import { PREVIEW } from './build.mjs'
+import { admin } from './admin.mjs'
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -19,7 +21,11 @@ const TYPES = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.gif': 'image/gif',
 }
 
-const RELOAD = `<script>new EventSource('/__reload').onmessage = () => location.reload()</script>`
+// Added to every previewed page, never to the built site: reload on change, and a way to the admin
+const EXTRAS = `<script>
+      new EventSource('/__reload').onmessage = () => location.reload()
+      document.body.insertAdjacentHTML('beforeend', '<a href="/admin/edit?path=' + encodeURIComponent(location.pathname) + '" style="position:fixed;right:16px;bottom:16px;padding:10px 16px;border-radius:99px;background:var(--co_ink);color:var(--co_paper);font:500 14px/1 var(--ff_text);text-decoration:none">Edit</a>')
+    </script>`
 
 export function dev({ port = 8092 } = {}) {
   const browsers = new Set()
@@ -51,8 +57,35 @@ export function dev({ port = 8092 } = {}) {
     }
   }, 300)
 
-  createServer((request, response) => {
-    const path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
+  // Only this machine, by one of these two names. A page elsewhere that
+  // points a made-up name at this machine is turned away.
+  const hosts   = [`127.0.0.1:${port}`, `localhost:${port}`]
+  const origins = hosts.map(host => `http://${host}`)
+
+  createServer(async (request, response) => {
+    const url  = new URL(request.url, 'http://localhost')
+    const path = decodeURIComponent(url.pathname)
+
+    if (!hosts.includes(request.headers.host)) {
+      response.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' })
+      response.end('Refused')
+      return
+    }
+
+    if (path === '/admin' || path.startsWith('/admin/')) {
+      let result
+      try { result = await admin(request, url, origins) } catch (error) { result = { status: 500, body: String(error.stack || error), headers: { 'Content-Type': 'text/plain; charset=utf-8' } } }
+
+      response.writeHead(result.status, result.headers)
+      response.end(result.body)
+      return
+    }
+
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      response.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' })
+      response.end('Not allowed')
+      return
+    }
 
     if (path === '/__reload') {
       response.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' })
@@ -75,11 +108,11 @@ export function dev({ port = 8092 } = {}) {
     }
 
     const type = TYPES[extname(file)] || 'application/octet-stream'
-    const body = type.startsWith('text/html') ? readFileSync(file, 'utf8').replace('</body>', `${RELOAD}\n  </body>`) : readFileSync(file)
+    const body = type.startsWith('text/html') ? readFileSync(file, 'utf8').replace('</body>', `${EXTRAS}\n  </body>`) : readFileSync(file)
 
     response.writeHead(found ? 200 : 404, { 'Content-Type': type, 'Cache-Control': 'no-store' })
     response.end(body)
-  }).listen(port, '127.0.0.1', () => console.log(`Preview at http://127.0.0.1:${port}`))
+  }).listen(port, '127.0.0.1', () => console.log(`Preview at http://127.0.0.1:${port}\nAdmin at   http://127.0.0.1:${port}/admin/`))
 
   rebuild()
 }
