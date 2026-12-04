@@ -106,4 +106,10 @@
 .bookmark_note {
   margin-block-start: var(--sp--100);
   font-size: var(--ms_fs--75);
+
+  /* A link in a note sits above the row's own link, so it can be clicked */
+  & a {
+    position: relative;
+    z-index: 1;
+  }
 }

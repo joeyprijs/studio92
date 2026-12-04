@@ -38,7 +38,10 @@ const shorten = (text, length = 80) => (text.length <= length ? text : `${text.s
 // Markdown to HTML. A picture named by its file alone is looked for next to the text.
 const markdown = (text, base) => marked.parse(text).trim().replace(/(<img[^>]*\ssrc=")(?![a-z]+:|\/)/g, `$1${base}`)
 
-const inline = text => marked.parseInline(text || '')
+export const inline = text => marked.parseInline(text || '')
+
+// A text without its Markdown, for places that only list it
+export const unmarked = text => plain(inline(text))
 
 export const files = folder => (existsSync(join(CONTENT, folder)) ? readdirSync(join(CONTENT, folder)).filter(name => name.endsWith('.md')).sort() : [])
 

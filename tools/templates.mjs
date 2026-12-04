@@ -5,7 +5,7 @@
 **              the content pane, in that order.
 ** ---------------------
 */
-import { escape } from './content.mjs'
+import { escape, inline } from './content.mjs'
 
 // The site's name and address. Change these two to make the site your own.
 export const SITE = {
@@ -227,7 +227,7 @@ ${folders.map(folder => `<section class="bookmarks_group" id="${folder.id}">
   <ul class="bookmarks_list" role="list">
 ${folder.links.map(link => `    <li class="bookmark">
       <a class="bookmark_title" href="${escape(link.url)}">${escape(link.title)}</a>
-      <span class="bookmark_host external">${escape(link.host)}</span>${link.note ? `\n      <p class="bookmark_note">${escape(link.note)}</p>` : ''}
+      <span class="bookmark_host external">${escape(link.host)}</span>${link.note ? `\n      <p class="bookmark_note">${inline(link.note)}</p>` : ''}
     </li>`).join('\n')}
   </ul>
 </section>`).join('\n\n')}`

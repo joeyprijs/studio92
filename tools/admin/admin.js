@@ -71,6 +71,7 @@ if (address) {
   }
 
   form.addEventListener('input', show)
+  form.addEventListener('house-md:change', show)
   show()
 }
 
@@ -120,9 +121,12 @@ document.addEventListener('change', async event => {
 **              editor: a toolbar, Cmd+B and Cmd+I, and pictures by
 **              button or by dropping them on the text. The value stays
 **              plain Markdown. If House cannot load, the text boxes stay.
+**              data-house-tools keeps only the named toolbar buttons,
+**              for short texts.
 ** ---------------------
 <label for="body">Text</label>
 <textarea id="body" name="body" rows="18" data-house="notebook"></textarea>
+<textarea id="note" name="note" rows="3" data-house="notebook" data-house-tools="bold italic link"></textarea>
 ** ---------------------
 */
 const areas = document.querySelectorAll('textarea[data-house]')
@@ -141,12 +145,24 @@ if (areas.length) {
       editor.style.setProperty('--rows', area.rows)
       editor.textContent = area.value
 
+      if (area.required) editor.setAttribute('required', '')
+      if (area.autofocus) editor.setAttribute('autofocus', '')
+
       if (label) {
         label.id = `${area.id}-label`
         editor.setAttribute('aria-labelledby', label.id)
       }
 
       area.replaceWith(editor)
+
+      // The toolbar exists once the editor is in the page
+      if (area.dataset.houseTools) {
+        const tools = area.dataset.houseTools.split(' ')
+
+        for (const tool of [...editor.toolbar.children]) {
+          if (!tools.includes(tool.dataset.houseMdAction)) tool.remove()
+        }
+      }
     }
   } catch (error) {
     console.error('The Markdown editor did not load, so the plain text boxes stay.', error)

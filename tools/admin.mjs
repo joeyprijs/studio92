@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
-import { CONTENT, ROOT, escape, files, hostOf, parseBookmarks, read, readNotebook, readWork, slugify, write } from './content.mjs'
+import { CONTENT, ROOT, escape, files, hostOf, parseBookmarks, read, readNotebook, readWork, slugify, unmarked, write } from './content.mjs'
 import { SITE } from './templates.mjs'
 
 // Every form carries this, and a save without it is refused. Another website
@@ -22,6 +22,7 @@ const KINDS    = { text: 'Text', quote: 'Quote', link: 'Link', photo: 'Photo' }
 const MONTHS   = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const DOMAIN   = new URL(SITE.url).hostname
 const MARKDOWN = 'Markdown: **bold**, *italic*, [a link](address), ## a heading, - a list'
+const COMPACT  = 'Markdown: **bold**, *italic*, [a link](address)'
 
 /*
 ** Helpers
@@ -50,12 +51,13 @@ const area = (label, name, value = '', extra = '', help = '', modifier = '') => 
 ${escape(value ?? '')}</textarea>${hint(help)}
 </label>`
 
-// A long text. It is a plain text box, which admin.js turns into House, the
-// Markdown editor. If that script cannot load, the text box still works.
-const editor = (label, name, value = '', folder = 'notebook', rows = 18) => `<div class="field">
+// A text written in Markdown. It is a plain text box, which admin.js turns
+// into House, the Markdown editor. If that script cannot load, the text box
+// still works. A short text gets the compact editor: bold, italic and link.
+const editor = (label, name, value = '', { folder = 'notebook', rows = 18, compact = false, extra = '' } = {}) => `<div class="field">
   <label class="field_label" for="${name}">${label}</label>
-  <textarea class="field_input field_input--text" id="${name}" name="${name}" rows="${rows}" data-house="${folder}">
-${escape(value ?? '')}</textarea>${hint(MARKDOWN)}
+  <textarea class="field_input field_input--text" id="${name}" name="${name}" rows="${rows}" data-house="${folder}"${compact ? ' data-house-tools="bold italic link"' : ''} ${extra}>
+${escape(value ?? '')}</textarea>${hint(compact ? COMPACT : MARKDOWN)}
 </div>`
 
 const check = (label, name, checked, extra = '') => `<label class="field field--check">
@@ -197,14 +199,14 @@ function notebookList(current) {
 
 function notebookFields(kind, values) {
   if (kind === 'quote') {
-    return [area('Quote, without quote marks', 'body', values.body, 'rows="6" required autofocus'), field('By', 'by', values.by), field('Source', 'source', values.source)]
+    return [editor('Quote, without quote marks', 'body', values.body, { rows: 6, compact: true, extra: 'required autofocus' }), field('By', 'by', values.by), field('Source', 'source', values.source)]
   }
 
   if (kind === 'link') {
     return [
       field('Address', 'url', values.url, 'type="url" required placeholder="https://" autofocus'),
       field('Title', 'title', values.title, 'placeholder="left empty, the address is used"'),
-      editor('Your note', 'body', values.body, 'notebook', 6),
+      editor('Your note', 'body', values.body, { rows: 6 }),
     ]
   }
 
@@ -220,7 +222,7 @@ function notebookFields(kind, values) {
   <img class="form_picture" data-preview alt=""${values.image ? ` src="/notebook/${escape(values.image)}"` : ' hidden'}>
 </div>`,
       field('What the picture shows', 'alt', values.alt, '', 'Read out to people who cannot see the picture'),
-      area('Caption', 'body', values.body, 'rows="4"'),
+      editor('Caption', 'body', values.body, { rows: 4, compact: true }),
     ]
   }
 
@@ -358,7 +360,7 @@ function workPage({ project, values, said = '', status = 200 }) {
 
   ${field('Title', 'title', values.title, 'required autofocus')}
   ${field('Lede', 'lede', values.lede, '', 'One line on what it is')}
-  ${editor('Text', 'body', values.body, 'work')}
+  ${editor('Text', 'body', values.body, { folder: 'work' })}
 
   ${details([
     field('Place in the list', 'order', values.order, 'type="number" min="1" required'),
@@ -502,7 +504,7 @@ ${folder && folder.links.length ? `<ol class="list list--plain" role="list">
   ${folder.links.map((link, index) => `<li>
     <a class="list_row" href="/admin/bookmarks/edit?folder=${folder.id}&index=${index}">
       <span class="list_title">${escape(link.title)}</span>
-      <span class="list_sub">${escape(link.note)}</span>
+      <span class="list_sub">${escape(unmarked(link.note))}</span>
       <span class="list_meta">${escape(link.host)}</span>
     </a>
   </li>`).join('\n  ')}
@@ -532,7 +534,7 @@ function bookmarkPage({ folders, folder, index, values, said = '', status = 200 
     </label>
     ${field('Or start a new folder', 'new_folder', values.new_folder, 'placeholder="its name"')}
   </div>` : field('Folder', 'new_folder', values.new_folder, 'required placeholder="the name of your first folder"')}
-  ${area('Note', 'note', values.note, 'rows="3"')}
+  ${editor('Note', 'note', values.note, { rows: 3, compact: true })}
 
   <p class="form_actions">
     <button class="button button--primary" type="submit">${editing ? 'Save' : 'Add'}</button>
@@ -650,7 +652,7 @@ function aboutPage(url) {
   ${field('Title', 'title', head.title, 'autofocus')}
   ${field('Lede', 'lede', head.lede, '', 'The line under the title. Links work here: [words](address)')}
   ${field('Description', 'description', head.description, '', 'Shown by search engines, not on the page')}
-  ${editor('Text', 'body', body, 'home', 14)}
+  ${editor('Text', 'body', body, { folder: 'home', rows: 14 })}
 
   <p class="form_actions">
     <button class="button button--primary" type="submit">Save</button>
