@@ -273,7 +273,8 @@ ${panes}
 
 /*
 ** Pages
-** Description: Every page of the site, as [path, html]. A section's own
+** Description: Every page of the site, as [path, html]. A path that ends
+**              in / is a folder with an index.html in it. A section's own
 **              address shows its list and, beside it, the first item.
 ** ---------------------
 */
@@ -337,6 +338,17 @@ ${about.html}`,
       article: projectArticle(project),
     })])
   }
+
+  // What the host shows for an address that does not exist
+  out.push(['/404.html', page({
+    path: '/404/', view: 'home', section: '',
+    title: `Not found · ${SITE.name}`,
+    description: 'There is nothing at this address.',
+    article: `<h1>Nothing at this address.</h1>
+<p class="prose_lede">The page may have moved, or the link that brought you here was wrong.</p>
+
+<p>Try the <a href="/notebook/">notebook</a>, the <a href="/bookmarks/">bookmarks</a> or the <a href="/work/">work</a>, or start again at the <a href="/">home page</a>.</p>`,
+  })])
 
   return out
 }

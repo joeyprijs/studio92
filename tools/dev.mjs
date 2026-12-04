@@ -32,7 +32,7 @@ export function dev({ port = 8092 } = {}) {
 
   // Looks at names, sizes and times a few times a second. Plainer than file
   // events, and it works the same on every disk and in every terminal.
-  const folders  = ['content', 'example', 'assets', 'tools'].filter(folder => existsSync(join(ROOT, folder)))
+  const folders  = ['content', 'example', 'assets', 'root', 'tools'].filter(folder => existsSync(join(ROOT, folder)))
   const hidden   = name => name.split('/').some(part => part.startsWith('.'))
   const snapshot = () => folders.flatMap(folder => readdirSync(join(ROOT, folder), { recursive: true }).filter(name => !hidden(name)).map(name => {
     const { mtimeMs, size } = statSync(join(ROOT, folder, name))
@@ -64,7 +64,11 @@ export function dev({ port = 8092 } = {}) {
     let file = join(PREVIEW, path)
     if (file.startsWith(PREVIEW) && existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html')
 
-    if (!file.startsWith(PREVIEW) || !existsSync(file)) {
+    // A missing address gets the site's own 404 page, as it does on the host
+    const found = file.startsWith(PREVIEW) && existsSync(file)
+    if (!found) file = join(PREVIEW, '404.html')
+
+    if (!existsSync(file)) {
       response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
       response.end('Not found')
       return
@@ -73,7 +77,7 @@ export function dev({ port = 8092 } = {}) {
     const type = TYPES[extname(file)] || 'application/octet-stream'
     const body = type.startsWith('text/html') ? readFileSync(file, 'utf8').replace('</body>', `${RELOAD}\n  </body>`) : readFileSync(file)
 
-    response.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-store' })
+    response.writeHead(found ? 200 : 404, { 'Content-Type': type, 'Cache-Control': 'no-store' })
     response.end(body)
   }).listen(port, '127.0.0.1', () => console.log(`Preview at http://127.0.0.1:${port}`))
 

@@ -14,7 +14,7 @@ The app look is only a layout. Underneath, everything behaves like the web: ever
 ```
 studio92.dev/notebook/panes-not-pages
 studio92.dev/bookmarks/#typography
-studio92.dev/work/gravity
+studio92.dev/work/first-project
 ```
 
 On a small screen the panes stop sitting side by side and become a stack: menu, then list, then entry. Nothing hides behind a gesture. It is the same three things, one at a time.

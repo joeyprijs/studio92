@@ -7,7 +7,7 @@
 **              can never get in the way of what is published.
 ** ---------------------
 */
-import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { CONTENT, ROOT, readAbout, readBookmarks, readNotebook, readWork } from './content.mjs'
 import { feed, pages } from './templates.mjs'
@@ -34,6 +34,11 @@ export function build({ preview = false } = {}) {
   // Stylesheets, scripts, fonts and images, as they are
   cpSync(join(ROOT, 'assets'), join(out, 'assets'), { recursive: true, filter: source => !source.endsWith('.DS_Store') })
 
+  // Files for the top of the site, as they are: .htaccess, robots.txt and the like
+  if (existsSync(join(ROOT, 'root'))) {
+    cpSync(join(ROOT, 'root'), out, { recursive: true, filter: source => !source.endsWith('.DS_Store') })
+  }
+
   // Pictures and other files kept next to the text keep their place.
   // Anything that starts with a dot stays behind: .git, .gitignore, .DS_Store.
   for (const name of readdirSync(CONTENT, { recursive: true })) {
@@ -43,7 +48,7 @@ export function build({ preview = false } = {}) {
   }
 
   for (const [path, html] of site) {
-    const file = join(out, path, 'index.html')
+    const file = join(out, path.endsWith('/') ? `${path}index.html` : path)
 
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, html)

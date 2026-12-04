@@ -1,0 +1,9 @@
+# For Apache hosts. Other hosts ignore this file.
+
+# A missing address gets the site's own page
+ErrorDocument 404 /404.html
+
+# One address for the site: www.example.com goes to example.com
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]

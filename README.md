@@ -104,6 +104,7 @@ folder is left alone.
 | `content/` | What you write. Not in this repository |
 | `assets/` | Stylesheets, scripts, fonts and images, copied as they are |
 | `assets/grillplate/` | A copy of Grillplate, the small CSS framework underneath |
+| `root/` | Files for the top of the site, copied as they are. Its `.htaccess` gives Apache hosts the 404 page and sends `www.` to the bare address |
 | `tools/` | The build: `content.mjs` reads the files, `templates.mjs` holds the HTML |
 | `dist/` | The built site. Written again on every build: never edit it |
 

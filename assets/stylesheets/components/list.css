@@ -7,12 +7,13 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px; /* room for the rule under a row */
   padding: var(--sp--100);
   border-top: 1px solid var(--co_line);
 }
 
 .list_row {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--sp--50) var(--sp--200);
@@ -30,6 +31,44 @@
   &:active,
   &[aria-current] {
     background: var(--co_select);
+  }
+}
+
+/*
+** Rules
+** Description: A row with more than one line of text gets a rule under it,
+**              as wide as its text. One-line rows, like folders, need none.
+**              A highlighted row drops its own rule and covers the one above.
+** ---------------------
+*/
+.list_row:has(.list_sub) {
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto calc(var(--sp--100) + var(--sp--50)) -1px;
+    height: 1px;
+    background: var(--co_line);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: 0 -1px var(--co_pane);
+    }
+
+    &:hover::after {
+      opacity: 0;
+    }
+  }
+
+  &:active,
+  &[aria-current] {
+    box-shadow: 0 -1px var(--co_pane);
+  }
+
+  &:active::after,
+  &[aria-current]::after {
+    opacity: 0;
   }
 }
 
