@@ -56,7 +56,7 @@ document.addEventListener('keydown', event => {
 ** Description: Shows the link an entry will get, as you type its title
 **              or its address
 ** ---------------------
-<p data-address="example.com/notebook/" data-fallback="text"></p>
+<span data-address="example.com/notebook/" data-fallback="text"></span>
 ** ---------------------
 */
 const address = document.querySelector('[data-address]')

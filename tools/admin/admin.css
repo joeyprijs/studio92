@@ -84,6 +84,11 @@
     outline-offset: 0;
     border-color: transparent;
   }
+
+  /* A date field is as tall as a text field */
+  &::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
 }
 
 /* Where you write: the reading size, and as tall as the text */
@@ -271,24 +276,19 @@ house-md-upload {
 
 /*
 ** Details
-** Description: The lines that decide the file's name: date, address, draft
+** Description: The lines that decide the file's name: date, address, draft.
+**              A group without a frame: its name, and the fields under it.
 ** ---------------------
 */
 .form_details {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: var(--sp--200);
-  padding: var(--sp--200);
-  border: 1px solid var(--co_line);
-  border-radius: var(--br--medium);
+  margin-inline: 0;
 
   & legend {
-    padding-inline: var(--sp--100);
-  }
-
-  & .field--check,
-  & .form_address {
-    grid-column: 1 / -1;
+    padding: 0;
+    margin-block-end: var(--sp--200);
   }
 }
 
@@ -303,8 +303,14 @@ house-md-upload {
 
 /*
 ** Buttons
+** Description: The one place with colour. Blue is the thing the form is
+**              for, red deletes. Both turn towards the ink when hovered.
 ** ---------------------
 */
+:root {
+  --co_danger: light-dark(#c8312b, #ff8f85);
+}
+
 .form_actions {
   display: flex;
   flex-wrap: wrap;
@@ -345,12 +351,37 @@ house-md-upload {
 }
 
 .button--primary {
-  border-color: var(--co_ink);
-  background: var(--co_ink);
+  --co_button: var(--co_accent);
+}
+
+/* Delete is red, and filled once its box is ticked */
+.button--danger {
+  --co_button: var(--co_danger);
+  border-color: color-mix(in srgb, var(--co_danger) 45%, transparent);
+  color: var(--co_danger);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--co_danger);
+    }
+  }
+}
+
+.button--primary,
+.form_delete:has(:checked) .button--danger {
+  border-color: transparent;
+  background: var(--co_button);
   color: var(--co_paper);
 
+  @media (hover: hover) {
+    &:hover {
+      border-color: transparent;
+      background: color-mix(in srgb, var(--co_button) 85%, var(--co_ink));
+    }
+  }
+
   &:active {
-    background: var(--co_body);
+    background: color-mix(in srgb, var(--co_button) 70%, var(--co_ink));
   }
 }
 

@@ -165,14 +165,21 @@ function listPane({ title, total, actions, rows }) {
 const deleteForm = (action, fields, what) => `<form class="form_delete" method="post" action="${action}">
   ${hidden(fields)}
   ${check(`Yes, delete this ${what}`, 'sure', false, 'required')}
-  <button class="button" type="submit">Delete</button>
+  <button class="button button--danger" type="submit">Delete</button>
 </form>`
 
-// The lines that decide the file's name. The address shows what the link becomes as you type.
-const details = (fields, base, fallback) => `<fieldset class="form_details">
-  <legend class="field_label">Details</legend>
-  ${fields.join('\n  ')}
-  <p class="field_hint form_address" data-address="${DOMAIN}${base}" data-fallback="${fallback}"></p>
+// The lines that decide the file's name: a first field (a date, a place in
+// the list), the address and the draft box. Under the address is the link
+// the entry will get, filled in as you type.
+const details = (first, values, base, fallback) => `<fieldset class="form_details">
+  <legend class="form_kind">Details</legend>
+  ${first}
+  <label class="field">
+    <span class="field_label">Address</span>
+    <input class="field_input" name="slug" value="${escape(values.slug ?? '')}" placeholder="made from the title">
+    <span class="field_hint form_address" data-address="${DOMAIN}${base}" data-fallback="${fallback}"></span>
+  </label>
+  ${check('Draft: keep it out of the published site', 'draft', values.draft)}
 </fieldset>`
 
 /*
@@ -249,11 +256,7 @@ function notebookPage({ entry, kind, values, said = '', status = 200 }) {
 
   ${notebookFields(kind, values).join('\n  ')}
 
-  ${details([
-    field('Date', 'date', values.date, 'type="date" required'),
-    field('Address', 'slug', values.slug, 'placeholder="made from the title"'),
-    check('Draft: keep it out of the published site', 'draft', values.draft),
-  ], '/notebook/', kind)}
+  ${details(field('Date', 'date', values.date, 'type="date" required'), values, '/notebook/', kind)}
 
   <p class="form_actions">
     <button class="button button--primary" type="submit">Save</button>
@@ -362,11 +365,7 @@ function workPage({ project, values, said = '', status = 200 }) {
   ${field('Lede', 'lede', values.lede, '', 'One line on what it is')}
   ${editor('Text', 'body', values.body, { folder: 'work' })}
 
-  ${details([
-    field('Place in the list', 'order', values.order, 'type="number" min="1" required'),
-    field('Address', 'slug', values.slug, 'placeholder="made from the title"'),
-    check('Draft: keep it out of the published site', 'draft', values.draft),
-  ], '/work/', 'project')}
+  ${details(field('Place in the list', 'order', values.order, 'type="number" min="1" required'), values, '/work/', 'project')}
 
   <p class="form_actions">
     <button class="button button--primary" type="submit">Save</button>
