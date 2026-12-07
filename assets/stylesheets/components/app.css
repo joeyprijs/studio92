@@ -100,6 +100,11 @@ h1, h2, h3, h4 {
 
 .pane--content {
   background: var(--co_paper);
+
+  /* It takes focus from the skip link and the scroll keys, without a ring */
+  &:focus-visible {
+    outline: 0;
+  }
 }
 
 .pane_bar {
@@ -211,38 +216,63 @@ h1, h2, h3, h4 {
 
 /*
 ** Side by side
-** Description: The page itself scrolls with the content pane.
-**              The menu and the list stay put next to it.
+** Description: The window is the app. The page itself does not scroll:
+**              every pane is as tall as the window and scrolls by itself.
+**              The crumbs stay at the top of the content pane.
 ** ---------------------
 */
 @media (width >= 64em) {
+  /* A page with nowhere to go does not bounce either */
+  :root {
+    overscroll-behavior-y: none;
+  }
+
   .app {
     display: grid;
     grid-template-columns: 13rem minmax(0, 1fr);
-    align-items: start;
+    grid-template-rows: minmax(0, 1fr);
     max-width: none;
+    height: 100dvh;
 
     &:has(.pane--list) {
       grid-template-columns: 13rem 20rem minmax(0, 1fr);
     }
   }
 
-  .pane--menu,
-  .pane--list {
-    position: sticky;
-    top: var(--sp--100);
-    height: calc(100dvh - var(--sp--200));
+  .pane {
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--co_line) transparent;
   }
 
   .pane--content {
-    min-height: calc(100dvh - var(--sp--200));
+    scroll-padding-top: var(--sp--600); /* an anchor lands under the crumbs */
+
+    & > .pane_bar {
+      position: sticky;
+      top: 0;
+      z-index: 2; /* above anything raised inside the text */
+      background: inherit;
+    }
   }
 
   .pane_bar--stacked,
   .pane_back {
     display: none;
+  }
+}
+
+/*
+** Paper
+** Description: Paper has no window to fill, so the panes print whole
+** ---------------------
+*/
+@media print {
+  .app {
+    height: auto;
+  }
+
+  .pane {
+    overflow: visible;
   }
 }

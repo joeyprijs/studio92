@@ -130,7 +130,7 @@ function layout({ title, section, list = '', crumbs = [], main }) {
 
       ${list}
 
-      <main class="pane pane--content" id="content">
+      <main class="pane pane--content" id="content" tabindex="-1">
         <nav class="pane_bar" aria-label="Breadcrumb">
           <ol class="crumbs" role="list">${trail}</ol>
         </nav>

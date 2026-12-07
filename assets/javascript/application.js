@@ -56,6 +56,21 @@ document.addEventListener('keydown', event => {
 })
 
 /*
+** Scroll keys
+** Description: On a wide screen the content pane scrolls, not the page.
+**              A scroll key pressed while nothing has focus goes to it.
+** ---------------------
+<main class="pane pane--content" tabindex="-1">
+** ---------------------
+*/
+document.addEventListener('keydown', event => {
+  if (document.activeElement !== document.body) return
+  if (![' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(event.key)) return
+
+  document.querySelector('.pane--content')?.focus({ preventScroll: true })
+})
+
+/*
 ** List
 ** Description: The filter you picked is kept while you move between
 **              entries, unless it would hide the entry you are reading.
