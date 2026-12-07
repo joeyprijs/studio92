@@ -134,12 +134,31 @@ document.addEventListener('keydown', event => {
 
 /*
 ** List
-** Description: A current row further down a long list is scrolled into view
+** Description: On a wide screen the list scrolls by itself. Every page
+**              brings a new copy of it, which is put where the last one
+**              was left, so the row you picked stays where you picked it.
+**              A current row that is still out of view is scrolled to.
 ** ---------------------
-<a class="list_row" aria-current="page">…</a>
+<section class="pane pane--list">
+  <h2 class="pane_title">Notebook</h2>
+  <ol class="list">
+    <li><a class="list_row" aria-current="page">…</a></li>
+  </ol>
+</section>
 ** ---------------------
 */
-document.querySelector('.list [aria-current]')?.scrollIntoView({ block: 'nearest' })
+const list = document.querySelector('.pane--list > .list')
+
+if (list) {
+  const place = `list: ${document.querySelector('.pane_title')?.textContent}`
+
+  try {
+    list.scrollTop = sessionStorage.getItem(place)
+    addEventListener('pagehide', () => sessionStorage.setItem(place, list.scrollTop))
+  } catch {}
+
+  list.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
+}
 
 /*
 ** Current anchor
