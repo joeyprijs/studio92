@@ -435,6 +435,23 @@ house-md-upload {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--sp--200);
+  margin-block-start: calc(var(--fs--lede) * 2); /* what the heading has on the site: see below */
+
+  /* The heading stands in a row here, where its own margin would be added to
+     the folder's and not shared with it as on the site. So the row carries
+     the margin, and what follows keeps the distance it has to a heading. */
+  & h2 {
+    margin-block-start: 0;
+  }
+
+  & + * {
+    margin-block-start: 0.6em;
+  }
+
+  /* The tab is as tall as its words here, so the row is as tall as the heading */
+  & .tab {
+    margin-block: calc((var(--sp--50) + 2px) * -1);
+  }
 }
 
 .app--admin .prose .tabs {
