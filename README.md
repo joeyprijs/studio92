@@ -70,7 +70,8 @@ Markdown, so a quote, a link or a picture goes in the text itself.
 - **Drafts:** start the file name with `_`. Drafts show in `./s92 dev` and are
   left out of `build`, `publish` and the feed.
 - **Pictures:** put them next to the text in `content/notebook/` and name them by
-  file inside the text: `![The harbour](harbour.jpg)`.
+  file inside the text: `![The harbour](harbour.jpg)`. The build reads how large
+  a PNG, JPEG, GIF or WebP is, so the page keeps room for it while it loads.
 
 ### Work: `content/work/01-a-project.md`
 

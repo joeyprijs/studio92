@@ -34,10 +34,36 @@ export const hostOf = url => {
 const plain = html => html.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
 
 
+// How large a picture is, as [width, height], read from the first bytes of
+// its file. Knows PNG, GIF, WebP and JPEG; anything else has no size here.
+function pictureSize(file) {
+  if (!existsSync(file)) return
+
+  const data = readFileSync(file)
+  const sign = data.toString('latin1', 0, 16)
+
+  if (sign.startsWith('\x89PNG')) return [data.readUInt32BE(16), data.readUInt32BE(20)]
+  if (sign.startsWith('GIF8'))    return [data.readUInt16LE(6), data.readUInt16LE(8)]
+
+  // WebP comes in three kinds, each with the size in another place
+  if (sign.endsWith('WEBPVP8 ')) return [data.readUInt16LE(26) & 0x3fff, data.readUInt16LE(28) & 0x3fff]
+  if (sign.endsWith('WEBPVP8L')) return [(data.readUInt32LE(21) & 0x3fff) + 1, ((data.readUInt32LE(21) >> 14) & 0x3fff) + 1]
+  if (sign.endsWith('WEBPVP8X')) return [data.readUIntLE(24, 3) + 1, data.readUIntLE(27, 3) + 1]
+
+  // JPEG is a row of segments: the first one that starts a frame holds the size
+  if (sign.startsWith('\xff\xd8')) {
+    for (let at = 2; data[at] === 0xff && at + 9 < data.length; at += 2 + data.readUInt16BE(at + 2)) {
+      if (data[at + 1] >= 0xc0 && data[at + 1] <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(data[at + 1])) return [data.readUInt16BE(at + 7), data.readUInt16BE(at + 5)]
+    }
+  }
+}
+
 // Markdown to HTML. A picture named by its file alone is looked for next to the text.
 // A picture named by file gets its folder in front. Every picture is fetched
 // only when it comes near the screen: a list page on a phone carries its
 // first entry without showing it, and should not fetch that entry's pictures.
+// A picture among your own files says how large it is, so the page keeps
+// room for it and the text under it does not jump when it arrives.
 // A heading gets an id made of its words, so a link can lead to it: a second
 // heading with the same words gets a number.
 function markdown(text, base) {
@@ -46,6 +72,10 @@ function markdown(text, base) {
   return marked.parse(text).trim()
     .replace(/(<img[^>]*\ssrc=")(?![a-z]+:|\/)/g, `$1${base}`)
     .replace(/<img (?![^>]*\sloading=)/g, '<img loading="lazy" ')
+    .replace(/<img (?![^>]*\swidth=)[^>]*?\ssrc="\/([^"]+)"/g, (picture, path) => {
+      const size = pictureSize(join(CONTENT, decodeURI(path)))
+      return size ? `${picture} width="${size[0]}" height="${size[1]}"` : picture
+    })
     .replace(/<h([2-4])>(.*?)<\/h\1>/g, (heading, level, words) => {
       const id    = slugify(plain(words))
       const count = ids[id] = (ids[id] || 0) + 1

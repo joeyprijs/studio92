@@ -120,7 +120,9 @@
     margin-inline: 0;
   }
 
+  /* A picture says how large it is. In a narrower column it keeps its shape. */
   & img {
+    height: auto;
     border-radius: var(--br--medium);
   }
 
