@@ -13,7 +13,6 @@
   font-size: var(--ms_fs--100);
   color: var(--co_body);
   text-wrap: pretty;
-  overflow-wrap: break-word; /* a long address breaks, it does not push the page wide */
 
   & > * + * {
     margin-block-start: 1.25em;
@@ -245,12 +244,10 @@
 
 /*
 ** Side by side
-** Description: More room around the text. The sides give way first when
-**              the pane is narrow.
 ** ---------------------
 */
-@media (width >= 70em), (width >= 50em) and (height >= 30em) {
+@media (width >= 64em) {
   .prose {
-    padding: var(--sp--700) clamp(var(--sp--300), 6%, var(--sp--500)) var(--sp--1200);
+    padding: var(--sp--700) var(--sp--500) var(--sp--1200);
   }
 }

@@ -175,19 +175,15 @@
 
 /*
 ** Side by side
-** Description: The list pane is there, so the content needs no chips of
-**              its own. With a mouse the chips can be small.
 ** ---------------------
 */
-@media (width >= 70em), (width >= 50em) and (height >= 30em) {
-  .chips--stacked {
-    display: none;
+@media (width >= 64em) {
+  .chip {
+    min-height: calc(var(--sp--300) + var(--sp--50));
+    padding-inline: var(--sp--100);
   }
 
-  @media (hover: hover) {
-    .chip {
-      min-height: calc(var(--sp--300) + var(--sp--50));
-      padding-inline: var(--sp--100);
-    }
+  .chips--stacked {
+    display: none;
   }
 }

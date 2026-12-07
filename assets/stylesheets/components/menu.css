@@ -103,54 +103,16 @@
 }
 
 /*
-** Bar
-** Description: With two panes the menu lies across the top: the brand,
-**              the sections, and the feed and the theme at the far end
+** Side by side
 ** ---------------------
 */
-@media (50em <= width < 70em) and (height >= 30em) {
-  .menu {
-    flex-direction: row;
-    align-items: center;
-    gap: var(--sp--50);
-    padding-block: 0;
-  }
-
-  .menu_brand {
-    align-self: center;
-    margin-inline-end: var(--sp--200);
-  }
-
-  .menu_list {
-    flex-direction: row;
-  }
-
-  .menu_item {
-    min-height: var(--sp--500);
-    padding-inline: calc(var(--sp--100) + var(--sp--50));
-  }
-
-  .menu_feed {
-    margin-top: 0;
-    margin-inline-start: auto;
-  }
-
-  .menu_theme {
-    width: auto;
-  }
-}
-
-/*
-** Three panes
-** Description: With a mouse the rows are tighter, and show their keys.
-**              A touch screen keeps the rows a finger can hit.
-** ---------------------
-*/
-@media (width >= 70em) and (hover: hover) {
+@media (width >= 64em) {
   .menu_item {
     min-height: var(--sp--400);
   }
+}
 
+@media (width >= 64em) and (hover: hover) {
   .menu_key {
     display: inline;
   }

@@ -198,22 +198,10 @@ h1, h2, h3, h4 {
 }
 
 /*
-** Sizes
-** Description: Three layouts, by how much room there is.
-**              Stacked: under 50em wide, one pane at a time. A window
-**              under 70em wide and under 30em tall, a phone on its side,
-**              is stacked too.
-**              Two panes: from 50em. The menu lies across the top as a
-**              bar, with the list and the content under it.
-**              Three panes: from 70em, where the text keeps its full width.
-** ---------------------
-*/
-
-/*
 ** Stacked
 ** ---------------------
 */
-@media (width < 50em), (width < 70em) and (height < 30em) {
+@media (width < 64em) {
   .app--list .pane--menu,
   .app--list .pane--content,
   .app--entry .pane--menu,
@@ -235,7 +223,7 @@ h1, h2, h3, h4 {
 **              its title, the text under the crumbs.
 ** ---------------------
 */
-@media (width >= 70em), (width >= 50em) and (height >= 30em) {
+@media (width >= 64em) {
   /* A page with nowhere to go does not bounce either */
   :root {
     overscroll-behavior-y: none;
@@ -243,22 +231,18 @@ h1, h2, h3, h4 {
 
   .app {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: 13rem minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     max-width: none;
     height: 100dvh;
 
     &:has(.pane--list) {
-      grid-template-columns: clamp(16rem, 32vw, 20rem) minmax(0, 1fr);
+      grid-template-columns: 13rem 20rem minmax(0, 1fr);
     }
   }
 
   .pane {
     overflow: hidden;
-  }
-
-  .pane--menu {
-    grid-column: 1 / -1;
   }
 
   .pane--list,
@@ -284,22 +268,6 @@ h1, h2, h3, h4 {
   .pane_bar--stacked,
   .pane_back {
     display: none;
-  }
-
-  /* Three panes. The menu and the list give way a little before the text does. */
-  @media (width >= 70em) {
-    .app {
-      grid-template-columns: clamp(11rem, 15vw, 13rem) minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr);
-
-      &:has(.pane--list) {
-        grid-template-columns: clamp(11rem, 15vw, 13rem) clamp(17rem, 24vw, 20rem) minmax(0, 1fr);
-      }
-    }
-
-    .pane--menu {
-      grid-column: auto;
-    }
   }
 }
 
