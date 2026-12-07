@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { CONTENT, ROOT, readAbout, readBookmarks, readNotebook, readWork } from './content.mjs'
-import { feed, pages } from './templates.mjs'
+import { feed, pages, robots, sitemap } from './templates.mjs'
 
 export const DIST    = join(ROOT, 'dist')
 export const PREVIEW = join(ROOT, '.s92', 'preview')
@@ -68,6 +68,11 @@ export function build({ preview = false } = {}) {
   // In a page every address under /assets/ gets its stamp. The stylesheet's is of the one file.
   const stamps  = { [`/${sheet}`]: `/${sheet}?v=${createHash('sha1').update(css).digest('hex').slice(0, 8)}` }
   const stamped = html => html.replace(/(href|src)="(\/assets\/[^"?]+)"/g, (_, name, path) => `${name}="${stamps[path] ??= stamp(path)}"`)
+
+  // Every page that has a folder of its own, which leaves out the 404 page.
+  // A robots.txt of your own in root/ takes the place of this one.
+  writeFileSync(join(out, 'sitemap.xml'), sitemap(site.map(([path]) => path).filter(path => path.endsWith('/'))))
+  writeFileSync(join(out, 'robots.txt'), robots)
 
   // Files for the top of the site, as they are: .htaccess, robots.txt and the like
   if (existsSync(join(ROOT, 'root'))) {

@@ -99,6 +99,18 @@ of its own: a name and an address each, with commas between.
 elsewhere: GitHub https://github.com/you, Mastodon https://example.social/@you
 ```
 
+## Also built
+
+Next to the pages, a build writes:
+
+- `feed.xml`: the notebook as an Atom feed, in full, without drafts.
+- `sitemap.xml`, the address of every page, and a `robots.txt` that tells
+  search engines where it is. A `robots.txt` of your own in `root/` takes its
+  place.
+- In every page, the tags that give its address a title and a description when
+  it is pasted in a chat, and an icon for a phone's home screen
+  (`assets/images/apple-touch-icon.png`).
+
 ## Publishing
 
 Copy `publish.example.json` to `publish.json` and fill it in: the SFTP `host`,

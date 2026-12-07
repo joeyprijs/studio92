@@ -253,6 +253,10 @@ function render({ path, title, description, view, section, list, back, article, 
   const panes = outgoing([menu(section, path, elsewhere, counts), list, contentPane({ path, back, article, articleClass, articleId })]
     .filter(Boolean).map(pane => indent(pane, 6)).join('\n\n'))
 
+  // What a chat or a social site shows when the page's address is pasted there
+  const suffix = ` · ${SITE.name}`
+  const shared = title.endsWith(suffix) ? title.slice(0, -suffix.length) : title
+
   return `<!DOCTYPE html>
 <html lang="en">
   <head>
@@ -263,10 +267,16 @@ function render({ path, title, description, view, section, list, back, article, 
     <meta name="description" content="${escape(description)}">
     <meta name="color-scheme" content="light dark">
 
+    <meta property="og:title" content="${escape(shared)}">
+    <meta property="og:description" content="${escape(description)}">
+    <meta property="og:url" content="${SITE.url}${path}">
+    <meta property="og:site_name" content="${SITE.name}">
+
     <script src="/assets/javascript/theme.js"></script>
     <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/stylesheets/application.css">
     <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
     <link rel="alternate" href="/feed.xml" type="application/atom+xml" title="${SITE.name} notebook">
 
     <script src="/assets/javascript/application.js" type="module"></script>
@@ -407,3 +417,17 @@ ${entries.map(entry => `  <entry>
 </feed>
 `
 }
+
+/*
+** Sitemap
+** Description: The address of every page, for search engines. robots.txt
+**              tells them where it is.
+** ---------------------
+*/
+export const sitemap = paths => `<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${paths.map(path => `  <url><loc>${SITE.url}${path}</loc></url>`).join('\n')}
+</urlset>
+`
+
+export const robots = `Sitemap: ${SITE.url}/sitemap.xml\n`
