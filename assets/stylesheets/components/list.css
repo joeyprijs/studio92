@@ -137,53 +137,6 @@
 }
 
 /*
-** Chips
-** Description: A row of small things to press, each a link. The admin
-**              uses them for "new".
-** ---------------------
-*/
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp--50);
-  min-width: 0;
-  margin: 0;
-  padding: 0 var(--sp--200) var(--sp--200);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--sp--500);
-  padding-inline: calc(var(--sp--100) + var(--sp--50));
-  border: 1px solid var(--co_line);
-  border-radius: var(--sp--500);
-  font-size: var(--fs--ui);
-  font-weight: var(--fw--medium);
-  line-height: var(--lh--ui);
-  color: var(--co_mute);
-  text-decoration: none;
-  cursor: pointer;
-
-  @media (hover: hover) {
-    &:hover {
-      border-color: var(--co_mute);
-      color: var(--co_ink);
-    }
-  }
-
-  &:active {
-    background: var(--co_select);
-  }
-
-  &[aria-current] {
-    border-color: var(--co_ink);
-    background: var(--co_ink);
-    color: var(--co_paper);
-  }
-}
-
-/*
 ** Tabs
 ** Description: The folders of a page as a row of links inside the text,
 **              for the screens where the list pane that offers the same
@@ -196,7 +149,7 @@
 </nav>
 ** ---------------------
 */
-.prose .tabs {
+.tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 3px;
@@ -267,11 +220,6 @@
 ** ---------------------
 */
 @media (width >= 64em) {
-  .chip {
-    min-height: calc(var(--sp--300) + var(--sp--50));
-    padding-inline: var(--sp--100);
-  }
-
   .prose .tabs,
   .prose .onward {
     display: none;

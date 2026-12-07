@@ -163,7 +163,7 @@ function listPane({ title, total, actions, rows }) {
           <span class="pane_count">${total}</span>
         </header>
 
-        <nav class="chips" aria-label="New">
+        <nav class="tabs" aria-label="New">
           ${actions}
         </nav>
 
@@ -203,7 +203,7 @@ function notebookList(current) {
   return listPane({
     title: 'Notebook',
     total: `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`,
-    actions: '<a class="chip" href="/admin/notebook/new">+ Entry</a>',
+    actions: '<a class="tab" href="/admin/notebook/new">+ Entry</a>',
     rows: entries.map(entry => `<li>
             <a class="list_row" href="/admin/notebook/edit?file=${encodeURIComponent(entry.file)}"${entry.file === current ? ' aria-current="page"' : ''}>
               ${entry.draft ? '<span class="list_kind">Draft</span>' : ''}
@@ -309,7 +309,7 @@ function workList(current) {
   return listPane({
     title: 'Work',
     total: `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`,
-    actions: '<a class="chip" href="/admin/work/new">+ Project</a>',
+    actions: '<a class="tab" href="/admin/work/new">+ Project</a>',
     rows: projects.map(project => `<li>
             <a class="list_row" href="/admin/work/edit?file=${encodeURIComponent(project.file)}"${project.file === current ? ' aria-current="page"' : ''}>
               ${project.draft ? '<span class="list_kind">Draft</span>' : ''}
@@ -455,7 +455,7 @@ function bookmarksList({ current = '', here = false } = {}) {
   return listPane({
     title: 'Bookmarks',
     total: `${total} ${total === 1 ? 'link' : 'links'}`,
-    actions: `<a class="chip" href="/admin/bookmarks/new${current ? `?folder=${current}` : ''}">+ Bookmark</a>\n          <a class="chip" href="/admin/bookmarks/file">The whole file</a>`,
+    actions: `<a class="tab" href="/admin/bookmarks/new${current ? `?folder=${current}` : ''}">+ Bookmark</a>\n          <a class="tab" href="/admin/bookmarks/file">The whole file</a>`,
     rows: [row('all', 'All', total), ...folders.map(folder => row(folder.id, folder.title, folder.links.length))].join('\n          '),
   })
 }
@@ -475,7 +475,7 @@ function bookmarksPage(url) {
 ${said}
 ${folders.length ? bookmarksArticle(folders, {
     href: (link, folder, index) => `/admin/bookmarks/edit?folder=${folder.id}&index=${index}`,
-    add:  folder => `<a class="chip" href="/admin/bookmarks/new?folder=${folder.id}">+ Bookmark</a>`,
+    add:  folder => `<a class="tab" href="/admin/bookmarks/new?folder=${folder.id}">+ Bookmark</a>`,
   }) : '<h1>Bookmarks</h1>\n\n<p>No bookmarks yet. Start with the button above the list.</p>'}
 </article>`,
   }))

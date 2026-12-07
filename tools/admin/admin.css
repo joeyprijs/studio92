@@ -1,7 +1,7 @@
 /*
 ** ---------------------
 ** Title: admin.css
-** Description: Forms for the admin. The panes, lists and chips are the
+** Description: Forms for the admin. The panes, lists and tabs are the
 **              site's own; this only adds what a form needs. A form sits
 **              in the column the site's text sits in. It is served by
 **              ./s92 dev and never copied into the site.
@@ -435,14 +435,9 @@ house-md-upload {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--sp--200);
-
-  & .chip {
-    font-size: var(--fs--ui);
-    line-height: var(--lh--ui);
-  }
 }
 
-.app--admin .tabs {
+.app--admin .prose .tabs {
   display: none;
 }
 
