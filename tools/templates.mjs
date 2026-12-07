@@ -59,7 +59,8 @@ const current = (isCurrent, exact) => (isCurrent ? ` aria-current="${exact ? 'pa
 ** ---------------------
 */
 // A section shows how much is in it. The number keys 1 to 4 still lead to
-// the sections, without a label: as a label they read as a count.
+// the sections, without a label: as a label they read as a count. The search
+// box lists the keys.
 function menu(section, path, elsewhere = [], counts = {}) {
   // Your own places on other sites, from the About page. rel="me" tells
   // those sites that this one is yours too.
@@ -87,7 +88,7 @@ ${outside}
     Search <span class="menu_value" data-search-key></span>
   </button>
   <a class="menu_item menu_feed" href="/feed.xml">RSS feed</a>
-  <button class="menu_item menu_theme" type="button" data-theme-switch hidden>
+  <button class="menu_item menu_theme" type="button" data-theme-switch data-hotkey="t" aria-keyshortcuts="t" hidden>
     Theme <span class="menu_value" data-theme-label>Auto</span>
   </button>
 </nav>`
@@ -238,12 +239,21 @@ ${folder.links.map((link, index) => `    <li class="bookmark">
 ** Description: A box over the page to find a page by its words. It is
 **              opened from the menu. application.js fills the list from
 **              search.json, one row from the template for each find.
+**              At its foot are the keys that work anywhere on the site:
+**              the one place that shows them.
 ** ---------------------
 */
 const searchBox = `<dialog class="search" aria-label="Search">
   <input class="search_field" type="text" placeholder="Search" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
   <ol class="list search_results" role="list"></ol>
   <p class="search_none" hidden>Nothing with those words.</p>
+
+  <p class="search_keys">
+    Keys
+    <span><kbd>1</kbd>–<kbd>4</kbd> Sections</span>
+    <span><kbd>J</kbd> <kbd>K</kbd> Down and up the list</span>
+    <span><kbd>T</kbd> Theme</span>
+  </p>
 
   <template>
     <li>

@@ -112,7 +112,8 @@ Next to the pages, a build writes:
 - `search.json`: everything the search box can find. The box opens from the
   menu, or with Cmd+K (Ctrl+K off a Mac), and finds sections, entries, projects
   and bookmarks by their words. An entry or a project is found by any word in
-  its text.
+  its text. At its foot the box lists the keys that work anywhere on the site:
+  1 to 4 for the sections, J and K down and up a list, T for the theme.
 - `sitemap.xml`, the address of every page, and a `robots.txt` that tells
   search engines where it is. A `robots.txt` of your own in `root/` takes its
   place.

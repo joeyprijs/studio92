@@ -8,6 +8,7 @@
   <input class="search_field">
   <ol class="list search_results">…</ol>
   <p class="search_none" hidden>Nothing with those words.</p>
+  <p class="search_keys">…</p>
 </dialog>
 ** ---------------------
 */
@@ -62,6 +63,35 @@
   padding: var(--sp--200) calc(var(--sp--200) + var(--sp--50));
   border-top: 1px solid var(--co_line);
   color: var(--co_mute);
+}
+
+/*
+** Keys
+** Description: The keys that work anywhere on the site, at the foot of the
+**              box. Left out where there is no keyboard to press them on.
+** ---------------------
+<p class="search_keys">Keys <span><kbd>T</kbd> Theme</span></p>
+** ---------------------
+*/
+.search_keys {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: var(--sp--50) var(--sp--200);
+  padding: var(--sp--100) calc(var(--sp--200) + var(--sp--50));
+  border-top: 1px solid var(--co_line);
+  font-family: var(--ff_code);
+  font-size: var(--ms_fs--50);
+  color: var(--co_mute);
+
+  & kbd {
+    font: inherit;
+    color: var(--co_ink);
+  }
+
+  @media (hover: none) {
+    display: none;
+  }
 }
 
 /*

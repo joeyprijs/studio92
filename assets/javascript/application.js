@@ -179,16 +179,28 @@ back?.addEventListener('click', event => {
 
 /*
 ** Hotkeys
-** Description: A single key follows the link that carries it
+** Description: A single key follows the link or presses the button that
+**              carries it. J and K walk the list in the second pane: to
+**              the row under the current one, and to the row above it.
+**              Not while you type, and not while the search box is open.
+**              The search box lists the keys.
 ** ---------------------
 <a href="/notebook/" data-hotkey="2">Notebook</a>
+
+<ol class="list">
+  <li><a class="list_row" aria-current="page">…</a></li>
+  <li><a class="list_row">…</a></li>
+</ol>
 ** ---------------------
 */
 document.addEventListener('keydown', event => {
   if (event.metaKey || event.ctrlKey || event.altKey) return
-  if (event.target.closest('input, textarea, select, [contenteditable]')) return
+  if (event.target.closest('input, textarea, select, [contenteditable], dialog')) return
 
-  document.querySelector(`[data-hotkey="${CSS.escape(event.key)}"]`)?.click()
+  const step = { j: 'nextElementSibling', k: 'previousElementSibling' }[event.key]
+
+  if (step) document.querySelector('.pane--list [aria-current]')?.parentElement[step]?.querySelector('a')?.click()
+  else document.querySelector(`[data-hotkey="${CSS.escape(event.key)}"]`)?.click()
 })
 
 /*
