@@ -427,7 +427,7 @@ house-md-upload {
 ** Bookmarks
 ** Description: The site's own bookmarks page, with a "new" beside every
 **              folder's name. The list pane is always there, so the page
-**              needs no chips of its own.
+**              needs no tabs of its own.
 ** ---------------------
 */
 .bookmarks_head {
@@ -442,7 +442,7 @@ house-md-upload {
   }
 }
 
-.app--admin .chips--stacked {
+.app--admin .tabs {
   display: none;
 }
 
@@ -468,9 +468,12 @@ house-md-upload {
       padding: var(--sp--50) var(--sp--100);
     }
 
+    /* In a bar the brand is one of the things in the row, with no rule of its own */
     & .menu_brand {
       align-self: center;
-      margin-inline-end: var(--sp--100);
+      margin-inline: 0 var(--sp--100);
+      padding-inline: var(--sp--100);
+      border: 0;
     }
 
     & .menu_list {

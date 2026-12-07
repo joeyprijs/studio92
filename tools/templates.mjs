@@ -218,9 +218,9 @@ function onward(...rows) {
 export function bookmarksArticle(folders, { href = link => link.url, add } = {}) {
   return `<h1>Bookmarks</h1>
 
-<nav class="chips chips--stacked" aria-label="Collections">
-  <a class="chip" href="#all" data-anchor>All</a>
-${folders.map(folder => `  <a class="chip" href="#${folder.id}" data-anchor>${escape(folder.title)}</a>`).join('\n')}
+<nav class="tabs" aria-label="Folders">
+  <a class="tab" href="#all" data-anchor>All <span class="tab_count">${folders.reduce((sum, folder) => sum + folder.links.length, 0)}</span></a>
+${folders.map(folder => `  <a class="tab" href="#${folder.id}" data-anchor>${escape(folder.title)} <span class="tab_count">${folder.links.length}</span></a>`).join('\n')}
 </nav>
 
 ${folders.map(folder => `<section class="bookmarks_group" id="${folder.id}">

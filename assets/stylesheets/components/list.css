@@ -138,8 +138,8 @@
 
 /*
 ** Chips
-** Description: A row of small choices, each a link. The one you are
-**              at is filled.
+** Description: A row of small things to press, each a link. The admin
+**              uses them for "new".
 ** ---------------------
 */
 .chips {
@@ -184,13 +184,57 @@
 }
 
 /*
-** Chips - Stacked
-** Description: Chips inside the content, for the screens where the list
-**              pane that would offer the same choices is not shown
+** Tabs
+** Description: The folders of a page as a row of links inside the text,
+**              for the screens where the list pane that offers the same
+**              choice is not shown. Each says how much it holds. The one
+**              you are at is marked the way a row in the menu is.
+** ---------------------
+<nav class="tabs">
+  <a class="tab" href="#all" aria-current="true">All <span class="tab_count">8</span></a>
+  <a class="tab" href="#friends">Friends <span class="tab_count">1</span></a>
+</nav>
 ** ---------------------
 */
-.chips--stacked {
-  padding: 0;
+.prose .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-inline: calc(var(--sp--100) * -1); /* the first tab's words line up with the title */
+}
+
+.tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: calc(var(--sp--50) + 2px);
+  padding: calc(var(--sp--50) + 2px) var(--sp--100);
+  border-radius: var(--br--small);
+  font-size: var(--fs--ui);
+  font-weight: var(--fw--medium);
+  line-height: var(--lh--ui);
+  color: var(--co_mute);
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--co_hover);
+      color: var(--co_ink);
+    }
+  }
+
+  &:active,
+  &[aria-current] {
+    background: var(--co_select);
+    color: var(--co_ink);
+  }
+}
+
+.tab_count {
+  font-family: var(--ff_code);
+  font-size: var(--fs--label);
+  font-weight: var(--fw--regular);
+  line-height: var(--lh--label);
+  color: var(--co_mute);
 }
 
 /*
@@ -228,7 +272,7 @@
     padding-inline: var(--sp--100);
   }
 
-  .chips--stacked,
+  .prose .tabs,
   .prose .onward {
     display: none;
   }
