@@ -96,7 +96,14 @@ function waiting() {
 ** ---------------------
 */
 function layout({ title, section, list = '', crumbs = [], main = '', article = '' }) {
-  const items = SECTIONS.map(([id, label], index) => `<li><a class="menu_item" href="/admin/${id}/" data-hotkey="${index + 1}" aria-keyshortcuts="${index + 1}"${id === section ? ' aria-current="true"' : ''}>${label} <kbd class="menu_key" aria-hidden="true">${index + 1}</kbd></a></li>`).join('\n          ')
+  // As on the site: how much each section holds. Here drafts count too.
+  const counts = {
+    notebook:  readNotebook({ drafts: true }).length,
+    bookmarks: parseBookmarks(bookmarksText()).reduce((sum, folder) => sum + folder.links.length, 0),
+    work:      readWork({ drafts: true }).length,
+  }
+
+  const items = SECTIONS.map(([id, label], index) => `<li><a class="menu_item" href="/admin/${id}/" data-hotkey="${index + 1}" aria-keyshortcuts="${index + 1}"${id === section ? ' aria-current="true"' : ''}>${label}${id in counts ? ` <span class="menu_value">${counts[id]}</span>` : ''}</a></li>`).join('\n          ')
   const trail = ['admin', ...crumbs].map(crumb => `<li>${escape(crumb)}</li>`).join('')
 
   return `<!DOCTYPE html>

@@ -128,20 +128,13 @@
   background: var(--co_mute);
 }
 
-.menu_key,
+/* What a row has to say at its far end: a count, or the theme in use */
 .menu_value {
   font-family: var(--ff_code);
   font-size: var(--ms_fs--50);
   font-weight: var(--fw--regular);
-  color: var(--co_mute);
-}
-
-.menu_key {
-  display: none;
-}
-
-.menu_value {
   text-transform: capitalize;
+  color: var(--co_mute);
 }
 
 .menu_feed {
@@ -230,11 +223,5 @@
 @media (width >= 64em) {
   .menu_item {
     min-height: var(--sp--400);
-  }
-}
-
-@media (width >= 64em) and (hover: hover) {
-  .menu_key {
-    display: inline;
   }
 }
