@@ -217,7 +217,7 @@ h1, h2, h3, h4 {
   display: flex;
   flex-wrap: wrap;
   align-content: center;
-  align-items: baseline;
+  align-items: center; /* as the brand and the crumbs beside it are: by their line, not by their letters */
   justify-content: space-between;
   column-gap: var(--sp--200);
   min-height: var(--sp--600);
@@ -325,7 +325,6 @@ h1, h2, h3, h4 {
     }
 
     & .pane_header {
-      align-items: center;
       justify-content: flex-start;
       column-gap: var(--sp--100);
     }

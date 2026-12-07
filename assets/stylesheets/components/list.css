@@ -141,6 +141,12 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+
+  /* With nothing to say it takes no room: the title is as far from the
+     rule under it as from the one above */
+  &:empty {
+    display: none;
+  }
 }
 
 /*
@@ -208,7 +214,9 @@
 ** Description: Rows of a list inside a text: what is new, on the home
 **              page, and the rows on either side of an entry, at its
 **              foot. They reach past the text by their own padding, so
-**              their words line up with it.
+**              their words line up with it. The room under the last row
+**              is for its highlight: what follows keeps its distance
+**              from the words, not from that room.
 ** ---------------------
 <a class="rows_label" href="/notebook/">Notebook</a>
 <nav class="rows">
@@ -223,6 +231,7 @@
   flex-direction: column;
   gap: 3px;
   margin-inline: calc((var(--sp--100) + var(--sp--50)) * -1);
+  margin-block-end: calc((var(--sp--100) + var(--sp--50)) * -1);
   font-size: var(--fs--ui);
   line-height: var(--lh--ui);
 
@@ -235,7 +244,7 @@
 /* The name of a group of rows, which leads to all of them */
 .prose .rows_label {
   display: block;
-  margin-block-start: 3em;
+  margin-block-start: var(--sp--500); /* a new part: as far as a heading is from the text before it */
   font-family: var(--ff_code);
   font-size: var(--fs--label);
   line-height: var(--lh--label);
@@ -251,7 +260,7 @@
   }
 
   & + .rows {
-    margin-block-start: var(--sp--100);
+    margin-block-start: var(--sp--50);
   }
 }
 
@@ -263,7 +272,7 @@
 ** ---------------------
 */
 .prose .rows--onward {
-  margin-block-start: 3em;
+  margin-block-start: var(--sp--500);
 
   &::before {
     content: "";

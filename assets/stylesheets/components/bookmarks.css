@@ -19,7 +19,10 @@
 /*
 ** List
 ** Description: Rows reach past the text column by their own padding,
-**              so the text lines up with the heading above it
+**              so the text lines up with the heading above it. The
+**              room under the last row is for its highlight, which is
+**              not there until you point at it: what follows keeps its
+**              distance from the words, not from that room.
 ** ---------------------
 */
 .prose .bookmarks_list {
@@ -29,6 +32,7 @@
   flex-direction: column;
   gap: 3px; /* as in the lists: highlighted rows stay apart, the rule sits in the middle */
   margin-inline: calc(var(--bookmark_inset) * -1);
+  margin-block-end: calc((var(--sp--100) + var(--sp--50)) * -1);
   padding: 0;
 }
 
@@ -135,7 +139,7 @@
 @media (width < 64em) {
   .app--both .bookmarks {
     max-width: none; /* a list is as wide as its pane */
-    padding: 0 var(--pane_inset) var(--sp--800);
+    padding-block-start: 0;
     font-size: var(--fs--ui);
     line-height: var(--lh--ui);
 
@@ -169,8 +173,10 @@
       flex: none;
     }
 
+    /* A folder's name is as far under the row of folders as a text starts
+       under its bar (see .prose), and as far from the folder before it */
     & .bookmarks_group {
-      margin-block-start: var(--pane_inset);
+      margin-block-start: var(--sp--500);
     }
 
     & h2 {
