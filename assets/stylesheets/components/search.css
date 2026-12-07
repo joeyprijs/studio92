@@ -28,8 +28,9 @@
     flex-direction: column;
   }
 
+  /* The page steps well back, so the box is the one thing to look at */
   &::backdrop {
-    background: rgb(0 0 0 / 0.4);
+    background: rgb(0 0 0 / 0.6);
   }
 }
 
@@ -56,6 +57,11 @@
 
   &:empty {
     display: none;
+  }
+
+  /* The last find needs no rule under it: the box ends there */
+  & li:last-child .list_row::after {
+    content: none;
   }
 }
 
