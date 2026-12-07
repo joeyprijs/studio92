@@ -43,9 +43,8 @@ browser for the notebook, work, bookmarks and the home page, with a Publish
 button. Every previewed page has an Edit link that opens its form.
 
 The admin is laid out like the site: the same menu and keys, the same lists,
-and a form that sets the title, the lede and the text where the page shows
-them. The bookmarks page is the site's own, with each bookmark leading to its
-form.
+and forms in the column the site's text sits in. The bookmarks page is the
+site's own, with each bookmark leading to its form.
 
 Long texts are written in [House](https://github.com/basecamp/writebook), the
 Markdown editor from 37signals: a toolbar, Cmd+B and Cmd+I, and pictures by

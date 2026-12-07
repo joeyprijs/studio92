@@ -55,18 +55,11 @@ ${escape(value ?? '')}</textarea>${hint(help)}
 // A text written in Markdown. It is a plain text box, which admin.js turns
 // into House, the Markdown editor. If that script cannot load, the text box
 // still works. A short text gets the compact editor: bold, italic and link.
-// The text of a page gets the bare one: no box, so it reads like the page.
-const editor = (label, name, value = '', { folder = 'notebook', rows = 18, compact = false, bare = false, extra = '' } = {}) => `<div class="field">
-  <label class="field_label${bare ? ' visibility--visually-hidden' : ''}" for="${name}">${label}</label>
-  <textarea class="field_input field_input--text" id="${name}" name="${name}" rows="${rows}" data-house="${folder}"${compact ? ' data-house-tools="bold italic link"' : ''}${bare ? ' data-house-bare' : ''} ${extra}>
+const editor = (label, name, value = '', { folder = 'notebook', rows = 18, compact = false, extra = '' } = {}) => `<div class="field">
+  <label class="field_label" for="${name}">${label}</label>
+  <textarea class="field_input field_input--text" id="${name}" name="${name}" rows="${rows}" data-house="${folder}"${compact ? ' data-house-tools="bold italic link"' : ''} ${extra}>
 ${escape(value ?? '')}</textarea>${hint(compact ? COMPACT : MARKDOWN)}
 </div>`
-
-// The title and the lede of a page are set the way the page sets them: as
-// its heading and the line under it. What you type sits where it is read.
-const heading = (value, extra = '') => `<input class="field_input field_input--title" name="title" value="${escape(value ?? '')}" placeholder="Title" aria-label="Title" ${extra}>`
-
-const lede = (value, placeholder = 'The line under the title') => `<textarea class="field_input field_input--lede" name="lede" rows="1" placeholder="${placeholder}" aria-label="Lede">${escape(value ?? '')}</textarea>`
 
 const check = (label, name, checked, extra = '') => `<label class="field field--check">
   <input type="checkbox" name="${name}"${checked ? ' checked' : ''} ${extra}>
@@ -228,9 +221,9 @@ function notebookPage({ entry, values, said = '', status = 200 }) {
   ${hidden({ original: file })}
   <p class="form_kind">${entry ? `${fullDay(entry.date)}${entry.draft ? ' · Draft' : ''}` : 'New entry'}</p>
 
-  ${heading(values.title, entry ? 'required' : 'required autofocus')}
-  ${lede(values.lede)}
-  ${editor('Text', 'body', values.body, { bare: true })}
+  ${field('Title', 'title', values.title, entry ? 'required' : 'required autofocus')}
+  ${field('Lede', 'lede', values.lede, '', 'The line under the title')}
+  ${editor('Text', 'body', values.body)}
 
   ${details(field('Date', 'date', values.date, 'type="date" required'), values, '/notebook/', 'entry')}
 
@@ -332,9 +325,9 @@ function workPage({ project, values, said = '', status = 200 }) {
   ${hidden({ original: file })}
   <p class="form_kind">Project${project ? (project.draft ? ' · Draft' : '') : ' · new'}</p>
 
-  ${heading(values.title, project ? 'required' : 'required autofocus')}
-  ${lede(values.lede, 'One line on what it is')}
-  ${editor('Text', 'body', values.body, { folder: 'work', bare: true })}
+  ${field('Title', 'title', values.title, project ? 'required' : 'required autofocus')}
+  ${field('Lede', 'lede', values.lede, '', 'One line on what it is')}
+  ${editor('Text', 'body', values.body, { folder: 'work' })}
 
   ${details(field('Place in the list', 'order', values.order, 'type="number" min="1" required'), values, '/work/', 'project')}
 
@@ -615,9 +608,11 @@ function aboutPage(url) {
     main: `${url.searchParams.has('saved') ? saved(false, '/') : ''}
 <form method="post" action="/admin/about/save">
   ${hidden({})}
-  ${heading(head.title)}
-  ${lede(head.lede, 'The line under the title. Links work here: [words](address)')}
-  ${editor('Text', 'body', body, { folder: 'home', rows: 14, bare: true })}
+  <p class="form_kind">The home page</p>
+
+  ${field('Title', 'title', head.title)}
+  ${field('Lede', 'lede', head.lede, '', 'The line under the title. Links work here: [words](address)')}
+  ${editor('Text', 'body', body, { folder: 'home', rows: 14 })}
 
   <fieldset class="form_details">
     <legend class="form_kind">Details</legend>

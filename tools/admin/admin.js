@@ -80,8 +80,7 @@ if (address) {
 **              button or by dropping them on the text. The value stays
 **              plain Markdown. If House cannot load, the text boxes stay.
 **              data-house-tools keeps only the named toolbar buttons,
-**              for short texts. data-house-bare takes the box away, for
-**              the text of a page.
+**              for short texts.
 ** ---------------------
 <label for="body">Text</label>
 <textarea id="body" name="body" rows="18" data-house="notebook"></textarea>
@@ -104,7 +103,6 @@ if (areas.length) {
       editor.style.setProperty('--rows', area.rows)
       editor.textContent = area.value
 
-      if ('houseBare' in area.dataset) editor.classList.add('house-md--bare')
       if (area.required) editor.setAttribute('required', '')
       if (area.autofocus) editor.setAttribute('autofocus', '')
 

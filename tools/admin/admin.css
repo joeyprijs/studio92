@@ -3,9 +3,8 @@
 ** Title: admin.css
 ** Description: Forms for the admin. The panes, lists and chips are the
 **              site's own; this only adds what a form needs. A form sits
-**              in the column the site's text sits in, and the fields of a
-**              page are set the way the page is. It is served by ./s92 dev
-**              and never copied into the site.
+**              in the column the site's text sits in. It is served by
+**              ./s92 dev and never copied into the site.
 ** ---------------------
 */
 .form {
@@ -98,47 +97,6 @@
   font-family: var(--ff_code);
   font-size: var(--ms_fs--75);
   line-height: 1.6;
-}
-
-/*
-** Fields of a page
-** Description: The title and the lede of an entry, a project or the home
-**              page, set as .prose sets its h1 and its lede. No box: what
-**              you type sits where it will be read.
-** ---------------------
-*/
-.field_input--title,
-.field_input--lede {
-  display: block;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-
-  &:focus-visible {
-    outline: 0;
-  }
-}
-
-/* As far under the line above it as the site's heading is under its date */
-.form form > .form_kind + .field_input--title {
-  margin-block-start: calc(var(--sp--200) + var(--sp--50));
-}
-
-.field_input--title {
-  font-size: var(--ms_fs--400);
-  font-weight: var(--fw--semibold);
-  line-height: var(--lh--tight);
-  letter-spacing: -0.022em;
-}
-
-.form form > .field_input--lede {
-  margin-block-start: 0.6em;
-  font-size: var(--ms_fs--200);
-  line-height: 1.4;
-  color: var(--co_mute);
-  field-sizing: content;
-  resize: none;
 }
 
 /*
@@ -252,29 +210,6 @@ house-md-upload {
 
   &::before {
     content: "×";
-  }
-}
-
-/* The text of a page: no box, the toolbar stays in view above it */
-house-md.house-md--bare {
-  border: 0;
-  background: none;
-
-  &:focus-within {
-    outline: 0;
-  }
-
-  & house-md-toolbar {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    margin-inline: calc(var(--sp--100) * -1);
-    padding-inline: 0;
-    background: var(--co_paper);
-  }
-
-  & .house-md-content {
-    padding: var(--sp--200) 0 0;
   }
 }
 
