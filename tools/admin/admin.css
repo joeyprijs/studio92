@@ -468,7 +468,7 @@ house-md-upload {
 **              a height of its own, and the form follows.
 ** ---------------------
 */
-@media (width < 64em) {
+@media (width < 50em), (width < 70em) and (height < 30em) {
   .app--admin {
     max-width: 48rem;
 
