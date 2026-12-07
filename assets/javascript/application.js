@@ -42,6 +42,107 @@ if (themeSwitch) {
 }
 
 /*
+** Search
+** Description: A box over the page that finds a page by its words. It opens
+**              from its row in the menu, or with Cmd+K (Ctrl+K off a Mac).
+**              What can be found is one file, made by the build and fetched
+**              when the box first opens. A find has every word you typed,
+**              and the finds with those words in their title come first.
+**              The arrow keys choose a find and Enter opens it.
+** ---------------------
+<button type="button" data-search hidden>
+  Search <span data-search-key></span>
+</button>
+
+<dialog class="search">
+  <input class="search_field">
+  <ol class="search_results"></ol>
+  <p class="search_none" hidden>Nothing with those words.</p>
+  <template><li><a class="list_row">…</a></li></template>
+</dialog>
+** ---------------------
+*/
+const search = document.querySelector('.search')
+
+if (search) {
+  const field   = search.querySelector('.search_field')
+  const results = search.querySelector('.search_results')
+  const none    = search.querySelector('.search_none')
+  const row     = search.querySelector('template').content
+  const button  = document.querySelector('[data-search]')
+
+  let items
+
+  const find = () => {
+    const words = field.value.toLowerCase().split(/\s+/).filter(Boolean)
+    const named = item => words.every(word => item.title.toLowerCase().includes(word))
+    const found = items.filter(item => words.every(word => item.words.includes(word))).sort((a, b) => named(b) - named(a)).slice(0, 20)
+
+    results.replaceChildren(...found.map(item => {
+      const find = document.importNode(row, true) // into this page, so the link's address is read from here
+      const link = find.querySelector('a')
+
+      link.href = item.url
+      if (link.origin !== location.origin) link.target = '_blank'
+
+      find.querySelector('.list_title').textContent = item.title
+      find.querySelector('.list_sub').textContent   = item.sub
+      find.querySelector('.list_meta').textContent  = item.kind
+
+      return find
+    }))
+
+    results.querySelector('a')?.setAttribute('aria-current', 'true')
+    none.hidden = found.length > 0
+  }
+
+  const open = async () => {
+    document.querySelector('.menu:popover-open')?.hidePopover()
+    search.showModal()
+    field.select()
+
+    items ??= (await (await fetch('/search.json')).json()).map(item => ({ ...item, words: `${item.title} ${item.sub} ${item.text}`.toLowerCase() }))
+    find()
+  }
+
+  field.addEventListener('input', find)
+
+  field.addEventListener('keydown', event => {
+    const finds   = [...results.querySelectorAll('a')]
+    const current = finds.findIndex(link => link.hasAttribute('aria-current'))
+    const next    = finds[current + { ArrowDown: 1, ArrowUp: -1 }[event.key]]
+
+    if (event.key === 'Enter') finds[current]?.click()
+    if (!next) return
+
+    event.preventDefault()
+    finds[current].removeAttribute('aria-current')
+    next.setAttribute('aria-current', 'true')
+    next.scrollIntoView({ block: 'nearest' })
+  })
+
+  // A find that opens in another tab leaves this page as it was. A click beside the box closes it.
+  results.addEventListener('click', () => search.close())
+  search.addEventListener('click', event => { if (event.target === search) search.close() })
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'k' || !(event.metaKey || event.ctrlKey)) return
+
+    event.preventDefault()
+    if (search.open) search.close()
+    else open()
+  })
+
+  // The row in the menu shows the keys, where there are keys
+  if (button) {
+    if (matchMedia('(hover: hover)').matches) button.querySelector('[data-search-key]').textContent = /Mac/.test(navigator.platform) ? '⌘K' : 'Ctrl K'
+
+    button.addEventListener('click', open)
+    button.hidden = false
+  }
+}
+
+/*
 ** Menu
 ** Description: On small screens the menu is a popover. If it is open when
 **              the window becomes wide enough for the menu to have its own

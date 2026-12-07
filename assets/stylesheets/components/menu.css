@@ -137,11 +137,19 @@
   color: var(--co_mute);
 }
 
+/* The last rows sit at the foot of the menu. The first of them takes the
+   room above: the search, or the feed where there is no script to search with. */
+.menu_search,
 .menu_feed {
   margin-top: auto;
   color: var(--co_mute);
 }
 
+.menu_search:not([hidden]) ~ .menu_feed {
+  margin-top: 0;
+}
+
+.menu_search,
 .menu_theme {
   width: 100%;
   border: 0;

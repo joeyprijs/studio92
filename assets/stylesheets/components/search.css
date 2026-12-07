@@ -1,0 +1,82 @@
+/*
+** ---------------------
+** Title: search.css
+** Description: The search box: a field and the list of what it finds, over
+**              the page. The list is the same list as in the second pane.
+** ---------------------
+<dialog class="search">
+  <input class="search_field">
+  <ol class="list search_results">…</ol>
+  <p class="search_none" hidden>Nothing with those words.</p>
+</dialog>
+** ---------------------
+*/
+.search {
+  width: min(36rem, 100% - var(--sp--400));
+  max-height: min(30rem, 76dvh);
+  margin-block-start: 12dvh;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--medium);
+  background: var(--co_pane);
+  color: inherit;
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.4);
+  }
+}
+
+/* The only field in the box, so it needs no ring to show where typing goes */
+.search_field {
+  flex: none;
+  height: var(--sp--600);
+  padding-inline: calc(var(--sp--200) + var(--sp--50));
+  border: 0;
+  background: none;
+  font-size: var(--ms_fs--100);
+  color: var(--co_ink);
+  outline: 0;
+
+  &::placeholder {
+    color: var(--co_mute);
+  }
+}
+
+.search_results {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--co_line) transparent;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.search_none {
+  padding: var(--sp--200) calc(var(--sp--200) + var(--sp--50));
+  border-top: 1px solid var(--co_line);
+  color: var(--co_mute);
+}
+
+/*
+** One at a time
+** Description: On a small screen the box lies along the top, edge to edge
+**              like the panes, and leaves room for the keyboard
+** ---------------------
+*/
+@media (width < 64em) {
+  .search {
+    width: 100%;
+    max-width: none;
+    max-height: 50dvh;
+    margin: 0;
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+}

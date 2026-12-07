@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { CONTENT, ROOT, readAbout, readBookmarks, readNotebook, readWork } from './content.mjs'
-import { feed, pages, robots, sitemap } from './templates.mjs'
+import { feed, pages, robots, searchIndex, sitemap } from './templates.mjs'
 
 export const DIST    = join(ROOT, 'dist')
 export const PREVIEW = join(ROOT, '.s92', 'preview')
@@ -47,12 +47,13 @@ export function build({ preview = false } = {}) {
   const warn     = message => warnings.push(message)
 
   const entries  = readNotebook({ drafts, warn })
-  const site     = pages({
+  const content  = {
     about:    readAbout({ warn }),
     entries,
     projects: readWork({ drafts, warn }),
     folders:  readBookmarks({ warn }),
-  })
+  }
+  const site     = pages(content)
 
   rmSync(out, { recursive: true, force: true })
 
@@ -93,6 +94,8 @@ export function build({ preview = false } = {}) {
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, stamped(html))
   }
+
+  writeFileSync(join(out, 'search.json'), searchIndex(content))
 
   // Drafts never go in the feed, also not in a preview
   writeFileSync(join(out, 'feed.xml'), feed(entries.filter(entry => !entry.draft)))

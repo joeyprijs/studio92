@@ -32,6 +32,7 @@ Category: Components
 @import "components/list.css" layer(components);
 @import "components/prose.css" layer(components);
 @import "components/bookmarks.css" layer(components);
+@import "components/search.css" layer(components);
 
 /*
 ---------------------
