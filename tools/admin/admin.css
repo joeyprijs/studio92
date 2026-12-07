@@ -2,20 +2,23 @@
 ** ---------------------
 ** Title: admin.css
 ** Description: Forms for the admin. The panes, lists and chips are the
-**              site's own; this only adds what a form needs. It is served
-**              by ./s92 dev and never copied into the site.
+**              site's own; this only adds what a form needs. A form sits
+**              in the column the site's text sits in, and the fields of a
+**              page are set the way the page is. It is served by ./s92 dev
+**              and never copied into the site.
 ** ---------------------
 */
 .form {
   box-sizing: content-box;
-  max-width: 38em;
+  max-width: calc(var(--ms_fs--100) * 33); /* the width of .prose */
   margin-inline: auto;
-  padding: var(--sp--500) var(--sp--500) var(--sp--1200);
+  padding: var(--sp--700) var(--sp--500) var(--sp--1200);
   font-size: var(--ms_fs--75);
   color: var(--co_body);
 
-  & form,
-  & form > * + *,
+  /* A form opens with hidden fields. They take no room, so what follows
+     them starts at the top. */
+  & form > :not([type="hidden"]) ~ *,
   & > * + * {
     margin-block-start: var(--sp--300);
   }
@@ -24,14 +27,6 @@
     color: var(--co_accent);
     text-underline-offset: 3px;
   }
-}
-
-/* A heading line with its own button, such as a folder and "new bookmark" */
-.form_head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp--200);
 }
 
 .form_kind {
@@ -103,6 +98,47 @@
   font-family: var(--ff_code);
   font-size: var(--ms_fs--75);
   line-height: 1.6;
+}
+
+/*
+** Fields of a page
+** Description: The title and the lede of an entry, a project or the home
+**              page, set as .prose sets its h1 and its lede. No box: what
+**              you type sits where it will be read.
+** ---------------------
+*/
+.field_input--title,
+.field_input--lede {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+
+  &:focus-visible {
+    outline: 0;
+  }
+}
+
+/* As far under the line above it as the site's heading is under its date */
+.form form > .form_kind + .field_input--title {
+  margin-block-start: calc(var(--sp--200) + var(--sp--50));
+}
+
+.field_input--title {
+  font-size: var(--ms_fs--400);
+  font-weight: var(--fw--semibold);
+  line-height: var(--lh--tight);
+  letter-spacing: -0.022em;
+}
+
+.form form > .field_input--lede {
+  margin-block-start: 0.6em;
+  font-size: var(--ms_fs--200);
+  line-height: 1.4;
+  color: var(--co_mute);
+  field-sizing: content;
+  resize: none;
 }
 
 /*
@@ -216,6 +252,29 @@ house-md-upload {
 
   &::before {
     content: "×";
+  }
+}
+
+/* The text of a page: no box, the toolbar stays in view above it */
+house-md.house-md--bare {
+  border: 0;
+  background: none;
+
+  &:focus-within {
+    outline: 0;
+  }
+
+  & house-md-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin-inline: calc(var(--sp--100) * -1);
+    padding-inline: 0;
+    background: var(--co_paper);
+  }
+
+  & .house-md-content {
+    padding: var(--sp--200) 0 0;
   }
 }
 
@@ -428,25 +487,25 @@ house-md-upload {
 }
 
 /*
-** Rows in the content pane
-** Description: The list from the middle pane, without its own frame, so
-**              the text lines up with the form around it
+** Bookmarks
+** Description: The site's own bookmarks page, with a "new" beside every
+**              folder's name. The list pane is always there, so the page
+**              needs no chips of its own.
 ** ---------------------
 */
-.form .list--plain {
-  margin-inline: calc((var(--sp--100) + var(--sp--50)) * -1);
-  padding: 0;
-  border: 0;
+.bookmarks_head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp--200);
 
-  & li {
-    margin: 0;
+  & .chip {
+    font-size: var(--ms_fs--75);
   }
+}
 
-  /* The rule above a highlighted row is covered with this pane's colour */
-  & .list_row:hover,
-  & .list_row:active {
-    box-shadow: 0 -1px var(--co_paper);
-  }
+.app--admin .chips--stacked {
+  display: none;
 }
 
 /*

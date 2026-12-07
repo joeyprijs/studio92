@@ -10,14 +10,15 @@ import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
-import { CONTENT, ROOT, escape, files, hostOf, parseBookmarks, read, readNotebook, readWork, slugify, unmarked, write } from './content.mjs'
-import { SITE } from './templates.mjs'
+import { CONTENT, ROOT, escape, files, hostOf, parseBookmarks, read, readNotebook, readWork, slugify, write } from './content.mjs'
+import { SITE, bookmarksArticle } from './templates.mjs'
 
 // Every form carries this, and a save without it is refused. Another website
 // open in your browser cannot read it, so it cannot write to your files.
 const TOKEN = randomBytes(16).toString('hex')
 
-const SECTIONS = [['notebook', 'Notebook'], ['work', 'Work'], ['bookmarks', 'Bookmarks'], ['about', 'About']]
+// In the site's own order, so a number key leads to the same section in both
+const SECTIONS = [['about', 'About'], ['notebook', 'Notebook'], ['bookmarks', 'Bookmarks'], ['work', 'Work']]
 const MONTHS   = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const DOMAIN   = new URL(SITE.url).hostname
 const MARKDOWN = 'Markdown: **bold**, *italic*, [a link](address), ## a heading, - a list'
@@ -32,7 +33,8 @@ const today = () => {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
 
-const day = iso => `${Number(iso.slice(8))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`
+const day     = iso => `${Number(iso.slice(8))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`
+const fullDay = iso => `${day(iso)} ${iso.slice(0, 4)}`
 
 const hidden = fields => Object.entries({ token: TOKEN, ...fields }).map(([name, value]) => `<input type="hidden" name="${name}" value="${escape(value)}">`).join('\n  ')
 
@@ -53,11 +55,18 @@ ${escape(value ?? '')}</textarea>${hint(help)}
 // A text written in Markdown. It is a plain text box, which admin.js turns
 // into House, the Markdown editor. If that script cannot load, the text box
 // still works. A short text gets the compact editor: bold, italic and link.
-const editor = (label, name, value = '', { folder = 'notebook', rows = 18, compact = false, extra = '' } = {}) => `<div class="field">
-  <label class="field_label" for="${name}">${label}</label>
-  <textarea class="field_input field_input--text" id="${name}" name="${name}" rows="${rows}" data-house="${folder}"${compact ? ' data-house-tools="bold italic link"' : ''} ${extra}>
+// The text of a page gets the bare one: no box, so it reads like the page.
+const editor = (label, name, value = '', { folder = 'notebook', rows = 18, compact = false, bare = false, extra = '' } = {}) => `<div class="field">
+  <label class="field_label${bare ? ' visibility--visually-hidden' : ''}" for="${name}">${label}</label>
+  <textarea class="field_input field_input--text" id="${name}" name="${name}" rows="${rows}" data-house="${folder}"${compact ? ' data-house-tools="bold italic link"' : ''}${bare ? ' data-house-bare' : ''} ${extra}>
 ${escape(value ?? '')}</textarea>${hint(compact ? COMPACT : MARKDOWN)}
 </div>`
+
+// The title and the lede of a page are set the way the page sets them: as
+// its heading and the line under it. What you type sits where it is read.
+const heading = (value, extra = '') => `<input class="field_input field_input--title" name="title" value="${escape(value ?? '')}" placeholder="Title" aria-label="Title" ${extra}>`
+
+const lede = (value, placeholder = 'The line under the title') => `<textarea class="field_input field_input--lede" name="lede" rows="1" placeholder="${placeholder}" aria-label="Lede">${escape(value ?? '')}</textarea>`
 
 const check = (label, name, checked, extra = '') => `<label class="field field--check">
   <input type="checkbox" name="${name}"${checked ? ' checked' : ''} ${extra}>
@@ -88,11 +97,13 @@ function waiting() {
 
 /*
 ** Layout
-** Description: The same three panes as the site: sections, a list, a form
+** Description: The same three panes as the site, with its menu, its keys
+**              and its script. The third pane holds a form (main), or a
+**              page laid out by the site's own templates (article).
 ** ---------------------
 */
-function layout({ title, section, list = '', crumbs = [], main }) {
-  const items = SECTIONS.map(([id, label]) => `<li><a class="menu_item" href="/admin/${id}/"${id === section ? ' aria-current="true"' : ''}>${label}</a></li>`).join('\n          ')
+function layout({ title, section, list = '', crumbs = [], main = '', article = '' }) {
+  const items = SECTIONS.map(([id, label], index) => `<li><a class="menu_item" href="/admin/${id}/" data-hotkey="${index + 1}" aria-keyshortcuts="${index + 1}"${id === section ? ' aria-current="true"' : ''}>${label} <kbd class="menu_key" aria-hidden="true">${index + 1}</kbd></a></li>`).join('\n          ')
   const trail = ['admin', ...crumbs].map(crumb => `<li>${escape(crumb)}</li>`).join('')
 
   return `<!DOCTYPE html>
@@ -110,6 +121,7 @@ function layout({ title, section, list = '', crumbs = [], main }) {
     <link rel="stylesheet" href="/admin/admin.css">
     <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
+    <script src="/assets/javascript/application.js" type="module"></script>
     <script src="/admin/admin.js" type="module"></script>
   </head>
 
@@ -134,9 +146,7 @@ function layout({ title, section, list = '', crumbs = [], main }) {
         </nav>
 
         <div class="pane_body" id="content" tabindex="-1">
-          <div class="form">
-            ${main}
-          </div>
+          ${article || `<div class="form">\n            ${main}\n          </div>`}
         </div>
       </main>
     </div>
@@ -216,11 +226,11 @@ function notebookPage({ entry, values, said = '', status = 200 }) {
     main: `${said}
 <form method="post" action="/admin/notebook/save">
   ${hidden({ original: file })}
-  <p class="form_kind">Entry${entry ? '' : ' · new'}</p>
+  <p class="form_kind">${entry ? `${fullDay(entry.date)}${entry.draft ? ' · Draft' : ''}` : 'New entry'}</p>
 
-  ${field('Title', 'title', values.title, 'required autofocus')}
-  ${field('Lede', 'lede', values.lede, '', 'The line under the title')}
-  ${editor('Text', 'body', values.body)}
+  ${heading(values.title, entry ? 'required' : 'required autofocus')}
+  ${lede(values.lede)}
+  ${editor('Text', 'body', values.body, { bare: true })}
 
   ${details(field('Date', 'date', values.date, 'type="date" required'), values, '/notebook/', 'entry')}
 
@@ -233,8 +243,10 @@ ${entry ? deleteForm('/admin/notebook/delete', { file }, 'entry') : ''}`,
   }))
 }
 
-function notebookForm(url) {
-  const file  = url.searchParams.get('file') || ''
+// A section opens on its first entry, as it does on the site: that is "first"
+function notebookForm(url, first = '') {
+  const file  = url.searchParams.get('file') || first
+  const gone  = url.searchParams.has('deleted') ? notice('Deleted.') : ''
   const entry = file && readNotebook({ drafts: true }).find(candidate => candidate.file === file)
 
   if (file && !entry) return page(404, layout({ title: 'Not found', section: 'notebook', list: notebookList(), crumbs: ['notebook'], main: notice('That entry does not exist (any more).', 'problem') }))
@@ -245,7 +257,7 @@ function notebookForm(url) {
     return notebookPage({
       entry,
       values: { ...head, body, date: entry.date, slug: entry.slug, draft: entry.draft },
-      said: url.searchParams.has('saved') ? saved(entry.draft, `/notebook/${entry.slug}/`) : '',
+      said: url.searchParams.has('saved') ? saved(entry.draft, `/notebook/${entry.slug}/`) : gone,
     })
   }
 
@@ -253,7 +265,7 @@ function notebookForm(url) {
   const values = { date: today() }
   for (const name of ['title', 'lede', 'body']) values[name] = url.searchParams.get(name) || ''
 
-  return notebookPage({ values })
+  return notebookPage({ values, said: gone })
 }
 
 function notebookSave(form) {
@@ -318,11 +330,11 @@ function workPage({ project, values, said = '', status = 200 }) {
     main: `${said}
 <form method="post" action="/admin/work/save">
   ${hidden({ original: file })}
-  <p class="form_kind">Project${project ? '' : ' · new'}</p>
+  <p class="form_kind">Project${project ? (project.draft ? ' · Draft' : '') : ' · new'}</p>
 
-  ${field('Title', 'title', values.title, 'required autofocus')}
-  ${field('Lede', 'lede', values.lede, '', 'One line on what it is')}
-  ${editor('Text', 'body', values.body, { folder: 'work' })}
+  ${heading(values.title, project ? 'required' : 'required autofocus')}
+  ${lede(values.lede, 'One line on what it is')}
+  ${editor('Text', 'body', values.body, { folder: 'work', bare: true })}
 
   ${details(field('Place in the list', 'order', values.order, 'type="number" min="1" required'), values, '/work/', 'project')}
 
@@ -335,22 +347,23 @@ ${project ? deleteForm('/admin/work/delete', { file }, 'project') : ''}`,
   }))
 }
 
-function workForm(url) {
+function workForm(url, first = '') {
   const projects = readWork({ drafts: true })
-  const file     = url.searchParams.get('file') || ''
+  const file     = url.searchParams.get('file') || first
+  const gone     = url.searchParams.has('deleted') ? notice('Deleted.') : ''
   const project  = file && projects.find(candidate => candidate.file === file)
 
   if (file && !project) return page(404, layout({ title: 'Not found', section: 'work', list: workList(), crumbs: ['work'], main: notice('That project does not exist (any more).', 'problem') }))
 
   const next = Math.max(0, ...projects.map(candidate => workOrder(candidate.file))) + 1
-  if (!project) return workPage({ values: { order: next } })
+  if (!project) return workPage({ values: { order: next }, said: gone })
 
   const { head, body } = read('work', `${file}.md`)
 
   return workPage({
     project,
     values: { ...head, body, order: workOrder(file) || next, slug: project.slug, draft: project.draft },
-    said: url.searchParams.has('saved') ? saved(project.draft, `/work/${project.slug}/`) : '',
+    said: url.searchParams.has('saved') ? saved(project.draft, `/work/${project.slug}/`) : gone,
   })
 }
 
@@ -425,48 +438,45 @@ function replaceBookmark(text, link, bookmark) {
   return `${lines.join('\n').trimEnd()}\n`
 }
 
-function bookmarksList(current) {
+// On the bookmarks page a row shows its folder in place, as on the site
+// (here). From a form it leads back to that page, with its folder marked.
+function bookmarksList({ current = '', here = false } = {}) {
   const folders = parseBookmarks(bookmarksText())
   const total   = folders.reduce((sum, folder) => sum + folder.links.length, 0)
+
+  const row = (id, title, amount) => `<li>
+            <a class="list_row" href="${here ? '' : '/admin/bookmarks/'}#${id}"${here ? ' data-anchor' : id === current ? ' aria-current="true"' : ''}>
+              <span class="list_title">${escape(title)}</span>
+              <span class="list_meta">${amount}</span>
+            </a>
+          </li>`
 
   return listPane({
     title: 'Bookmarks',
     total: `${total} ${total === 1 ? 'link' : 'links'}`,
     actions: `<a class="chip" href="/admin/bookmarks/new${current ? `?folder=${current}` : ''}">+ Bookmark</a>\n          <a class="chip" href="/admin/bookmarks/file">The whole file</a>`,
-    rows: folders.map(folder => `<li>
-            <a class="list_row" href="/admin/bookmarks/?folder=${folder.id}"${folder.id === current ? ' aria-current="page"' : ''}>
-              <span class="list_title">${escape(folder.title)}</span>
-              <span class="list_meta">${folder.links.length}</span>
-            </a>
-          </li>`).join('\n          '),
+    rows: [row('all', 'All', total), ...folders.map(folder => row(folder.id, folder.title, folder.links.length))].join('\n          '),
   })
 }
 
-// A folder: its bookmarks, each one a link to its form
+// The bookmarks page of the site, laid out by the site's own template. Here
+// a bookmark leads to its form, and every folder has a "new" beside it.
 function bookmarksPage(url) {
   const folders = parseBookmarks(bookmarksText())
-  const folder  = folders.find(candidate => candidate.id === url.searchParams.get('folder')) || folders[0]
   const said    = ['added', 'saved', 'deleted'].filter(word => url.searchParams.has(word)).map(word => notice(`${word[0].toUpperCase()}${word.slice(1)}. <a href="/bookmarks/">View the bookmarks in the preview</a>`)).join('')
 
   return page(200, layout({
-    title: folder ? folder.title : 'Bookmarks',
+    title: 'Bookmarks',
     section: 'bookmarks',
-    list: bookmarksList(folder?.id),
-    crumbs: ['bookmarks', ...(folder ? [folder.id] : [])],
-    main: `${said}
-<div class="form_head">
-  <p class="form_kind">${folder ? escape(folder.title) : 'Bookmarks'}</p>
-  <a class="button" href="/admin/bookmarks/new${folder ? `?folder=${folder.id}` : ''}">+ New bookmark</a>
-</div>
-${folder && folder.links.length ? `<ol class="list list--plain" role="list">
-  ${folder.links.map((link, index) => `<li>
-    <a class="list_row" href="/admin/bookmarks/edit?folder=${folder.id}&index=${index}">
-      <span class="list_title">${escape(link.title)}</span>
-      <span class="list_sub">${escape(unmarked(link.note))}</span>
-      <span class="list_meta">${escape(link.host)}</span>
-    </a>
-  </li>`).join('\n  ')}
-</ol>` : `<p>${folder ? 'This folder is empty.' : 'No bookmarks yet.'}</p>`}`,
+    list: bookmarksList({ here: true }),
+    crumbs: ['bookmarks'],
+    article: `<article class="prose bookmarks" id="all">
+${said}
+${folders.length ? bookmarksArticle(folders, {
+    href: (link, folder, index) => `/admin/bookmarks/edit?folder=${folder.id}&index=${index}`,
+    add:  folder => `<a class="chip" href="/admin/bookmarks/new?folder=${folder.id}">+ Bookmark</a>`,
+  }) : '<h1>Bookmarks</h1>\n\n<p>No bookmarks yet. Start with the button above the list.</p>'}
+</article>`,
   }))
 }
 
@@ -476,7 +486,7 @@ function bookmarkPage({ folders, folder, index, values, said = '', status = 200 
   return page(status, layout({
     title: editing ? values.title || 'Bookmark' : 'New bookmark',
     section: 'bookmarks',
-    list: bookmarksList(folder?.id),
+    list: bookmarksList({ current: folder?.id }),
     crumbs: ['bookmarks', ...(folder ? [folder.id] : []), editing ? 'edit' : 'new'],
     main: `${said}
 <form method="post" action="/admin/bookmarks/${editing ? 'update' : 'add'}">
@@ -535,7 +545,7 @@ function bookmarkAdd(form) {
   if (problem) return bookmarkPage({ folders, folder: folders.find(candidate => candidate.title === trimmed(form, 'folder')), values: Object.fromEntries(form), said: notice(problem, 'problem'), status: 400 })
 
   writeFileSync(bookmarksFile(), addBookmark(bookmarksText(), { folder: target, ...bookmark }))
-  return redirect(`/admin/bookmarks/?folder=${slugify(target)}&added`)
+  return redirect(`/admin/bookmarks/?added#${slugify(target)}`)
 }
 
 // The bookmark is found by its folder and place, and checked against the
@@ -554,7 +564,7 @@ function bookmarkChange(form, drop) {
     if (!form.has('sure')) return back('Nothing was deleted.')
 
     writeFileSync(bookmarksFile(), replaceBookmark(text, link))
-    return redirect(`/admin/bookmarks/?folder=${folder.id}&deleted`)
+    return redirect(`/admin/bookmarks/?deleted#${folder.id}`)
   }
 
   const { bookmark, target, problem } = bookmarkFrom(form)
@@ -565,7 +575,7 @@ function bookmarkChange(form, drop) {
     ? replaceBookmark(text, link, bookmark)
     : addBookmark(replaceBookmark(text, link), { folder: target, ...bookmark }))
 
-  return redirect(`/admin/bookmarks/?folder=${slugify(target)}&saved`)
+  return redirect(`/admin/bookmarks/?saved#${slugify(target)}`)
 }
 
 function bookmarksWhole(url) {
@@ -605,13 +615,15 @@ function aboutPage(url) {
     main: `${url.searchParams.has('saved') ? saved(false, '/') : ''}
 <form method="post" action="/admin/about/save">
   ${hidden({})}
-  <p class="form_kind">The home page</p>
+  ${heading(head.title)}
+  ${lede(head.lede, 'The line under the title. Links work here: [words](address)')}
+  ${editor('Text', 'body', body, { folder: 'home', rows: 14, bare: true })}
 
-  ${field('Title', 'title', head.title, 'autofocus')}
-  ${field('Lede', 'lede', head.lede, '', 'The line under the title. Links work here: [words](address)')}
-  ${field('Description', 'description', head.description, '', 'Shown by search engines, not on the page')}
-  ${field('Elsewhere', 'elsewhere', head.elsewhere, 'placeholder="GitHub https://github.com/you, Mastodon https://example.social/@you"', 'Your places on other sites, shown in the menu. A name and an address each, with commas between')}
-  ${editor('Text', 'body', body, { folder: 'home', rows: 14 })}
+  <fieldset class="form_details">
+    <legend class="form_kind">Details</legend>
+    ${field('Description', 'description', head.description, '', 'Shown by search engines, not on the page')}
+    ${field('Elsewhere', 'elsewhere', head.elsewhere, 'placeholder="GitHub https://github.com/you, Mastodon https://example.social/@you"', 'Your places on other sites, shown in the menu. A name and an address each, with commas between')}
+  </fieldset>
 
   <p class="form_actions">
     <button class="button button--primary" type="submit">Save</button>
@@ -726,12 +738,6 @@ function multipart(bytes, type) {
 const page     = (status, body, type = 'text/html; charset=utf-8') => ({ status, body, headers: { 'Content-Type': type, 'Cache-Control': 'no-store' } })
 const redirect = to => ({ status: 303, body: '', headers: { Location: to } })
 
-const sectionPage = (section, title, list, url, what) => page(200, layout({
-  title, section, list, crumbs: [section],
-  main: `${url.searchParams.has('deleted') ? notice('Deleted.') : ''}<p class="form_kind">${title}</p>\n<p>Pick ${what} from the list, or start a new one with the button above it.</p>`,
-}))
-
-// Which admin page edits what is shown at a path of the site
 function editorFor(path) {
   const [section, slug] = path.split('/').filter(Boolean)
 
@@ -774,13 +780,13 @@ export async function admin(request, url, origins) {
   }
 
   if (request.method === 'GET') {
-    if (path === '/admin') return redirect('/admin/notebook/')
+    if (path === '/admin') return redirect('/admin/about/')
     if (path === '/admin/edit') return redirect(editorFor(url.searchParams.get('path') || '/'))
 
-    if (path === '/admin/notebook') return sectionPage('notebook', 'Notebook', notebookList(), url, 'an entry')
+    if (path === '/admin/notebook') return notebookForm(url, readNotebook({ drafts: true })[0]?.file)
     if (path === '/admin/notebook/new' || path === '/admin/notebook/edit') return notebookForm(url)
 
-    if (path === '/admin/work') return sectionPage('work', 'Work', workList(), url, 'a project')
+    if (path === '/admin/work') return workForm(url, readWork({ drafts: true })[0]?.file)
     if (path === '/admin/work/new' || path === '/admin/work/edit') return workForm(url)
 
     if (path === '/admin/bookmarks') return bookmarksPage(url)

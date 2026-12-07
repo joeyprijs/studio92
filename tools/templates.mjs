@@ -196,7 +196,9 @@ const projectArticle = project => `<p class="prose_meta">Project${project.draft 
 
 ${project.html}`
 
-function bookmarksArticle(folders) {
+// The admin shows this same page. There a bookmark leads to its form
+// (href), and every folder has something beside its name (add).
+export function bookmarksArticle(folders, { href = link => link.url, add } = {}) {
   return `<h1>Bookmarks</h1>
 
 <nav class="chips chips--stacked" aria-label="Collections">
@@ -205,10 +207,10 @@ ${folders.map(folder => `  <a class="chip" href="#${folder.id}" data-anchor>${es
 </nav>
 
 ${folders.map(folder => `<section class="bookmarks_group" id="${folder.id}">
-  <h2>${escape(folder.title)}</h2>
+  ${add ? `<header class="bookmarks_head">\n    <h2>${escape(folder.title)}</h2>\n    ${add(folder)}\n  </header>` : `<h2>${escape(folder.title)}</h2>`}
   <ul class="bookmarks_list" role="list">
-${folder.links.map(link => `    <li class="bookmark">
-      <a class="bookmark_title" href="${escape(link.url)}">${escape(link.title)}</a>
+${folder.links.map((link, index) => `    <li class="bookmark">
+      <a class="bookmark_title" href="${escape(href(link, folder, index))}">${escape(link.title)}</a>
       <span class="bookmark_host external">${escape(link.host)}</span>${link.note ? `\n      <p class="bookmark_note">${inline(link.note)}</p>` : ''}
     </li>`).join('\n')}
   </ul>

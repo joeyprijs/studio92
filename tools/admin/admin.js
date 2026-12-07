@@ -50,21 +50,6 @@ document.addEventListener('keydown', event => {
 }, true)
 
 /*
-** Scroll keys
-** Description: On a wide screen the content pane's body scrolls, not the
-**              page. A scroll key pressed while nothing has focus goes to it.
-** ---------------------
-<div class="pane_body" tabindex="-1">
-** ---------------------
-*/
-document.addEventListener('keydown', event => {
-  if (document.activeElement !== document.body) return
-  if (![' ', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(event.key)) return
-
-  document.querySelector('.pane_body')?.focus({ preventScroll: true })
-})
-
-/*
 ** Address
 ** Description: Shows the link an entry will get, as you type its title
 **              or its address
@@ -95,7 +80,8 @@ if (address) {
 **              button or by dropping them on the text. The value stays
 **              plain Markdown. If House cannot load, the text boxes stay.
 **              data-house-tools keeps only the named toolbar buttons,
-**              for short texts.
+**              for short texts. data-house-bare takes the box away, for
+**              the text of a page.
 ** ---------------------
 <label for="body">Text</label>
 <textarea id="body" name="body" rows="18" data-house="notebook"></textarea>
@@ -118,6 +104,7 @@ if (areas.length) {
       editor.style.setProperty('--rows', area.rows)
       editor.textContent = area.value
 
+      if ('houseBare' in area.dataset) editor.classList.add('house-md--bare')
       if (area.required) editor.setAttribute('required', '')
       if (area.autofocus) editor.setAttribute('autofocus', '')
 

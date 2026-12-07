@@ -39,9 +39,6 @@ const markdown = (text, base) => marked.parse(text).trim().replace(/(<img[^>]*\s
 
 export const inline = text => marked.parseInline(text || '')
 
-// A text without its Markdown, for places that only list it
-export const unmarked = text => plain(inline(text))
-
 export const files = folder => (existsSync(join(CONTENT, folder)) ? readdirSync(join(CONTENT, folder)).filter(name => name.endsWith('.md')).sort() : [])
 
 // A file is an optional header between two --- lines, then the text. A missing file reads as empty.
