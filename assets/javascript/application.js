@@ -42,6 +42,21 @@ if (themeSwitch) {
 }
 
 /*
+** Menu
+** Description: On small screens the menu is a popover. If it is open when
+**              the window becomes wide enough for the menu to have its own
+**              pane, it is closed, so it goes back into its place.
+** ---------------------
+<nav class="menu" id="menu" popover>
+** ---------------------
+*/
+const menu = document.querySelector('.menu[popover]')
+
+matchMedia('(width >= 64em)').addEventListener('change', event => {
+  if (event.matches && menu?.matches(':popover-open')) menu.hidePopover()
+})
+
+/*
 ** Hotkeys
 ** Description: A single key follows the link that carries it
 ** ---------------------

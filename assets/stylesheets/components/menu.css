@@ -9,6 +9,45 @@
   flex-direction: column;
   gap: var(--sp--100);
   padding: 0 var(--sp--100) var(--sp--100);
+
+  /* It is a popover for small screens. As a pane it is an ordinary box:
+     these undo the place, size and colour a popover gets by default. */
+  &[popover] {
+    position: static;
+    inset: auto;
+    width: auto;
+    height: auto;
+    margin: 0;
+    color: inherit;
+  }
+}
+
+/* Closes the menu when it lies over the page */
+.menu_close {
+  display: none;
+  position: absolute;
+  top: var(--sp--50);
+  right: var(--sp--100);
+  width: var(--sp--500);
+  height: var(--sp--500);
+  border: 0;
+  border-radius: var(--br--small);
+  background: none;
+  font-size: var(--ms_fs--200);
+  line-height: 1;
+  color: var(--co_mute);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--co_hover);
+      color: var(--co_ink);
+    }
+  }
+
+  &:active {
+    background: var(--co_select);
+  }
 }
 
 .menu_brand {
@@ -100,6 +139,72 @@
   background: none;
   color: var(--co_mute);
   cursor: pointer;
+}
+
+/*
+** Over the page
+** Description: Under 64em the menu has no pane. It waits off screen and
+**              slides in over the page when its button is pressed. It is
+**              a popover, so it opens, and closes on a tap outside it or
+**              on Escape, without script. A browser without popovers
+**              shows the menu on top of every page instead.
+** ---------------------
+*/
+@media (width < 64em) {
+  @supports selector(:popover-open) {
+    .menu[popover] {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: min(18rem, 85vw);
+      box-shadow: 1px 0 var(--co_line); /* the edge it shows to the page under it */
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      translate: -100% 0;
+      transition: translate 0.2s ease-out, overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+
+      &:not(:popover-open) {
+        display: none;
+      }
+
+      &:popover-open {
+        translate: 0 0;
+
+        @starting-style {
+          translate: -100% 0;
+        }
+      }
+
+      &::backdrop {
+        background: transparent;
+        transition: background 0.2s ease-out, overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+      }
+
+      &:popover-open::backdrop {
+        background: rgb(0 0 0 / 0.4);
+
+        @starting-style {
+          background: transparent;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &,
+        &::backdrop {
+          transition: none;
+        }
+      }
+    }
+
+    .menu_close {
+      display: block;
+    }
+
+    /* While the menu lies over the page, a tap beside it only closes it:
+       it does not also follow the link it lands on */
+    .app:has(> .menu:popover-open) > :not(.menu) {
+      pointer-events: none;
+    }
+  }
 }
 
 /*

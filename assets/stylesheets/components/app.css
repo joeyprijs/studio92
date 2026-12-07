@@ -119,6 +119,32 @@ h1, h2, h3, h4 {
   border-bottom: 1px solid var(--co_line);
 }
 
+/* Opens the menu where it has no pane of its own */
+.pane_menu {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp--500);
+  height: var(--sp--500);
+  margin-inline-start: calc(var(--sp--100) * -1 - var(--sp--50));
+  border: 0;
+  border-radius: var(--br--small);
+  background: none;
+  color: var(--co_ink);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--co_hover);
+    }
+  }
+
+  &:active {
+    background: var(--co_select);
+  }
+}
+
 .pane_back {
   display: inline-flex;
   align-items: center;
@@ -198,13 +224,17 @@ h1, h2, h3, h4 {
 }
 
 /*
-** Stacked
+** One at a time
+** Description: Under 64em there is room for one pane. It fills the
+**              screen, edge to edge, and its first row stays at the top:
+**              a list or a page on its own opens the menu from there,
+**              an entry leads back to its list. The menu itself slides
+**              in over the page: see menu.css.
+**              The admin keeps its own narrow layout.
 ** ---------------------
 */
 @media (width < 64em) {
-  .app--list .pane--menu,
   .app--list .pane--content,
-  .app--entry .pane--menu,
   .app--entry .pane--list {
     display: none;
   }
@@ -212,6 +242,35 @@ h1, h2, h3, h4 {
   /* The back link covers the way up, so only the last crumb stays */
   .crumbs li:not(:last-child) {
     display: none;
+  }
+
+  .app:not(.app--admin) {
+    gap: 0;
+    max-width: none;
+    padding: 0;
+
+    & .pane {
+      border: 0;
+      border-radius: 0;
+    }
+
+    & .pane_header,
+    & .pane--content > .pane_bar {
+      position: sticky;
+      top: 0;
+      z-index: 2; /* above anything raised inside the text */
+      background: inherit;
+    }
+
+    & .pane_header {
+      align-items: center;
+      justify-content: flex-start;
+      column-gap: var(--sp--100);
+    }
+
+    & .pane_count {
+      margin-inline-start: auto;
+    }
   }
 }
 
@@ -265,7 +324,7 @@ h1, h2, h3, h4 {
     scrollbar-color: var(--co_line) transparent;
   }
 
-  .pane_bar--stacked,
+  .pane_menu,
   .pane_back {
     display: none;
   }

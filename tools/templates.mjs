@@ -66,8 +66,9 @@ function menu(section, path) {
     return `<li><a class="menu_item" href="${item.href}" data-hotkey="${key}" aria-keyshortcuts="${key}"${current(item.id === section, item.href === path)}>${item.label} <kbd class="menu_key" aria-hidden="true">${key}</kbd></a></li>`
   }).join('\n')
 
-  return `<nav class="pane pane--menu menu" aria-label="Main">
+  return `<nav class="pane pane--menu menu" id="menu" popover aria-label="Main">
   <a class="menu_brand" href="/">${BRAND}</a>
+  <button class="menu_close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close the menu">×</button>
 
   <ul class="menu_list" role="list">
 ${indent(items, 4)}
@@ -81,16 +82,23 @@ ${indent(items, 4)}
 }
 
 /*
+** Menu button
+** Description: Opens the menu on small screens, where it has no pane of
+**              its own. It works without script: the menu is a popover.
+** ---------------------
+*/
+const menuButton = `<button class="pane_menu" type="button" popovertarget="menu" aria-label="Menu">
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+</button>`
+
+/*
 ** List pane
 ** ---------------------
 */
 function listPane({ title, total, chips = '', rows }) {
   return `<section class="pane pane--list" aria-labelledby="list-title">
-  <div class="pane_bar pane_bar--stacked">
-    <a class="pane_back" href="/">Menu</a>
-  </div>
-
   <header class="pane_header">
+${indent(menuButton, 4)}
     <h2 class="pane_title" id="list-title">${title}</h2>
     <span class="pane_count">${total}</span>
   </header>
@@ -157,7 +165,8 @@ function contentPane({ path, back, article, articleClass, articleId }) {
 
   return `<main class="pane pane--content">
   <nav class="pane_bar" aria-label="Breadcrumb">
-${back ? `    <a class="pane_back" href="${back[0]}">${back[1]}</a>\n` : ''}    <ol class="crumbs" role="list">
+${back ? `    <a class="pane_back" href="${back[0]}">${back[1]}</a>` : indent(menuButton, 4)}
+    <ol class="crumbs" role="list">
 ${indent(items, 6)}
     </ol>
   </nav>
@@ -317,7 +326,6 @@ ${about.html}`,
     title: `Bookmarks · ${SITE.name}`,
     description: SITE.descriptions.bookmarks,
     list: bookmarksList(folders, total),
-    back: ['/', 'Menu'],
     articleClass: 'prose bookmarks', articleId: 'all',
     article: bookmarksArticle(folders),
   })])
