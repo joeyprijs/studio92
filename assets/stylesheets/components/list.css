@@ -7,7 +7,7 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: 1px; /* room for the rule under a row */
+  gap: 3px; /* two highlighted rows side by side stay two; the rule under a row sits in the middle */
   padding: var(--sp--100);
   border-top: 1px solid var(--co_line);
 }
@@ -46,14 +46,14 @@
   &::after {
     content: "";
     position: absolute;
-    inset: auto calc(var(--sp--100) + var(--sp--50)) -1px;
+    inset: auto calc(var(--sp--100) + var(--sp--50)) -2px;
     height: 1px;
     background: var(--co_line);
   }
 
   @media (hover: hover) {
     &:hover {
-      box-shadow: 0 -1px var(--co_pane);
+      box-shadow: 0 -2px var(--co_pane);
     }
 
     &:hover::after {
@@ -63,7 +63,7 @@
 
   &:active,
   &[aria-current] {
-    box-shadow: 0 -1px var(--co_pane);
+    box-shadow: 0 -2px var(--co_pane);
   }
 
   &:active::after,
@@ -91,7 +91,7 @@
     @media (hover: hover) {
       &:hover {
         background: var(--co_hover);
-        box-shadow: 0 -1px var(--co_pane);
+        box-shadow: 0 -2px var(--co_pane);
       }
 
       &:hover::after {

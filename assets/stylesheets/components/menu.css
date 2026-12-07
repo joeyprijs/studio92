@@ -77,7 +77,7 @@
 .menu_list {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   padding: 0;
 }
 

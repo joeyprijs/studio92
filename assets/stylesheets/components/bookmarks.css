@@ -25,7 +25,7 @@
 .prose .bookmarks_list {
   display: flex;
   flex-direction: column;
-  gap: 1px; /* room for the rule under each row */
+  gap: 3px; /* as in the lists: highlighted rows stay apart, the rule sits in the middle */
   margin-inline: calc(var(--sp--200) * -1);
   padding: 0;
 }
@@ -46,7 +46,7 @@
   &::before {
     content: "";
     position: absolute;
-    inset: auto var(--sp--200) -1px;
+    inset: auto var(--sp--200) -2px;
     height: 1px;
     background: var(--co_line);
   }
