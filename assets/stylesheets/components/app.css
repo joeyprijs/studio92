@@ -95,6 +95,12 @@ h1, h2, h3, h4 {
   flex: 1;
 }
 
+/* Three surfaces, a step of brightness apart: the menu lies furthest back,
+   the list in between, and what you read is nearest */
+.pane--menu {
+  background: var(--co_code);
+}
+
 .pane--content {
   background: var(--co_paper);
 }

@@ -251,8 +251,10 @@ stamped files for a year. Other hosts ignore both.
 
 - **Faces:** Inter for everything, JetBrains Mono for dates, addresses and code.
   Both are in `assets/fonts`, so no page asks another site for anything.
-- **Colours:** ten, each given once for light and once for dark. One of them is
-  an accent, used for links and little else.
+- **Colours:** ten, each given once for light and once for dark. Three are the
+  surfaces, a step of brightness apart: the menu lies furthest back, the list
+  in between, the text nearest. One is an accent, used for links and little
+  else.
 
 The stylesheets are plain CSS in layers: Grillplate's reset and variables, then
 the theme, then one file for each component (`app`, `menu`, `list`, `prose`,

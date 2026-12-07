@@ -46,7 +46,10 @@
   /*
   ** Colors
   ** Description: light-dark(light, dark) follows color-scheme,
-  **              which Grillplate sets to follow the system
+  **              which Grillplate sets to follow the system.
+  **              Three of them are the surfaces, from furthest back to
+  **              nearest: --co_code (the menu, and a block of code),
+  **              --co_pane (the list) and --co_paper (the text).
   ** ---------------------
   */
   --co_pane:   light-dark(#f6f7f8, #141518);
