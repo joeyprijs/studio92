@@ -128,7 +128,7 @@ function pictureSize(file) {
 // room for it and the text under it does not jump when it arrives.
 // A heading gets an id made of its words, so a link can lead to it: a second
 // heading with the same words gets a number.
-function markdown(text, base) {
+export function markdown(text, base) {
   const ids = {}
 
   notes = { named: {}, order: [], html: [] }

@@ -1,0 +1,215 @@
+/*
+** ---------------------
+** Title: site.test.mjs
+** Description: What the build promises, checked on made-up content: all
+**              but the last test read nothing from content/ or example/.
+**              Run them with: npm test
+** ---------------------
+*/
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { DIST, build } from '../tools/build.mjs'
+import { hostOf, markdown, parseBookmarks, slugify } from '../tools/content.mjs'
+import { SITE, feed, pages, searchIndex, sitemap } from '../tools/templates.mjs'
+
+/*
+** A made-up site
+** ---------------------
+*/
+const entry = (slug, date, text) => ({ slug, date, draft: false, file: `${date}-${slug}`, title: `About ${slug}`, lede: '', sub: '', html: markdown(text, '/notebook/') })
+
+const site = {
+  about:    { title: 'Hello', lede: '', description: 'A site', elsewhere: [{ label: 'Elsewhere', url: 'https://example.com/me' }], html: '<p>About.</p>' },
+  colophon: null,
+  entries:  [
+    entry('newest', '2026-03-03', `[Out](https://example.org/x), [in](/work/), [own](${SITE.url}/work/) and [mail](mailto:me@example.com).\n\n![A picture](harbour.jpg)`),
+    entry('middle', '2026-02-02', 'A claim.[^b] Another.[^a]\n\n[^a]: Second.\n[^b]: First.'),
+    entry('oldest', '2026-01-01', 'Plain.'),
+  ],
+  projects: [{ slug: 'one', draft: false, file: '01-one', title: 'One', lede: '', sub: '', html: '<p>A project.</p>' }],
+  folders:  parseBookmarks('## Tools\n\n- [A tool](https://www.tool.example/path/deeper)\n  A note\n  over two lines.\n- [Another](https://other.example)\n'),
+}
+
+const built = extra => Object.fromEntries(pages({ ...site, ...extra }))
+const page  = path => built()[path]
+const links = html => [...html.matchAll(/<a\s[^>]*>/g)].map(match => match[0])
+
+/*
+** Reading content
+** ---------------------
+*/
+test('an address is made of plain words', () => {
+  assert.equal(slugify('Héllo, Wörld & more!'), 'hello-world-more')
+})
+
+test('a link is shown by its host and first folder', () => {
+  assert.equal(hostOf('https://www.rsms.me/inter/font'), 'rsms.me/inter')
+  assert.equal(hostOf('https://omarchy.org'), 'omarchy.org')
+})
+
+test('bookmarks: folders, links, and notes over several lines', () => {
+  const [tools] = site.folders
+
+  assert.equal(tools.id, 'tools')
+  assert.deepEqual(tools.links.map(link => link.title), ['A tool', 'Another'])
+  assert.equal(tools.links[0].host, 'tool.example/path')
+  assert.equal(tools.links[0].note, 'A note over two lines.')
+  assert.deepEqual([tools.links[0].from, tools.links[0].to], [2, 4])
+})
+
+test('bookmarks: what cannot be placed is said, not built', () => {
+  const warnings = []
+  const folders  = parseBookmarks('- [Early](https://example.com)\n\n## Folder\n\n- [Half](not-an-address)\n', warning => warnings.push(warning))
+
+  assert.deepEqual(folders.map(folder => folder.links.length), [1])
+  assert.equal(warnings.length, 2)
+})
+
+test('a heading gets an id of its words, and a second one a number', () => {
+  const html = markdown('## Same words\n\n## Same words\n\n### A *styled* one!\n\n## 🎉\n\n```\n## not a heading\n```', '/')
+
+  assert.match(html, /<h2 id="same-words">Same words<\/h2>/)
+  assert.match(html, /<h2 id="same-words-2">/)
+  assert.match(html, /<h3 id="a-styled-one">A <em>styled<\/em> one!<\/h3>/)
+  assert.match(html, /<h2>🎉<\/h2>/)
+  assert.match(html, /## not a heading/)
+})
+
+test('notes are numbered in the order the text points at them', () => {
+  const html = markdown('One.[^z] Two.[^a] One again.[^z] None.[^nope] Code `[^a]`.\n\n[^a]: The second.\n[^z]: The *first*.\n[^unused]: Nobody points here.', '/')
+
+  assert.match(html, /One\.<sup class="note_ref"><a href="#note-1" id="note-1-ref">1<\/a><\/sup>/)
+  assert.match(html, /Two\.<sup class="note_ref"><a href="#note-2" id="note-2-ref">2<\/a><\/sup>/)
+  assert.match(html, /again\.<sup class="note_ref"><a href="#note-1">1<\/a><\/sup>/, 'a second pointer has no id of its own')
+  assert.match(html, /None\.\[\^nope\]/, 'a pointer without a note stays as written')
+  assert.match(html, /<code>\[\^a\]<\/code>/)
+  assert.match(html, /<li id="note-1">The <em>first<\/em>\. <a class="note_back" href="#note-1-ref"/)
+  assert.equal(html.match(/<li id="note-/g).length, 2)
+  assert.doesNotMatch(html, /Nobody points here/)
+})
+
+test('notes do not leak from one text into the next', () => {
+  markdown('A.[^1]\n\n[^1]: A note.', '/')
+  assert.match(markdown('B.[^1]', '/'), /B\.\[\^1\]/)
+})
+
+test('code that names its language is marked up, other code is left alone', () => {
+  const html = markdown('```js\nconst a = "<b>" // why\n```\n\n```\n<b>plain</b>\n```\n\n```nonsense\n1 < 2\n```', '/')
+
+  assert.match(html, /<pre><code class="language-js"><span class="hljs-keyword">const<\/span>/)
+  assert.match(html, /<span class="hljs-comment">\/\/ why<\/span>/)
+  assert.match(html, /<pre><code>&lt;b&gt;plain&lt;\/b&gt;\n<\/code><\/pre>/)
+  assert.match(html, /<pre><code>1 &lt; 2\n<\/code><\/pre>/)
+})
+
+test('a picture named by its file is looked for next to the text', () => {
+  const html = markdown('![Near](near.jpg) ![Far](https://example.com/far.jpg) ![Root](/root.jpg)', '/notebook/')
+
+  assert.match(html, /<img loading="lazy" src="\/notebook\/near\.jpg" alt="Near">/)
+  assert.match(html, /src="https:\/\/example\.com\/far\.jpg"/)
+  assert.match(html, /src="\/root\.jpg"/)
+})
+
+/*
+** Pages
+** ---------------------
+*/
+test('every section, entry and project has a page, and there is a 404', () => {
+  assert.deepEqual(Object.keys(built()), ['/', '/notebook/', '/notebook/newest/', '/notebook/middle/', '/notebook/oldest/', '/bookmarks/', '/work/', '/work/one/', '/feed/', '/404.html'])
+})
+
+test('a link that leaves the site opens in a new tab, and no other does', () => {
+  const html  = page('/notebook/newest/')
+  const blank = links(html).filter(link => link.includes('target="_blank"'))
+
+  assert.deepEqual(blank, ['<a class="menu_item external" href="https://example.com/me" rel="me" target="_blank">', '<a href="https://example.org/x" target="_blank">'])
+  assert.ok(links(html).includes(`<a href="${SITE.url}/work/">`), 'the site\'s own full address stays in this tab')
+  assert.ok(links(html).includes('<a href="mailto:me@example.com">'))
+  assert.match(page('/bookmarks/'), /<a class="bookmark_title" href="https:\/\/www\.tool\.example\/path\/deeper" target="_blank">/)
+})
+
+test('an entry page marks its row, and ends with the rows on either side', () => {
+  const html = page('/notebook/middle/')
+
+  assert.match(html, /<a class="list_row" href="\/notebook\/middle\/" aria-current="page">/)
+  assert.match(html, /<span class="list_kind">Newer<\/span>\s*<span class="list_title">About newest<\/span>/)
+  assert.match(html, /<span class="list_kind">Older<\/span>\s*<span class="list_title">About oldest<\/span>/)
+  assert.doesNotMatch(page('/notebook/newest/'), /<span class="list_kind">Newer/)
+  assert.doesNotMatch(page('/work/one/'), /class="onward"/, 'a project on its own has nothing on either side')
+})
+
+test('a section\'s own address shows its first item beside the list', () => {
+  const html = page('/notebook/')
+
+  assert.match(html, /<a class="list_row" href="\/notebook\/newest\/" aria-current="true">/)
+  assert.match(html, /<h1>About newest<\/h1>/)
+})
+
+test('the colophon is there only when it is written', () => {
+  const written = built({ colophon: { title: 'Colophon', lede: '', description: 'How', html: '<p>Made by hand.</p>' } })
+
+  assert.equal(built()['/colophon/'], undefined)
+  assert.doesNotMatch(page('/'), /href="\/colophon\/"/)
+  assert.match(written['/colophon/'], /Made by hand\.[\s\S]*Built on \d+ \w+ \d{4} from 3 entries, 2 bookmarks and 1 project\./)
+  assert.match(written['/'], /<a class="menu_item menu_feed" href="\/colophon\/">Colophon<\/a>/)
+})
+
+test('the menu counts what each section holds', () => {
+  assert.match(page('/'), /Notebook <span class="menu_value">3<\/span>/)
+  assert.match(page('/'), /Bookmarks <span class="menu_value">2<\/span>/)
+  assert.match(page('/'), /Work <span class="menu_value">1<\/span>/)
+})
+
+/*
+** Feed, sitemap and search
+** ---------------------
+*/
+test('the feed holds every entry in full, with whole addresses and no new tabs', () => {
+  const xml = feed(site.entries)
+
+  assert.equal(xml.match(/<entry>/g).length, 3)
+  assert.doesNotMatch(xml, /target=/)
+  assert.ok(xml.includes(`src=&quot;${SITE.url}/notebook/harbour.jpg&quot;`))
+  assert.ok(xml.includes(`href=&quot;${SITE.url}/work/&quot;`))
+  assert.ok(xml.includes(`href=&quot;${SITE.url}/notebook/middle/#note-1&quot;`), 'a note\'s number leads to the entry on the site')
+})
+
+test('the sitemap lists pages, not the 404', () => {
+  const xml = sitemap(Object.keys(built()).filter(path => path.endsWith('/')))
+
+  assert.equal(xml.match(/<loc>/g).length, 9)
+  assert.ok(xml.includes(`<loc>${SITE.url}/notebook/oldest/</loc>`))
+  assert.doesNotMatch(xml, /404/)
+})
+
+test('the search file holds sections, entries, projects and bookmarks', () => {
+  const items = JSON.parse(searchIndex(site))
+
+  assert.deepEqual(items.map(item => item.kind), ['', '', '', '', 'Notebook', 'Notebook', 'Notebook', 'Work', 'Bookmarks', 'Bookmarks'])
+  assert.equal(items.find(item => item.url === '/notebook/oldest/').text, 'Plain.')
+  assert.equal(items.at(-2).url, 'https://www.tool.example/path/deeper')
+})
+
+/*
+** The build itself
+** Description: Builds the real site into dist/, as ./s92 build does
+** ---------------------
+*/
+test('a build writes one stylesheet, stamps what a page asks for, and the files beside the pages', () => {
+  build()
+
+  const home  = readFileSync(join(DIST, 'index.html'), 'utf8')
+  const sheet = readFileSync(join(DIST, 'assets', 'stylesheets', 'application.css'), 'utf8')
+  const asked = [...home.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)].map(match => match[1])
+
+  assert.doesNotMatch(sheet, /@import/)
+  assert.match(sheet, /url\("\/assets\/fonts\/inter-latin\.woff2\?v=[0-9a-f]{8}"\)/)
+  assert.ok(asked.length >= 5)
+  for (const address of asked) {
+    assert.match(address, /\?v=[0-9a-f]{8}$/)
+    assert.ok(existsSync(join(DIST, address.split('?')[0])), `${address} is there`)
+  }
+  for (const name of ['feed.xml', 'search.json', 'sitemap.xml', 'robots.txt', '404.html']) assert.ok(existsSync(join(DIST, name)), `${name} is there`)
+})
