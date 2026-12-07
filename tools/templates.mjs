@@ -248,6 +248,16 @@ ${folder.links.map(link => `    <li class="bookmark">
 ** Page
 ** ---------------------
 */
+// A page of the site is fetched as soon as its link is hovered or pressed,
+// so it is already there when the click comes. Browsers that do not know
+// these rules skip them.
+const SPECULATION = {
+  prefetch: [{
+    where: { and: [{ selector_matches: '.app a' }, { href_matches: '/*' }, { not: { href_matches: '/feed.xml' } }] },
+    eagerness: 'moderate',
+  }],
+}
+
 function page({ path, title, description, view, section, list, back, article, articleClass = 'prose', articleId = '' }) {
   const panes = [menu(section, path), list, contentPane({ path, back, article, articleClass, articleId })]
     .filter(Boolean).map(pane => indent(pane, 6)).join('\n\n')
@@ -269,6 +279,7 @@ function page({ path, title, description, view, section, list, back, article, ar
     <link rel="alternate" href="/feed.xml" type="application/atom+xml" title="${SITE.name} notebook">
 
     <script src="/assets/javascript/application.js" type="module"></script>
+    <script type="speculationrules">${JSON.stringify(SPECULATION)}</script>
   </head>
 
   <body>

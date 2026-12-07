@@ -32,3 +32,21 @@ Category: Components
 @import "components/list.css" layer(components);
 @import "components/prose.css" layer(components);
 @import "components/bookmarks.css" layer(components);
+
+/*
+---------------------
+Page changes
+Description: Going to another page cross-fades instead of flashing, so
+             the panes that stay the same seem to stay put. It sits
+             outside the layers, where the browser looks for it.
+---------------------
+*/
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-group(root) {
+    animation-duration: 0.15s;
+  }
+}
