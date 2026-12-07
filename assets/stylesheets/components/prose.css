@@ -218,4 +218,9 @@
   .prose_lede {
     font-size: var(--ms_fs--100);
   }
+
+  /* A heading that a link leads to stops under the bar, not behind it */
+  .prose :is(h2, h3, h4) {
+    scroll-margin-top: calc(var(--sp--600) + var(--sp--200));
+  }
 }

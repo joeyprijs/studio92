@@ -38,9 +38,21 @@ const plain = html => html.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replac
 // A picture named by file gets its folder in front. Every picture is fetched
 // only when it comes near the screen: a list page on a phone carries its
 // first entry without showing it, and should not fetch that entry's pictures.
-const markdown = (text, base) => marked.parse(text).trim()
-  .replace(/(<img[^>]*\ssrc=")(?![a-z]+:|\/)/g, `$1${base}`)
-  .replace(/<img (?![^>]*\sloading=)/g, '<img loading="lazy" ')
+// A heading gets an id made of its words, so a link can lead to it: a second
+// heading with the same words gets a number.
+function markdown(text, base) {
+  const ids = {}
+
+  return marked.parse(text).trim()
+    .replace(/(<img[^>]*\ssrc=")(?![a-z]+:|\/)/g, `$1${base}`)
+    .replace(/<img (?![^>]*\sloading=)/g, '<img loading="lazy" ')
+    .replace(/<h([2-4])>(.*?)<\/h\1>/g, (heading, level, words) => {
+      const id    = slugify(plain(words))
+      const count = ids[id] = (ids[id] || 0) + 1
+
+      return id ? `<h${level} id="${id}${count > 1 ? `-${count}` : ''}">${words}</h${level}>` : heading
+    })
+}
 
 export const inline = text => marked.parseInline(text || '')
 
