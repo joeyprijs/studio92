@@ -97,6 +97,13 @@ and the lines under it are its note:
   Matthew Butterick’s book on type, published as a website.
 ```
 
+### Colophon: `content/colophon.md`
+
+How the site is made, who made it and what it owes to others. Header: `title`,
+`lede` and `description`. With the file there, the menu gets a Colophon row at
+its foot and the page is at `/colophon/`; under your text it says when the site
+was built and from how much. Without the file there is no such page.
+
 ### About: `content/about.md`
 
 The home page. Header: `title`, `lede` and `description` (for search engines).

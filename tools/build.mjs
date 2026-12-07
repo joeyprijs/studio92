@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
-import { CONTENT, ROOT, readAbout, readBookmarks, readNotebook, readWork } from './content.mjs'
+import { CONTENT, ROOT, readAbout, readBookmarks, readColophon, readNotebook, readWork } from './content.mjs'
 import { feed, pages, robots, searchIndex, sitemap } from './templates.mjs'
 
 export const DIST    = join(ROOT, 'dist')
@@ -49,6 +49,7 @@ export function build({ preview = false } = {}) {
   const entries  = readNotebook({ drafts, warn })
   const content  = {
     about:    readAbout({ warn }),
+    colophon: readColophon(),
     entries,
     projects: readWork({ drafts, warn }),
     folders:  readBookmarks({ warn }),

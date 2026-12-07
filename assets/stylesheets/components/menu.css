@@ -147,7 +147,8 @@
   color: var(--co_mute);
 }
 
-.menu_search:not([hidden]) ~ .menu_feed {
+.menu_search:not([hidden]) ~ .menu_feed,
+.menu_feed ~ .menu_feed {
   margin-top: 0;
 }
 

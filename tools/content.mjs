@@ -305,3 +305,17 @@ export function readAbout({ warn } = {}) {
 
   return { title: head.title || '', lede, description: head.description || plain(lede), elsewhere: parseElsewhere(head.elsewhere, warn), html: markdown(body, '/') }
 }
+
+/*
+** Colophon
+** Description: content/colophon.md: how the site is made, and who and what
+**              it leans on. Without the file, or with nothing in it, the
+**              site has no such page.
+** ---------------------
+*/
+export function readColophon() {
+  const { head, body } = read('colophon.md')
+  const lede = inline(head.lede)
+
+  return head.title || body ? { title: head.title || 'Colophon', lede, description: head.description || plain(lede), html: markdown(body, '/') } : null
+}

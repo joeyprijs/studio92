@@ -17,8 +17,9 @@ import { SITE, bookmarksArticle } from './templates.mjs'
 // open in your browser cannot read it, so it cannot write to your files.
 const TOKEN = randomBytes(16).toString('hex')
 
-// In the site's own order, so a number key leads to the same section in both
-const SECTIONS = [['about', 'About'], ['notebook', 'Notebook'], ['bookmarks', 'Bookmarks'], ['work', 'Work']]
+// In the site's own order, so a number key leads to the same section in both.
+// The colophon comes after them: on the site it is a row at the foot of the menu.
+const SECTIONS = [['about', 'About'], ['notebook', 'Notebook'], ['bookmarks', 'Bookmarks'], ['work', 'Work'], ['colophon', 'Colophon']]
 const MONTHS   = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const DOMAIN   = new URL(SITE.url).hostname
 const MARKDOWN = 'Markdown: **bold**, *italic*, [a link](address), ## a heading, - a list'
@@ -602,20 +603,29 @@ function bookmarksSave(form) {
 }
 
 /*
-** About
+** About and colophon
+** Description: The two pages that are one file each: the home page, and
+**              how the site is made. The home page also holds the places
+**              elsewhere that the menu shows.
 ** ---------------------
 */
-function aboutPage(url) {
-  const { head, body } = read('about.md')
+const SINGLE = {
+  about:    { file: 'about.md', title: 'About', kind: 'The home page', view: '/' },
+  colophon: { file: 'colophon.md', title: 'Colophon', kind: 'How the site is made. Leave it empty and the site has no colophon', view: '/colophon/' },
+}
+
+function singlePage(name, url) {
+  const { file, title, kind, view } = SINGLE[name]
+  const { head, body } = read(file)
 
   return page(200, layout({
-    title: 'About',
-    section: 'about',
-    crumbs: ['about'],
-    main: `${url.searchParams.has('saved') ? saved(false, '/') : ''}
-<form method="post" action="/admin/about/save">
+    title,
+    section: name,
+    crumbs: [name],
+    main: `${url.searchParams.has('saved') ? saved(false, view) : ''}
+<form method="post" action="/admin/${name}/save">
   ${hidden({})}
-  <p class="form_kind">The home page</p>
+  <p class="form_kind">${kind}</p>
 
   ${field('Title', 'title', head.title)}
   ${field('Lede', 'lede', head.lede, '', 'The line under the title. Links work here: [words](address)')}
@@ -624,27 +634,28 @@ function aboutPage(url) {
   <fieldset class="form_details">
     <legend class="form_kind">Details</legend>
     ${field('Description', 'description', head.description, '', 'Shown by search engines, not on the page')}
-    ${field('Elsewhere', 'elsewhere', head.elsewhere, 'placeholder="GitHub https://github.com/you, Mastodon https://example.social/@you"', 'Your places on other sites, shown in the menu. A name and an address each, with commas between')}
+    ${name === 'about' ? field('Elsewhere', 'elsewhere', head.elsewhere, 'placeholder="GitHub https://github.com/you, Mastodon https://example.social/@you"', 'Your places on other sites, shown in the menu. A name and an address each, with commas between') : ''}
   </fieldset>
 
   <p class="form_actions">
     <button class="button button--primary" type="submit">Save</button>
-    <a class="button" href="/">View</a>
+    <a class="button" href="${view}">View</a>
   </p>
 </form>`,
   }))
 }
 
-function aboutSave(form) {
-  const { head } = read('about.md')
+function singleSave(name, form) {
+  const { file } = SINGLE[name]
+  const { head } = read(file)
 
-  for (const name of ['title', 'description', 'lede', 'elsewhere']) {
-    if (trimmed(form, name)) head[name] = trimmed(form, name)
-    else delete head[name]
+  for (const line of ['title', 'description', 'lede', ...(name === 'about' ? ['elsewhere'] : [])]) {
+    if (trimmed(form, line)) head[line] = trimmed(form, line)
+    else delete head[line]
   }
 
-  write(['about.md'], head, form.get('body') || '')
-  return redirect('/admin/about/?saved')
+  write([file], head, form.get('body') || '')
+  return redirect(`/admin/${name}/?saved`)
 }
 
 /*
@@ -795,7 +806,8 @@ export async function admin(request, url, origins) {
     if (path === '/admin/bookmarks/new' || path === '/admin/bookmarks/edit') return bookmarkForm(url)
     if (path === '/admin/bookmarks/file') return bookmarksWhole(url)
 
-    if (path === '/admin/about') return aboutPage(url)
+    if (path === '/admin/about') return singlePage('about', url)
+    if (path === '/admin/colophon') return singlePage('colophon', url)
     if (path === '/admin/publish') return publishPage()
 
     return page(404, layout({ title: 'Not found', section: '', main: notice('There is no admin page at this address.', 'problem') }))
@@ -822,7 +834,8 @@ export async function admin(request, url, origins) {
     if (path === '/admin/bookmarks/update') return bookmarkChange(form, false)
     if (path === '/admin/bookmarks/delete') return bookmarkChange(form, true)
     if (path === '/admin/bookmarks/save') return bookmarksSave(form)
-    if (path === '/admin/about/save') return aboutSave(form)
+    if (path === '/admin/about/save') return singleSave('about', form)
+    if (path === '/admin/colophon/save') return singleSave('colophon', form)
     if (path === '/admin/publish') return publishPage(run('publish'))
   }
 

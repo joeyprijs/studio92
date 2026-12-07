@@ -61,7 +61,7 @@ const current = (isCurrent, exact) => (isCurrent ? ` aria-current="${exact ? 'pa
 // A section shows how much is in it. The number keys 1 to 4 still lead to
 // the sections, without a label: as a label they read as a count. The search
 // box lists the keys.
-function menu(section, path, elsewhere = [], counts = {}) {
+function menu(section, path, { elsewhere = [], counts = {}, colophon = false } = {}) {
   // Your own places on other sites, from the About page. rel="me" tells
   // those sites that this one is yours too.
   const outside = elsewhere.length ? `
@@ -87,7 +87,7 @@ ${outside}
   <button class="menu_item menu_search" type="button" data-search hidden>
     Search <span class="menu_value" data-search-key></span>
   </button>
-  <a class="menu_item menu_feed" href="/feed/"${current(section === 'feed', true)}>RSS feed</a>
+${colophon ? `  <a class="menu_item menu_feed" href="/colophon/"${current(section === 'colophon', true)}>Colophon</a>\n` : ''}  <a class="menu_item menu_feed" href="/feed/"${current(section === 'feed', true)}>RSS feed</a>
   <button class="menu_item menu_theme" type="button" data-theme-switch data-hotkey="t" aria-keyshortcuts="t" hidden>
     Theme <span class="menu_value" data-theme-label>Auto</span>
   </button>
@@ -285,13 +285,13 @@ const SPECULATION = {
 const outgoing = html => html.replace(/<a\s[^>]*?href="(https?:\/\/[^"]*)"[^>]*>/g, (tag, href) => (
   `${href}/`.startsWith(`${SITE.url}/`) || tag.includes(' target=') ? tag : `${tag.slice(0, -1)} target="_blank">`))
 
-function render({ path, title, description, view, section, list, back, article, elsewhere, counts, articleClass = 'prose', articleId = '' }) {
-  const panes = outgoing([menu(section, path, elsewhere, counts), list, contentPane({ path, back, article, articleClass, articleId })]
+function render({ path, title, description, view, section, list, back, article, shared, articleClass = 'prose', articleId = '' }) {
+  const panes = outgoing([menu(section, path, shared), list, contentPane({ path, back, article, articleClass, articleId })]
     .filter(Boolean).map(pane => indent(pane, 6)).join('\n\n'))
 
   // What a chat or a social site shows when the page's address is pasted there
   const suffix = ` · ${SITE.name}`
-  const shared = title.endsWith(suffix) ? title.slice(0, -suffix.length) : title
+  const pasted = title.endsWith(suffix) ? title.slice(0, -suffix.length) : title
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -303,7 +303,7 @@ function render({ path, title, description, view, section, list, back, article, 
     <meta name="description" content="${escape(description)}">
     <meta name="color-scheme" content="light dark">
 
-    <meta property="og:title" content="${escape(shared)}">
+    <meta property="og:title" content="${escape(pasted)}">
     <meta property="og:description" content="${escape(description)}">
     <meta property="og:url" content="${SITE.url}${path}">
     <meta property="og:site_name" content="${SITE.name}">
@@ -339,13 +339,14 @@ ${indent(searchBox, 4)}
 **              address shows its list and, beside it, the first item.
 ** ---------------------
 */
-export function pages({ about, entries, projects, folders }) {
+export function pages({ about, colophon, entries, projects, folders }) {
   const total = folders.reduce((sum, folder) => sum + folder.links.length, 0)
   const out   = []
 
-  // Every page carries the same menu: how much each section holds, and the places elsewhere
+  // Every page carries the same menu: how much each section holds, the places
+  // elsewhere, and the colophon if there is one
   const counts = { notebook: entries.length, bookmarks: total, work: projects.length }
-  const page   = options => render({ ...options, elsewhere: about.elsewhere, counts })
+  const page   = options => render({ ...options, shared: { elsewhere: about.elsewhere, counts, colophon: Boolean(colophon) } })
 
   out.push(['/', page({
     path: '/', view: 'home', section: 'about',
@@ -408,6 +409,23 @@ ${about.html}`,
       article: projectArticle(project) + onward(previous && ['Previous', `/work/${previous.slug}/`, previous.title], next && ['Next', `/work/${next.slug}/`, next.title]),
     })])
   })
+
+  // How the site is made. Under the text, what this build was made from.
+  if (colophon) {
+    const now   = new Date()
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+
+    out.push(['/colophon/', page({
+      path: '/colophon/', view: 'home', section: 'colophon',
+      title: `${colophon.title} · ${SITE.name}`,
+      description: colophon.description,
+      article: `<h1>${escape(colophon.title)}</h1>${colophon.lede ? `\n<p class="prose_lede">${colophon.lede}</p>` : ''}
+
+${colophon.html}
+
+<p class="prose_note">Built on ${fullDay(today)} from ${count(entries.length, 'entry', 'entries')}, ${count(total, 'bookmark', 'bookmarks')} and ${count(projects.length, 'project', 'projects')}.</p>`,
+    })])
+  }
 
   // Where "RSS feed" in the menu leads. The feed itself is a file for a feed
   // reader, and a browser shows it as raw markup: this page says what it is for.
