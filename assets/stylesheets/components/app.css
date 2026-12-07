@@ -173,20 +173,31 @@ h1, h2, h3, h4 {
   }
 }
 
-/* Opens the menu where it has no pane of its own */
+/* Opens the menu where it has no pane of its own. Its highlight is the box
+   of a tab: as high, as far from the rules above and under it, and with
+   the same edge, so the two line up where one is over the other. What
+   you can press is larger: the whole height of the row. */
 .pane_menu {
+  position: relative;
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--sp--500);
-  height: var(--sp--500);
-  margin-inline-start: calc(var(--sp--100) * -1 - var(--sp--50));
+  width: var(--sp--400);
+  height: var(--sp--400);
+  margin-inline-start: calc(var(--sp--100) * -1);
+  padding: 0; /* a button's own is uneven in Safari, and would put the icon off the middle */
   border: 0;
   border-radius: var(--br--small);
   background: none;
   color: var(--co_ink);
   cursor: pointer;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--sp--100) * -1);
+  }
 
   @media (hover: hover) {
     &:hover {

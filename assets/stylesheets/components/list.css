@@ -177,7 +177,7 @@
 
 .tab {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center; /* by their lines: the box is the height of one */
   gap: calc(var(--sp--50) + 2px);
   padding: calc(var(--sp--50) + 2px) var(--sp--100);
   border-radius: var(--br--small);

@@ -22,14 +22,16 @@
   }
 }
 
-/* Closes the menu when it lies over the page */
+/* Closes the menu when it lies over the page. The same box as the button
+   that opens it (.pane_menu), and as much larger to press. */
 .menu_close {
   display: none;
   position: absolute;
-  top: var(--sp--50);
+  top: var(--sp--100);
   right: var(--sp--100);
-  width: var(--sp--500);
-  height: var(--sp--500);
+  width: var(--sp--400);
+  height: var(--sp--400);
+  padding: 0;
   border: 0;
   border-radius: var(--br--small);
   background: none;
@@ -37,6 +39,12 @@
   line-height: var(--lh--lede);
   color: var(--co_mute);
   cursor: pointer;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--sp--100) * -1);
+  }
 
   @media (hover: hover) {
     &:hover {
@@ -96,7 +104,7 @@
   justify-content: space-between;
   gap: var(--sp--100);
   min-height: var(--sp--600);
-  padding-inline: var(--sp--100);
+  padding: 0 var(--sp--100); /* none above or under: a button brings its own, uneven in Safari, and would sit higher than a link */
   border-radius: var(--br--small);
   font-weight: var(--fw--medium);
   color: var(--co_body);
