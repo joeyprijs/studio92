@@ -14,9 +14,31 @@ const usage = `./s92 dev [port]               Preview at http://127.0.0.1:8092, 
 ./s92 publish --dry-run        Show what would be uploaded, send nothing
 ./s92 publish --all            Upload every file again`
 
-if (command === 'dev') {
+if (command === 'dev' && rest.includes('--serve')) {
   const { dev } = await import('./tools/dev.mjs')
   dev({ port: Number(rest[0]) || 8092 })
+} else if (command === 'dev') {
+  // The preview runs as a process of its own (--serve). It stops when a file
+  // under tools/ changes, and is started again here, so the preview and the
+  // admin never run on old code. If the new code does not start, this waits
+  // for the next change. Nothing from tools/ is loaded here, for that reason.
+  const { spawnSync } = await import('node:child_process')
+  const { readdirSync, statSync } = await import('node:fs')
+  const { join } = await import('node:path')
+
+  const tools = join(import.meta.dirname, 'tools')
+  const state = () => readdirSync(tools, { recursive: true }).map(name => `${name} ${statSync(join(tools, name)).mtimeMs}`).join('\n')
+
+  for (;;) {
+    const before = state()
+    const { status, signal } = spawnSync(process.execPath, [import.meta.filename, 'dev', ...rest, '--serve'], { stdio: 'inherit' })
+
+    if (signal || status === 0) break // stopped by you
+    if (status === 75) continue       // stopped by a change to tools/: see dev.mjs
+
+    console.error('The preview stopped on an error. It starts again when a file under tools/ changes.')
+    while (state() === before) await new Promise(resolve => setTimeout(resolve, 300))
+  }
 } else if (command === 'new') {
   const { create } = await import('./tools/new.mjs')
   create(rest)

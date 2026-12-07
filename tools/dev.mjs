@@ -5,6 +5,8 @@
 **              into its own folder and serves that, builds again when a
 **              file changes, and reloads the page in the browser.
 **              The admin (admin.mjs) is served from here too, at /admin/.
+**              When a file under tools/ changes, the server stops and
+**              ./s92 starts it again, so it never runs on old code.
 ** ---------------------
 */
 import { spawnSync } from 'node:child_process'
@@ -21,9 +23,12 @@ const TYPES = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.gif': 'image/gif',
 }
 
-// Added to every previewed page, never to the built site: reload on change, and a way to the admin
+// Added to every previewed page, never to the built site: reload on change, and a way to the admin.
+// A preview that went away and came back has started again on new code: that is a change too.
 const EXTRAS = `<script>
-      new EventSource('/__reload').onmessage = () => location.reload()
+      const changes = new EventSource('/__reload')
+      changes.onmessage = () => location.reload()
+      changes.onerror = () => { changes.onopen = () => location.reload() }
       document.body.insertAdjacentHTML('beforeend', '<a href="/admin/edit?path=' + encodeURIComponent(location.pathname) + '" style="position:fixed;right:16px;bottom:16px;padding:10px 16px;border-radius:99px;background:var(--co_ink);color:var(--co_paper);font:500 14px/1 var(--ff_text);text-decoration:none">Edit</a>')
     </script>`
 
@@ -38,18 +43,26 @@ export function dev({ port = 8092 } = {}) {
 
   // Looks at names, sizes and times a few times a second. Plainer than file
   // events, and it works the same on every disk and in every terminal.
-  const folders  = ['content', 'example', 'assets', 'root', 'tools'].filter(folder => existsSync(join(ROOT, folder)))
+  const folders  = ['content', 'example', 'assets', 'root'].filter(folder => existsSync(join(ROOT, folder)))
   const hidden   = name => name.split('/').some(part => part.startsWith('.'))
-  const snapshot = () => folders.flatMap(folder => readdirSync(join(ROOT, folder), { recursive: true }).filter(name => !hidden(name)).map(name => {
+  const snapshot = watched => watched.flatMap(folder => readdirSync(join(ROOT, folder), { recursive: true }).filter(name => !hidden(name)).map(name => {
     const { mtimeMs, size } = statSync(join(ROOT, folder, name))
     return `${folder}/${name} ${mtimeMs} ${size}`
   })).join('\n')
 
-  let seen = snapshot()
+  let seen  = snapshot(folders)
+  let tools = snapshot(['tools'])
 
   setInterval(() => {
-    let now
-    try { now = snapshot() } catch { return } // a file vanished mid-look: next round
+    let now, code
+    try { [now, code] = [snapshot(folders), snapshot(['tools'])] } catch { return } // a file vanished mid-look: next round
+
+    // The tools are this server's own code, and the admin's: with a change
+    // there it stops, and ./s92 starts it again on the new code (75 says so)
+    if (code !== tools) {
+      console.log('The tools changed: starting again.')
+      process.exit(75)
+    }
 
     if (now !== seen) {
       seen = now
