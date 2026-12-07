@@ -105,9 +105,8 @@
 
 /*
 ** Chips
-** Description: A row of small choices. As radio buttons they filter the
-**              list below them, with no script: the checked chip hides
-**              every row of another kind. As links they jump to an anchor.
+** Description: A row of small choices, each a link. The one you are
+**              at is filled.
 ** ---------------------
 */
 .chips {
@@ -143,24 +142,11 @@
     background: var(--co_select);
   }
 
-  &:has(:checked),
   &[aria-current] {
     border-color: var(--co_ink);
     background: var(--co_ink);
     color: var(--co_paper);
   }
-
-  &:has(:focus-visible) {
-    outline: 2px solid var(--co_accent);
-    outline-offset: 2px;
-  }
-}
-
-.pane--list:has([name="kind"][value="text"]:checked)  .list > :not([data-kind="text"]),
-.pane--list:has([name="kind"][value="quote"]:checked) .list > :not([data-kind="quote"]),
-.pane--list:has([name="kind"][value="link"]:checked)  .list > :not([data-kind="link"]),
-.pane--list:has([name="kind"][value="photo"]:checked) .list > :not([data-kind="photo"]) {
-  display: none;
 }
 
 /*

@@ -114,30 +114,12 @@ document.addEventListener('keydown', event => {
 
 /*
 ** List
-** Description: The filter you picked is kept while you move between
-**              entries, unless it would hide the entry you are reading.
-**              A current row further down a long list is scrolled into view.
+** Description: A current row further down a long list is scrolled into view
 ** ---------------------
-<input type="radio" name="kind" value="quote">
-<li data-kind="quote"><a aria-current="page">…</a></li>
+<a class="list_row" aria-current="page">…</a>
 ** ---------------------
 */
-const kinds   = document.querySelectorAll('[name="kind"]')
-const current = document.querySelector('.list [aria-current]')
-
-if (kinds.length) {
-  try {
-    const kept    = sessionStorage.getItem('kind')
-    const reading = current?.closest('[data-kind]')?.dataset.kind
-
-    kinds.forEach(kind => {
-      if (kind.value === kept && (!reading || kept === reading)) kind.checked = true
-      kind.addEventListener('change', () => sessionStorage.setItem('kind', kind.value))
-    })
-  } catch {}
-}
-
-current?.scrollIntoView({ block: 'nearest' })
+document.querySelector('.list [aria-current]')?.scrollIntoView({ block: 'nearest' })
 
 /*
 ** Current anchor

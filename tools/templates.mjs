@@ -12,7 +12,7 @@ export const SITE = {
   name: 'studio92',
   url:  'https://studio92.dev',
   descriptions: {
-    notebook:  'Entries long and short: writing, quotes, links and photos.',
+    notebook:  'Entries long and short.',
     bookmarks: 'Things found elsewhere, sorted loosely.',
     work:      'Things made, described plainly.',
   },
@@ -29,8 +29,6 @@ const NAV = [
 const DOMAIN = new URL(SITE.url).hostname
 const BRAND  = DOMAIN.startsWith(SITE.name) ? `${SITE.name}<span>${DOMAIN.slice(SITE.name.length)}</span>` : SITE.name
 
-const KINDS  = [['all', 'All'], ['text', 'Text'], ['quote', 'Quotes'], ['link', 'Links'], ['photo', 'Photos']]
-const KIND   = { text: 'Text', quote: 'Quote', link: 'Link', photo: 'Photo' }
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /*
@@ -104,14 +102,14 @@ const menuButton = `<button class="pane_menu" type="button" popovertarget="menu"
 ** List pane
 ** ---------------------
 */
-function listPane({ title, total, chips = '', rows }) {
+function listPane({ title, total, rows }) {
   return `<section class="pane pane--list" aria-labelledby="list-title">
   <header class="pane_header">
 ${indent(menuButton, 4)}
     <h2 class="pane_title" id="list-title">${title}</h2>
     <span class="pane_count">${total}</span>
   </header>
-${chips ? `\n${indent(chips, 2)}\n` : ''}
+
   <ol class="list" role="list">
 ${indent(rows, 4)}
   </ol>
@@ -122,21 +120,15 @@ ${indent(rows, 4)}
 function notebookList(entries, currentSlug, exact) {
   const newestYear = entries[0]?.date.slice(0, 4)
 
-  const chips = `<fieldset class="chips">
-  <legend class="visibility--visually-hidden">Show</legend>
-${KINDS.map(([value, label], index) => `  <label class="chip"><input class="visibility--visually-hidden" type="radio" name="kind" value="${value}"${index === 0 ? ' checked' : ''}> ${label}</label>`).join('\n')}
-</fieldset>`
-
-  const rows = entries.map(entry => `<li data-kind="${entry.kind}">
+  const rows = entries.map(entry => `<li>
   <a class="list_row" href="/notebook/${entry.slug}/"${current(entry.slug === currentSlug, exact)}>
-    <span class="list_kind">${entry.draft ? 'Draft · ' : ''}${KIND[entry.kind]}</span>
-    <span class="list_title">${escape(entry.title)}</span>
+    ${entry.draft ? '<span class="list_kind">Draft</span>\n    ' : ''}<span class="list_title">${escape(entry.title)}</span>
     <span class="list_sub">${escape(entry.sub)}</span>
     <time class="list_meta" datetime="${entry.date}">${entry.date.startsWith(newestYear) ? day(entry.date) : `${month(entry.date)} ${entry.date.slice(0, 4)}`}</time>
   </a>
 </li>`).join('\n')
 
-  return listPane({ title: 'Notebook', total: count(entries.length, 'entry', 'entries'), chips, rows })
+  return listPane({ title: 'Notebook', total: count(entries.length, 'entry', 'entries'), rows })
 }
 
 function workList(projects, currentSlug, exact) {
@@ -194,40 +186,10 @@ ${indent(article, 6)}
 */
 const nothingYet = '<p>Nothing here yet.</p>'
 
-function entryArticle(entry) {
-  const meta = `<p class="prose_meta">${KIND[entry.kind]} · <time datetime="${entry.date}">${fullDay(entry.date)}</time>${entry.draft ? ' · Draft' : ''}</p>`
-
-  if (entry.kind === 'quote') {
-    const from = [escape(entry.by), entry.source && `<cite>${escape(entry.source)}</cite>`].filter(Boolean).join(', ')
-
-    return `${meta}
-<figure class="quote">
-  <blockquote class="quote_text">
-${indent(entry.html, 4)}
-  </blockquote>${from ? `\n  <figcaption>${from}</figcaption>` : ''}
-</figure>`
-  }
-
-  if (entry.kind === 'link') {
-    return `${meta}
-<h1><a href="${escape(entry.url)}">${escape(entry.title)}</a></h1>
-<p class="prose_note external">${escape(entry.host)}</p>
-
-${entry.html}`
-  }
-
-  if (entry.kind === 'photo') {
-    return `${meta}
-<figure>
-  ${entry.image ? `<img src="${escape(entry.image)}" alt="${escape(entry.alt)}">` : '<div class="placeholder">[Photo, the full width of the reading column]</div>'}${entry.caption ? `\n  <figcaption>${entry.caption}</figcaption>` : ''}
-</figure>`
-  }
-
-  return `${meta}
+const entryArticle = entry => `<p class="prose_meta"><time datetime="${entry.date}">${fullDay(entry.date)}</time>${entry.draft ? ' · Draft' : ''}</p>
 <h1>${escape(entry.title)}</h1>${entry.lede ? `\n<p class="prose_lede">${entry.lede}</p>` : ''}
 
 ${entry.html}`
-}
 
 const projectArticle = project => `<p class="prose_meta">Project${project.draft ? ' · Draft' : ''}</p>
 <h1>${escape(project.title)}</h1>${project.lede ? `\n<p class="prose_lede">${project.lede}</p>` : ''}

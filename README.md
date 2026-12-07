@@ -30,7 +30,7 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 | Command | What it does |
 |---|---|
 | `./s92 dev` | Preview at http://127.0.0.1:8092, admin at http://127.0.0.1:8092/admin/. Rebuilds and reloads the browser when you save. Shows drafts. Add a number for another port. |
-| `./s92 new [kind] [title]` | Starts a notebook entry and opens it in your editor. Kind is `text` (default), `quote`, `link` or `photo`. |
+| `./s92 new [title]` | Starts a notebook entry and opens it in your editor. |
 | `./s92 build` | Writes the site to `dist/`, without drafts. |
 | `./s92 publish` | Builds and uploads what changed since the last publish. |
 | `./s92 publish --dry-run` | Lists what would be uploaded and removed. Sends nothing. |
@@ -57,22 +57,13 @@ Every file is an optional header between two `---` lines, then the text.
 ### Notebook: `content/notebook/2026-12-04-a-title.md`
 
 The file name gives the date and the address (`/notebook/a-title/`). The header
-decides what kind of entry it is:
-
-| Kind | Header lines | The text is |
-|---|---|---|
-| Text | `title`, `lede` (optional) | the entry |
-| Quote | `by`, `source` (optional) | the quote, without quote marks |
-| Link | `title`, `url` | your note on the link |
-| Photo | `title`, `image`, `alt` | the caption |
-
-A `url:` line makes it a link, a `by:` line a quote, an `image:` line a photo.
-Anything else is text. `kind:` overrides that.
+has a `title` and, if you like, a `lede`: the line under the title. The text is
+Markdown, so a quote, a link or a picture goes in the text itself.
 
 - **Drafts:** start the file name with `_`. Drafts show in `./s92 dev` and are
   left out of `build`, `publish` and the feed.
 - **Pictures:** put them next to the text in `content/notebook/` and name them by
-  file: `image: harbour.jpg`, or `![The harbour](harbour.jpg)` inside a text.
+  file inside the text: `![The harbour](harbour.jpg)`.
 
 ### Work: `content/work/01-a-project.md`
 

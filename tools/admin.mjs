@@ -18,7 +18,6 @@ import { SITE } from './templates.mjs'
 const TOKEN = randomBytes(16).toString('hex')
 
 const SECTIONS = [['notebook', 'Notebook'], ['work', 'Work'], ['bookmarks', 'Bookmarks'], ['about', 'About']]
-const KINDS    = { text: 'Text', quote: 'Quote', link: 'Link', photo: 'Photo' }
 const MONTHS   = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const DOMAIN   = new URL(SITE.url).hostname
 const MARKDOWN = 'Markdown: **bold**, *italic*, [a link](address), ## a heading, - a list'
@@ -101,7 +100,6 @@ function layout({ title, section, list = '', crumbs = [], main }) {
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="token" content="${TOKEN}">
     <meta name="csrf-param" content="token">
     <meta name="csrf-token" content="${TOKEN}">
 
@@ -194,10 +192,10 @@ function notebookList(current) {
   return listPane({
     title: 'Notebook',
     total: `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`,
-    actions: Object.entries(KINDS).map(([kind, label]) => `<a class="chip" href="/admin/notebook/new?kind=${kind}">+ ${label}</a>`).join('\n          '),
+    actions: '<a class="chip" href="/admin/notebook/new">+ Entry</a>',
     rows: entries.map(entry => `<li>
             <a class="list_row" href="/admin/notebook/edit?file=${encodeURIComponent(entry.file)}"${entry.file === current ? ' aria-current="page"' : ''}>
-              <span class="list_kind">${entry.draft ? 'Draft · ' : ''}${KINDS[entry.kind]}</span>
+              ${entry.draft ? '<span class="list_kind">Draft</span>' : ''}
               <span class="list_title">${escape(entry.title)}</span>
               <span class="list_sub">${escape(entry.sub)}</span>
               <time class="list_meta" datetime="${entry.date}">${day(entry.date)}</time>
@@ -206,59 +204,25 @@ function notebookList(current) {
   })
 }
 
-function notebookFields(kind, values) {
-  if (kind === 'quote') {
-    return [editor('Quote, without quote marks', 'body', values.body, { rows: 6, compact: true, extra: 'required autofocus' }), field('By', 'by', values.by), field('Source', 'source', values.source)]
-  }
-
-  if (kind === 'link') {
-    return [
-      field('Address', 'url', values.url, 'type="url" required placeholder="https://" autofocus'),
-      field('Title', 'title', values.title, 'placeholder="left empty, the address is used"'),
-      editor('Your note', 'body', values.body, { rows: 6 }),
-    ]
-  }
-
-  if (kind === 'photo') {
-    return [
-      field('Title', 'title', values.title, 'autofocus'),
-      `<div class="field">
-  <span class="field_label">Picture</span>
-  <span class="field_row">
-    <input class="field_input" name="image" value="${escape(values.image || '')}" placeholder="harbour.jpg" aria-label="Picture file name">
-    <label class="button">Choose a file<input class="visibility--visually-hidden" type="file" accept="image/*" data-upload="notebook" data-fill="image"></label>
-  </span>
-  <img class="form_picture" data-preview alt=""${values.image ? ` src="/notebook/${escape(values.image)}"` : ' hidden'}>
-</div>`,
-      field('What the picture shows', 'alt', values.alt, '', 'Read out to people who cannot see the picture'),
-      editor('Caption', 'body', values.body, { rows: 4, compact: true }),
-    ]
-  }
-
-  return [
-    field('Title', 'title', values.title, 'required autofocus'),
-    field('Lede', 'lede', values.lede, '', 'The line under the title'),
-    editor('Text', 'body', values.body),
-  ]
-}
-
 // One page for a new entry, an existing one, and one that could not be saved
-function notebookPage({ entry, kind, values, said = '', status = 200 }) {
+function notebookPage({ entry, values, said = '', status = 200 }) {
   const file = entry ? entry.file : ''
 
   return page(status, layout({
-    title: entry ? entry.title : `New ${KINDS[kind].toLowerCase()}`,
+    title: entry ? entry.title : 'New entry',
     section: 'notebook',
     list: notebookList(file),
     crumbs: ['notebook', file || 'new'],
     main: `${said}
 <form method="post" action="/admin/notebook/save">
-  ${hidden({ original: file, kind })}
-  <p class="form_kind">${KINDS[kind]}${entry ? '' : ' · new'}</p>
+  ${hidden({ original: file })}
+  <p class="form_kind">Entry${entry ? '' : ' · new'}</p>
 
-  ${notebookFields(kind, values).join('\n  ')}
+  ${field('Title', 'title', values.title, 'required autofocus')}
+  ${field('Lede', 'lede', values.lede, '', 'The line under the title')}
+  ${editor('Text', 'body', values.body)}
 
-  ${details(field('Date', 'date', values.date, 'type="date" required'), values, '/notebook/', kind)}
+  ${details(field('Date', 'date', values.date, 'type="date" required'), values, '/notebook/', 'entry')}
 
   <p class="form_actions">
     <button class="button button--primary" type="submit">Save</button>
@@ -279,47 +243,40 @@ function notebookForm(url) {
     const { head, body } = read('notebook', `${file}.md`)
 
     return notebookPage({
-      entry, kind: entry.kind,
+      entry,
       values: { ...head, body, date: entry.date, slug: entry.slug, draft: entry.draft },
       said: url.searchParams.has('saved') ? saved(entry.draft, `/notebook/${entry.slug}/`) : '',
     })
   }
 
   // A new entry can arrive filled in, from a link or a bookmark-bar button
-  const kind   = url.searchParams.get('kind') in KINDS ? url.searchParams.get('kind') : 'text'
   const values = { date: today() }
-  for (const name of ['title', 'url', 'by', 'source', 'body']) values[name] = url.searchParams.get(name) || ''
+  for (const name of ['title', 'lede', 'body']) values[name] = url.searchParams.get(name) || ''
 
-  return notebookPage({ kind, values })
+  return notebookPage({ values })
 }
 
 function notebookSave(form) {
   const entries  = readNotebook({ drafts: true })
   const original = form.get('original') || ''
   const entry    = entries.find(candidate => candidate.file === original)
-  const kind     = form.get('kind') in KINDS ? form.get('kind') : 'text'
   const body     = form.get('body') || ''
   const date     = /^\d{4}-\d{2}-\d{2}$/.test(form.get('date') || '') ? form.get('date') : today()
-  const slug     = slugify(form.get('slug') || form.get('title') || body.split(/\s+/).slice(0, 5).join(' ')) || kind
+  const slug     = slugify(form.get('slug') || form.get('title') || body.split(/\s+/).slice(0, 5).join(' ')) || 'entry'
   const stem     = `${form.has('draft') ? '_' : ''}${date}-${slug}`
 
   // Whatever goes wrong, the form comes back with what was typed
-  const back = text => notebookPage({ entry, kind, values: { ...Object.fromEntries(form), draft: form.has('draft') }, said: notice(text, 'problem'), status: 400 })
+  const back = text => notebookPage({ entry, values: { ...Object.fromEntries(form), draft: form.has('draft') }, said: notice(text, 'problem'), status: 400 })
 
   if (original && !entry) return back('The entry you were editing is gone, so this was not saved. Save it again to keep it as a new entry.')
   if (entries.some(candidate => candidate.slug === slug && candidate.file !== original)) return back(`Not saved: another entry already has the address /notebook/${escape(slug)}/. Change the address under Details.`)
 
   // Start from the lines the file already has, so ones the form does not know are kept
   const head = entry ? read('notebook', `${original}.md`).head : {}
-  const set  = (name, always = false) => {
-    if (trimmed(form, name) || always) head[name] = trimmed(form, name)
+  for (const name of ['title', 'lede']) {
+    if (trimmed(form, name)) head[name] = trimmed(form, name)
     else delete head[name]
   }
-
-  if (kind === 'text')  { set('title'); set('lede') }
-  if (kind === 'quote') { set('by', true); set('source') }
-  if (kind === 'link')  { set('title'); set('url', true) }
-  if (kind === 'photo') { set('title'); set('image', true); set('alt') }
 
   write(['notebook', `${stem}.md`], head, body)
   if (entry && original !== stem) rmSync(join(CONTENT, 'notebook', `${original}.md`))
@@ -716,9 +673,8 @@ ${!sent && result.status === 0 && (changes.length || history) ? `<form method="p
 
 /*
 ** Pictures
-** Description: A picture is saved next to the text it belongs to. The
-**              photo field sends the file as it is; House sends a form
-**              with the file in it. Both get the same answer.
+** Description: A picture is saved next to the text it belongs to. House,
+**              the editor, sends a form with the file in it.
 ** ---------------------
 */
 const FOLDERS = { notebook: 'notebook', work: 'work', home: '' }
@@ -738,8 +694,8 @@ function upload(url, given, bytes) {
   mkdirSync(folder, { recursive: true })
   writeFileSync(join(folder, name), bytes)
 
-  // name is for the photo field; the other three are what House asks for
-  return page(200, JSON.stringify({ name, fileName: name, fileUrl: name, mimetype: TYPES[type] }), 'application/json')
+  // What House asks for, to put the picture in the text
+  return page(200, JSON.stringify({ fileName: name, fileUrl: name, mimetype: TYPES[type] }), 'application/json')
 }
 
 // The parts of a form that carries a file: its text fields, and the file
@@ -772,7 +728,7 @@ const redirect = to => ({ status: 303, body: '', headers: { Location: to } })
 
 const sectionPage = (section, title, list, url, what) => page(200, layout({
   title, section, list, crumbs: [section],
-  main: `${url.searchParams.has('deleted') ? notice('Deleted.') : ''}<p class="form_kind">${title}</p>\n<p>Pick ${what} from the list, or start a new one with the ${section === 'work' ? 'button' : 'buttons'} above it.</p>`,
+  main: `${url.searchParams.has('deleted') ? notice('Deleted.') : ''}<p class="form_kind">${title}</p>\n<p>Pick ${what} from the list, or start a new one with the button above it.</p>`,
 }))
 
 // Which admin page edits what is shown at a path of the site
@@ -841,13 +797,12 @@ export async function admin(request, url, origins) {
   const bytes = await body(request)
   const sent  = path === '/admin/upload' && request.method === 'POST' ? multipart(bytes, request.headers['content-type']) : null
   const form  = new URLSearchParams(request.method === 'POST' && !sent ? bytes.toString('utf8') : '')
-  const token = request.headers['x-token'] || form.get('token') || sent?.fields.token
+  const token = form.get('token') || sent?.fields.token
 
   if (!origins.includes(request.headers.origin) || token !== TOKEN) return page(403, 'Refused: this did not come from the admin.', 'text/plain; charset=utf-8')
 
   if (path === '/admin/upload') {
     if (sent) return sent.file ? upload(url, sent.file.name, sent.file.bytes) : page(400, 'No file was sent.', 'text/plain; charset=utf-8')
-    if (request.method === 'PUT') return upload(url, url.searchParams.get('name'), bytes)
   }
 
   if (request.method === 'POST') {

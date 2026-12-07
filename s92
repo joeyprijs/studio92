@@ -8,7 +8,7 @@
 const [command, ...rest] = process.argv.slice(2)
 
 const usage = `./s92 dev [port]               Preview at http://127.0.0.1:8092, admin at /admin/
-./s92 new [kind] [title]       Start a notebook entry: text, quote, link or photo
+./s92 new [title]              Start a notebook entry
 ./s92 build                    Write the site to dist/
 ./s92 publish                  Build and upload what changed
 ./s92 publish --dry-run        Show what would be uploaded, send nothing

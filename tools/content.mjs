@@ -33,7 +33,6 @@ export const hostOf = url => {
 
 const plain = html => html.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
 
-const shorten = (text, length = 80) => (text.length <= length ? text : `${text.slice(0, text.lastIndexOf(' ', length))}…`)
 
 // Markdown to HTML. A picture named by its file alone is looked for next to the text.
 const markdown = (text, base) => marked.parse(text).trim().replace(/(<img[^>]*\ssrc=")(?![a-z]+:|\/)/g, `$1${base}`)
@@ -73,8 +72,8 @@ export function write(path, head, body) {
 /*
 ** Notebook
 ** Description: content/notebook/2026-12-04-a-title.md. The name gives the
-**              date and the address. The header decides the kind: url makes
-**              a link, by makes a quote, image makes a photo, else it is text.
+**              date and the address, the header a title and a lede. The
+**              text is Markdown: a quote, a link or a picture goes in it.
 **              A name that starts with _ is a draft.
 ** ---------------------
 */
@@ -94,42 +93,15 @@ export function readNotebook({ drafts = false, warn = () => {} } = {}) {
 
     if (entries.some(entry => entry.slug === slug)) warn(`notebook/${name} shares the address /notebook/${slug}/ with another entry`)
 
-    // The line being there is enough: a quote can have an empty "by:"
     const { head, body } = read('notebook', name)
-    const kind  = head.kind || ('url' in head ? 'link' : 'by' in head ? 'quote' : 'image' in head ? 'photo' : 'text')
-    const entry = { slug, date, kind, draft: Boolean(draft), file: name.slice(0, -3) }
+    const lede = inline(head.lede)
 
-    if (kind === 'text') {
-      if (!head.title) warn(`notebook/${name} has no title`)
+    if (!head.title) warn(`notebook/${name} has no title`)
 
-      Object.assign(entry, { title: head.title || 'Untitled', lede: inline(head.lede), html: markdown(body, '/notebook/') })
-      entry.sub = plain(entry.lede)
-    }
-
-    if (kind === 'quote') {
-      Object.assign(entry, { html: markdown(body, '/notebook/'), by: head.by || '', source: head.source || '' })
-      entry.title = shorten(plain(entry.html))
-      entry.sub   = entry.by
-    }
-
-    if (kind === 'link') {
-      if (!head.url) warn(`notebook/${name} is a link without a url`)
-
-      const url = head.url || '#'
-      Object.assign(entry, { url, host: head.url ? hostOf(url) : '', html: markdown(body, '/notebook/') })
-      entry.title = head.title || entry.host
-      entry.sub   = entry.host
-    }
-
-    if (kind === 'photo') {
-      if (!head.image) warn(`notebook/${name} is a photo without an image`)
-
-      Object.assign(entry, { title: head.title || 'Photo', caption: inline(body), image: head.image ? `/notebook/${head.image}` : '' })
-      entry.alt = head.alt || entry.title
-      entry.sub = plain(entry.caption)
-    }
-
-    entries.push(entry)
+    entries.push({
+      slug, date, draft: Boolean(draft), file: name.slice(0, -3),
+      title: head.title || 'Untitled', lede, sub: plain(lede), html: markdown(body, '/notebook/'),
+    })
   }
 
   return entries.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug))
@@ -208,7 +180,7 @@ export const readBookmarks = ({ warn } = {}) => parseBookmarks(read('bookmarks.m
 function parseElsewhere(text = '', warn = () => {}) {
   return text.split(/,\s+/).map(part => part.trim()).filter(Boolean).flatMap(part => {
     const match = part.match(/^(.+?)\s+((?:https?:\/\/|mailto:)\S+)$/)
-    if (!match) warn(`Warning: about.md has "${part}" under elsewhere, which is not a name and an address`)
+    if (!match) warn(`about.md has "${part}" under elsewhere, which is not a name and an address`)
 
     return match ? [{ label: match[1], url: match[2] }] : []
   })

@@ -133,7 +133,7 @@
 
 /*
 ** Meta
-** Description: The line above a title: kind and date
+** Description: The line above a title: an entry's date, or what it is
 ** ---------------------
 */
 .prose_meta {
@@ -192,54 +192,6 @@
   margin-inline-start: 0.6em;
   background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 1H9v6.5M9 1 1 9' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-/*
-** Quote
-** Description: A quote entry. The marks are drawn here, so the quote is
-**              written without them. The opening mark hangs in the margin.
-** ---------------------
-*/
-.prose .quote_text {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  font-size: var(--ms_fs--500);
-  font-weight: var(--fw--medium);
-  line-height: 1.2;
-  letter-spacing: -0.022em;
-  text-indent: -0.44em;
-  text-wrap: balance;
-
-  & p::before {
-    content: "“";
-  }
-
-  & p:last-child::after {
-    content: "”";
-  }
-
-  & p + p {
-    margin-block-start: 0.5em;
-  }
-}
-
-/*
-** Placeholder
-** Description: Stands in for a picture that is not there yet
-** ---------------------
-*/
-.placeholder {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 3 / 2;
-  padding: var(--sp--200);
-  border: 1px dashed var(--co_mute);
-  border-radius: var(--br--medium);
-  background: var(--co_code);
-  font-family: var(--ff_code);
-  font-size: var(--ms_fs--50);
-  color: var(--co_mute);
 }
 
 /*

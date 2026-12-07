@@ -6,8 +6,6 @@
 **              them into the Markdown editor.
 ** ---------------------
 */
-const token = document.querySelector('meta[name="token"]').content
-
 // The same steps the admin takes when it makes a file name from a title
 const slugify = text => text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-')
 
@@ -89,46 +87,6 @@ if (address) {
   form.addEventListener('house-md:change', show)
   show()
 }
-
-/*
-** Picture field
-** Description: Sends the chosen file to be saved next to the text, puts
-**              its name in the field and shows the picture
-** ---------------------
-<input type="file" data-upload="notebook" data-fill="image">
-<img data-preview hidden>
-** ---------------------
-*/
-document.addEventListener('change', async event => {
-  const input = event.target.closest('[data-upload]')
-  const file  = input?.files[0]
-  if (!file) return
-
-  const response = await fetch(`/admin/upload?folder=${input.dataset.upload}&name=${encodeURIComponent(file.name)}`, {
-    method: 'PUT',
-    headers: { 'X-Token': token },
-    body: file,
-  })
-
-  if (!response.ok) {
-    input.closest('label').after(Object.assign(document.createElement('span'), { className: 'field_hint', textContent: await response.text() }))
-    return
-  }
-
-  const { name } = await response.json()
-  const form     = input.closest('form')
-  const preview  = form.querySelector('[data-preview]')
-
-  form.elements[input.dataset.fill].value = name
-
-  if (preview) {
-    preview.src    = URL.createObjectURL(file)
-    preview.hidden = false
-  }
-
-  input.value = ''
-  unsaved     = true
-})
 
 /*
 ** Markdown editor
