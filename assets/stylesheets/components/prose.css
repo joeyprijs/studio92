@@ -203,3 +203,19 @@
     padding: var(--sp--700) var(--sp--500) var(--sp--1200);
   }
 }
+
+/*
+** One at a time
+** Description: On a small screen the title and the lede are a step
+**              smaller, so a long title does not fill the screen
+** ---------------------
+*/
+@media (width < 64em) {
+  .prose h1 {
+    font-size: var(--ms_fs--300);
+  }
+
+  .prose_lede {
+    font-size: var(--ms_fs--100);
+  }
+}

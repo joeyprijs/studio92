@@ -8,11 +8,14 @@
   /*
   ** Modular scale - font-sizes
   ** Description: 17px body, minor third. The interface sits one step
-  **              down (--ms_fs--75), labels two steps down (--ms_fs--50).
+  **              down (--ms_fs--75). Labels use --ms_fs--50, which is set
+  **              by hand: two steps down would be 11.8px, small for the
+  **              monospace they are set in.
   ** ---------------------
   */
   --ms_fs_root:  1.0625rem;
   --ms_fs_ratio: 1.2;
+  --ms_fs--50:   0.8125rem;
 
   /*
   ** Font families
