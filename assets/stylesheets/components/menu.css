@@ -50,9 +50,12 @@
   }
 }
 
+/* The first row of the menu. It runs from edge to edge and ends in a rule,
+   which the first rows of the other panes carry on. */
 .menu_brand {
-  align-self: start;
-  padding-inline: var(--sp--100);
+  margin-inline: calc(var(--sp--100) * -1);
+  padding-inline: var(--sp--200);
+  border-bottom: 1px solid var(--co_line);
   font-weight: var(--fw--semibold);
   line-height: var(--sp--600);
   letter-spacing: -0.01em;
