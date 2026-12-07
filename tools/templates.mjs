@@ -87,7 +87,7 @@ ${outside}
   <button class="menu_item menu_search" type="button" data-search hidden>
     Search <span class="menu_value" data-search-key></span>
   </button>
-${colophon ? `  <a class="menu_item menu_feed" href="/colophon/"${current(section === 'colophon', true)}>Colophon</a>\n` : ''}  <a class="menu_item menu_feed" href="/feed/"${current(section === 'feed', true)}>RSS feed</a>
+${colophon ? `  <a class="menu_item menu_foot" href="/colophon/"${current(section === 'colophon', true)}>Colophon</a>\n` : ''}  <a class="menu_item menu_foot" href="/feed/"${current(section === 'feed', true)}>RSS feed</a>
   <button class="menu_item menu_theme" type="button" data-theme-switch data-hotkey="t" aria-keyshortcuts="t" hidden>
     Theme <span class="menu_value" data-theme-label>Auto</span>
   </button>
@@ -541,11 +541,12 @@ ${entries.map(entry => `  <entry>
 **              An entry or a project is found by any word in its text.
 ** ---------------------
 */
-export function searchIndex({ about, entries, projects, folders }) {
+export function searchIndex({ about, colophon, entries, projects, folders }) {
   const descriptions = { about: about.description, ...SITE.descriptions }
 
   return JSON.stringify([
     ...NAV.map(item => ({ title: item.label, sub: descriptions[item.id], url: item.href, kind: '', text: '' })),
+    ...(colophon ? [{ title: colophon.title, sub: colophon.description, url: '/colophon/', kind: '', text: plain(colophon.html) }] : []),
     ...entries.map(entry => ({ title: entry.title, sub: entry.sub, url: `/notebook/${entry.slug}/`, kind: 'Notebook', text: plain(entry.html) })),
     ...projects.map(project => ({ title: project.title, sub: project.sub, url: `/work/${project.slug}/`, kind: 'Work', text: plain(project.html) })),
     ...folders.flatMap(folder => folder.links.map(link => ({ title: link.title, sub: plain(inline(link.note)), url: link.url, kind: 'Bookmarks', text: `${link.host} ${folder.title}` }))),

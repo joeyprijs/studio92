@@ -39,7 +39,8 @@
 ** Description: A row with more than one line of text gets a rule under it,
 **              as wide as its text. One-line rows, like folders, need none,
 **              and neither does the last row: the list ends there.
-**              A highlighted row drops its own rule and covers the one above.
+**              A highlighted row drops its own rule and covers the one above,
+**              in the colour of what the list lies on (--list_ground).
 ** ---------------------
 */
 .list_row:has(.list_sub) {
@@ -54,7 +55,7 @@
 
   @media (hover: hover) {
     &:hover {
-      box-shadow: 0 -2px var(--co_pane);
+      box-shadow: 0 -2px var(--list_ground, var(--co_pane));
     }
 
     &:hover::after {
@@ -64,7 +65,7 @@
 
   &:active,
   &[aria-current] {
-    box-shadow: 0 -2px var(--co_pane);
+    box-shadow: 0 -2px var(--list_ground, var(--co_pane));
   }
 
   &:active::after,
@@ -96,7 +97,7 @@
     @media (hover: hover) {
       &:hover {
         background: var(--co_hover);
-        box-shadow: 0 -2px var(--co_pane);
+        box-shadow: 0 -2px var(--list_ground, var(--co_pane));
       }
 
       &:hover::after {
@@ -149,7 +150,7 @@
 **              In a text they are the folders of the page, for the
 **              screens where the list pane that offers the same choice
 **              is not shown, and each says how much it holds. The admin
-**              uses them for "new", over a list.
+**              uses them for "new", over a list: see admin.css.
 ** ---------------------
 <nav class="tabs">
   <a class="tab" href="#all" aria-current="true">All <span class="tab_count">8</span></a>
@@ -166,11 +167,6 @@
 /* In a text the first tab's words line up with the title */
 .prose .tabs {
   margin-inline: calc(var(--sp--100) * -1);
-}
-
-/* Over a list its words line up with the rows' */
-.pane--list > .tabs {
-  padding: 0 calc(var(--sp--100) + var(--sp--50)) var(--sp--100);
 }
 
 .tab {
@@ -221,6 +217,8 @@
 ** ---------------------
 */
 .prose .rows {
+  --list_ground: var(--co_paper);
+
   display: flex;
   flex-direction: column;
   gap: 3px;

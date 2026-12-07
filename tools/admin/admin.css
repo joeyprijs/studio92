@@ -441,6 +441,11 @@ house-md-upload {
   display: none;
 }
 
+/* The tabs for "new" over a list: their words line up with the rows' */
+.pane--list > .tabs {
+  padding: 0 calc(var(--sp--100) + var(--sp--50)) var(--sp--100);
+}
+
 /*
 ** Narrow windows
 ** Description: The site hides panes when there is no room. The admin
@@ -479,7 +484,7 @@ house-md-upload {
       min-height: var(--sp--400);
     }
 
-    & .menu_feed {
+    & .menu_foot {
       margin-top: 0;
       margin-inline-start: auto;
     }

@@ -130,7 +130,7 @@ function layout({ title, section, list = '', crumbs = [], main = '', article = '
           ${items}
         </ul>
 
-        <a class="menu_item menu_feed" href="/">View the site</a>
+        <a class="menu_item menu_foot" href="/">View the site</a>
         <a class="menu_item" href="/admin/publish/"${section === 'publish' ? ' aria-current="page"' : ''}>Publish${waiting() ? ' <span class="menu_value">changes</span>' : ''}</a>
       </nav>
 

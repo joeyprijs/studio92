@@ -1,8 +1,8 @@
 /*
 ** ---------------------
 ** Title: prose.css
-** Description: Reading text in the content pane. Sizes come from the
-**              modular scale; spacing is in em so it follows the text.
+** Description: Reading text in the content pane. Sizes are the pairs in
+**              theme.css; spacing is in em so it follows the text.
 ** ---------------------
 */
 .prose {
@@ -25,7 +25,8 @@
   */
   & h1,
   & h2,
-  & h3 {
+  & h3,
+  & h4 {
     font-weight: var(--fw--semibold);
     color: var(--co_ink);
   }
@@ -44,7 +45,8 @@
   }
 
   /* A heading under a heading: the size of the text, told apart by its weight */
-  & h3 {
+  & h3,
+  & h4 {
     margin-block-start: 1.75em;
     font-size: inherit;
     line-height: inherit;
@@ -54,7 +56,7 @@
     margin-block-start: 0.6em;
   }
 
-  & h3 + * {
+  & :is(h3, h4) + * {
     margin-block-start: 0.35em;
   }
 
