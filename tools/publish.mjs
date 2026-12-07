@@ -51,6 +51,12 @@ export function publish({ dryRun = false, all = false } = {}) {
     return 1
   }
 
+  // Without content/ the build is of the example, which should never go over a site
+  if (!existsSync(join(ROOT, 'content'))) {
+    console.error('There is no content/ folder, so this would publish the example. Start with: cp -R example content')
+    return 1
+  }
+
   const { pages, warnings } = build()
   warnings.forEach(warning => console.warn(`Warning: ${warning}`))
 
@@ -60,8 +66,9 @@ export function publish({ dryRun = false, all = false } = {}) {
     if (statSync(file).isFile()) now[name] = createHash('sha1').update(readFileSync(file)).digest('hex')
   }
 
-  const before  = !all && existsSync(SENT) ? JSON.parse(readFileSync(SENT, 'utf8')) : {}
-  const changed = Object.keys(now).filter(name => now[name] !== before[name])
+  // --all sends every file again. What is gone from the site is removed either way.
+  const before  = existsSync(SENT) ? JSON.parse(readFileSync(SENT, 'utf8')) : {}
+  const changed = Object.keys(now).filter(name => all || now[name] !== before[name])
   const removed = Object.keys(before).filter(name => !(name in now))
 
   // What a page needs goes up before the page, so a page is never there ahead of its stylesheet
@@ -76,20 +83,31 @@ export function publish({ dryRun = false, all = false } = {}) {
     return 0
   }
 
-  // Folders first, parents before children. A leading - lets sftp carry on when one exists already.
-  const folders = [...new Set(changed.flatMap(name => {
+  // The folders a file is in, the outermost first
+  const above = name => {
     const parts = dirname(name).split('/').filter(part => part !== '.')
     return parts.map((_, index) => parts.slice(0, index + 1).join('/'))
-  }))].sort()
+  }
+
+  // Folders first, parents before children. A leading - lets sftp carry on when one exists already.
+  const folders = [...new Set(changed.flatMap(above))].sort()
+
+  // A folder that lost its last file goes too, the innermost first: an empty
+  // folder left behind answers for an address that should say "not found".
+  // One that still holds something of yours is not empty, and stays.
+  const kept    = new Set(Object.keys(now).flatMap(above))
+  const emptied = [...new Set(removed.flatMap(above))].filter(folder => !kept.has(folder)).sort().reverse()
 
   const batch = [
     ...folders.map(folder => `-mkdir "${path}/${folder}"`),
     ...changed.map(name => `put "${join(DIST, name)}" "${path}/${name}"`),
     ...removed.map(name => `-rm "${path}/${name}"`),
+    ...emptied.map(folder => `-rmdir "${path}/${folder}"`),
   ].join('\n')
 
   changed.forEach(name => console.log(`  upload  ${name}`))
   removed.forEach(name => console.log(`  remove  ${name}`))
+  emptied.forEach(folder => console.log(`  remove  ${folder}/`))
 
   if (dryRun) {
     console.log(`Dry run: ${changed.length} to upload, ${removed.length} to remove on ${user}@${host}:${path}. Nothing was sent.`)
