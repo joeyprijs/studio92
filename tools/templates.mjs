@@ -60,7 +60,16 @@ const current = (isCurrent, exact) => (isCurrent ? ` aria-current="${exact ? 'pa
 ** Menu
 ** ---------------------
 */
-function menu(section, path) {
+function menu(section, path, elsewhere = []) {
+  // Your own places on other sites, from the About page. rel="me" tells
+  // those sites that this one is yours too.
+  const outside = elsewhere.length ? `
+  <p class="menu_label" id="menu-elsewhere">Elsewhere</p>
+  <ul class="menu_list" role="list" aria-labelledby="menu-elsewhere">
+${elsewhere.map(link => `    <li><a class="menu_item external" href="${escape(link.url)}" rel="me">${escape(link.label)}</a></li>`).join('\n')}
+  </ul>
+` : ''
+
   const items = NAV.map((item, index) => {
     const key = index + 1
     return `<li><a class="menu_item" href="${item.href}" data-hotkey="${key}" aria-keyshortcuts="${key}"${current(item.id === section, item.href === path)}>${item.label} <kbd class="menu_key" aria-hidden="true">${key}</kbd></a></li>`
@@ -73,7 +82,7 @@ function menu(section, path) {
   <ul class="menu_list" role="list">
 ${indent(items, 4)}
   </ul>
-
+${outside}
   <a class="menu_item menu_feed" href="/feed.xml">RSS feed</a>
   <button class="menu_item menu_theme" type="button" data-theme-switch hidden>
     Theme <span class="menu_value" data-theme-label>Auto</span>
@@ -258,8 +267,8 @@ const SPECULATION = {
   }],
 }
 
-function page({ path, title, description, view, section, list, back, article, articleClass = 'prose', articleId = '' }) {
-  const panes = [menu(section, path), list, contentPane({ path, back, article, articleClass, articleId })]
+function render({ path, title, description, view, section, list, back, article, elsewhere, articleClass = 'prose', articleId = '' }) {
+  const panes = [menu(section, path, elsewhere), list, contentPane({ path, back, article, articleClass, articleId })]
     .filter(Boolean).map(pane => indent(pane, 6)).join('\n\n')
 
   return `<!DOCTYPE html>
@@ -303,6 +312,9 @@ ${panes}
 export function pages({ about, entries, projects, folders }) {
   const total = folders.reduce((sum, folder) => sum + folder.links.length, 0)
   const out   = []
+
+  // Every page carries the same menu, with the places elsewhere in it
+  const page = options => render({ ...options, elsewhere: about.elsewhere })
 
   out.push(['/', page({
     path: '/', view: 'home', section: 'about',

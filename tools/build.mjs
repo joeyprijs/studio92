@@ -23,7 +23,7 @@ export function build({ preview = false } = {}) {
 
   const entries  = readNotebook({ drafts, warn })
   const site     = pages({
-    about:    readAbout(),
+    about:    readAbout({ warn }),
     entries,
     projects: readWork({ drafts, warn }),
     folders:  readBookmarks({ warn }),

@@ -203,9 +203,20 @@ export const readBookmarks = ({ warn } = {}) => parseBookmarks(read('bookmarks.m
 ** Description: content/about.md, the home page
 ** ---------------------
 */
-export function readAbout() {
+// "GitHub https://github.com/you, Mastodon https://example.social/@you":
+// each part is a name and the address it leads to
+function parseElsewhere(text = '', warn = () => {}) {
+  return text.split(/,\s+/).map(part => part.trim()).filter(Boolean).flatMap(part => {
+    const match = part.match(/^(.+?)\s+((?:https?:\/\/|mailto:)\S+)$/)
+    if (!match) warn(`Warning: about.md has "${part}" under elsewhere, which is not a name and an address`)
+
+    return match ? [{ label: match[1], url: match[2] }] : []
+  })
+}
+
+export function readAbout({ warn } = {}) {
   const { head, body } = read('about.md')
   const lede = inline(head.lede)
 
-  return { title: head.title || '', lede, description: head.description || plain(lede), html: markdown(body, '/') }
+  return { title: head.title || '', lede, description: head.description || plain(lede), elsewhere: parseElsewhere(head.elsewhere, warn), html: markdown(body, '/') }
 }

@@ -112,6 +112,22 @@
   }
 }
 
+/* The name of a group of links, such as the places elsewhere */
+.menu_label {
+  margin-block-start: var(--sp--200);
+  padding-inline: var(--sp--100);
+  font-family: var(--ff_code);
+  font-size: var(--ms_fs--50);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--co_mute);
+}
+
+/* The arrow of a link that leaves the site sits at the end of its row */
+.menu_item.external::after {
+  background: var(--co_mute);
+}
+
 .menu_key,
 .menu_value {
   font-family: var(--ff_code);

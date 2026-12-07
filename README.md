@@ -94,6 +94,12 @@ and the lines under it are its note:
 ### About: `content/about.md`
 
 The home page. Header: `title`, `lede` and `description` (for search engines).
+`elsewhere` lists your places on other sites, which the menu shows as a group
+of its own: a name and an address each, with commas between.
+
+```
+elsewhere: GitHub https://github.com/you, Mastodon https://example.social/@you
+```
 
 ## Publishing
 

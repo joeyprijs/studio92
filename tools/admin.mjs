@@ -653,6 +653,7 @@ function aboutPage(url) {
   ${field('Title', 'title', head.title, 'autofocus')}
   ${field('Lede', 'lede', head.lede, '', 'The line under the title. Links work here: [words](address)')}
   ${field('Description', 'description', head.description, '', 'Shown by search engines, not on the page')}
+  ${field('Elsewhere', 'elsewhere', head.elsewhere, 'placeholder="GitHub https://github.com/you, Mastodon https://example.social/@you"', 'Your places on other sites, shown in the menu. A name and an address each, with commas between')}
   ${editor('Text', 'body', body, { folder: 'home', rows: 14 })}
 
   <p class="form_actions">
@@ -666,7 +667,7 @@ function aboutPage(url) {
 function aboutSave(form) {
   const { head } = read('about.md')
 
-  for (const name of ['title', 'description', 'lede']) {
+  for (const name of ['title', 'description', 'lede', 'elsewhere']) {
     if (trimmed(form, name)) head[name] = trimmed(form, name)
     else delete head[name]
   }
