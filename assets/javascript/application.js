@@ -74,6 +74,8 @@ if (search) {
   let items
 
   const find = () => {
+    if (!items) return // typed before the file was here: it is asked again when it is
+
     const words = field.value.toLowerCase().split(/\s+/).filter(Boolean)
     const named = item => words.every(word => item.title.toLowerCase().includes(word))
     const found = items.filter(item => words.every(word => item.words.includes(word))).sort((a, b) => named(b) - named(a)).slice(0, 20)
@@ -289,7 +291,7 @@ if (list) {
   if (more) {
     let rest
 
-    const load = () => rest ??= fetch(more.href).then(response => response.text()).then(html => {
+    const load = () => rest ??= fetch(more.href).then(response => (response.ok ? response.text() : Promise.reject(response))).then(html => {
       const shown = new Set([...list.querySelectorAll('a')].map(row => row.getAttribute('href')))
       const rows  = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.pane--list > .list > li')]
 
@@ -299,6 +301,8 @@ if (list) {
 
     // If the rows cannot be fetched, the row is still a link to the page that has them
     more.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return // to a new tab or window: let it
+
       event.preventDefault()
       load().catch(() => location.assign(more.href))
     })
