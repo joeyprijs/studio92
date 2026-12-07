@@ -64,6 +64,9 @@ export function publish({ dryRun = false, all = false } = {}) {
   const changed = Object.keys(now).filter(name => now[name] !== before[name])
   const removed = Object.keys(before).filter(name => !(name in now))
 
+  // What a page needs goes up before the page, so a page is never there ahead of its stylesheet
+  changed.sort((a, b) => b.startsWith('assets/') - a.startsWith('assets/'))
+
   if (!changed.length && !removed.length) {
     console.log('Nothing to publish: the host is up to date.')
     if (!dryRun) {

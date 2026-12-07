@@ -7,13 +7,38 @@
 **              can never get in the way of what is published.
 ** ---------------------
 */
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { createHash } from 'node:crypto'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative } from 'node:path'
 import { CONTENT, ROOT, readAbout, readBookmarks, readNotebook, readWork } from './content.mjs'
 import { feed, pages } from './templates.mjs'
 
 export const DIST    = join(ROOT, 'dist')
 export const PREVIEW = join(ROOT, '.s92', 'preview')
+
+const ASSETS = join(ROOT, 'assets')
+const SHEETS = [join(ASSETS, 'stylesheets'), join(ASSETS, 'grillplate')]
+
+// A file under /assets/ gets a stamp of its contents in its address. The host
+// lets a browser keep such a file for a year (root/assets/.htaccess), and a
+// changed file has a new address, so nobody is left with an old one.
+function stamp(path) {
+  const file = join(ROOT, path)
+  return existsSync(file) ? `${path}?v=${createHash('sha1').update(readFileSync(file)).digest('hex').slice(0, 8)}` : path
+}
+
+// One stylesheet from many, so a page waits for one file and not for a chain
+// of them. An @import becomes the file it names, in the layer the import gave
+// it. An address in a file is written from that file's own folder: it is made
+// whole, and stamped.
+function stylesheet(file) {
+  return readFileSync(file, 'utf8')
+    .replace(/url\("(?![a-z]+:|\/)(.+?)"\)/g, (_, path) => `url("${stamp(`/${relative(ROOT, join(dirname(file), path))}`)}")`)
+    .replace(/^@import "(.+?)"(?: layer\((.+?)\))?;$/gm, (_, path, layer) => {
+      const css = stylesheet(join(dirname(file), path)).trim()
+      return layer ? `@layer ${layer} {\n${css}\n}` : css
+    })
+}
 
 export function build({ preview = false } = {}) {
   const out      = preview ? PREVIEW : DIST
@@ -31,8 +56,18 @@ export function build({ preview = false } = {}) {
 
   rmSync(out, { recursive: true, force: true })
 
-  // Stylesheets, scripts, fonts and images, as they are
-  cpSync(join(ROOT, 'assets'), join(out, 'assets'), { recursive: true, filter: source => !source.endsWith('.DS_Store') })
+  // Scripts, fonts and images, as they are. The stylesheets go in as one file.
+  cpSync(ASSETS, join(out, 'assets'), { recursive: true, filter: source => !source.endsWith('.DS_Store') && !SHEETS.includes(source) })
+
+  const sheet = join('assets', 'stylesheets', 'application.css')
+  const css   = stylesheet(join(ROOT, sheet))
+
+  mkdirSync(dirname(join(out, sheet)), { recursive: true })
+  writeFileSync(join(out, sheet), css)
+
+  // In a page every address under /assets/ gets its stamp. The stylesheet's is of the one file.
+  const stamps  = { [`/${sheet}`]: `/${sheet}?v=${createHash('sha1').update(css).digest('hex').slice(0, 8)}` }
+  const stamped = html => html.replace(/(href|src)="(\/assets\/[^"?]+)"/g, (_, name, path) => `${name}="${stamps[path] ??= stamp(path)}"`)
 
   // Files for the top of the site, as they are: .htaccess, robots.txt and the like
   if (existsSync(join(ROOT, 'root'))) {
@@ -51,7 +86,7 @@ export function build({ preview = false } = {}) {
     const file = join(out, path.endsWith('/') ? `${path}index.html` : path)
 
     mkdirSync(dirname(file), { recursive: true })
-    writeFileSync(file, html)
+    writeFileSync(file, stamped(html))
   }
 
   // Drafts never go in the feed, also not in a preview

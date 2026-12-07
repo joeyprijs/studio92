@@ -123,9 +123,9 @@ drafts included, so your writing keeps a history.
 |---|---|
 | `example/` | Example content, built until you have a `content/` folder |
 | `content/` | What you write. Not in this repository |
-| `assets/` | Stylesheets, scripts, fonts and images, copied as they are |
+| `assets/` | Stylesheets, scripts, fonts and images. Copied as they are, except the stylesheets: the build joins them into one file. In a page each address gets a stamp of the file's contents (`?v=…`), so a changed file is fetched again |
 | `assets/grillplate/` | A copy of Grillplate, the small CSS framework underneath |
-| `root/` | Files for the top of the site, copied as they are. Its `.htaccess` gives Apache hosts the 404 page and sends `www.` to the bare address |
+| `root/` | Files for the top of the site, copied as they are. Its `.htaccess` gives Apache hosts the 404 page and sends `www.` to the bare address. `assets/.htaccess` lets a browser keep the stamped files for a year |
 | `tools/` | The build: `content.mjs` reads the files, `templates.mjs` holds the HTML, `admin.mjs` is the admin |
 | `dist/` | The built site. Written again on every build: never edit it |
 
