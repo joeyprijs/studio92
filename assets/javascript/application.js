@@ -71,6 +71,33 @@ document.addEventListener('keydown', event => {
 })
 
 /*
+** Title in the bar
+** Description: Once the page's heading has scrolled out of view, its text
+**              takes the place of the crumbs in the content pane's first
+**              row, so you still see what you are reading.
+** ---------------------
+<main class="pane pane--content">
+  <nav class="pane_bar">…</nav>
+  <div class="pane_body"><h1>Panes, not pages</h1></div>
+</main>
+** ---------------------
+*/
+const bar     = document.querySelector('.pane--content > .pane_bar')
+const heading = document.querySelector('.pane_body h1')
+
+if (bar && heading) {
+  const title = Object.assign(document.createElement('span'), { className: 'pane_now', textContent: heading.textContent })
+
+  title.setAttribute('aria-hidden', 'true') // the heading itself is still in the page
+  bar.append(title)
+
+  // Out of view above the bar, not waiting below the fold
+  new IntersectionObserver(([entry]) => {
+    bar.classList.toggle('pane_bar--titled', !entry.isIntersecting && entry.boundingClientRect.top < bar.getBoundingClientRect().bottom)
+  }, { rootMargin: `-${bar.offsetHeight}px 0px 0px` }).observe(heading)
+}
+
+/*
 ** Scroll keys
 ** Description: On a wide screen the content pane's body scrolls, not the
 **              page. A scroll key pressed while nothing has focus goes to it.

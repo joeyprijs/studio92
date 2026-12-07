@@ -119,6 +119,49 @@ h1, h2, h3, h4 {
   border-bottom: 1px solid var(--co_line);
 }
 
+/*
+** Title in the bar
+** Description: The page's title takes the place of the crumbs once its
+**              heading has scrolled out of view. application.js puts it
+**              there. The crumbs come back when the keyboard reaches them.
+** ---------------------
+*/
+.pane_now {
+  display: none;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--fw--semibold);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pane_bar--titled:not(:has(:focus-visible)) {
+  & .pane_now {
+    display: block;
+  }
+
+  /* Out of sight, still there for the keyboard and for screen readers */
+  & .crumbs {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pane_now {
+    animation: pane_now 0.15s ease-out;
+  }
+
+  @keyframes pane_now {
+    from {
+      opacity: 0;
+      translate: 0 var(--sp--50);
+    }
+  }
+}
+
 /* Opens the menu where it has no pane of its own */
 .pane_menu {
   display: inline-flex;
