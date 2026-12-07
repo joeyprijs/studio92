@@ -37,7 +37,8 @@
 /*
 ** Rules
 ** Description: A row with more than one line of text gets a rule under it,
-**              as wide as its text. One-line rows, like folders, need none.
+**              as wide as its text. One-line rows, like folders, need none,
+**              and neither does the last row: the list ends there.
 **              A highlighted row drops its own rule and covers the one above.
 ** ---------------------
 */
@@ -70,6 +71,10 @@
   &[aria-current]::after {
     opacity: 0;
   }
+}
+
+.list li:last-child .list_row::after {
+  content: none;
 }
 
 /*

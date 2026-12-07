@@ -42,8 +42,9 @@
   padding: calc(var(--sp--100) + var(--sp--50)) var(--sp--200);
   border-radius: var(--br--medium);
 
-  /* The rule under a row: as wide as the text, not as the highlight */
-  &::before {
+  /* The rule under a row: as wide as the text, not as the highlight.
+     The last row of a folder has none: the folder ends there. */
+  &:not(:last-child)::before {
     content: "";
     position: absolute;
     inset: auto var(--sp--200) -2px;

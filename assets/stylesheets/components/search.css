@@ -59,11 +59,6 @@
   &:empty {
     display: none;
   }
-
-  /* The last find needs no rule under it: the box ends there */
-  & li:last-child .list_row::after {
-    content: none;
-  }
 }
 
 .search_none {
