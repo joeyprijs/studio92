@@ -452,7 +452,10 @@ house-md-upload {
 */
 @media (width < 64em) {
   .app--admin {
-    max-width: 48rem;
+    /* The line between two panes, here under each other */
+    & .pane:not(:last-child) {
+      border-bottom: 1px solid var(--co_line);
+    }
 
     & .menu {
       flex-direction: row;

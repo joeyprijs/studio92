@@ -13,7 +13,7 @@ body {
   font-size: var(--ms_fs--75);
   line-height: var(--lh--normal);
   color: var(--co_ink);
-  background: var(--co_desk);
+  background: var(--co_pane);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -70,27 +70,24 @@ h1, h2, h3, h4 {
 .app {
   display: flex;
   flex-direction: column;
-  gap: var(--sp--100);
-  max-width: 44rem;
   min-height: 100dvh;
-  margin-inline: auto;
-  padding: var(--sp--100);
 }
 
 /*
 ** Panes
-** Description: Every pane opens with a first row of the same height
-**              (--sp--600), so the brand, the list title and the crumbs
-**              sit on one line and the rules under them meet.
+** Description: The panes lie against each other and against the edges of
+**              the window, with nothing between them but a line. Every
+**              pane opens with a first row of the same height (--sp--600),
+**              so the brand, the list title and the crumbs sit on one
+**              line and the rules under them meet.
 ** ---------------------
 */
 .pane {
   --pane_inset: calc(var(--sp--200) + var(--sp--50));
 
   min-width: 0;
+  border: 0; /* the menu is a popover, and a popover brings a frame of its own */
   background: var(--co_pane);
-  border: 1px solid var(--co_line);
-  border-radius: var(--br--medium);
 }
 
 .pane--list,
@@ -273,7 +270,7 @@ h1, h2, h3, h4 {
 **              a list or a page on its own opens the menu from there,
 **              an entry leads back to its list. The menu itself slides
 **              in over the page: see menu.css.
-**              The admin keeps its own narrow layout.
+**              The admin keeps its own narrow layout: see admin.css.
 ** ---------------------
 */
 @media (width < 64em) {
@@ -288,15 +285,6 @@ h1, h2, h3, h4 {
   }
 
   .app:not(.app--admin) {
-    gap: 0;
-    max-width: none;
-    padding: 0;
-
-    & .pane {
-      border: 0;
-      border-radius: 0;
-    }
-
     & .pane_header,
     & .pane--content > .pane_bar {
       position: sticky;
@@ -341,7 +329,6 @@ h1, h2, h3, h4 {
     display: grid;
     grid-template-columns: var(--app_menu) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
-    max-width: none;
     height: 100dvh;
 
     &:has(.pane--list) {
@@ -356,6 +343,12 @@ h1, h2, h3, h4 {
 
   .pane {
     overflow: hidden;
+  }
+
+  /* The line between two panes */
+  .pane--menu,
+  .pane--list {
+    border-inline-end: 1px solid var(--co_line);
   }
 
   .pane--list,
