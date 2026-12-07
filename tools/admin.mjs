@@ -8,7 +8,7 @@
 */
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import { CONTENT, ROOT, escape, files, hostOf, parseBookmarks, read, readNotebook, readWork, slugify, today, write } from './content.mjs'
 import { SITE, bookmarksArticle } from './templates.mjs'
@@ -270,7 +270,8 @@ function notebookSave(form) {
   const entry    = entries.find(candidate => candidate.file === original)
   const body     = form.get('body') || ''
   const date     = /^\d{4}-\d{2}-\d{2}$/.test(form.get('date') || '') ? form.get('date') : today()
-  const slug     = slugify(form.get('slug') || form.get('title') || body.split(/\s+/).slice(0, 5).join(' ')) || 'entry'
+  const given    = form.get('slug') || ''
+  const slug     = entry && given === entry.slug ? given : slugify(given || form.get('title') || body.split(/\s+/).slice(0, 5).join(' ')) || 'entry' // an address you did not touch stays as it is
   const stem     = `${form.has('draft') ? '_' : ''}${date}-${slug}`
 
   // Whatever goes wrong, the form comes back with what was typed
@@ -286,8 +287,11 @@ function notebookSave(form) {
     else delete head[name]
   }
 
+  // A new name moves the file first, and then it is written. Writing the new
+  // one and removing the old would remove both on a disk that does not tell
+  // capitals apart, where two names can be one file.
+  if (entry && original !== stem) renameSync(join(CONTENT, 'notebook', `${original}.md`), join(CONTENT, 'notebook', `${stem}.md`))
   write(['notebook', `${stem}.md`], head, body)
-  if (entry && original !== stem) rmSync(join(CONTENT, 'notebook', `${original}.md`))
 
   return redirect(`/admin/notebook/edit?file=${encodeURIComponent(stem)}&saved`)
 }
@@ -367,7 +371,8 @@ function workSave(form) {
   const projects = readWork({ drafts: true })
   const original = form.get('original') || ''
   const project  = projects.find(candidate => candidate.file === original)
-  const slug     = slugify(form.get('slug') || form.get('title') || '') || 'project'
+  const given    = form.get('slug') || ''
+  const slug     = project && given === project.slug ? given : slugify(given || form.get('title') || '') || 'project'
   const order    = String(Math.max(1, parseInt(form.get('order'), 10) || 1)).padStart(2, '0')
   const stem     = `${form.has('draft') ? '_' : ''}${order}-${slug}`
 
@@ -382,8 +387,8 @@ function workSave(form) {
     else delete head[name]
   }
 
+  if (project && original !== stem) renameSync(join(CONTENT, 'work', `${original}.md`), join(CONTENT, 'work', `${stem}.md`)) // moved, then written: see notebookSave
   write(['work', `${stem}.md`], head, form.get('body') || '')
-  if (project && original !== stem) rmSync(join(CONTENT, 'work', `${original}.md`))
 
   return redirect(`/admin/work/edit?file=${encodeURIComponent(stem)}&saved`)
 }
@@ -529,7 +534,10 @@ function bookmarkForm(url) {
 // Reads the form of a bookmark. A problem comes back as text.
 function bookmarkFrom(form) {
   let url
-  try { url = new URL(trimmed(form, 'url')).href } catch { return { problem: 'Not saved: that address is not a full address. It should start with https://' } }
+  try { url = new URL(trimmed(form, 'url')) } catch {}
+
+  if (!url || !/^https?:$/.test(url.protocol)) return { problem: 'Not saved: that address is not a full address. It should start with https://' }
+  url = url.href
 
   return { bookmark: { url, title: trimmed(form, 'title') || hostOf(url), note: trimmed(form, 'note') }, target: trimmed(form, 'new_folder') || trimmed(form, 'folder') || 'Unsorted' }
 }
@@ -666,7 +674,7 @@ function publishPage(sent) {
   const changes  = lines.filter(line => /^\s+(upload|remove)\s/.test(line))
   const warnings = lines.filter(line => line.startsWith('Warning:'))
   const rest     = lines.filter(line => !changes.includes(line) && !warnings.includes(line) && !line.startsWith('Dry run'))
-  const uploads  = changes.filter(line => line.includes('upload')).length
+  const uploads  = changes.filter(line => /^\s+upload\s/.test(line)).length
   const history  = existsSync(join(CONTENT, '.git')) ? spawnSync('git', ['-C', CONTENT, 'status', '--porcelain'], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean).length : 0
 
   const summary = sent
@@ -743,7 +751,8 @@ function multipart(bytes, type) {
 ** Requests
 ** ---------------------
 */
-const page     = (status, body, type = 'text/html; charset=utf-8') => ({ status, body, headers: { 'Content-Type': type, 'Cache-Control': 'no-store' } })
+// X-Frame-Options: no other website may show the admin inside one of its own pages and have you press its buttons there
+const page     = (status, body, type = 'text/html; charset=utf-8') => ({ status, body, headers: { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY' } })
 const redirect = to => ({ status: 303, body: '', headers: { Location: to } })
 
 function editorFor(path) {

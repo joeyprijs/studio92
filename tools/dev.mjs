@@ -77,7 +77,14 @@ export function dev({ port = 8092 } = {}) {
 
   createServer(async (request, response) => {
     const url  = new URL(request.url, 'http://localhost')
-    const path = decodeURIComponent(url.pathname)
+    let path
+    try { path = decodeURIComponent(url.pathname) } catch { path = null } // a stray % in the address
+
+    if (path === null) {
+      response.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' })
+      response.end('That is not an address')
+      return
+    }
 
     if (!hosts.includes(request.headers.host)) {
       response.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' })
