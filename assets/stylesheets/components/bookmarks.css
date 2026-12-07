@@ -5,9 +5,12 @@
 **              its group, which hides the other groups.
 ** ---------------------
 */
-.bookmarks {
-  scroll-margin-top: 100vh; /* "All" targets the page itself: stay at the top */
+.bookmarks,
+.bookmarks_group {
+  scroll-margin-top: 100vh; /* a folder is shown in place: stay at the top, with the choice in view */
+}
 
+.bookmarks {
   &:has(.bookmarks_group:target) .bookmarks_group:not(:target) {
     display: none;
   }

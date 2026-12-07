@@ -208,6 +208,12 @@
       display: block;
     }
 
+    /* The menu is not in the page, so there is nothing to skip. On a list
+       there is nothing to skip to either: its content pane is not shown. */
+    .skip {
+      display: none;
+    }
+
     /* While the menu lies over the page, a tap beside it only closes it:
        it does not also follow the link it lands on */
     .app:has(> .menu:popover-open) > :not(.menu) {

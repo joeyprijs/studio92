@@ -35,7 +35,12 @@ const plain = html => html.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replac
 
 
 // Markdown to HTML. A picture named by its file alone is looked for next to the text.
-const markdown = (text, base) => marked.parse(text).trim().replace(/(<img[^>]*\ssrc=")(?![a-z]+:|\/)/g, `$1${base}`)
+// A picture named by file gets its folder in front. Every picture is fetched
+// only when it comes near the screen: a list page on a phone carries its
+// first entry without showing it, and should not fetch that entry's pictures.
+const markdown = (text, base) => marked.parse(text).trim()
+  .replace(/(<img[^>]*\ssrc=")(?![a-z]+:|\/)/g, `$1${base}`)
+  .replace(/<img (?![^>]*\sloading=)/g, '<img loading="lazy" ')
 
 export const inline = text => marked.parseInline(text || '')
 

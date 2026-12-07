@@ -72,6 +72,35 @@
   }
 }
 
+/*
+** One at a time
+** Description: With three panes, the row of the entry that is open beside
+**              the list is marked. On a small screen a list is on its
+**              own: nothing is open yet, so no row is marked.
+** ---------------------
+*/
+@media (width < 64em) {
+  .app--list .list_row[aria-current]:not(:active) {
+    background: none;
+    box-shadow: none;
+
+    &::after {
+      opacity: 1;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--co_hover);
+        box-shadow: 0 -1px var(--co_pane);
+      }
+
+      &:hover::after {
+        opacity: 0;
+      }
+    }
+  }
+}
+
 .list_kind,
 .list_meta {
   font-family: var(--ff_code);

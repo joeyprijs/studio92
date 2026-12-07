@@ -57,6 +57,26 @@ matchMedia('(width >= 64em)').addEventListener('change', event => {
 })
 
 /*
+** Back
+** Description: On a small screen an entry has a link back to its list. If
+**              that list is where you came from, the link goes back the
+**              way the browser's own button does, so the list is where
+**              you left it and not at its top again.
+** ---------------------
+<a class="pane_back" href="/notebook/">Notebook</a>
+** ---------------------
+*/
+const back = document.querySelector('.pane_back')
+
+back?.addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return
+  if (document.referrer !== back.href || history.length < 2) return
+
+  event.preventDefault()
+  history.back()
+})
+
+/*
 ** Hotkeys
 ** Description: A single key follows the link that carries it
 ** ---------------------
