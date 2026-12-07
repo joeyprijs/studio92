@@ -182,6 +182,65 @@
 }
 
 /*
+** Notes
+** Description: A small number in the text points at a note. The notes are
+**              listed under the text. Where the pane has room beside the
+**              text, each note sits in the margin next to its number
+**              instead: templates.mjs puts a copy of it there.
+** ---------------------
+<p>A claim.<sup class="note_ref"><a href="#note-1" id="note-1-ref">1</a></sup><span class="sidenote"><sup>1</sup> Its source.</span></p>
+
+<ol class="notes">
+  <li id="note-1">Its source. <a class="note_back" href="#note-1-ref">↩</a></li>
+</ol>
+** ---------------------
+*/
+.note_ref,
+.sidenote sup {
+  font-family: var(--ff_code);
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+.prose .note_ref a,
+.note_back {
+  padding-inline: 0.15em;
+  color: var(--co_accent);
+  text-decoration: none;
+}
+
+.prose .notes {
+  margin-block-start: 3em;
+  padding-block-start: 1.25em;
+  border-top: 1px solid var(--co_line);
+  font-size: var(--ms_fs--75);
+  color: var(--co_mute);
+}
+
+.sidenote {
+  display: none;
+}
+
+/* 68rem is the text, and on both sides of it room for a note */
+@container (width >= 68rem) {
+  .sidenote {
+    display: block;
+    float: right;
+    clear: right;
+    width: 13rem;
+    margin: 0.3em -15rem 1em 0;
+    font-size: var(--ms_fs--50);
+    line-height: var(--lh--normal);
+    color: var(--co_mute);
+    text-wrap: pretty;
+  }
+
+  .prose .notes {
+    display: none;
+  }
+}
+
+/*
 ** External
 ** Description: A small arrow: this link leaves the site, and opens in a
 **              tab of its own. It follows a host name, and a plain link
@@ -235,8 +294,8 @@
     font-size: var(--ms_fs--100);
   }
 
-  /* A heading that a link leads to stops under the bar, not behind it */
-  .prose :is(h2, h3, h4) {
+  /* A heading or a note that a link leads to stops under the bar, not behind it */
+  .prose :is(h2, h3, h4, .note_ref a, .notes li) {
     scroll-margin-top: calc(var(--sp--600) + var(--sp--200));
   }
 }

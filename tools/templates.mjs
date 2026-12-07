@@ -249,8 +249,16 @@ const SPECULATION = {
 const outgoing = html => html.replace(/<a\s[^>]*?href="(https?:\/\/[^"]*)"[^>]*>/g, (tag, href) => (
   `${href}/`.startsWith(`${SITE.url}/`) || tag.includes(' target=') ? tag : `${tag.slice(0, -1)} target="_blank">`))
 
+// A text's notes are listed under it. Where the pane has room, the stylesheet
+// shows each note in the margin instead, beside the line that points at it:
+// for that, a copy of the note goes right after its number.
+const sidenotes = html => html.replace(/<sup class="note_ref"><a href="#note-(\d+)" id[^>]*>\d+<\/a><\/sup>/g, (ref, number) => {
+  const note = html.match(new RegExp(`<li id="note-${number}">(.*) <a class="note_back"`))
+  return note ? `${ref}<span class="sidenote"><sup>${number}</sup> ${note[1]}</span>` : ref
+})
+
 function render({ path, title, description, view, section, list, back, article, elsewhere, counts, articleClass = 'prose', articleId = '' }) {
-  const panes = outgoing([menu(section, path, elsewhere, counts), list, contentPane({ path, back, article, articleClass, articleId })]
+  const panes = outgoing([menu(section, path, elsewhere, counts), list, contentPane({ path, back, article: sidenotes(article), articleClass, articleId })]
     .filter(Boolean).map(pane => indent(pane, 6)).join('\n\n'))
 
   // What a chat or a social site shows when the page's address is pasted there
@@ -398,6 +406,7 @@ export function feed(entries) {
     .replace(/^<p class="prose_meta">.*<\/p>\n/, '')
     .replace(/^<h1>(?!<a)[^\n]*<\/h1>\n?/, '')
     .replace(/(src|href)="\//g, `$1="${SITE.url}/`)
+    .replace(/href="#/g, `href="${SITE.url}/notebook/${entry.slug}/#`)
 
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">

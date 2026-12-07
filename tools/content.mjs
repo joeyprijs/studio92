@@ -34,6 +34,49 @@ export const hostOf = url => {
 const plain = html => html.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
 
 
+/*
+** Notes
+** Description: "[^1]" in a text points at a note, and a line further down
+**              that starts with "[^1]: " holds it. A note may be named
+**              anything: notes are numbered in the order the text points
+**              at them, and listed under the text.
+** ---------------------
+*/
+let notes // of the text being read: every note by name, and the ones pointed at so far
+
+marked.use({ extensions: [{
+  name: 'note',
+  level: 'block',
+  start: src => src.match(/^\[\^[^\]\s]+\]:/m)?.index,
+  tokenizer(src) {
+    const match = notes && src.match(/^\[\^([^\]\s]+)\]:[ \t]+(.+(?:\n(?!\[\^)[ \t]*\S.*)*)\n*/)
+    if (!match) return
+
+    const token = { type: 'note', raw: match[0], tokens: [] }
+    this.lexer.inline(match[2].replace(/\n\s*/g, ' '), token.tokens)
+    notes.named[match[1]] = token.tokens
+
+    return token
+  },
+  renderer: () => '',
+}, {
+  name: 'noteRef',
+  level: 'inline',
+  start: src => src.indexOf('[^'),
+  tokenizer(src) {
+    const match = src.match(/^\[\^([^\]\s]+)\]/)
+    if (match && notes?.named[match[1]]) return { type: 'noteRef', raw: match[0], name: match[1] }
+  },
+  renderer({ name }) {
+    const again  = notes.order.includes(name)
+    const number = again ? notes.order.indexOf(name) + 1 : notes.order.push(name)
+
+    if (!again) notes.html.push(this.parser.parseInline(notes.named[name]))
+
+    return `<sup class="note_ref"><a href="#note-${number}"${again ? '' : ` id="note-${number}-ref"`}>${number}</a></sup>`
+  },
+}] })
+
 // How large a picture is, as [width, height], read from the first bytes of
 // its file. Knows PNG, GIF, WebP and JPEG; anything else has no size here.
 function pictureSize(file) {
@@ -69,7 +112,14 @@ function pictureSize(file) {
 function markdown(text, base) {
   const ids = {}
 
-  return marked.parse(text).trim()
+  notes = { named: {}, order: [], html: [] }
+
+  const html = marked.parse(text).trim() + (notes.html.length ? `\n<ol class="notes">\n${notes.html.map((note, index) => (
+    `<li id="note-${index + 1}">${note} <a class="note_back" href="#note-${index + 1}-ref" aria-label="Back to the text">↩\uFE0E</a></li>`)).join('\n')}\n</ol>` : '')
+
+  notes = null
+
+  return html
     .replace(/(<img[^>]*\ssrc=")(?![a-z]+:|\/)/g, `$1${base}`)
     .replace(/<img (?![^>]*\sloading=)/g, '<img loading="lazy" ')
     .replace(/<img (?![^>]*\swidth=)[^>]*?\ssrc="\/([^"]+)"/g, (picture, path) => {

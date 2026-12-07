@@ -69,6 +69,10 @@ Markdown, so a quote, a link or a picture goes in the text itself.
 
 - **Drafts:** start the file name with `_`. Drafts show in `./s92 dev` and are
   left out of `build`, `publish` and the feed.
+- **Notes:** `[^1]` in the text points at a note, and a line further down that
+  starts with `[^1]: ` holds it. Notes are numbered in the order the text points
+  at them. They are listed under the text, and sit in the margin beside it when
+  the window is wide enough.
 - **Pictures:** put them next to the text in `content/notebook/` and name them by
   file inside the text: `![The harbour](harbour.jpg)`. The build reads how large
   a PNG, JPEG, GIF or WebP is, so the page keeps room for it while it loads.
