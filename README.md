@@ -6,6 +6,27 @@ HTML pages and uploads them. No CMS, no database, nothing running on the host.
 
 It runs [studio92.dev](https://studio92.dev).
 
+## What you get
+
+- **Three panes** that meet at a line: the menu, a list of what is in a section,
+  and the page you are reading. On a small screen there is one pane at a time,
+  the menu slides in from a button, and an entry slides in over its list.
+- **Four sections:** a notebook, bookmarks sorted into folders, work, and a home
+  page. A colophon if you write one.
+- **Search** over all of it, from the menu or with Cmd+K, and keys to move
+  around: see [Keys](#keys).
+- **A text can hold** headings you can link to, lists, quotes, tables, pictures
+  that say how large they are, notes under the text, and code marked up by
+  kind. A link that leaves the site opens in a new tab and says so with an arrow.
+- **Light and dark**, following the system, with a switch in the menu.
+- **For others' machines:** an Atom feed, a sitemap, and a title and description
+  for a link pasted in a chat.
+- **An admin** on your own machine: forms in the browser for everything above,
+  with a Publish button.
+
+Every page works without JavaScript. With it you get the search, the keys and
+a few comforts: about 300 lines, no framework. The build has two dependencies.
+
 ## Try it
 
 ```
@@ -22,8 +43,12 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 1. **Your writing:** `cp -R example content`. From then on `content/` is what gets
    built. This repository ignores that folder, so your writing stays yours: keep
    it private, or make it a repository of its own.
-2. **Name and address:** `SITE` at the top of `tools/templates.mjs`.
-3. **Colours and fonts:** `assets/stylesheets/setup/theme.css`.
+2. **Name and address:** `SITE` at the top of `tools/templates.mjs`. The address
+   goes into the feed, the sitemap and the tags for pasted links.
+3. **Colours, fonts and sizes:** `assets/stylesheets/setup/theme.css`. See
+   [The look](#the-look).
+4. **Icons:** `assets/images/favicon.svg` and `apple-touch-icon.png` (180 by 180,
+   for a phone's home screen).
 
 ## Commands
 
@@ -35,12 +60,13 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 | `./s92 publish` | Builds and uploads what changed since the last publish. |
 | `./s92 publish --dry-run` | Lists what would be uploaded and removed. Sends nothing. |
 | `./s92 publish --all` | Uploads every file again. |
+| `npm test` | Checks what the build promises, on made-up content. |
 
 ## The admin
 
 `./s92 dev` also serves an admin at http://127.0.0.1:8092/admin/: forms in the
-browser for the notebook, work, bookmarks and the home page, with a Publish
-button. Every previewed page has an Edit link that opens its form.
+browser for the notebook, work, bookmarks, the home page and the colophon, with
+a Publish button. Every previewed page has an Edit link that opens its form.
 
 The admin is laid out like the site: the same menu and keys, the same lists,
 and forms in the column the site's text sits in. The bookmarks page is the
@@ -56,34 +82,22 @@ site, and refuses a save that does not come from one of its own pages.
 
 ## Writing
 
-Every file is an optional header between two `---` lines, then the text.
-
-A link to another site opens in a new tab, wherever it is: in a text, in the
-bookmarks or in the menu. Links within the site stay in the same tab.
+Every file is an optional header between two `---` lines, then the text. A
+header line is a name, a colon and a value.
 
 ### Notebook: `content/notebook/2026-12-04-a-title.md`
 
 The file name gives the date and the address (`/notebook/a-title/`). The header
-has a `title` and, if you like, a `lede`: the line under the title. The text is
-Markdown, so a quote, a link or a picture goes in the text itself.
+has a `title` and, if you like, a `lede`: the line under the title, which is
+also what the list shows under the title.
 
 - **Drafts:** start the file name with `_`. Drafts show in `./s92 dev` and are
-  left out of `build`, `publish` and the feed.
-- **Code:** a block of code that names its language, as in ` ```js `, gets its
-  words marked by kind in the build: comments, keywords, strings. The page
-  carries the result and no script. It knows 36 languages, among them
-  JavaScript, CSS, HTML, Swift, Ruby, Python, JSON and the shell.
-- **Notes:** `[^1]` in the text points at a note, and a line further down that
-  starts with `[^1]: ` holds it. Notes are numbered in the order the text points
-  at them and listed under the text, each with a link back to its number.
-- **Pictures:** put them next to the text in `content/notebook/` and name them by
-  file inside the text: `![The harbour](harbour.jpg)`. The build reads how large
-  a PNG, JPEG, GIF or WebP is, so the page keeps room for it while it loads.
+  left out of `build`, `publish`, the feed and the search.
 
 ### Work: `content/work/01-a-project.md`
 
 Header: `title` and `lede`. The number sets the order and is left out of the
-address (`/work/a-project/`).
+address (`/work/a-project/`). A name that starts with `_` is a draft.
 
 ### Bookmarks: `content/bookmarks.md`
 
@@ -97,12 +111,7 @@ and the lines under it are its note:
   Matthew Butterick’s book on type, published as a website.
 ```
 
-### Colophon: `content/colophon.md`
-
-How the site is made, who made it and what it owes to others. Header: `title`,
-`lede` and `description`. With the file there, the menu gets a Colophon row at
-its foot and the page is at `/colophon/`; under your text it says when the site
-was built and from how much. Without the file there is no such page.
+The page shows every folder, and the list beside it narrows the page to one.
 
 ### About: `content/about.md`
 
@@ -114,23 +123,73 @@ of its own: a name and an address each, with commas between.
 elsewhere: GitHub https://github.com/you, Mastodon https://example.social/@you
 ```
 
-## Also built
+### Colophon: `content/colophon.md`
 
-Next to the pages, a build writes:
+How the site is made, who made it and what it owes to others. Header: `title`,
+`lede` and `description`. With the file there, the menu gets a Colophon row at
+its foot and the page is at `/colophon/`; under your text it says when the site
+was built and from how much. Without the file there is no such page.
 
-- `feed.xml`: the notebook as an Atom feed, in full, without drafts. "RSS feed"
-  in the menu leads to a page that says what a feed is for and gives its address.
-- `search.json`: everything the search box can find. The box opens from the
-  menu, or with Cmd+K (Ctrl+K off a Mac), and finds sections, entries, projects
-  and bookmarks by their words. An entry or a project is found by any word in
-  its text. At its foot the box lists the keys that work anywhere on the site:
-  1 to 4 for the sections, J and K down and up a list, T for the theme.
-- `sitemap.xml`, the address of every page, and a `robots.txt` that tells
+### What a text can hold
+
+The text is Markdown, as [marked](https://marked.js.org) reads it: headings,
+lists, quotes, tables, links, pictures, code. A few things are done for you:
+
+- **Links:** a link to another site opens in a new tab and gets a small arrow,
+  wherever it is: in a text, in the bookmarks or in the menu. Links within the
+  site stay in the same tab.
+- **Headings:** a heading gets an id made of its words, so `#a-heading` after
+  the page's address opens the page there. A second heading with the same
+  words gets a number.
+- **Code:** a block of code that names its language, as in ` ```js `, gets its
+  words marked by kind in the build: comments, keywords, strings. The page
+  carries the result and no script. It knows 36 languages, among them
+  JavaScript, CSS, HTML, Swift, Ruby, Python, JSON and the shell.
+- **Notes:** `[^1]` in the text points at a note, and a line further down that
+  starts with `[^1]: ` holds it. Notes are numbered in the order the text points
+  at them and listed under the text, each with a link back to its number.
+- **Pictures:** put them next to the text's file and name them by file inside
+  the text: `![The harbour](harbour.jpg)`. The build reads how large a PNG,
+  JPEG, GIF or WebP is, so the page keeps room for it while it loads, and every
+  picture is fetched only when it comes near the screen.
+- **HTML:** anything Markdown cannot say can be written as HTML in the text.
+
+The example's notebook has an entry that uses each of these once.
+
+## Keys
+
+| Key | What it does |
+|---|---|
+| Cmd+K, or Ctrl+K off a Mac | Opens and closes the search |
+| ↑ ↓ and Enter | In the search: choose a find and open it |
+| 1 to 4 | Home, notebook, bookmarks, work |
+| J and K | Down and up the list in the second pane |
+| T | Switches the theme: auto, light, dark |
+
+The foot of the search box lists them, so the site itself says what they are.
+No key does anything while you type.
+
+## What a build writes
+
+`./s92 build` empties `dist/` and writes the whole site into it:
+
+- **A page for every address**, as a folder with an `index.html`: the home page,
+  each section, each entry and project, the colophon, a page that explains the
+  feed, and `404.html` for the host to show at an address that does not exist.
+- **`feed.xml`:** the notebook as an Atom feed, in full, without drafts. "RSS
+  feed" in the menu leads to a page that says what a feed is for and gives its
+  address.
+- **`search.json`:** everything the search box can find. An entry or a project
+  is found by any word in its text.
+- **`sitemap.xml`**, the address of every page, and a `robots.txt` that tells
   search engines where it is. A `robots.txt` of your own in `root/` takes its
   place.
-- In every page, the tags that give its address a title and a description when
-  it is pasted in a chat, and an icon for a phone's home screen
-  (`assets/images/apple-touch-icon.png`).
+- **`assets/`:** scripts, fonts and images as they are, and the stylesheets
+  joined into one file. In a page every address under `/assets/` carries a stamp
+  of the file's contents (`?v=…`), so a changed file is fetched again and an
+  unchanged one never is.
+- **Your pictures** and other files from `content/`, in the place they had there.
+- **What is in `root/`**, as it is.
 
 ## Publishing
 
@@ -140,9 +199,9 @@ with. Without `key` you are asked for the password. Add `"port"` if it is not 22
 `publish.json` stays on your machine: this repository ignores it.
 
 `./s92 publish` remembers what it uploaded in `.s92/published.json` and only
-sends files whose contents changed. If an upload fails, nothing is marked as
-published and the next run tries again. If the host and that file ever disagree,
-run `./s92 publish --all`.
+sends files whose contents changed, the assets before the pages that name them.
+If an upload fails, nothing is marked as published and the next run tries again.
+If the host and that file ever disagree, run `./s92 publish --all`.
 
 Publishing only ever touches files it uploaded itself. Anything else in the web
 folder is left alone.
@@ -150,20 +209,85 @@ folder is left alone.
 If `content/` is a git repository, each publish also commits what changed there,
 drafts included, so your writing keeps a history.
 
+### The host
+
+Any host that serves files will do. For an Apache host two files in `root/` do
+some work: `.htaccess` gives a missing address the site's own 404 page and sends
+`www.` to the bare address, and `assets/.htaccess` lets a browser keep the
+stamped files for a year. Other hosts ignore both.
+
+## The look
+
+`assets/stylesheets/setup/theme.css` holds what makes the site look like itself:
+
+- **Type:** six sizes, each with the one line height that goes with it. Every
+  text on the site is set in one of these pairs.
+
+  | Name | Size / line | Used for |
+  |---|---|---|
+  | label | 13 / 20 | The code face: dates, counts, addresses, code |
+  | ui | 14 / 20 | The menu, the lists, small print |
+  | text | 17 / 26 | Reading |
+  | lede | 20 / 28 | The line under a title, a heading in a text |
+  | head | 24 / 30 | A title on a small screen |
+  | title | 30 / 36 | A title |
+
+- **Faces:** Inter for everything, JetBrains Mono for dates, addresses and code.
+  Both are in `assets/fonts`, so no page asks another site for anything.
+- **Colours:** ten, each given once for light and once for dark. One of them is
+  an accent, used for links and little else.
+
+The stylesheets are plain CSS in layers: Grillplate's reset and variables, then
+the theme, then one file for each component (`app`, `menu`, `list`, `prose`,
+`bookmarks`, `search`). Under 64em wide there is one pane at a time; from 64em
+the panes sit side by side.
+
+## How it is put together
+
+There is no framework and no bundler: Node reads files and writes files.
+
+| File | What it does |
+|---|---|
+| `s92` | The one command. Hands over to one of the tools below |
+| `tools/content.mjs` | Reads `content/` into plain data: entries, projects, folders of bookmarks, the two single pages. Markdown becomes HTML here |
+| `tools/templates.mjs` | Turns that data into pages. Every piece of the site's HTML is a function in this file, and the feed, the sitemap and the search file are too |
+| `tools/build.mjs` | Writes `dist/`: the pages, the one stylesheet, the stamps |
+| `tools/publish.mjs` | Compares `dist/` with what was last sent, and uploads the difference over SFTP |
+| `tools/dev.mjs` | The preview: serves a build with drafts, builds again when a file changes, reloads the browser |
+| `tools/admin.mjs` | The admin's pages and what its forms do to your files |
+| `tools/new.mjs` | Starts a notebook entry |
+| `test/site.test.mjs` | The tests: pages built from made-up content, and one real build |
+
+In the browser, `assets/javascript/theme.js` runs before a page is drawn (the
+saved theme, and which way a change of page goes) and `application.js` after
+it (the search, the keys, the list's place, the title in the bar).
+
+The pages lean on things browsers have only had for a few years: popovers for
+the menu, `<dialog>` for the search, cross-fades between pages, `light-dark()`
+colours, nested CSS. A browser without one of them gets the plainer behaviour:
+a menu that is simply there, pages that change without a fade.
+
 ## Where things are
 
 | Folder | What is in it |
 |---|---|
 | `example/` | Example content, built until you have a `content/` folder |
 | `content/` | What you write. Not in this repository |
-| `assets/` | Stylesheets, scripts, fonts and images. Copied as they are, except the stylesheets: the build joins them into one file. In a page each address gets a stamp of the file's contents (`?v=…`), so a changed file is fetched again |
+| `assets/` | Stylesheets, scripts, fonts and images |
 | `assets/grillplate/` | A copy of Grillplate, the small CSS framework underneath |
-| `root/` | Files for the top of the site, copied as they are. Its `.htaccess` gives Apache hosts the 404 page and sends `www.` to the bare address. `assets/.htaccess` lets a browser keep the stamped files for a year |
-| `tools/` | The build: `content.mjs` reads the files, `templates.mjs` holds the HTML, `admin.mjs` is the admin |
+| `root/` | Files for the top of the site, copied as they are |
+| `tools/` | The build, the preview, the admin and publishing |
 | `dist/` | The built site. Written again on every build: never edit it |
+| `.s92/` | What this machine last published, and the preview's own build |
 
 ## Credits
 
+- The layout is borrowed from [Brian Lovin's site](https://brianlovin.com) as it
+  was in 2022: three panes that meet at a line, a list that stays put while you
+  read, one pane at a time on a small screen.
+- Designed and built by Joey Prijs together with Claude, an AI model made by
+  Anthropic, working through Claude Code. Claude wrote most of the code and
+  the example's texts.
 - The reset in Grillplate is Andy Bell’s
   [A more modern CSS reset](https://andy-bell.co.uk/a-more-modern-css-reset/).
 - [Inter](https://rsms.me/inter/) by Rasmus Andersson and
