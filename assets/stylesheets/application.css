@@ -1,10 +1,11 @@
 /*
 ---------------------
 Layers
-Description: Later layers win
+Description: Later layers win. The themes come last, so a theme can
+             change anything.
 ---------------------
 */
-@layer reset, setup, components;
+@layer reset, setup, components, themes;
 
 /*
 ---------------------
@@ -36,6 +37,13 @@ Category: Components
 @import "components/prose.css" layer(components);
 @import "components/bookmarks.css" layer(components);
 @import "components/search.css" layer(components);
+
+/*
+---------------------
+Category: Themes
+---------------------
+*/
+@import "setup/themes.css" layer(themes);
 
 /*
 ---------------------

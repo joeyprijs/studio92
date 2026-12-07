@@ -7,7 +7,8 @@
 
 /*
 ** Theme switch
-** Description: Cycles auto, light, dark. Auto follows the system.
+** Description: Goes through auto, light and dark, and then the themes that
+**              themes.css names in --themes. Auto follows the system.
 ** ---------------------
 <button type="button" data-theme-switch hidden>
   Theme <span data-theme-label>Auto</span>
@@ -19,7 +20,7 @@ const themeSwitch = document.querySelector('[data-theme-switch]')
 if (themeSwitch) {
   const root   = document.documentElement
   const label  = themeSwitch.querySelector('[data-theme-label]')
-  const themes = ['auto', 'light', 'dark']
+  const themes = ['auto', 'light', 'dark', ...getComputedStyle(root).getPropertyValue('--themes').split(/\s+/).filter(Boolean)]
 
   const currentTheme = () => root.dataset.theme || 'auto'
 
@@ -34,10 +35,10 @@ if (themeSwitch) {
       else localStorage.setItem('theme', theme)
     } catch {}
 
-    label.textContent = theme
+    label.textContent = theme.replaceAll('-', ' ')
   })
 
-  label.textContent = currentTheme()
+  label.textContent = currentTheme().replaceAll('-', ' ')
   themeSwitch.hidden = false
 }
 

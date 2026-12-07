@@ -1,0 +1,239 @@
+/*
+** ---------------------
+** Title: themes.css
+** Description: Themes beyond light and dark: colour schemes other people
+**              have spent years getting right, each with its own values
+**              and its own rules for what a colour is for. The switch in
+**              the menu goes through them after auto, light and dark.
+**
+**              A theme is its name in --themes and a block that gives the
+**              colours of theme.css other values. The three surfaces come
+**              first, from furthest back to nearest: the menu (and a
+**              block of code), the list, the text. The --sx_ colours are
+**              for code: without them code keeps its three plain tones.
+**              To add a theme, add both here: nothing else needs to know.
+**
+**              Every text in every theme has a contrast of 4.5 to 1 or
+**              more with what it lies on. Where a scheme's own choice for
+**              a role falls short of that, the nearest of its colours
+**              that does not is used, and a comment says so.
+**
+**              This file sits in the last layer, so what a theme says wins.
+** ---------------------
+*/
+:root {
+  --themes: flexoki gruvbox everforest rose-pine mocha tokyo-night;
+}
+
+/*
+** Flexoki
+** Description: Steph Ango's inky scheme for prose and code, in its light
+**              form: paper, and inks that sit on it. stephango.com/flexoki
+**              Code is set in the 700 inks, a step darker than the 600
+**              the scheme names for light, which are too faint on the
+**              darker of its papers. Quiet text is base-700 for the same
+**              reason, and links are cyan-700.
+** ---------------------
+*/
+:root[data-theme="flexoki"] {
+  color-scheme: light;
+
+  --co_code:   #e6e4d9; /* base-100 */
+  --co_pane:   #f2f0e5; /* base-50 */
+  --co_paper:  #fffcf0; /* paper */
+  --co_line:   #cecdc3; /* base-200 */
+  --co_ink:    #100f0f; /* black */
+  --co_body:   #100f0f;
+  --co_mute:   #575653; /* base-700 */
+  --co_accent: #1c6c66; /* cyan-700 */
+  --co_hover:  color-mix(in srgb, var(--co_ink) 5%, transparent);
+  --co_select: #cecdc3; /* base-200 */
+
+  --sx_keyword: #536907; /* green-700 */
+  --sx_name:    #9d4310; /* orange-700 */
+  --sx_type:    #664d01; /* yellow-800 */
+  --sx_string:  #1c6c66; /* cyan-700 */
+  --sx_number:  #4f3685; /* purple-700 */
+  --sx_attr:    #1a4f8c; /* blue-700 */
+  --sx_weight:  var(--fw--regular);
+}
+
+/*
+** Gruvbox
+** Description: Pavel Pertsev's retro groove, dark: warm, earthy, a little
+**              sunburnt. github.com/morhetz/gruvbox
+**              Its three darks are the three surfaces: hard, medium and
+**              soft. Quiet text and comments are light4, where the scheme
+**              has gray, which is too dim to read at this size.
+** ---------------------
+*/
+:root[data-theme="gruvbox"] {
+  color-scheme: dark;
+
+  --co_code:   #1d2021; /* dark0_hard */
+  --co_pane:   #282828; /* dark0 */
+  --co_paper:  #32302f; /* dark0_soft */
+  --co_line:   #504945; /* dark2 */
+  --co_ink:    #fbf1c7; /* light0 */
+  --co_body:   #ebdbb2; /* light1 */
+  --co_mute:   #a89984; /* light4 */
+  --co_accent: #fabd2f; /* bright yellow */
+  --co_hover:  color-mix(in srgb, var(--co_ink) 6%, transparent);
+  --co_select: #3c3836; /* dark1 */
+
+  --sx_keyword: #fb4934; /* bright red */
+  --sx_name:    #b8bb26; /* bright green */
+  --sx_type:    #fabd2f; /* bright yellow */
+  --sx_string:  #b8bb26; /* bright green */
+  --sx_number:  #d3869b; /* bright purple */
+  --sx_attr:    #83a598; /* bright blue */
+  --sx_weight:  var(--fw--regular);
+}
+
+/*
+** Everforest
+** Description: sainnhe's green scheme, made to be easy on the eyes: a
+**              forest at dusk, nothing loud. github.com/sainnhe/everforest
+**              What you read lies on its medium background, the list on
+**              the dim one behind it, and the menu on the dim one of its
+**              hard contrast. Quiet text is grey2, the lightest of its
+**              three greys.
+** ---------------------
+*/
+:root[data-theme="everforest"] {
+  color-scheme: dark;
+
+  --co_code:   #1e2326; /* bg_dim, hard */
+  --co_pane:   #232a2e; /* bg_dim */
+  --co_paper:  #2d353b; /* bg0 */
+  --co_line:   #475258; /* bg3 */
+  --co_ink:    #d3c6aa; /* fg */
+  --co_body:   #d3c6aa;
+  --co_mute:   #9da9a0; /* grey2 */
+  --co_accent: #a7c080; /* green */
+  --co_hover:  color-mix(in srgb, var(--co_ink) 6%, transparent);
+  --co_select: #3d484d; /* bg2 */
+
+  --sx_comment: #859289; /* grey1 */
+  --sx_keyword: #e67e80; /* red */
+  --sx_name:    #a7c080; /* green */
+  --sx_type:    #dbbc7f; /* yellow */
+  --sx_string:  #a7c080; /* green */
+  --sx_number:  #d699b6; /* purple */
+  --sx_attr:    #7fbbb3; /* blue */
+  --sx_weight:  var(--fw--regular);
+}
+
+/*
+** Mocha
+** Description: Catppuccin's darkest flavour: soothing pastels on a deep
+**              blue-black. catppuccin.com
+**              Its own guide sets the panes: base for what you read,
+**              mantle and crust behind it. Text is Text, labels are
+**              Subtext 0, links are Blue, and code follows its table.
+** ---------------------
+*/
+:root[data-theme="mocha"] {
+  color-scheme: dark;
+
+  --co_code:   #11111b; /* crust */
+  --co_pane:   #181825; /* mantle */
+  --co_paper:  #1e1e2e; /* base */
+  --co_line:   #313244; /* surface 0 */
+  --co_ink:    #cdd6f4; /* text */
+  --co_body:   #cdd6f4;
+  --co_mute:   #a6adc8; /* subtext 0 */
+  --co_accent: #89b4fa; /* blue */
+  --co_hover:  color-mix(in srgb, var(--co_ink) 6%, transparent);
+  --co_select: #313244; /* surface 0 */
+
+  --sx_comment: #9399b2; /* overlay 2 */
+  --sx_keyword: #cba6f7; /* mauve */
+  --sx_name:    #89b4fa; /* blue */
+  --sx_type:    #f9e2af; /* yellow */
+  --sx_string:  #a6e3a1; /* green */
+  --sx_number:  #fab387; /* peach */
+  --sx_attr:    #94e2d5; /* teal */
+  --sx_weight:  var(--fw--regular);
+}
+
+/*
+** Tokyo Night
+** Description: enkia's scheme after the lights of downtown Tokyo at night.
+**              github.com/tokyo-night/tokyo-night-vscode-theme
+**              The three surfaces are its three nights. Reading text is
+**              its editor foreground; quiet text is the colour it gives
+**              to prose, since its own dim greys are too dim. Comments
+**              are dark5, a step up from its comment colour, for the
+**              same reason.
+** ---------------------
+*/
+:root[data-theme="tokyo-night"] {
+  color-scheme: dark;
+
+  --co_code:   #0c0e14; /* bg_dark1 */
+  --co_pane:   #16161e; /* bg_dark */
+  --co_paper:  #1a1b26; /* bg */
+  --co_line:   #292e42; /* bg_highlight */
+  --co_ink:    #c0caf5; /* fg */
+  --co_body:   #a9b1d6; /* fg_dark, the editor's foreground */
+  --co_mute:   #9aa5ce; /* its text colour for prose */
+  --co_accent: #7aa2f7; /* blue */
+  --co_hover:  color-mix(in srgb, var(--co_ink) 6%, transparent);
+  --co_select: #292e42; /* bg_highlight */
+
+  --sx_comment: #737aa2; /* dark5 */
+  --sx_keyword: #bb9af7; /* magenta */
+  --sx_name:    #7aa2f7; /* blue */
+  --sx_type:    #2ac3de; /* blue1 */
+  --sx_string:  #9ece6a; /* green */
+  --sx_number:  #ff9e64; /* orange */
+  --sx_attr:    #73daca; /* green1 */
+  --sx_weight:  var(--fw--regular);
+}
+
+/*
+** Rosé Pine
+** Description: All natural pine, faux fur and a bit of soho vibes, for the
+**              classy minimalist. rosepinetheme.com
+**              Base, surface and overlay are its three levels, in that
+**              order. Code follows its own theme: gold for what is
+**              written out, rose for functions, foam for types. Keywords
+**              are pine, in the brighter value its Moon variant has: its
+**              own is too dark to read on base.
+** ---------------------
+*/
+:root[data-theme="rose-pine"] {
+  color-scheme: dark;
+
+  --co_code:   #191724; /* base */
+  --co_pane:   #1f1d2e; /* surface */
+  --co_paper:  #26233a; /* overlay */
+  --co_line:   #403d52; /* highlight med */
+  --co_ink:    #e0def4; /* text */
+  --co_body:   #e0def4;
+  --co_mute:   #908caa; /* subtle */
+  --co_accent: #c4a7e7; /* iris */
+  --co_hover:  color-mix(in srgb, var(--co_ink) 6%, transparent);
+  --co_select: #403d52; /* highlight med */
+
+  --sx_comment: #908caa; /* subtle */
+  --sx_keyword: #3e8fb0; /* pine, as in Moon */
+  --sx_name:    #ebbcba; /* rose */
+  --sx_type:    #9ccfd8; /* foam */
+  --sx_string:  #f6c177; /* gold */
+  --sx_number:  #f6c177; /* gold */
+  --sx_attr:    #9ccfd8; /* foam */
+  --sx_weight:  var(--fw--regular);
+}
+
+/*
+** A row you are at
+** Description: In these three the quiet tone is too dim on the colour of
+**              a selected row, so there the second line and the count
+**              take the colour of the text
+** ---------------------
+*/
+:root:is([data-theme="gruvbox"], [data-theme="everforest"], [data-theme="rose-pine"]) :is(.menu_item, .list_row, .tab)[aria-current] {
+  --co_mute: var(--co_body);
+}

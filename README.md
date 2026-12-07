@@ -21,7 +21,9 @@ It runs [studio92.dev](https://studio92.dev).
 - **A text can hold** headings you can link to, lists, quotes, tables, pictures
   that say how large they are, notes under the text, and code marked up by
   kind. A link that leaves the site opens in a new tab and says so with an arrow.
-- **Light and dark**, following the system, with a switch in the menu.
+- **Light and dark**, following the system, with a switch in the menu, and six
+  themes after them: Flexoki, Gruvbox, Everforest, Rosé Pine, Catppuccin Mocha
+  and Tokyo Night.
 - **For others' machines:** an Atom feed, a sitemap, and a title and description
   for a link pasted in a chat.
 - **An admin** on your own machine: forms in the browser for everything above,
@@ -174,7 +176,7 @@ The example's notebook has an entry that uses each of these once.
 | ↑ ↓ and Enter | In the search: choose a find and open it |
 | 1 to 4 | Home, notebook, bookmarks, work |
 | J and K | Down and up the list in the second pane |
-| T | Switches the theme: auto, light, dark |
+| T | Switches the theme: auto, light, dark, and then the themes |
 
 The foot of the search box lists them, so the site itself says what they are.
 No key does anything while you type.
@@ -256,9 +258,16 @@ stamped files for a year. Other hosts ignore both.
   in between, the text nearest. One is an accent, used for links and little
   else.
 
+- **Themes:** `assets/stylesheets/setup/themes.css` holds the themes the switch
+  offers after light and dark. Each is a colour scheme by someone else, with
+  its own values and its own rules for what a colour is for, down to the
+  colours of code. A theme is its name in `--themes` and one block that gives
+  the colours other values; add both and the switch has it. Every text in
+  every theme has a contrast of at least 4.5 to 1 with what it lies on.
+
 The stylesheets are plain CSS in layers: Grillplate's reset and variables, then
 the theme, then one file for each component (`app`, `menu`, `list`, `prose`,
-`bookmarks`, `search`). Under 64em wide there is one pane at a time; from 64em
+`bookmarks`, `search`), and the themes last, so a theme can change anything. Under 64em wide there is one pane at a time; from 64em
 the panes sit side by side.
 
 ## How it is put together
@@ -314,6 +323,14 @@ a menu that is simply there, pages that change without a fade.
   the SIL Open Font License. The licences sit next to the files in `assets/fonts`.
 - Markdown is read by [marked](https://marked.js.org), and code is marked up
   by [highlight.js](https://highlightjs.org).
+- The themes are other people's colour schemes, used with their own values:
+  [Flexoki](https://stephango.com/flexoki) by Steph Ango,
+  [Gruvbox](https://github.com/morhetz/gruvbox) by Pavel Pertsev,
+  [Everforest](https://github.com/sainnhe/everforest) by sainnhe,
+  [Rosé Pine](https://rosepinetheme.com),
+  [Catppuccin](https://catppuccin.com) and
+  [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme) by
+  enkia. All are under the MIT licence.
 - The admin's Markdown editor is House (MD) by 37signals, copied from
   [Writebook](https://github.com/basecamp/writebook) under the MIT licence. Its
   licence is in `tools/admin/HOUSE-LICENSE`.

@@ -177,21 +177,42 @@
   **              step back, the language's own words stand out by weight,
   **              and what is written out, a string or a number, takes
   **              the accent.
+  **              A theme that has colours of its own for code gives them
+  **              as --sx_ values (themes.css), and they take the place of
+  **              these.
   ** ---------------------
   <pre><code class="language-js"><span class="hljs-keyword">const</span> rows = <span class="hljs-number">12</span></code></pre>
   ** ---------------------
   */
   & :is(.hljs-comment, .hljs-quote, .hljs-meta, .hljs-doctag) {
-    color: var(--co_mute);
+    color: var(--sx_comment, var(--co_mute));
   }
 
-  & :is(.hljs-keyword, .hljs-selector-tag, .hljs-name, .hljs-section, .hljs-title, .hljs-type) {
-    font-weight: var(--fw--semibold);
-    color: var(--co_ink);
+  & :is(.hljs-keyword, .hljs-selector-tag, .hljs-name, .hljs-section) {
+    font-weight: var(--sx_weight, var(--fw--semibold));
+    color: var(--sx_keyword, var(--co_ink));
   }
 
-  & :is(.hljs-string, .hljs-number, .hljs-literal, .hljs-regexp, .hljs-symbol, .hljs-bullet, .hljs-link) {
-    color: var(--co_accent);
+  & .hljs-title {
+    font-weight: var(--sx_weight, var(--fw--semibold));
+    color: var(--sx_name, var(--co_ink));
+  }
+
+  & .hljs-type {
+    font-weight: var(--sx_weight, var(--fw--semibold));
+    color: var(--sx_type, var(--co_ink));
+  }
+
+  & :is(.hljs-string, .hljs-regexp, .hljs-symbol, .hljs-bullet, .hljs-link) {
+    color: var(--sx_string, var(--co_accent));
+  }
+
+  & :is(.hljs-number, .hljs-literal) {
+    color: var(--sx_number, var(--co_accent));
+  }
+
+  & :is(.hljs-attr, .hljs-attribute, .hljs-property, .hljs-built_in, .hljs-selector-class, .hljs-selector-pseudo) {
+    color: var(--sx_attr, inherit);
   }
 
   /*

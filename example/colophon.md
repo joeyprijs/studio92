@@ -24,4 +24,8 @@ Every page works without JavaScript. With it you get the search, the keys and a 
 
 ## Type
 
-Set in [Inter](https://rsms.me/inter/) by Rasmus Andersson, with [JetBrains Mono](https://www.jetbrains.com/lp/mono/) for dates, addresses and code. There are six sizes, and each has one line height. Light and dark follow your system, with a switch in the menu for when you disagree.
+Set in [Inter](https://rsms.me/inter/) by Rasmus Andersson, with [JetBrains Mono](https://www.jetbrains.com/lp/mono/) for dates, addresses and code. There are six sizes, and each has one line height.
+
+## Colour
+
+Light and dark follow your system, with a switch in the menu for when you disagree. Keep pressing it, or the T key, and it goes on through six themes. None of those colours are ours: they are schemes other people spent years getting right, used with their own values and their own rules for what a colour is for. [Flexoki](https://stephango.com/flexoki) is Steph Ango's, [Gruvbox](https://github.com/morhetz/gruvbox) Pavel Pertsev's, [Everforest](https://github.com/sainnhe/everforest) sainnhe's, and [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme) enkia's. [Rosé Pine](https://rosepinetheme.com) and [Catppuccin](https://catppuccin.com), whose Mocha is here, are each the work of many.
