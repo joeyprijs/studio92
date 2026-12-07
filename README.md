@@ -108,7 +108,8 @@ elsewhere: GitHub https://github.com/you, Mastodon https://example.social/@you
 
 Next to the pages, a build writes:
 
-- `feed.xml`: the notebook as an Atom feed, in full, without drafts.
+- `feed.xml`: the notebook as an Atom feed, in full, without drafts. "RSS feed"
+  in the menu leads to a page that says what a feed is for and gives its address.
 - `search.json`: everything the search box can find. The box opens from the
   menu, or with Cmd+K (Ctrl+K off a Mac), and finds sections, entries, projects
   and bookmarks by their words. An entry or a project is found by any word in

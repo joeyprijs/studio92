@@ -87,7 +87,7 @@ ${outside}
   <button class="menu_item menu_search" type="button" data-search hidden>
     Search <span class="menu_value" data-search-key></span>
   </button>
-  <a class="menu_item menu_feed" href="/feed.xml">RSS feed</a>
+  <a class="menu_item menu_feed" href="/feed/"${current(section === 'feed', true)}>RSS feed</a>
   <button class="menu_item menu_theme" type="button" data-theme-switch data-hotkey="t" aria-keyshortcuts="t" hidden>
     Theme <span class="menu_value" data-theme-label>Auto</span>
   </button>
@@ -416,6 +416,22 @@ ${about.html}`,
       article: projectArticle(project) + onward(previous && ['Previous', `/work/${previous.slug}/`, previous.title], next && ['Next', `/work/${next.slug}/`, next.title]),
     })])
   })
+
+  // Where "RSS feed" in the menu leads. The feed itself is a file for a feed
+  // reader, and a browser shows it as raw markup: this page says what it is for.
+  out.push(['/feed/', page({
+    path: '/feed/', view: 'home', section: 'feed',
+    title: `Feed · ${SITE.name}`,
+    description: 'The notebook as a feed, for a feed reader.',
+    article: `<h1>The notebook as a feed</h1>
+<p class="prose_lede">New entries come to your feed reader, in full, when they are published.</p>
+
+<p>Copy this address into a feed reader:</p>
+
+<pre><code>${SITE.url}/feed.xml</code></pre>
+
+<p>A feed reader is an app that collects new writing from the sites you choose, so you do not have to go and look. <a href="/feed.xml">The feed itself</a> is a file for such an app, not a page to read.</p>`,
+  })])
 
   // What the host shows for an address that does not exist
   out.push(['/404.html', page({
