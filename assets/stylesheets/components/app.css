@@ -100,11 +100,12 @@ h1, h2, h3, h4 {
 
 .pane--content {
   background: var(--co_paper);
+}
 
-  /* It takes focus from the skip link and the scroll keys, without a ring */
-  &:focus-visible {
-    outline: 0;
-  }
+/* What is under the content pane's first row. It takes focus from the skip
+   link and the scroll keys, without a ring. */
+.pane_body:focus-visible {
+  outline: 0;
 }
 
 .pane_bar {
@@ -217,8 +218,9 @@ h1, h2, h3, h4 {
 /*
 ** Side by side
 ** Description: The window is the app. The page itself does not scroll:
-**              every pane is as tall as the window and scrolls by itself.
-**              The crumbs stay at the top of the content pane.
+**              every pane is as tall as the window. A pane's first rows
+**              stay put, and what is under them scrolls: the list under
+**              its title, the text under the crumbs.
 ** ---------------------
 */
 @media (width >= 64em) {
@@ -240,20 +242,27 @@ h1, h2, h3, h4 {
   }
 
   .pane {
+    overflow: hidden;
+  }
+
+  .pane--list,
+  .pane--content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pane--list > .list,
+  .pane_body {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .pane--menu,
+  .pane--list > .list,
+  .pane_body {
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--co_line) transparent;
-  }
-
-  .pane--content {
-    scroll-padding-top: var(--sp--600); /* an anchor lands under the crumbs */
-
-    & > .pane_bar {
-      position: sticky;
-      top: 0;
-      z-index: 2; /* above anything raised inside the text */
-      background: inherit;
-    }
   }
 
   .pane_bar--stacked,
@@ -272,7 +281,9 @@ h1, h2, h3, h4 {
     height: auto;
   }
 
-  .pane {
+  .pane,
+  .pane--list > .list,
+  .pane_body {
     overflow: visible;
   }
 }

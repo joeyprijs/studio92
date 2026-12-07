@@ -155,16 +155,18 @@ function contentPane({ path, back, article, articleClass, articleId }) {
     ? `<li aria-current="page">${label}</li>`
     : `<li><a href="${href}">${label}</a></li>`)).join('\n')
 
-  return `<main class="pane pane--content" id="content" tabindex="-1">
+  return `<main class="pane pane--content">
   <nav class="pane_bar" aria-label="Breadcrumb">
 ${back ? `    <a class="pane_back" href="${back[0]}">${back[1]}</a>\n` : ''}    <ol class="crumbs" role="list">
 ${indent(items, 6)}
     </ol>
   </nav>
 
-  <article class="${articleClass}"${articleId ? ` id="${articleId}"` : ''}>
-${indent(article, 4)}
-  </article>
+  <div class="pane_body" id="content" tabindex="-1">
+    <article class="${articleClass}"${articleId ? ` id="${articleId}"` : ''}>
+${indent(article, 6)}
+    </article>
+  </div>
 </main>`
 }
 
