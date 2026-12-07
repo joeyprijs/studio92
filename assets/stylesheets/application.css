@@ -1,18 +1,21 @@
 /*
 ---------------------
 Layers
-Description: Later layers win. Helpers come last so a utility class
-             can always override a component.
+Description: Later layers win
 ---------------------
 */
-@layer reset, setup, components, helpers;
+@layer reset, setup, components;
 
 /*
 ---------------------
 Grillplate
+Description: Its reset, its variables and its globals. Its helper classes
+             are left out: nothing on the site or in the admin uses one.
 ---------------------
 */
-@import "../grillplate/stylesheets/grillplate.css";
+@import "../grillplate/stylesheets/setup/reset.css" layer(reset);
+@import "../grillplate/stylesheets/setup/variables.css" layer(setup);
+@import "../grillplate/stylesheets/setup/globals.css" layer(setup);
 
 /*
 ---------------------
