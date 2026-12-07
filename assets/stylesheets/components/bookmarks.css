@@ -174,9 +174,10 @@
     }
 
     /* A folder's name is as far under the row of folders as a text starts
-       under its bar (see .prose), and as far from the folder before it */
+       under its bar (--room, see app.css), and as far from the folder
+       before it */
     & .bookmarks_group {
-      margin-block-start: var(--sp--500);
+      margin-block-start: var(--room);
     }
 
     & h2 {

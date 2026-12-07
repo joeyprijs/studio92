@@ -9,7 +9,10 @@
   box-sizing: content-box;
   max-width: 33em;
   margin-inline: auto;
-  padding: var(--sp--500) var(--pane_inset) var(--sp--800); /* in line with what is in the bar above it */
+  /* Above: the pane's room. Beside: in line with what is in the bar, until
+     the pane is wider than the text and the column moves to its middle.
+     Under: the room and three fifths more. All of it grows with the pane. */
+  padding: var(--room) var(--pane_inset) calc(var(--room) * 1.6);
   font-size: var(--fs--text);
   line-height: var(--lh--text);
   color: var(--co_body);
@@ -356,16 +359,6 @@
     linear-gradient(currentColor, currentColor) right calc(var(--arrow) * 0.3) bottom calc(0.28em + var(--arrow) * 8.3) / calc(var(--arrow) * 7.2) calc(var(--arrow) * 1.4) no-repeat,
     linear-gradient(currentColor, currentColor) right calc(var(--arrow) * 0.3) bottom calc(0.28em + var(--arrow) * 2.5) / calc(var(--arrow) * 1.4) calc(var(--arrow) * 7.2) no-repeat,
     linear-gradient(to bottom right, transparent calc(50% - var(--arrow) * 0.7), currentColor calc(50% - var(--arrow) * 0.7) calc(50% + var(--arrow) * 0.7), transparent calc(50% + var(--arrow) * 0.7)) right var(--arrow) bottom calc(0.28em + var(--arrow)) / calc(var(--arrow) * 8) calc(var(--arrow) * 8) no-repeat;
-}
-
-/*
-** Side by side
-** ---------------------
-*/
-@media (width >= 64em) {
-  .prose {
-    padding: var(--sp--700) var(--sp--500) var(--sp--1200);
-  }
 }
 
 /*

@@ -85,6 +85,14 @@ h1, h2, h3, h4 {
 .pane {
   --pane_inset: calc(var(--sp--200) + var(--sp--50));
 
+  /* The room above a text, and what is measured by it (see .prose). It
+     grows with the window, without a step at any width, and is the same
+     on every page in one window: --sp--500 on a small screen and where
+     three panes only just fit (64em), --sp--700 from 100em, where the
+     panes have their full width, and in between a 36th of what the
+     window has over 64em. */
+  --room: clamp(var(--sp--500), calc(var(--sp--500) + (100vw - 64rem) / 36), var(--sp--700));
+
   min-width: 0;
   border: 0; /* the menu is a popover, and a popover brings a frame of its own */
   background: var(--co_pane);
