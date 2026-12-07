@@ -69,6 +69,10 @@ Markdown, so a quote, a link or a picture goes in the text itself.
 
 - **Drafts:** start the file name with `_`. Drafts show in `./s92 dev` and are
   left out of `build`, `publish` and the feed.
+- **Code:** a block of code that names its language, as in ` ```js `, gets its
+  words marked by kind in the build: comments, keywords, strings. The page
+  carries the result and no script. It knows 36 languages, among them
+  JavaScript, CSS, HTML, Swift, Ruby, Python, JSON and the shell.
 - **Notes:** `[^1]` in the text points at a note, and a line further down that
   starts with `[^1]: ` holds it. Notes are numbered in the order the text points
   at them. They are listed under the text, and sit in the margin beside it when
@@ -159,7 +163,8 @@ drafts included, so your writing keeps a history.
 - [Inter](https://rsms.me/inter/) by Rasmus Andersson and
   [JetBrains Mono](https://www.jetbrains.com/lp/mono/) by JetBrains, both under
   the SIL Open Font License. The licences sit next to the files in `assets/fonts`.
-- Markdown is read by [marked](https://marked.js.org).
+- Markdown is read by [marked](https://marked.js.org), and code is marked up
+  by [highlight.js](https://highlightjs.org).
 - The admin's Markdown editor is House (MD) by 37signals, copied from
   [Writebook](https://github.com/basecamp/writebook) under the MIT licence. Its
   licence is in `tools/admin/HOUSE-LICENSE`.

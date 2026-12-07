@@ -8,6 +8,7 @@
 */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import hljs from 'highlight.js/lib/common'
 import { marked } from 'marked'
 
 export const ROOT = join(import.meta.dirname, '..')
@@ -33,6 +34,24 @@ export const hostOf = url => {
 
 export const plain = html => html.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
 
+
+/*
+** Code
+** Description: A block of code that names its language, as in ```js, gets
+**              its words marked by kind: comment, keyword, string. That
+**              happens here, in the build, so the page carries the result
+**              and no script. A block that names none, or a language that
+**              is not known, stays as it is.
+** ---------------------
+*/
+marked.use({ renderer: {
+  code({ text, lang }) {
+    const language = (lang || '').split(/\s/)[0]
+    const known    = hljs.getLanguage(language)
+
+    return `<pre><code${known ? ` class="language-${language}"` : ''}>${known ? hljs.highlight(text, { language }).value : escape(text)}\n</code></pre>\n`
+  },
+} })
 
 /*
 ** Notes

@@ -113,6 +113,30 @@
   }
 
   /*
+  ** Code - Words by kind
+  ** Description: The build marks the words of a block of code that names
+  **              its language. Three tones, all from the theme: comments
+  **              step back, the language's own words stand out by weight,
+  **              and what is written out, a string or a number, takes
+  **              the accent.
+  ** ---------------------
+  <pre><code class="language-js"><span class="hljs-keyword">const</span> rows = <span class="hljs-number">12</span></code></pre>
+  ** ---------------------
+  */
+  & :is(.hljs-comment, .hljs-quote, .hljs-meta, .hljs-doctag) {
+    color: var(--co_mute);
+  }
+
+  & :is(.hljs-keyword, .hljs-selector-tag, .hljs-name, .hljs-section, .hljs-title, .hljs-type) {
+    font-weight: var(--fw--semibold);
+    color: var(--co_ink);
+  }
+
+  & :is(.hljs-string, .hljs-number, .hljs-literal, .hljs-regexp, .hljs-symbol, .hljs-bullet, .hljs-link) {
+    color: var(--co_accent);
+  }
+
+  /*
   ** Figures
   ** ---------------------
   */
