@@ -233,9 +233,14 @@ const SPECULATION = {
   }],
 }
 
+// A link that leaves the site opens in a tab of its own, so the site is
+// still there when you come back. A full address of the site itself stays.
+const outgoing = html => html.replace(/<a\s[^>]*?href="(https?:\/\/[^"]*)"[^>]*>/g, (tag, href) => (
+  `${href}/`.startsWith(`${SITE.url}/`) || tag.includes(' target=') ? tag : `${tag.slice(0, -1)} target="_blank">`))
+
 function render({ path, title, description, view, section, list, back, article, elsewhere, counts, articleClass = 'prose', articleId = '' }) {
-  const panes = [menu(section, path, elsewhere, counts), list, contentPane({ path, back, article, articleClass, articleId })]
-    .filter(Boolean).map(pane => indent(pane, 6)).join('\n\n')
+  const panes = outgoing([menu(section, path, elsewhere, counts), list, contentPane({ path, back, article, articleClass, articleId })]
+    .filter(Boolean).map(pane => indent(pane, 6)).join('\n\n'))
 
   return `<!DOCTYPE html>
 <html lang="en">

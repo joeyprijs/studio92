@@ -58,6 +58,9 @@ site, and refuses a save that does not come from one of its own pages.
 
 Every file is an optional header between two `---` lines, then the text.
 
+A link to another site opens in a new tab, wherever it is: in a text, in the
+bookmarks or in the menu. Links within the site stay in the same tab.
+
 ### Notebook: `content/notebook/2026-12-04-a-title.md`
 
 The file name gives the date and the address (`/notebook/a-title/`). The header
