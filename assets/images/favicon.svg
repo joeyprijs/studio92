@@ -1,9 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <style>
-    rect { fill: #17181c; }
-    @media (prefers-color-scheme: dark) { rect { fill: #ecedef; } }
-  </style>
-  <rect x="3" y="5" width="6" height="22" rx="2"/>
-  <rect x="11" y="5" width="7" height="22" rx="2"/>
-  <rect x="20" y="5" width="9" height="22" rx="2"/>
+  <rect width="32" height="32" rx="7" fill="#2450d0"/>
 </svg>
