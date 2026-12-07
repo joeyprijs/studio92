@@ -198,6 +198,17 @@ const projectArticle = project => `<p class="prose_meta">Project${project.draft 
 
 ${project.html}`
 
+// The rows on either side of this one, at the foot of its text: on a small
+// screen the list is not beside it. Each is a label, an address and a title.
+function onward(...rows) {
+  const links = rows.filter(Boolean).map(([label, href, title]) => `  <a class="list_row" href="${href}">
+    <span class="list_kind">${label}</span>
+    <span class="list_title">${escape(title)}</span>
+  </a>`)
+
+  return links.length ? `\n\n<nav class="onward" aria-label="More to read">\n${links.join('\n')}\n</nav>` : ''
+}
+
 // The admin shows this same page. There a bookmark leads to its form
 // (href), and every folder has something beside its name (add).
 export function bookmarksArticle(folders, { href = link => link.url, add } = {}) {
@@ -305,16 +316,19 @@ ${about.html}`,
     article: entries.length ? entryArticle(entries[0]) : nothingYet,
   })])
 
-  for (const entry of entries) {
+  entries.forEach((entry, index) => {
+    const newer = entries[index - 1]
+    const older = entries[index + 1]
+
     out.push([`/notebook/${entry.slug}/`, page({
       path: `/notebook/${entry.slug}/`, view: 'entry', section: 'notebook',
       title: `${entry.title} · ${SITE.name}`,
       description: entry.sub || entry.title,
       list: notebookList(entries, entry.slug, true),
       back: ['/notebook/', 'Notebook'],
-      article: entryArticle(entry),
+      article: entryArticle(entry) + onward(newer && ['Newer', `/notebook/${newer.slug}/`, newer.title], older && ['Older', `/notebook/${older.slug}/`, older.title]),
     })])
-  }
+  })
 
   out.push(['/bookmarks/', page({
     path: '/bookmarks/', view: 'entry', section: 'bookmarks',
@@ -333,16 +347,19 @@ ${about.html}`,
     article: projects.length ? projectArticle(projects[0]) : nothingYet,
   })])
 
-  for (const project of projects) {
+  projects.forEach((project, index) => {
+    const previous = projects[index - 1]
+    const next     = projects[index + 1]
+
     out.push([`/work/${project.slug}/`, page({
       path: `/work/${project.slug}/`, view: 'entry', section: 'work',
       title: `${project.title} · ${SITE.name}`,
       description: project.sub || project.title,
       list: workList(projects, project.slug, true),
       back: ['/work/', 'Work'],
-      article: projectArticle(project),
+      article: projectArticle(project) + onward(previous && ['Previous', `/work/${previous.slug}/`, previous.title], next && ['Next', `/work/${next.slug}/`, next.title]),
     })])
-  }
+  })
 
   // What the host shows for an address that does not exist
   out.push(['/404.html', page({

@@ -189,6 +189,30 @@
 }
 
 /*
+** Onward
+** Description: The rows on either side of an entry, at the foot of its
+**              text, for the screens where the list is not beside it.
+**              They reach past the text by their own padding, so their
+**              words line up with it, under a rule as wide as the text.
+** ---------------------
+*/
+.prose .onward {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-block-start: 3em;
+  margin-inline: calc((var(--sp--100) + var(--sp--50)) * -1);
+  font-size: var(--ms_fs--75);
+
+  &::before {
+    content: "";
+    height: 1px;
+    margin: 0 calc(var(--sp--100) + var(--sp--50)) var(--sp--100);
+    background: var(--co_line);
+  }
+}
+
+/*
 ** Side by side
 ** ---------------------
 */
@@ -198,7 +222,8 @@
     padding-inline: var(--sp--100);
   }
 
-  .chips--stacked {
+  .chips--stacked,
+  .prose .onward {
     display: none;
   }
 }
