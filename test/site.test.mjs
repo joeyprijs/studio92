@@ -218,6 +218,13 @@ test('the menu counts what each section holds', () => {
   assert.match(page('/'), /Work <span class="menu_value">1<\/span>/)
 })
 
+test('the last group of the menu has a name, as the places elsewhere have', () => {
+  const groups = [...page('/').matchAll(/<p class="menu_label[^"]*" id="([\w-]+)">(\w+)<\/p>\s*<ul class="menu_list" role="list" aria-labelledby="\1">/g)].map(m => m[2])
+
+  assert.deepEqual(groups, ['Elsewhere', 'Site'])
+  assert.match(page('/'), /aria-labelledby="menu-site">\s*<li><button class="menu_item menu_search"[\s\S]*?RSS feed<\/a><\/li>\s*<li><button class="menu_item menu_theme"[^>]*>Theme [^\n]*<\/li>\s*<\/ul>\s*<\/nav>/)
+})
+
 /*
 ** Feed, sitemap and search
 ** ---------------------

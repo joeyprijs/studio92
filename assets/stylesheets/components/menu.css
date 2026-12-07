@@ -83,6 +83,11 @@
   flex-direction: column;
   gap: 3px;
   padding: 0;
+
+  /* A row that waits for script takes no room until it is shown */
+  & > li:has(> [hidden]) {
+    display: none;
+  }
 }
 
 .menu_item {
@@ -142,17 +147,21 @@
   color: var(--co_mute);
 }
 
-/* The last rows sit at the foot of the menu. The first of them takes the
-   room above: the search, or the first link where there is no script to search with. */
+/* The last group sits at the foot of the menu. Its label takes the room
+   above it, and keeps the distance of a label where there is none to take.
+   The admin has no label there: its first link takes the room. */
+.menu_label--foot {
+  margin-block-start: auto;
+  padding-block-start: var(--sp--200);
+}
+
 .menu_search,
 .menu_foot {
-  margin-top: auto;
   color: var(--co_mute);
 }
 
-.menu_search:not([hidden]) ~ .menu_foot,
-.menu_foot ~ .menu_foot {
-  margin-top: 0;
+.menu_foot {
+  margin-top: auto;
 }
 
 .menu_search,

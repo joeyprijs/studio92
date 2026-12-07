@@ -84,13 +84,12 @@ ${elsewhere.map(link => `    <li><a class="menu_item external" href="${escape(li
 ${indent(items, 4)}
   </ul>
 ${outside}
-  <button class="menu_item menu_search" type="button" data-search hidden>
-    Search <span class="menu_value" data-search-key></span>
-  </button>
-${colophon ? `  <a class="menu_item menu_foot" href="/colophon/"${current(section === 'colophon', true)}>Colophon</a>\n` : ''}  <a class="menu_item menu_foot" href="/feed/"${current(section === 'feed', true)}>RSS feed</a>
-  <button class="menu_item menu_theme" type="button" data-theme-switch data-hotkey="t" aria-keyshortcuts="t" hidden>
-    Theme <span class="menu_value" data-theme-label>Auto</span>
-  </button>
+  <p class="menu_label menu_label--foot" id="menu-site">Site</p>
+  <ul class="menu_list" role="list" aria-labelledby="menu-site">
+    <li><button class="menu_item menu_search" type="button" data-search hidden>Search <span class="menu_value" data-search-key></span></button></li>
+${colophon ? `    <li><a class="menu_item menu_foot" href="/colophon/"${current(section === 'colophon', true)}>Colophon</a></li>\n` : ''}    <li><a class="menu_item menu_foot" href="/feed/"${current(section === 'feed', true)}>RSS feed</a></li>
+    <li><button class="menu_item menu_theme" type="button" data-theme-switch data-hotkey="t" aria-keyshortcuts="t" hidden>Theme <span class="menu_value" data-theme-label>Auto</span></button></li>
+  </ul>
 </nav>`
 }
 
