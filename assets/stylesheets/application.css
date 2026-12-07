@@ -50,4 +50,53 @@ Description: Going to another page cross-fades instead of flashing, so
   ::view-transition-group(root) {
     animation-duration: 0.15s;
   }
+
+  /* On a small screen a list and its entries are pages on top of each other:
+     an entry slides in over its list from the right, and back out the way it
+     came, while the list shifts a little under it. theme.js says which way a
+     change goes. */
+  @media (width < 64em) {
+    :root:active-view-transition-type(deeper, back) {
+      &::view-transition-old(root),
+      &::view-transition-new(root) {
+        animation: 0.3s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+        mix-blend-mode: normal;
+      }
+    }
+
+    :root:active-view-transition-type(deeper) {
+      &::view-transition-old(root) {
+        animation-name: page_under;
+      }
+
+      &::view-transition-new(root) {
+        animation-name: page_over;
+      }
+    }
+
+    :root:active-view-transition-type(back) {
+      &::view-transition-old(root) {
+        z-index: 1;
+        animation-name: page_over;
+        animation-direction: reverse;
+      }
+
+      &::view-transition-new(root) {
+        animation-name: page_under;
+        animation-direction: reverse;
+      }
+    }
+  }
+
+  @keyframes page_over {
+    from {
+      translate: 100% 0;
+    }
+  }
+
+  @keyframes page_under {
+    to {
+      translate: -25% 0;
+    }
+  }
 }
