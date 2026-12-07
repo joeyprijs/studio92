@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
-import { CONTENT, ROOT, escape, files, hostOf, parseBookmarks, read, readNotebook, readWork, slugify, write } from './content.mjs'
+import { CONTENT, ROOT, escape, files, hostOf, parseBookmarks, read, readNotebook, readWork, slugify, today, write } from './content.mjs'
 import { SITE, bookmarksArticle } from './templates.mjs'
 
 // Every form carries this, and a save without it is refused. Another website
@@ -29,11 +29,6 @@ const COMPACT  = 'Markdown: **bold**, *italic*, [a link](address)'
 ** Helpers
 ** ---------------------
 */
-const today = () => {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-}
-
 const day     = iso => `${Number(iso.slice(8))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`
 const fullDay = iso => `${day(iso)} ${iso.slice(0, 4)}`
 

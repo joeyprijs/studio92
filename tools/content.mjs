@@ -22,7 +22,13 @@ export const CONTENT = existsSync(join(ROOT, 'content')) ? join(ROOT, 'content')
 */
 export const escape = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-export const slugify = text => text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-')
+export const slugify = text => text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-|-$/g, '')
+
+// Today as 2026-12-04, by the clock of this machine
+export const today = () => {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
 
 // The address shown for a link: its host, plus the first folder if it has one
 export const hostOf = url => {
@@ -68,7 +74,7 @@ marked.use({ extensions: [{
   level: 'block',
   start: src => src.match(/^\[\^[^\]\s]+\]:/m)?.index,
   tokenizer(src) {
-    const match = notes && src.match(/^\[\^([^\]\s]+)\]:[ \t]+(.+(?:\n(?!\[\^)[ \t]*\S.*)*)\n*/)
+    const match = notes && src.match(/^\[\^([^\]\s]+)\]:[ \t]+(.+(?:\n[ \t]+\S.*)*)\n*/) // a note runs on over indented lines
     if (!match) return
 
     const token = { type: 'note', raw: match[0], tokens: [] }
@@ -90,7 +96,8 @@ marked.use({ extensions: [{
     const again  = notes.order.includes(name)
     const number = again ? notes.order.indexOf(name) + 1 : notes.order.push(name)
 
-    if (!again) notes.html.push(this.parser.parseInline(notes.named[name]))
+    // Its place is taken before its text is made: the text may point at a note of its own
+    if (!again) notes.html[number - 1] = this.parser.parseInline(notes.named[name])
 
     return `<sup class="note_ref"><a href="#note-${number}"${again ? '' : ` id="note-${number}-ref"`}>${number}</a></sup>`
   },
@@ -129,9 +136,9 @@ function pictureSize(file) {
 // A heading gets an id made of its words, so a link can lead to it: a second
 // heading with the same words gets a number.
 export function markdown(text, base) {
-  const ids = {}
+  const ids = Object.create(null) // no words of its own, so a heading may be called "Constructor"
 
-  notes = { named: {}, order: [], html: [] }
+  notes = { named: Object.create(null), order: [], html: [] }
 
   const html = marked.parse(text).trim() + (notes.html.length ? `\n<ol class="notes">\n${notes.html.map((note, index) => (
     `<li id="note-${index + 1}">${note} <a class="note_back" href="#note-${index + 1}-ref" aria-label="Back to the text">↩\uFE0E</a></li>`)).join('\n')}\n</ol>` : '')
@@ -142,7 +149,9 @@ export function markdown(text, base) {
     .replace(/(<img[^>]*\ssrc=")(?![a-z]+:|\/)/g, `$1${base}`)
     .replace(/<img (?![^>]*\sloading=)/g, '<img loading="lazy" ')
     .replace(/<img (?![^>]*\swidth=)[^>]*?\ssrc="\/([^"]+)"/g, (picture, path) => {
-      const size = pictureSize(join(CONTENT, decodeURI(path)))
+      let size
+      try { size = pictureSize(join(CONTENT, decodeURI(path))) } catch {} // a name that cannot be read as an address: no size
+
       return size ? `${picture} width="${size[0]}" height="${size[1]}"` : picture
     })
     .replace(/<h([2-4])>(.*?)<\/h\1>/g, (heading, level, words) => {
@@ -204,7 +213,13 @@ export function readNotebook({ drafts = false, warn = () => {} } = {}) {
     const [, draft, date, slug] = match
     if (draft && !drafts) continue
 
+    if (Number.isNaN(Date.parse(date))) {
+      warn(`notebook/${name} is skipped: ${date} is not a date`)
+      continue
+    }
+
     if (entries.some(entry => entry.slug === slug)) warn(`notebook/${name} shares the address /notebook/${slug}/ with another entry`)
+    if (slug === 'all') warn(`notebook/${name} has the address /notebook/all/, which a long list uses for the page with every entry`)
 
     const { head, body } = read('notebook', name)
     const lede = inline(head.lede)
@@ -230,19 +245,23 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
   const projects = []
 
   for (const name of files('work')) {
-    const [, draft, slug] = name.match(/^(_?)(?:\d+-)?(.+)\.md$/)
+    const [, draft, number, slug] = name.match(/^(_?)(?:(\d+)-)?(.+)\.md$/)
     if (draft && !drafts) continue
+
+    if (projects.some(project => project.slug === slug)) warn(`work/${name} shares the address /work/${slug}/ with another project`)
+    if (slug === 'all') warn(`work/${name} has the address /work/all/, which a long list uses for the page with every project`)
 
     const { head, body } = read('work', name)
     if (!head.title) warn(`work/${name} has no title`)
 
-    const project = { slug, draft: Boolean(draft), file: name.slice(0, -3), title: head.title || slug, lede: inline(head.lede), html: markdown(body, '/work/') }
+    const project = { slug, order: Number(number ?? Infinity), draft: Boolean(draft), file: name.slice(0, -3), title: head.title || slug, lede: inline(head.lede), html: markdown(body, '/work/') }
     project.sub = plain(project.lede)
 
     projects.push(project)
   }
 
-  return projects
+  // By number, so 10 comes after 2 and a draft keeps its place. A file without a number comes last.
+  return projects.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug))
 }
 
 /*
@@ -259,7 +278,7 @@ export function parseBookmarks(text, warn = () => {}) {
 
   text.split('\n').forEach((line, index) => {
     const heading  = line.match(/^##\s+(.+)$/)
-    const bookmark = line.match(/^[-*]\s+\[(.+?)\]\((\S+?)\)\s*(.*)$/)
+    const bookmark = line.match(/^[-*]\s+\[(.+?)\]\((\S+)\)\s*(.*)$/)
 
     if (heading) {
       folders.push({ id: slugify(heading[1]), title: heading[1].trim(), links: [] })

@@ -7,7 +7,7 @@
 ** ---------------------
 */
 // The same steps the admin takes when it makes a file name from a title
-const slugify = text => text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-')
+const slugify = text => text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-|-$/g, '')
 
 /*
 ** Unsaved changes

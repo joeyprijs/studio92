@@ -8,7 +8,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { ROOT, slugify } from './content.mjs'
+import { ROOT, slugify, today } from './content.mjs'
 
 const NOTEBOOK = join(ROOT, 'content', 'notebook')
 
@@ -20,13 +20,11 @@ export function create(words) {
 
   const title = words.join(' ')
 
-  const now   = new Date()
-  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-  const slug  = slugify(title) || 'entry'
+  const slug = slugify(title) || 'entry'
 
   // A second entry with the same name on the same day gets a number
-  let file = join(NOTEBOOK, `${today}-${slug}.md`)
-  for (let number = 2; existsSync(file); number++) file = join(NOTEBOOK, `${today}-${slug}-${number}.md`)
+  let file = join(NOTEBOOK, `${today()}-${slug}.md`)
+  for (let number = 2; existsSync(file); number++) file = join(NOTEBOOK, `${today()}-${slug}-${number}.md`)
 
   mkdirSync(NOTEBOOK, { recursive: true })
   writeFileSync(file, `---\ntitle: ${title}\nlede: \n---\n\n`)

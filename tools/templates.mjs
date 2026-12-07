@@ -5,7 +5,7 @@
 **              the content pane, in that order.
 ** ---------------------
 */
-import { escape, inline, plain } from './content.mjs'
+import { escape, inline, plain, today } from './content.mjs'
 
 // The site's name and address. Change these two to make the site your own.
 export const SITE = {
@@ -458,9 +458,6 @@ ${about.html}${group('Notebook', '/notebook/', entries.slice(0, HOME_ENTRIES).ma
 
   // How the site is made. Under the text, what this build was made from.
   if (colophon) {
-    const now   = new Date()
-    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-
     out.push(['/colophon/', page({
       path: '/colophon/', view: 'home', section: 'colophon',
       title: `${colophon.title} · ${SITE.name}`,
@@ -469,7 +466,7 @@ ${about.html}${group('Notebook', '/notebook/', entries.slice(0, HOME_ENTRIES).ma
 
 ${colophon.html}
 
-<p class="prose_note">Built on ${fullDay(today)} from ${count(entries.length, 'entry', 'entries')}, ${count(total, 'bookmark', 'bookmarks')} and ${count(projects.length, 'project', 'projects')}.</p>`,
+<p class="prose_note">Built on ${fullDay(today())} from ${count(entries.length, 'entry', 'entries')}, ${count(total, 'bookmark', 'bookmarks')} and ${count(projects.length, 'project', 'projects')}.</p>`,
     })])
   }
 
@@ -515,7 +512,7 @@ export function feed(entries) {
   const body = entry => entryArticle(entry)
     .replace(/^<p class="prose_meta">.*<\/p>\n/, '')
     .replace(/^<h1>(?!<a)[^\n]*<\/h1>\n?/, '')
-    .replace(/(src|href)="\//g, `$1="${SITE.url}/`)
+    .replace(/(src|href)="\/(?!\/)/g, `$1="${SITE.url}/`)
     .replace(/href="#/g, `href="${SITE.url}/notebook/${entry.slug}/#`)
 
   return `<?xml version="1.0" encoding="utf-8"?>

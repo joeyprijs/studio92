@@ -42,6 +42,8 @@ const links = html => [...html.matchAll(/<a\s[^>]*>/g)].map(match => match[0])
 */
 test('an address is made of plain words', () => {
   assert.equal(slugify('Héllo, Wörld & more!'), 'hello-world-more')
+  assert.equal(slugify('Panes - not pages'), 'panes-not-pages')
+  assert.equal(slugify('-- Edges_ '), 'edges')
 })
 
 test('a link is shown by its host and first folder', () => {
@@ -57,6 +59,13 @@ test('bookmarks: folders, links, and notes over several lines', () => {
   assert.equal(tools.links[0].host, 'tool.example/path')
   assert.equal(tools.links[0].note, 'A note over two lines.')
   assert.deepEqual([tools.links[0].from, tools.links[0].to], [2, 4])
+})
+
+test('bookmarks: an address may have brackets of its own', () => {
+  const [folder] = parseBookmarks('## Words\n\n- [Markdown](https://en.wikipedia.org/wiki/Markdown_(markup_language)) A note.\n')
+
+  assert.equal(folder.links[0].url, 'https://en.wikipedia.org/wiki/Markdown_(markup_language)')
+  assert.equal(folder.links[0].note, 'A note.')
 })
 
 test('bookmarks: what cannot be placed is said, not built', () => {
@@ -90,6 +99,28 @@ test('notes are numbered in the order the text points at them', () => {
   assert.doesNotMatch(html, /Nobody points here/)
 })
 
+test('a note may point at another note', () => {
+  const html = markdown('Text.[^a]\n\n[^a]: First, see.[^b]\n[^b]: Second.', '/')
+
+  assert.match(html, /<li id="note-1">First, see\.<sup class="note_ref"><a href="#note-2"/)
+  assert.match(html, /<li id="note-2">Second\. /)
+})
+
+test('a note ends where the next thing starts', () => {
+  const html = markdown('Text.[^1]\n\n[^1]: The note,\n  on two lines.\n## Next part\n\nMore.', '/')
+
+  assert.match(html, /<li id="note-1">The note, on two lines\. /)
+  assert.match(html, /<h2 id="next-part">Next part<\/h2>/)
+})
+
+test('names that mean something to JavaScript are only names here', () => {
+  const html = markdown('A.[^constructor] B.[^toString]\n\n## Constructor\n\n## Constructor\n\n[^toString]: A note.', '/')
+
+  assert.match(html, /A\.\[\^constructor\]/)
+  assert.match(html, /<li id="note-1">A note\. /)
+  assert.match(html, /<h2 id="constructor">Constructor<\/h2>\s*<h2 id="constructor-2">/)
+})
+
 test('notes do not leak from one text into the next', () => {
   markdown('A.[^1]\n\n[^1]: A note.', '/')
   assert.match(markdown('B.[^1]', '/'), /B\.\[\^1\]/)
@@ -110,6 +141,7 @@ test('a picture named by its file is looked for next to the text', () => {
   assert.match(html, /<img loading="lazy" src="\/notebook\/near\.jpg" alt="Near">/)
   assert.match(html, /src="https:\/\/example\.com\/far\.jpg"/)
   assert.match(html, /src="\/root\.jpg"/)
+  assert.match(markdown('![Sale](50%-off.png)', '/notebook/'), /src="\/notebook\/50%-off\.png"/, 'an odd name does not stop the build')
 })
 
 /*
@@ -198,6 +230,7 @@ test('the feed holds every entry in full, with whole addresses and no new tabs',
   assert.ok(xml.includes(`src=&quot;${SITE.url}/notebook/harbour.jpg&quot;`))
   assert.ok(xml.includes(`href=&quot;${SITE.url}/work/&quot;`))
   assert.ok(xml.includes(`href=&quot;${SITE.url}/notebook/middle/#note-1&quot;`), 'a note\'s number leads to the entry on the site')
+  assert.ok(feed([entry('far', '2026-01-01', '<img src="//cdn.example/p.png">')]).includes('src=&quot;//cdn.example/p.png&quot;'), 'an address on another host is left alone')
 })
 
 test('the sitemap lists pages, not the 404', () => {
