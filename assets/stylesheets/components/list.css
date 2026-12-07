@@ -104,7 +104,8 @@
 .list_kind,
 .list_meta {
   font-family: var(--ff_code);
-  font-size: var(--ms_fs--50);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
 }
 
 .list_kind {
@@ -119,7 +120,6 @@
 .list_title {
   grid-column: 1;
   font-weight: var(--fw--semibold);
-  line-height: var(--lh--snug);
   color: var(--co_ink);
 }
 
@@ -127,7 +127,6 @@
   display: -webkit-box;
   grid-column: 1 / -1;
   overflow: hidden;
-  line-height: 1.4;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -154,8 +153,9 @@
   padding-inline: calc(var(--sp--100) + var(--sp--50));
   border: 1px solid var(--co_line);
   border-radius: var(--sp--500);
+  font-size: var(--fs--ui);
   font-weight: var(--fw--medium);
-  line-height: 1;
+  line-height: var(--lh--ui);
   color: var(--co_mute);
   text-decoration: none;
   cursor: pointer;
@@ -202,7 +202,8 @@
   gap: 3px;
   margin-block-start: 3em;
   margin-inline: calc((var(--sp--100) + var(--sp--50)) * -1);
-  font-size: var(--ms_fs--75);
+  font-size: var(--fs--ui);
+  line-height: var(--lh--ui);
 
   &::before {
     content: "";

@@ -41,7 +41,8 @@
   padding-inline: calc(var(--sp--200) + var(--sp--50));
   border: 0;
   background: none;
-  font-size: var(--ms_fs--100);
+  font-size: var(--fs--text);
+  line-height: var(--lh--text);
   color: var(--co_ink);
   outline: 0;
 
@@ -87,7 +88,8 @@
   padding: var(--sp--100) calc(var(--sp--200) + var(--sp--50));
   border-top: 1px solid var(--co_line);
   font-family: var(--ff_code);
-  font-size: var(--ms_fs--50);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
   color: var(--co_mute);
 
   & kbd {

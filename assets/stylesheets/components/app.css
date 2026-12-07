@@ -10,8 +10,8 @@ html {
 
 body {
   font-family: var(--ff_text);
-  font-size: var(--ms_fs--75);
-  line-height: var(--lh--normal);
+  font-size: var(--fs--ui);
+  line-height: var(--lh--ui);
   color: var(--co_ink);
   background: var(--co_pane);
   -webkit-font-smoothing: antialiased;
@@ -221,12 +221,13 @@ h1, h2, h3, h4 {
 .pane_title {
   font-size: inherit;
   font-weight: var(--fw--semibold);
-  line-height: var(--lh--snug);
+  line-height: inherit;
 }
 
 .pane_count {
   font-family: var(--ff_code);
-  font-size: var(--ms_fs--50);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
   color: var(--co_mute);
 }
 
@@ -241,7 +242,8 @@ h1, h2, h3, h4 {
   padding: 0;
   overflow: hidden;
   font-family: var(--ff_code);
-  font-size: var(--ms_fs--50);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
   white-space: nowrap;
   color: var(--co_mute);
 

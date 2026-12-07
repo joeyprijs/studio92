@@ -9,10 +9,11 @@
 */
 .form {
   box-sizing: content-box;
-  max-width: calc(var(--ms_fs--100) * 33); /* the width of .prose */
+  max-width: calc(var(--fs--text) * 33); /* the width of .prose */
   margin-inline: auto;
   padding: var(--sp--700) var(--sp--500) var(--sp--1200);
-  font-size: var(--ms_fs--75);
+  font-size: var(--fs--ui);
+  line-height: var(--lh--ui);
   color: var(--co_body);
 
   /* A form opens with hidden fields. They take no room, so what follows
@@ -30,7 +31,8 @@
 
 .form_kind {
   font-family: var(--ff_code);
-  font-size: var(--ms_fs--50);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--co_mute);
@@ -45,7 +47,6 @@
   flex-direction: column;
   gap: var(--sp--100);
   font-weight: var(--fw--regular);
-  line-height: var(--lh--snug);
 }
 
 .field_label {
@@ -54,7 +55,8 @@
 }
 
 .field_hint {
-  font-size: var(--ms_fs--50);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
   font-weight: var(--fw--regular);
   color: var(--co_mute);
 }
@@ -66,7 +68,6 @@
   border-radius: var(--br--small);
   background: var(--co_pane);
   font: inherit;
-  line-height: var(--lh--normal);
   color: var(--co_ink);
 
   &::placeholder {
@@ -88,15 +89,16 @@
 /* Where you write: the reading size, and as tall as the text */
 .field_input--text {
   min-height: 6lh;
-  font-size: var(--ms_fs--100);
+  font-size: var(--fs--text);
+  line-height: var(--lh--text);
   field-sizing: content;
   resize: vertical;
 }
 
 .field_input--code {
   font-family: var(--ff_code);
-  font-size: var(--ms_fs--75);
-  line-height: 1.6;
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
 }
 
 /*
@@ -163,8 +165,8 @@ house-md-toolbar {
 .house-md-content {
   min-height: calc(var(--rows, 12) * 1lh);
   padding: var(--sp--100) calc(var(--sp--100) + var(--sp--50));
-  font-size: var(--ms_fs--100);
-  line-height: var(--lh--normal);
+  font-size: var(--fs--text);
+  line-height: var(--lh--text);
   white-space: break-spaces;
   color: var(--co_ink);
   caret-color: var(--co_accent);
@@ -178,7 +180,8 @@ house-md-upload {
   padding: var(--sp--100) calc(var(--sp--100) + var(--sp--50));
   border-top: 1px solid var(--co_line);
   font-family: var(--ff_code);
-  font-size: var(--ms_fs--50);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
   color: var(--co_mute);
 
   &[status="failed"] {
@@ -310,7 +313,6 @@ house-md-upload {
   background: none;
   font: inherit;
   font-weight: var(--fw--medium);
-  line-height: 1;
   white-space: nowrap;
   color: var(--co_ink);
   text-decoration: none;
@@ -417,8 +419,8 @@ house-md-upload {
   border-radius: var(--br--medium);
   background: var(--co_code);
   font-family: var(--ff_code);
-  font-size: var(--ms_fs--50);
-  line-height: 1.7;
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
 }
 
 /*
@@ -435,7 +437,8 @@ house-md-upload {
   gap: var(--sp--200);
 
   & .chip {
-    font-size: var(--ms_fs--75);
+    font-size: var(--fs--ui);
+    line-height: var(--lh--ui);
   }
 }
 

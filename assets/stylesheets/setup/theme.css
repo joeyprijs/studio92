@@ -6,16 +6,35 @@
 */
 :root {
   /*
-  ** Modular scale - font-sizes
-  ** Description: 17px body, minor third. The interface sits one step
-  **              down (--ms_fs--75). Labels use --ms_fs--50, which is set
-  **              by hand: two steps down would be 11.8px, small for the
-  **              monospace they are set in.
+  ** Type
+  ** Description: Six sizes, and each has the line height that goes with
+  **              it. A text is set in one of these pairs, never in a size
+  **              with some other line height. At the usual 16px a size is
+  **              a whole number of pixels, and so is its line.
+  **              This takes the place of Grillplate's modular scale: its
+  **              steps come out on fractions of a pixel, and it has no
+  **              line heights of its own.
+  **
+  **              label   13 / 20   the code face: dates, counts, addresses, code
+  **              ui      14 / 20   the interface: menu, lists, small print
+  **              text    17 / 26   reading
+  **              lede    20 / 28   the line under a title, a heading in a text
+  **              head    24 / 30   a title on a small screen
+  **              title   30 / 36   a title
   ** ---------------------
   */
-  --ms_fs_root:  1.0625rem;
-  --ms_fs_ratio: 1.2;
-  --ms_fs--50:   0.8125rem;
+  --fs--label: 0.8125rem;
+  --lh--label: calc(20 / 13);
+  --fs--ui:    0.875rem;
+  --lh--ui:    calc(20 / 14);
+  --fs--text:  1.0625rem;
+  --lh--text:  calc(26 / 17);
+  --fs--lede:  1.25rem;
+  --lh--lede:  calc(28 / 20);
+  --fs--head:  1.5rem;
+  --lh--head:  calc(30 / 24);
+  --fs--title: 1.875rem;
+  --lh--title: calc(36 / 30);
 
   /*
   ** Font families

@@ -10,7 +10,8 @@
   max-width: 33em;
   margin-inline: auto;
   padding: var(--sp--500) var(--sp--300) var(--sp--800);
-  font-size: var(--ms_fs--100);
+  font-size: var(--fs--text);
+  line-height: var(--lh--text);
   color: var(--co_body);
   text-wrap: pretty;
 
@@ -23,26 +24,38 @@
   ** ---------------------
   */
   & h1,
-  & h2 {
+  & h2,
+  & h3 {
     font-weight: var(--fw--semibold);
     color: var(--co_ink);
   }
 
   & h1 {
-    font-size: var(--ms_fs--400);
-    line-height: var(--lh--tight);
+    font-size: var(--fs--title);
+    line-height: var(--lh--title);
     letter-spacing: -0.022em;
   }
 
   & h2 {
     margin-block-start: 2em;
-    font-size: var(--ms_fs--200);
-    line-height: var(--lh--snug);
+    font-size: var(--fs--lede);
+    line-height: var(--lh--lede);
     letter-spacing: -0.012em;
+  }
+
+  /* A heading under a heading: the size of the text, told apart by its weight */
+  & h3 {
+    margin-block-start: 1.75em;
+    font-size: inherit;
+    line-height: inherit;
   }
 
   & h2 + * {
     margin-block-start: 0.6em;
+  }
+
+  & h3 + * {
+    margin-block-start: 0.35em;
   }
 
   /*
@@ -98,9 +111,10 @@
   ** Code
   ** ---------------------
   */
+  /* A word of code in a line of text: a step smaller, on the line it is in */
   & code {
     font-family: var(--ff_code);
-    font-size: var(--ms_fs--75);
+    font-size: var(--fs--ui);
   }
 
   & pre {
@@ -109,7 +123,12 @@
     border: 1px solid var(--co_line);
     border-radius: var(--br--medium);
     background: var(--co_code);
-    line-height: 1.6;
+  }
+
+  /* A block of code: the code face's own pair */
+  & pre code {
+    font-size: var(--fs--label);
+    line-height: var(--lh--label);
   }
 
   /*
@@ -152,7 +171,8 @@
 
   & figcaption {
     margin-block-start: 0.75em;
-    font-size: var(--ms_fs--75);
+    font-size: var(--fs--ui);
+    line-height: var(--lh--ui);
     color: var(--co_mute);
   }
 }
@@ -164,7 +184,8 @@
 */
 .prose_meta {
   font-family: var(--ff_code);
-  font-size: var(--ms_fs--50);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--co_mute);
@@ -181,8 +202,8 @@
 */
 .prose_lede {
   margin-block-start: 0.6em;
-  font-size: var(--ms_fs--200);
-  line-height: 1.4;
+  font-size: var(--fs--lede);
+  line-height: var(--lh--lede);
   color: var(--co_mute);
 
   & + * {
@@ -197,7 +218,8 @@
 */
 .prose_note {
   font-family: var(--ff_code);
-  font-size: var(--ms_fs--50);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
   color: var(--co_mute);
 
   h1 + & {
@@ -234,7 +256,8 @@
   margin-block-start: 3em;
   padding-block-start: 1.25em;
   border-top: 1px solid var(--co_line);
-  font-size: var(--ms_fs--75);
+  font-size: var(--fs--ui);
+  line-height: var(--lh--ui);
   color: var(--co_mute);
 }
 
@@ -287,11 +310,13 @@
 */
 @media (width < 64em) {
   .prose h1 {
-    font-size: var(--ms_fs--300);
+    font-size: var(--fs--head);
+    line-height: var(--lh--head);
   }
 
   .prose_lede {
-    font-size: var(--ms_fs--100);
+    font-size: var(--fs--text);
+    line-height: var(--lh--text);
   }
 
   /* A heading or a note that a link leads to stops under the bar, not behind it */

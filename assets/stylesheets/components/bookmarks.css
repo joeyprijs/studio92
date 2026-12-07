@@ -102,13 +102,15 @@
   display: block;
   margin-block-start: var(--sp--50);
   font-family: var(--ff_code);
-  font-size: var(--ms_fs--50);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
   color: var(--co_mute);
 }
 
 .bookmark_note {
   margin-block-start: var(--sp--100);
-  font-size: var(--ms_fs--75);
+  font-size: var(--fs--ui);
+  line-height: var(--lh--ui);
 
   /* A link in a note sits above the row's own link, so it can be clicked */
   & a {

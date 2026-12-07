@@ -33,8 +33,8 @@
   border: 0;
   border-radius: var(--br--small);
   background: none;
-  font-size: var(--ms_fs--200);
-  line-height: 1;
+  font-size: var(--fs--lede);
+  line-height: var(--lh--lede);
   color: var(--co_mute);
   cursor: pointer;
 
@@ -61,7 +61,8 @@
 
   & span {
     font-family: var(--ff_code);
-    font-size: var(--ms_fs--50);
+    font-size: var(--fs--label);
+    line-height: var(--lh--label);
     font-weight: var(--fw--regular);
     letter-spacing: 0;
     color: var(--co_mute);
@@ -90,7 +91,6 @@
   padding-inline: var(--sp--100);
   border-radius: var(--br--small);
   font-weight: var(--fw--medium);
-  line-height: var(--lh--snug);
   color: var(--co_body);
   text-decoration: none;
 
@@ -117,7 +117,8 @@
   margin-block-start: var(--sp--200);
   padding-inline: var(--sp--100);
   font-family: var(--ff_code);
-  font-size: var(--ms_fs--50);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--co_mute);
@@ -131,7 +132,8 @@
 /* What a row has to say at its far end: a count, or the theme in use */
 .menu_value {
   font-family: var(--ff_code);
-  font-size: var(--ms_fs--50);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
   font-weight: var(--fw--regular);
   text-transform: capitalize;
   color: var(--co_mute);
