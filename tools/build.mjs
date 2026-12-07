@@ -8,8 +8,8 @@
 ** ---------------------
 */
 import { createHash } from 'node:crypto'
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative, sep } from 'node:path'
 import { CONTENT, ROOT, readAbout, readBookmarks, readColophon, readNotebook, readWork } from './content.mjs'
 import { feed, pages, robots, searchIndex, sitemap } from './templates.mjs'
 
@@ -81,11 +81,22 @@ export function build({ preview = false } = {}) {
     cpSync(join(ROOT, 'root'), out, { recursive: true, filter: source => !source.endsWith('.DS_Store') })
   }
 
-  // Pictures and other files kept next to the text keep their place.
-  // Anything that starts with a dot stays behind: .git, .gitignore, .DS_Store.
-  for (const name of readdirSync(CONTENT, { recursive: true })) {
-    if (/\.[a-z0-9]+$/i.test(name) && !name.endsWith('.md') && !name.split('/').some(part => part.startsWith('.'))) {
-      cpSync(join(CONTENT, name), join(out, name))
+  // A picture or another file kept next to the text goes along, in its own
+  // place, when a page points at it. So a draft's pictures stay behind with
+  // the draft, and so does a file that no text names. The texts themselves
+  // and anything that starts with a dot (.git, .DS_Store) never go.
+  const named = new Set(site.flatMap(([, html]) => [...html.matchAll(/(?:src|href)="\/([^"#?]+)"/g)].map(match => match[1])))
+
+  for (const address of named) {
+    let name
+    try { name = decodeURI(address) } catch { continue } // not an address a file could have
+
+    const file = join(CONTENT, name)
+    if (!file.startsWith(CONTENT + sep) || name.endsWith('.md') || name.split('/').some(part => part.startsWith('.'))) continue
+
+    if (existsSync(file) && statSync(file).isFile()) {
+      mkdirSync(dirname(join(out, name)), { recursive: true })
+      cpSync(file, join(out, name))
     }
   }
 
