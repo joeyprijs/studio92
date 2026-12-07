@@ -335,6 +335,9 @@ if (anchors.length) {
       if (anchor.getAttribute('href') === current) anchor.setAttribute('aria-current', 'true')
       else anchor.removeAttribute('aria-current')
     })
+
+    // In a row of tabs that is wider than the screen, the marked one is in view
+    document.querySelector('.tab[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }
 
   window.addEventListener('hashchange', markCurrentAnchor)

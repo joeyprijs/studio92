@@ -415,7 +415,7 @@ ${about.html}${group('Notebook', '/notebook/', entries.slice(0, HOME_ENTRIES).ma
   })
 
   out.push(['/bookmarks/', page({
-    path: '/bookmarks/', view: 'entry', section: 'bookmarks',
+    path: '/bookmarks/', view: 'both', section: 'bookmarks',
     title: `Bookmarks · ${SITE.name}`,
     description: SITE.descriptions.bookmarks,
     list: bookmarksList(folders, total),

@@ -23,10 +23,12 @@
 ** ---------------------
 */
 .prose .bookmarks_list {
+  --bookmark_inset: var(--sp--200);
+
   display: flex;
   flex-direction: column;
   gap: 3px; /* as in the lists: highlighted rows stay apart, the rule sits in the middle */
-  margin-inline: calc(var(--sp--200) * -1);
+  margin-inline: calc(var(--bookmark_inset) * -1);
   padding: 0;
 }
 
@@ -39,7 +41,7 @@
 .prose .bookmark {
   position: relative;
   margin: 0;
-  padding: calc(var(--sp--100) + var(--sp--50)) var(--sp--200);
+  padding: calc(var(--sp--100) + var(--sp--50)) var(--bookmark_inset);
   border-radius: var(--br--medium);
 
   /* The rule under a row: as wide as the text, not as the highlight.
@@ -47,7 +49,7 @@
   &:not(:last-child)::before {
     content: "";
     position: absolute;
-    inset: auto var(--sp--200) -2px;
+    inset: auto var(--bookmark_inset) -2px;
     height: 1px;
     background: var(--co_line);
   }
@@ -117,5 +119,80 @@
   & a {
     position: relative;
     z-index: 1;
+  }
+}
+
+/*
+** One at a time
+** Description: On a small screen the bookmarks are a list like the other
+**              lists (see .app--both in app.css). The first row of the
+**              pane has the title, so the one in the text is not shown,
+**              and the rows are set and placed as the rows of a list are:
+**              as wide as the pane. A folder's name is a label, as the
+**              name of a group of rows.
+** ---------------------
+*/
+@media (width < 64em) {
+  .app--both .bookmarks {
+    max-width: none; /* a list is as wide as its pane */
+    padding: 0 var(--pane_inset) var(--sp--800);
+    font-size: var(--fs--ui);
+    line-height: var(--lh--ui);
+
+    /* Out of sight, still there for screen readers */
+    & h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+    }
+
+    /* The folders are a row of their own under the first row of the pane,
+       and like it: as high, from edge to edge, a rule under it. What does
+       not fit in it is a swipe away. */
+    & .tabs {
+      --tabs_inset: calc(var(--pane_inset) - var(--sp--100));
+
+      box-sizing: content-box;
+      flex-wrap: nowrap;
+      align-items: center;
+      min-height: var(--sp--600);
+      margin: 0 calc(var(--pane_inset) * -1);
+      padding: 0 var(--tabs_inset);
+      border-bottom: 1px solid var(--co_line);
+      overflow-x: auto;
+      scroll-padding-inline: var(--tabs_inset); /* a tab brought into view keeps its distance from the edge */
+      scrollbar-width: none;
+    }
+
+    & .tab {
+      flex: none;
+    }
+
+    & .bookmarks_group {
+      margin-block-start: var(--pane_inset);
+    }
+
+    & h2 {
+      margin-block-start: 0;
+      font-family: var(--ff_code);
+      font-size: var(--fs--label);
+      font-weight: var(--fw--regular);
+      line-height: var(--lh--label);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--co_mute);
+    }
+
+    & .bookmarks_list {
+      --bookmark_inset: calc(var(--sp--100) + var(--sp--50));
+
+      margin-block-start: var(--sp--50);
+    }
+
+    & .bookmark_note {
+      margin-block-start: var(--sp--50);
+      color: var(--co_mute);
+    }
   }
 }

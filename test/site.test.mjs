@@ -218,6 +218,12 @@ test('the menu counts what each section holds', () => {
   assert.match(page('/'), /Work <span class="menu_value">1<\/span>/)
 })
 
+test('a small screen gets a list, an entry, or for the bookmarks both', () => {
+  assert.match(page('/notebook/'), /class="app app--list"/)
+  assert.match(page('/notebook/newest/'), /class="app app--entry"/)
+  assert.match(page('/bookmarks/'), /class="app app--both"/)
+})
+
 test('the last group of the menu has a name, as the places elsewhere have', () => {
   const groups = [...page('/').matchAll(/<p class="menu_label[^"]*" id="([\w-]+)">(\w+)<\/p>\s*<ul class="menu_list" role="list" aria-labelledby="\1">/g)].map(m => m[2])
 
