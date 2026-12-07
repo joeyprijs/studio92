@@ -12,7 +12,10 @@ It runs [studio92.dev](https://studio92.dev).
   and the page you are reading. On a small screen there is one pane at a time,
   the menu slides in from a button, and an entry slides in over its list.
 - **Four sections:** a notebook, bookmarks sorted into folders, work, and a home
-  page. A colophon if you write one.
+  page that ends with the newest entries and the work. A colophon if you write
+  one.
+- **Lists that can grow:** a page carries the first thirty rows of a list, and
+  the rest arrives as you scroll.
 - **Search** over all of it, from the menu or with Cmd+K, and keys to move
   around: see [Keys](#keys).
 - **A text can hold** headings you can link to, lists, quotes, tables, pictures
@@ -54,13 +57,13 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 
 | Command | What it does |
 |---|---|
-| `./s92 dev` | Preview at http://127.0.0.1:8092, admin at http://127.0.0.1:8092/admin/. Rebuilds and reloads the browser when you save. Shows drafts. Add a number for another port. |
-| `./s92 new [title]` | Starts a notebook entry and opens it in your editor. |
+| `./s92 dev` | Preview at http://127.0.0.1:8092, admin at http://127.0.0.1:8092/admin/. Rebuilds and reloads the browser when you save. Shows drafts. Add a number for another port. Starts itself again when a file under `tools/` changes. |
+| `./s92 new [title]` | Starts a notebook entry and opens it in your editor: the one in `$VISUAL` or `$EDITOR`, or on a Mac the app that opens Markdown. |
 | `./s92 build` | Writes the site to `dist/`, without drafts. |
 | `./s92 publish` | Builds and uploads what changed since the last publish. |
 | `./s92 publish --dry-run` | Lists what would be uploaded and removed. Sends nothing. |
 | `./s92 publish --all` | Uploads every file again. |
-| `npm test` | Checks what the build promises, on made-up content. |
+| `npm test` | Checks what the build promises, on made-up content, and builds the real site once into `dist/`. |
 
 ## The admin
 
@@ -76,9 +79,13 @@ Long texts are written in [House](https://github.com/basecamp/writebook), the
 Markdown editor from 37signals: a toolbar, Cmd+B and Cmd+I, and pictures by
 button or by dropping them on the text. What it saves is plain Markdown.
 
+Cmd+S saves the form you are in. The keys of the site work here too, and 5
+leads to the colophon.
+
 The admin only writes the Markdown files described below, so it and your editor
 can be used side by side. It runs on your machine alone, is never built into the
-site, and refuses a save that does not come from one of its own pages.
+site, refuses a save that does not come from one of its own pages, and cannot be
+shown inside a page of another website.
 
 ## Writing
 
@@ -92,17 +99,18 @@ has a `title` and, if you like, a `lede`: the line under the title, which is
 also what the list shows under the title.
 
 - **Drafts:** start the file name with `_`. Drafts show in `./s92 dev` and are
-  left out of `build`, `publish`, the feed and the search.
+  left out of `build`, `publish`, the feed and the search, and so are the
+  pictures only a draft uses.
 
 ### Work: `content/work/01-a-project.md`
 
-Header: `title` and `lede`. The number sets the order and is left out of the
-address (`/work/a-project/`). A name that starts with `_` is a draft.
+Header: `title` and `lede`. The number sets the order, 2 before 10, and is left
+out of the address (`/work/a-project/`). A name that starts with `_` is a draft.
 
 ### Bookmarks: `content/bookmarks.md`
 
-One file. A `## Heading` starts a folder. A bookmark is a list item with a link,
-and the lines under it are its note:
+One file. A `## Heading` starts a folder. A bookmark is a list item with a link.
+Its note follows on the same line or on the lines under it:
 
 ```
 ## Typography
@@ -112,10 +120,12 @@ and the lines under it are its note:
 ```
 
 The page shows every folder, and the list beside it narrows the page to one.
+Where there is no room for the list, the folders are a row of tabs over the page.
 
 ### About: `content/about.md`
 
-The home page. Header: `title`, `lede` and `description` (for search engines).
+The home page. Under your text it shows the three newest entries and the work.
+Header: `title`, `lede` and `description` (for search engines).
 `elsewhere` lists your places on other sites, which the menu shows as a group
 of its own: a name and an address each, with commas between.
 
@@ -176,6 +186,9 @@ No key does anything while you type.
 - **A page for every address**, as a folder with an `index.html`: the home page,
   each section, each entry and project, the colophon, a page that explains the
   feed, and `404.html` for the host to show at an address that does not exist.
+  A list of more than thirty rows also gets a page with every row
+  (`/notebook/all/`): it is where the cut list leads without script, and where
+  the script takes the other rows from.
 - **`feed.xml`:** the notebook as an Atom feed, in full, without drafts. "RSS
   feed" in the menu leads to a page that says what a feed is for and gives its
   address.
@@ -188,7 +201,8 @@ No key does anything while you type.
   joined into one file. In a page every address under `/assets/` carries a stamp
   of the file's contents (`?v=…`), so a changed file is fetched again and an
   unchanged one never is.
-- **Your pictures** and other files from `content/`, in the place they had there.
+- **Your pictures** and other files from `content/` that a page points at, in
+  the place they had there. A file no page names stays behind.
 - **What is in `root/`**, as it is.
 
 ## Publishing
@@ -200,8 +214,11 @@ with. Without `key` you are asked for the password. Add `"port"` if it is not 22
 
 `./s92 publish` remembers what it uploaded in `.s92/published.json` and only
 sends files whose contents changed, the assets before the pages that name them.
-If an upload fails, nothing is marked as published and the next run tries again.
-If the host and that file ever disagree, run `./s92 publish --all`.
+What is gone from the site is removed from the host, and a folder that is left
+empty with it. If an upload fails, nothing is marked as published and the next
+run tries again. If the host and that file ever disagree, run
+`./s92 publish --all`, which sends every file again. Without a `content/` folder
+nothing is published: the example never goes over a site.
 
 Publishing only ever touches files it uploaded itself. Anything else in the web
 folder is left alone.
