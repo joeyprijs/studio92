@@ -137,7 +137,7 @@ test('an entry page marks its row, and ends with the rows on either side', () =>
   assert.match(html, /<span class="list_kind">Newer<\/span>\s*<span class="list_title">About newest<\/span>/)
   assert.match(html, /<span class="list_kind">Older<\/span>\s*<span class="list_title">About oldest<\/span>/)
   assert.doesNotMatch(page('/notebook/newest/'), /<span class="list_kind">Newer/)
-  assert.doesNotMatch(page('/work/one/'), /class="onward"/, 'a project on its own has nothing on either side')
+  assert.doesNotMatch(page('/work/one/'), /rows--onward/, 'a project on its own has nothing on either side')
 })
 
 test('a section\'s own address shows its first item beside the list', () => {
@@ -145,6 +145,30 @@ test('a section\'s own address shows its first item beside the list', () => {
 
   assert.match(html, /<a class="list_row" href="\/notebook\/newest\/" aria-current="true">/)
   assert.match(html, /<h1>About newest<\/h1>/)
+})
+
+test('the home page ends with the newest entries and the work', () => {
+  const html = page('/')
+  const rows = [...html.matchAll(/<a class="list_row" href="([^"]+)"/g)].map(match => match[1])
+
+  assert.deepEqual(rows, ['/notebook/newest/', '/notebook/middle/', '/notebook/oldest/', '/work/one/'])
+  assert.match(html, /<a class="rows_label" href="\/notebook\/">Notebook<\/a>/)
+  assert.doesNotMatch(built({ entries: [], projects: [] })['/'], /class="rows/)
+})
+
+test('a long list is cut short, and leads to a page with every row', () => {
+  const many  = Array.from({ length: 35 }, (_, index) => entry(`entry-${index + 1}`, `2026-01-${String(35 - index).padStart(2, '0')}`, 'Text.'))
+  const long  = built({ entries: many })
+  const rows  = html => [...html.matchAll(/<a class="list_row[^"]*" href="([^"]+)"/g)].map(match => match[1])
+  const paned = html => rows(html.slice(html.indexOf('class="list"'), html.indexOf('</ol>')))
+
+  assert.equal(paned(long['/notebook/']).length, 31)
+  assert.equal(paned(long['/notebook/']).at(-1), '/notebook/all/')
+  assert.match(long['/notebook/'], /data-list-more>\s*<span class="list_title">All 35 entries<\/span>/)
+  assert.equal(paned(long['/notebook/all/']).length, 35)
+  assert.doesNotMatch(long['/notebook/all/'], /data-list-more/)
+  assert.ok(!paned(long['/notebook/entry-33/']).includes('/notebook/entry-33/'), 'a row past the cut is fetched by the script')
+  assert.equal(built()['/notebook/all/'], undefined, 'a short list has no such page')
 })
 
 test('the colophon is there only when it is written', () => {

@@ -251,11 +251,19 @@ document.addEventListener('keydown', event => {
 **              brings a new copy of it, which is put where the last one
 **              was left, so the row you picked stays where you picked it.
 **              A current row that is still out of view is scrolled to.
+**
+**              A long list is cut short on the page, and its last row
+**              leads to the page that has every row. Here the rows of
+**              that page are fetched and put in that row's place: when
+**              the row comes into view, when it is pressed, or at once
+**              when the row of the page you are on is not among the ones
+**              shown. So the list simply goes on as you scroll.
 ** ---------------------
 <section class="pane pane--list">
   <h2 class="pane_title">Notebook</h2>
   <ol class="list">
     <li><a class="list_row" aria-current="page">…</a></li>
+    <li><a class="list_row" href="/notebook/all/" data-list-more>All 240 entries</a></li>
   </ol>
 </section>
 ** ---------------------
@@ -264,13 +272,44 @@ const list = document.querySelector('.pane--list > .list')
 
 if (list) {
   const place = `list: ${document.querySelector('.pane_title')?.textContent}`
+  const more  = list.querySelector('[data-list-more]')
+
+  let left = 0
 
   try {
-    list.scrollTop = sessionStorage.getItem(place)
+    left = sessionStorage.getItem(place)
     addEventListener('pagehide', () => sessionStorage.setItem(place, list.scrollTop))
   } catch {}
 
-  list.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
+  const settle = () => {
+    list.scrollTop = left
+    list.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
+  }
+
+  if (more) {
+    let rest
+
+    const load = () => rest ??= fetch(more.href).then(response => response.text()).then(html => {
+      const shown = new Set([...list.querySelectorAll('a')].map(row => row.getAttribute('href')))
+      const rows  = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.pane--list > .list > li')]
+
+      more.closest('li').replaceWith(...rows.filter(row => !shown.has(row.querySelector('a').getAttribute('href'))))
+      if (!list.querySelector('[aria-current]')) list.querySelector(`a[href="${CSS.escape(location.pathname)}"]`)?.setAttribute('aria-current', 'page')
+    })
+
+    // If the rows cannot be fetched, the row is still a link to the page that has them
+    more.addEventListener('click', event => {
+      event.preventDefault()
+      load().catch(() => location.assign(more.href))
+    })
+
+    new IntersectionObserver(([row]) => { if (row.isIntersecting) load().catch(() => {}) }).observe(more)
+
+    if (list.querySelector('[aria-current]')) settle()
+    else load().then(settle, settle)
+  } else {
+    settle()
+  }
 }
 
 /*

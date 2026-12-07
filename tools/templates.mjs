@@ -108,7 +108,17 @@ const menuButton = `<button class="pane_menu" type="button" popovertarget="menu"
 ** List pane
 ** ---------------------
 */
-function listPane({ title, total, rows }) {
+// A list longer than this is cut short on a page: its first rows, then a row
+// that leads to the page with all of them (all: its address and its words).
+// application.js puts the other rows in place when that row is reached, so
+// with script the list simply goes on.
+const LIST_LIMIT = 30
+
+function listPane({ title, total, rows, all }) {
+  const shown = all ? [...rows.slice(0, LIST_LIMIT), `<a class="list_row list_row--more" href="${all[0]}" data-list-more>
+  <span class="list_title">${all[1]}</span>
+</a>`] : rows
+
   return `<section class="pane pane--list" aria-labelledby="list-title">
   <header class="pane_header">
 ${indent(menuButton, 4)}
@@ -117,44 +127,49 @@ ${indent(menuButton, 4)}
   </header>
 
   <ol class="list" role="list">
-${indent(rows, 4)}
+${shown.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
   </ol>
 </section>`
 }
 
-// Entries from the newest year show the day, older ones the year
-function notebookList(entries, currentSlug, exact) {
+// One row of the notebook. Entries from the newest year show the day, older ones the year.
+const entryRow = (entry, newestYear, mark = '') => `<a class="list_row" href="/notebook/${entry.slug}/"${mark}>
+  ${entry.draft ? '<span class="list_kind">Draft</span>\n  ' : ''}<span class="list_title">${escape(entry.title)}</span>
+  <span class="list_sub">${escape(entry.sub)}</span>
+  <time class="list_meta" datetime="${entry.date}">${entry.date.startsWith(newestYear) ? day(entry.date) : `${month(entry.date)} ${entry.date.slice(0, 4)}`}</time>
+</a>`
+
+const projectRow = (project, mark = '') => `<a class="list_row" href="/work/${project.slug}/"${mark}>
+  <span class="list_title">${escape(project.title)}</span>
+  <span class="list_sub">${escape(project.sub)}</span>
+</a>`
+
+// whole: every row, however many. That is the page a list that is cut short leads to.
+function notebookList(entries, currentSlug, exact, whole = false) {
   const newestYear = entries[0]?.date.slice(0, 4)
 
-  const rows = entries.map(entry => `<li>
-  <a class="list_row" href="/notebook/${entry.slug}/"${current(entry.slug === currentSlug, exact)}>
-    ${entry.draft ? '<span class="list_kind">Draft</span>\n    ' : ''}<span class="list_title">${escape(entry.title)}</span>
-    <span class="list_sub">${escape(entry.sub)}</span>
-    <time class="list_meta" datetime="${entry.date}">${entry.date.startsWith(newestYear) ? day(entry.date) : `${month(entry.date)} ${entry.date.slice(0, 4)}`}</time>
-  </a>
-</li>`).join('\n')
-
-  return listPane({ title: 'Notebook', total: count(entries.length, 'entry', 'entries'), rows })
+  return listPane({
+    title: 'Notebook',
+    total: count(entries.length, 'entry', 'entries'),
+    rows:  entries.map(entry => entryRow(entry, newestYear, current(entry.slug === currentSlug, exact))),
+    all:   !whole && entries.length > LIST_LIMIT ? ['/notebook/all/', `All ${entries.length} entries`] : undefined,
+  })
 }
 
-function workList(projects, currentSlug, exact) {
-  const rows = projects.map(project => `<li>
-  <a class="list_row" href="/work/${project.slug}/"${current(project.slug === currentSlug, exact)}>
-    <span class="list_title">${escape(project.title)}</span>
-    <span class="list_sub">${escape(project.sub)}</span>
-  </a>
-</li>`).join('\n')
-
-  return listPane({ title: 'Work', total: count(projects.length, 'project', 'projects'), rows })
+function workList(projects, currentSlug, exact, whole = false) {
+  return listPane({
+    title: 'Work',
+    total: count(projects.length, 'project', 'projects'),
+    rows:  projects.map(project => projectRow(project, current(project.slug === currentSlug, exact))),
+    all:   !whole && projects.length > LIST_LIMIT ? ['/work/all/', `All ${projects.length} projects`] : undefined,
+  })
 }
 
 function bookmarksList(folders, total) {
-  const rows = [{ id: 'all', title: 'All', links: { length: total } }, ...folders].map(folder => `<li>
-  <a class="list_row" href="#${folder.id}" data-anchor>
-    <span class="list_title">${escape(folder.title)}</span>
-    <span class="list_meta">${folder.links.length}</span>
-  </a>
-</li>`).join('\n')
+  const rows = [{ id: 'all', title: 'All', links: { length: total } }, ...folders].map(folder => `<a class="list_row" href="#${folder.id}" data-anchor>
+  <span class="list_title">${escape(folder.title)}</span>
+  <span class="list_meta">${folder.links.length}</span>
+</a>`)
 
   return listPane({ title: 'Bookmarks', total: count(total, 'link', 'links'), rows })
 }
@@ -210,8 +225,18 @@ function onward(...rows) {
     <span class="list_title">${escape(title)}</span>
   </a>`)
 
-  return links.length ? `\n\n<nav class="onward" aria-label="More to read">\n${links.join('\n')}\n</nav>` : ''
+  return links.length ? `\n\n<nav class="rows rows--onward" aria-label="More to read">\n${links.join('\n')}\n</nav>` : ''
 }
+
+// A few rows of a section on the home page, under the section's name
+const HOME_ENTRIES = 3
+
+const group = (label, href, rows) => (rows.length ? `
+
+<a class="rows_label" href="${href}">${label}</a>
+<nav class="rows" aria-label="${label}">
+${rows.map(row => indent(row, 2)).join('\n')}
+</nav>` : '')
 
 // The admin shows this same page. There a bookmark leads to its form
 // (href), and every folder has something beside its name (add).
@@ -354,7 +379,7 @@ export function pages({ about, colophon, entries, projects, folders }) {
     description: about.description,
     article: `<h1>${escape(about.title)}</h1>${about.lede ? `\n<p class="prose_lede">${about.lede}</p>` : ''}
 
-${about.html}`,
+${about.html}${group('Notebook', '/notebook/', entries.slice(0, HOME_ENTRIES).map(entry => entryRow(entry, entries[0].date.slice(0, 4))))}${group('Work', '/work/', projects.map(project => projectRow(project)))}`,
   })])
 
   out.push(['/notebook/', page({
@@ -364,6 +389,17 @@ ${about.html}`,
     list: notebookList(entries, entries[0]?.slug, false),
     article: entries.length ? entryArticle(entries[0]) : nothingYet,
   })])
+
+  // Every entry in one list: where a list that is cut short leads
+  if (entries.length > LIST_LIMIT) {
+    out.push(['/notebook/all/', page({
+      path: '/notebook/all/', view: 'list', section: 'notebook',
+      title: `Every entry · ${SITE.name}`,
+      description: SITE.descriptions.notebook,
+      list: notebookList(entries, entries[0].slug, false, true),
+      article: entryArticle(entries[0]),
+    })])
+  }
 
   entries.forEach((entry, index) => {
     const newer = entries[index - 1]
@@ -395,6 +431,16 @@ ${about.html}`,
     list: workList(projects, projects[0]?.slug, false),
     article: projects.length ? projectArticle(projects[0]) : nothingYet,
   })])
+
+  if (projects.length > LIST_LIMIT) {
+    out.push(['/work/all/', page({
+      path: '/work/all/', view: 'list', section: 'work',
+      title: `Every project · ${SITE.name}`,
+      description: SITE.descriptions.work,
+      list: workList(projects, projects[0].slug, false, true),
+      article: projectArticle(projects[0]),
+    })])
+  }
 
   projects.forEach((project, index) => {
     const previous = projects[index - 1]
