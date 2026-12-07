@@ -208,19 +208,16 @@
 /*
 ** Notes
 ** Description: A small number in the text points at a note. The notes are
-**              listed under the text. Where the pane has room beside the
-**              text, each note sits in the margin next to its number
-**              instead: templates.mjs puts a copy of it there.
+**              listed under the text, each with a way back to its number.
 ** ---------------------
-<p>A claim.<sup class="note_ref"><a href="#note-1" id="note-1-ref">1</a></sup><span class="sidenote"><sup>1</sup> Its source.</span></p>
+<p>A claim.<sup class="note_ref"><a href="#note-1" id="note-1-ref">1</a></sup></p>
 
 <ol class="notes">
   <li id="note-1">Its source. <a class="note_back" href="#note-1-ref">↩</a></li>
 </ol>
 ** ---------------------
 */
-.note_ref,
-.sidenote sup {
+.note_ref {
   font-family: var(--ff_code);
   font-size: 0.7em;
   line-height: 0;
@@ -239,29 +236,6 @@
   border-top: 1px solid var(--co_line);
   font-size: var(--ms_fs--75);
   color: var(--co_mute);
-}
-
-.sidenote {
-  display: none;
-}
-
-/* 68rem is the text, and on both sides of it room for a note */
-@container (width >= 68rem) {
-  .sidenote {
-    display: block;
-    float: right;
-    clear: right;
-    width: 13rem;
-    margin: 0.3em -15rem 1em 0;
-    font-size: var(--ms_fs--50);
-    line-height: var(--lh--normal);
-    color: var(--co_mute);
-    text-wrap: pretty;
-  }
-
-  .prose .notes {
-    display: none;
-  }
 }
 
 /*

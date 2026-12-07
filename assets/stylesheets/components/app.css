@@ -103,12 +103,7 @@ h1, h2, h3, h4 {
 }
 
 /* What is under the content pane's first row. It takes focus from the skip
-   link and the scroll keys, without a ring. What is in it can ask how wide
-   it is: notes go in the margin when there is room. */
-.pane_body {
-  container-type: inline-size;
-}
-
+   link and the scroll keys, without a ring. */
 .pane_body:focus-visible {
   outline: 0;
 }
