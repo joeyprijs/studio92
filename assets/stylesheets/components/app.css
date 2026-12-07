@@ -134,7 +134,7 @@ h1, h2, h3, h4 {
 ** Title in the bar
 ** Description: The page's title takes the place of the crumbs once its
 **              heading has scrolled out of view. application.js puts it
-**              there. The crumbs come back when the keyboard reaches them.
+**              there. The crumbs come back when the keyboard reaches the bar.
 ** ---------------------
 */
 .pane_now {
@@ -151,7 +151,7 @@ h1, h2, h3, h4 {
     display: block;
   }
 
-  /* Out of sight, still there for the keyboard and for screen readers */
+  /* Out of sight, still there for screen readers */
   & .crumbs {
     position: absolute;
     width: 1px;
@@ -247,36 +247,21 @@ h1, h2, h3, h4 {
 
 /*
 ** Crumbs
-** Description: The page's address, as links
+** Description: The last part of the page's address. What leads up to it
+**              is said beside it: by the brand and the list's title, or
+**              on a small screen by the link back. With those it reads
+**              as the whole address. One that does not fit ends in dots.
 ** ---------------------
 */
 .crumbs {
-  display: flex;
   min-width: 0;
-  padding: 0;
   overflow: hidden;
   font-family: var(--ff_code);
   font-size: var(--fs--label);
   line-height: var(--lh--label);
   white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--co_mute);
-
-  & li + li::before {
-    content: "/";
-  }
-
-  & a {
-    color: inherit;
-    text-decoration: none;
-  }
-
-  @media (hover: hover) {
-    & a:hover {
-      color: var(--co_ink);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-  }
 }
 
 /*
@@ -316,11 +301,6 @@ h1, h2, h3, h4 {
     & .pane--content {
       background: var(--co_pane);
     }
-  }
-
-  /* The back link covers the way up, so only the last crumb stays */
-  .crumbs li:not(:last-child) {
-    display: none;
   }
 
   .app:not(.app--admin) {

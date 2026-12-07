@@ -224,6 +224,12 @@ test('a small screen gets a list, an entry, or for the bookmarks both', () => {
   assert.match(page('/bookmarks/'), /class="app app--both"/)
 })
 
+test('the bar says the last part of the address, and the home page its domain', () => {
+  assert.match(page('/'), /<p class="crumbs">[^/<]+\.[^/<]+<\/p>/)
+  assert.match(page('/notebook/'), /<p class="crumbs">\/notebook<\/p>/)
+  assert.match(page('/notebook/newest/'), /<p class="crumbs">\/newest<\/p>/)
+})
+
 test('the last group of the menu has a name, as the places elsewhere have', () => {
   const groups = [...page('/').matchAll(/<p class="menu_label[^"]*" id="([\w-]+)">(\w+)<\/p>\s*<ul class="menu_list" role="list" aria-labelledby="\1">/g)].map(m => m[2])
 

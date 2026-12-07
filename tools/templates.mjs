@@ -178,18 +178,14 @@ function bookmarksList(folders, total) {
 ** ---------------------
 */
 function contentPane({ path, back, article, articleClass, articleId }) {
-  const parts  = path.split('/').filter(Boolean)
-  const crumbs = [['/', DOMAIN], ...parts.map((part, index) => [`/${parts.slice(0, index + 1).join('/')}/`, part])]
-  const items  = crumbs.map(([href, label], index) => (index === crumbs.length - 1
-    ? `<li aria-current="page">${label}</li>`
-    : `<li><a href="${href}">${label}</a></li>`)).join('\n')
+  // The last part of the page's address. What leads up to it is said beside
+  // it: by the brand and the list's title, or on a small screen by the link back.
+  const last = path.split('/').filter(Boolean).pop()
 
   return `<main class="pane pane--content">
   <nav class="pane_bar" aria-label="Breadcrumb">
 ${back ? `    <a class="pane_back" href="${back[0]}">${back[1]}</a>` : indent(menuButton, 4)}
-    <ol class="crumbs" role="list">
-${indent(items, 6)}
-    </ol>
+    <p class="crumbs">${last ? `/${last}` : DOMAIN}</p>
   </nav>
 
   <div class="pane_body" id="content" tabindex="-1">

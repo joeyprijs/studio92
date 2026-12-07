@@ -100,7 +100,7 @@ function layout({ title, section, list = '', crumbs = [], main = '', article = '
   }
 
   const items = SECTIONS.map(([id, label], index) => `<li><a class="menu_item" href="/admin/${id}/" data-hotkey="${index + 1}" aria-keyshortcuts="${index + 1}"${id === section ? ' aria-current="true"' : ''}>${label}${id in counts ? ` <span class="menu_value">${counts[id]}</span>` : ''}</a></li>`).join('\n          ')
-  const trail = ['admin', ...crumbs].map(crumb => `<li>${escape(crumb)}</li>`).join('')
+  const crumb = crumbs.length ? `/${escape(crumbs.at(-1))}` : 'admin' // as on the site: the last part
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -138,7 +138,7 @@ function layout({ title, section, list = '', crumbs = [], main = '', article = '
 
       <main class="pane pane--content">
         <nav class="pane_bar" aria-label="Breadcrumb">
-          <ol class="crumbs" role="list">${trail}</ol>
+          <p class="crumbs">${crumb}</p>
         </nav>
 
         <div class="pane_body" id="content" tabindex="-1">
