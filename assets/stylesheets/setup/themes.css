@@ -228,12 +228,20 @@
 }
 
 /*
-** A row you are at
+** A row you are at, or point at
 ** Description: In these three the quiet tone is too dim on the colour of
-**              a selected row, so there the second line and the count
-**              take the colour of the text
+**              a selected row, and on the wash of one you point at. There
+**              the second line and the count take the colour of the text.
 ** ---------------------
 */
-:root:is([data-theme="gruvbox"], [data-theme="everforest"], [data-theme="rose-pine"]) :is(.menu_item, .list_row, .tab)[aria-current] {
-  --co_mute: var(--co_body);
+:root:is([data-theme="gruvbox"], [data-theme="everforest"], [data-theme="rose-pine"]) {
+  & :is(.menu_item, .list_row, .tab, .bookmark):is([aria-current], :active) {
+    --co_mute: var(--co_body);
+  }
+
+  @media (hover: hover) {
+    & :is(.menu_item, .list_row, .tab, .bookmark):hover {
+      --co_mute: var(--co_body);
+    }
+  }
 }
