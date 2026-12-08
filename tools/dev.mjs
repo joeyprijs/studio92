@@ -13,9 +13,9 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
-import { ROOT } from './content.mjs'
-import { PREVIEW } from './build.mjs'
 import { admin } from './admin.mjs'
+import { PREVIEW } from './build.mjs'
+import { ROOT, dotted } from './site.mjs'
 
 const TYPES = {
   '.html':  'text/html; charset=utf-8',
@@ -63,14 +63,13 @@ export function dev({ port = 8092 } = {}) {
   // Looks at names, sizes and times a few times a second. Plainer than file
   // events, and it works the same on every disk and in every terminal.
   const folders  = ['content', 'example', 'assets', 'root'].filter(folder => existsSync(join(ROOT, folder)))
-  const hidden   = name => name.split('/').some(part => part.startsWith('.'))
   const seenAs   = (folder, name) => {
     const { mtimeMs, size } = statSync(join(ROOT, folder, name))
     return `${folder}/${name} ${mtimeMs} ${size}`
   }
   const snapshot = watched => watched
     .flatMap(folder => readdirSync(join(ROOT, folder), { recursive: true })
-      .filter(name => !hidden(name))
+      .filter(name => !dotted(name))
       .map(name => seenAs(folder, name)))
     .join('\n')
 

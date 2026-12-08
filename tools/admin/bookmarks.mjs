@@ -8,8 +8,9 @@
 ** ---------------------
 */
 import { writeFileSync } from 'node:fs'
-import { escape, hostOf, parseBookmarks, slugify } from '../content.mjs'
+import { linkCount, parseBookmarks } from '../content.mjs'
 import { bookmarksArticle } from '../templates.mjs'
+import { count, escape, hostOf, slugify } from '../text.mjs'
 import { addBookmark, bookmarksFile, bookmarksText, replaceBookmark } from './bookmarks-file.mjs'
 import { area, deleteForm, editor, field, hidden, notice, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
@@ -26,7 +27,7 @@ const WHOLE = 'To put folders or bookmarks in another order, or rename a folder,
 // (here). From a form it leads back to that page, with its folder marked.
 function bookmarksList({ current = '', here = false } = {}) {
   const folders = parseBookmarks(bookmarksText())
-  const total   = folders.reduce((sum, folder) => sum + folder.links.length, 0)
+  const total   = linkCount(folders)
   const base    = here ? '' : '/admin/bookmarks/'
 
   const mark = id => {
@@ -53,7 +54,7 @@ function bookmarksList({ current = '', here = false } = {}) {
 
   return listPane({
     title: 'Bookmarks',
-    total: `${total} ${total === 1 ? 'link' : 'links'}`,
+    total: count(total, 'link', 'links'),
     actions: actions.join('\n          '),
     rows: rows.join('\n          '),
   })

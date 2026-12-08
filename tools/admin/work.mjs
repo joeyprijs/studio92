@@ -7,7 +7,9 @@
 */
 import { renameSync } from 'node:fs'
 import { join } from 'node:path'
-import { CONTENT, escape, read, readWork, slugify, write } from '../content.mjs'
+import { read, readWork, write } from '../content.mjs'
+import { CONTENT } from '../site.mjs'
+import { count, escape, slugify } from '../text.mjs'
 import { deleteForm, details, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
 
@@ -32,7 +34,7 @@ function workList(current) {
 
   return listPane({
     title: 'Work',
-    total: `${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`,
+    total: count(projects.length, 'project', 'projects'),
     actions: '<a class="tab" href="/admin/work/new">+ Project</a>',
     rows: projects.map(row).join('\n          '),
   })

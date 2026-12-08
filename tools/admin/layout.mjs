@@ -9,32 +9,28 @@
 import { randomBytes } from 'node:crypto'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { ROOT, escape, parseBookmarks, readNotebook, readWork } from '../content.mjs'
-import { SITE } from '../templates.mjs'
+import { linkCount, parseBookmarks, readNotebook, readWork } from '../content.mjs'
+import { ROOT, SITE, dotted } from '../site.mjs'
+import { NAV } from '../templates.mjs'
+import { escape } from '../text.mjs'
 import { bookmarksText } from './bookmarks-file.mjs'
 
 // Every form carries this, and a save without it is refused. Another website
 // open in your browser cannot read it, so it cannot write to your files.
 export const TOKEN = randomBytes(16).toString('hex')
 
-// In the site's own order, so a number key leads to the same section in both.
-// The colophon comes after them: on the site it is a row at the foot of the menu.
-export const SECTIONS = [
-  ['about', 'About'],
-  ['notebook', 'Notebook'],
-  ['bookmarks', 'Bookmarks'],
-  ['work', 'Work'],
-  ['colophon', 'Colophon'],
-]
+// The site's own sections in the site's own order, so a number key leads to
+// the same section in both. The colophon comes after them: on the site it is
+// a row at the foot of the menu.
+export const SECTIONS = [...NAV.map(({ id, label }) => [id, label]), ['colophon', 'Colophon']]
 
 // Has anything that ends up on the site changed since the last publish?
 function waiting() {
   const sent = join(ROOT, '.s92', 'published.json')
   if (!existsSync(sent)) return true
 
-  const since  = statSync(sent).mtimeMs
-  const hidden = name => name.split('/').some(part => part.startsWith('.'))
-  const newer  = (folder, name) => !hidden(name) && statSync(join(ROOT, folder, name)).mtimeMs > since
+  const since = statSync(sent).mtimeMs
+  const newer = (folder, name) => !dotted(name) && statSync(join(ROOT, folder, name)).mtimeMs > since
 
   return ['content', 'assets', 'root', 'tools']
     .filter(folder => existsSync(join(ROOT, folder)))
@@ -51,7 +47,7 @@ export function layout({ title, section, list = '', crumbs = [], main = '', arti
   // As on the site: how much each section holds. Here drafts count too.
   const counts = {
     notebook:  readNotebook({ drafts: true }).length,
-    bookmarks: parseBookmarks(bookmarksText()).reduce((sum, folder) => sum + folder.links.length, 0),
+    bookmarks: linkCount(parseBookmarks(bookmarksText())),
     work:      readWork({ drafts: true }).length,
   }
 

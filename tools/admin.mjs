@@ -10,7 +10,8 @@
 */
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { CONTENT, ROOT, files, readNotebook, readWork } from './content.mjs'
+import { files, readNotebook, readWork } from './content.mjs'
+import { CONTENT, ROOT } from './site.mjs'
 import {
   bookmarkAdd, bookmarkChange, bookmarkForm, bookmarksPage, bookmarksSave, bookmarksWhole,
 } from './admin/bookmarks.mjs'

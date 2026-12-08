@@ -6,8 +6,10 @@
 **              the sitemap for search engines.
 ** ---------------------
 */
-import { escape, inline, plain } from './content.mjs'
-import { NAV, SITE, entryArticle } from './templates.mjs'
+import { inline } from './markdown.mjs'
+import { SITE } from './site.mjs'
+import { NAV, entryArticle } from './templates.mjs'
+import { escape, plain } from './text.mjs'
 
 /*
 ** Feed

@@ -11,10 +11,12 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { DIST, build } from '../tools/build.mjs'
-import { hostOf, markdown, parseBookmarks, slugify } from '../tools/content.mjs'
+import { parseBookmarks } from '../tools/content.mjs'
 import { feed, searchIndex, sitemap } from '../tools/feeds.mjs'
+import { markdown } from '../tools/markdown.mjs'
 import { pages } from '../tools/pages.mjs'
-import { SITE } from '../tools/templates.mjs'
+import { SITE } from '../tools/site.mjs'
+import { hostOf, slugify } from '../tools/text.mjs'
 
 /*
 ** A made-up site

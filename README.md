@@ -48,8 +48,10 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 1. **Your writing:** `cp -R example content`. From then on `content/` is what gets
    built. This repository ignores that folder, so your writing stays yours: keep
    it private, or make it a repository of its own.
-2. **Name and address:** `SITE` at the top of `tools/templates.mjs`. The address
-   goes into the feed, the sitemap and the tags for pasted links.
+2. **Name and address:** `content/site.json` holds the site's name, its address
+   and a line on each section for search engines. The address goes into the
+   feed, the sitemap and the tags for pasted links. Nothing of yours is in the
+   code, so pulling a newer version never touches it.
 3. **Colours, fonts and sizes:** `assets/stylesheets/setup/theme.css`. See
    [The look](#the-look).
 4. **Icons:** `assets/images/favicon.svg` and `apple-touch-icon.png` (180 by 180,
@@ -277,7 +279,10 @@ There is no framework and no bundler: Node reads files and writes files.
 | File | What it does |
 |---|---|
 | `s92` | The one command. Hands over to one of the tools below |
-| `tools/content.mjs` | Reads `content/` into plain data: entries, projects, folders of bookmarks, the two single pages. Markdown becomes HTML here |
+| `tools/site.mjs` | Where the site is on this machine, and its name and address from `content/site.json` |
+| `tools/text.mjs` | Small helpers for words and dates: text made safe for a page, a title made into an address |
+| `tools/markdown.mjs` | Markdown to HTML, with what the site adds: code marked up by kind, notes, headings with an id, pictures with a size |
+| `tools/content.mjs` | Reads `content/` into plain data: entries, projects, folders of bookmarks, the two single pages |
 | `tools/templates.mjs` | The HTML: the parts a page is made of (menu, list pane, content pane) and what goes in them. Every piece of the site's HTML is a function in this file |
 | `tools/pages.mjs` | Which pages the site has, and what goes in each. The words of the feed page and the 404 page are here |
 | `tools/feeds.mjs` | The files for programs, not readers: the feed, the search file, the sitemap |

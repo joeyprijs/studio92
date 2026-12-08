@@ -10,9 +10,10 @@
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
-import { CONTENT, ROOT, readAbout, readBookmarks, readColophon, readNotebook, readWork } from './content.mjs'
+import { readAbout, readBookmarks, readColophon, readNotebook, readWork } from './content.mjs'
 import { feed, robots, searchIndex, sitemap } from './feeds.mjs'
 import { pages } from './pages.mjs'
+import { CONTENT, ROOT, dotted } from './site.mjs'
 
 export const DIST    = join(ROOT, 'dist')
 export const PREVIEW = join(ROOT, '.s92', 'preview')
@@ -105,10 +106,9 @@ export function build({ preview = false } = {}) {
     let name
     try { name = decodeURI(address) } catch { continue } // not an address a file could have
 
-    const file   = join(CONTENT, name)
-    const hidden = name.split('/').some(part => part.startsWith('.'))
+    const file = join(CONTENT, name)
 
-    if (!file.startsWith(CONTENT + sep) || name.endsWith('.md') || hidden) continue
+    if (!file.startsWith(CONTENT + sep) || name.endsWith('.md') || dotted(name)) continue
 
     if (existsSync(file) && statSync(file).isFile()) {
       mkdirSync(dirname(join(out, name)), { recursive: true })

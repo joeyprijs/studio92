@@ -8,7 +8,8 @@
 */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CONTENT, slugify } from '../content.mjs'
+import { CONTENT } from '../site.mjs'
+import { slugify } from '../text.mjs'
 
 const HEADING = /^##\s+/ // a line that starts a folder
 

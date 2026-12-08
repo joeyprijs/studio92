@@ -7,18 +7,10 @@
 **              there are.
 ** ---------------------
 */
-import { escape, inline } from './content.mjs'
-
-// The site's name and address. Change these two to make the site your own.
-export const SITE = {
-  name: 'studio92',
-  url:  'https://studio92.dev',
-  descriptions: {
-    notebook:  'Entries long and short.',
-    bookmarks: 'Things found elsewhere, sorted loosely.',
-    work:      'Things made, described plainly.',
-  },
-}
+import { linkCount } from './content.mjs'
+import { inline } from './markdown.mjs'
+import { DOMAIN, SITE } from './site.mjs'
+import { count, day, escape, fullDay, month } from './text.mjs'
 
 export const NAV = [
   { id: 'about', href: '/', label: 'About' },
@@ -27,13 +19,10 @@ export const NAV = [
   { id: 'work', href: '/work/', label: 'Work' },
 ]
 
-// The address without https://, and the brand: the name, with the rest of the address set smaller
-const DOMAIN = new URL(SITE.url).hostname
-const BRAND  = DOMAIN.startsWith(SITE.name)
+// The brand: the name, with the rest of the address set smaller
+const BRAND = DOMAIN.startsWith(SITE.name)
   ? `${SITE.name}<span>${DOMAIN.slice(SITE.name.length)}</span>`
   : SITE.name
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /*
 ** Helpers
@@ -52,12 +41,7 @@ const indent = (text, spaces) => {
   }).join('\n')
 }
 
-const month   = iso => MONTHS[Number(iso.slice(5, 7)) - 1]
-const day     = iso => `${Number(iso.slice(8))} ${month(iso)}`
 const current = (isCurrent, exact) => (isCurrent ? ` aria-current="${exact ? 'page' : 'true'}"` : '')
-
-export const count   = (number, one, many) => `${number} ${number === 1 ? one : many}`
-export const fullDay = iso => `${day(iso)} ${iso.slice(0, 4)}`
 
 /*
 ** Menu
@@ -276,7 +260,7 @@ ${rows.map(row => indent(row, 2)).join('\n')}
 // The admin shows this same page. There a bookmark leads to its form
 // (href), and every folder has something beside its name (add).
 export function bookmarksArticle(folders, { href = link => link.url, add } = {}) {
-  const total = folders.reduce((sum, folder) => sum + folder.links.length, 0)
+  const total = linkCount(folders)
 
   // A way to a folder, with how much it holds
   const tab = (id, title, amount) => (

@@ -7,7 +7,8 @@
 */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
-import { CONTENT, slugify } from '../content.mjs'
+import { CONTENT } from '../site.mjs'
+import { slugify } from '../text.mjs'
 import { PLAIN, page } from './layout.mjs'
 
 // Where the pictures of a text go: the editor says which kind of text it is

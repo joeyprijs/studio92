@@ -9,7 +9,8 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { CONTENT, ROOT, escape } from '../content.mjs'
+import { CONTENT, ROOT } from '../site.mjs'
+import { count, escape } from '../text.mjs'
 import { hidden, notice } from './form.mjs'
 import { layout, page } from './layout.mjs'
 
@@ -54,11 +55,11 @@ function publishPage(result, sent) {
     if (!changes.length) return notice('The site is up to date.')
 
     const removals = changes.length - uploads
-    return notice(`${uploads} ${uploads === 1 ? 'file' : 'files'} to upload, ${removals} to remove.`)
+    return notice(`${count(uploads, 'file', 'files')} to upload, ${removals} to remove.`)
   }
 
   const waiting = !sent && history
-    ? notice(`Your content history has ${history} unsaved ${history === 1 ? 'change' : 'changes'}. `
+    ? notice(`Your content history has ${count(history, 'unsaved change', 'unsaved changes')}. `
       + `Publishing saves ${history === 1 ? 'it' : 'them'}.`)
     : ''
 

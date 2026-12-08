@@ -8,7 +8,8 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { ROOT, slugify, today } from './content.mjs'
+import { ROOT } from './site.mjs'
+import { slugify, today } from './text.mjs'
 
 const NOTEBOOK = join(ROOT, 'content', 'notebook')
 

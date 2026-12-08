@@ -5,13 +5,12 @@
 **              nobody sees, and the line that says how a save went.
 ** ---------------------
 */
-import { escape } from '../content.mjs'
-import { SITE } from '../templates.mjs'
+import { DOMAIN } from '../site.mjs'
+import { escape } from '../text.mjs'
 import { TOKEN } from './layout.mjs'
 
-const DOMAIN   = new URL(SITE.url).hostname
 const MARKDOWN = 'Markdown: **bold**, *italic*, [a link](address), ## a heading, - a list'
-const COMPACT  = 'Markdown: **bold**, *italic*, [a link](address)'
+const COMPACT = 'Markdown: **bold**, *italic*, [a link](address)'
 
 /*
 ** Fields

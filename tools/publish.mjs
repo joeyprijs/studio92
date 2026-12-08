@@ -17,8 +17,9 @@ import {
 } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { ROOT } from './content.mjs'
 import { DIST, build } from './build.mjs'
+import { ROOT } from './site.mjs'
+import { count } from './text.mjs'
 
 const STATE = join(ROOT, '.s92')
 const SENT  = join(STATE, 'published.json') // what the host has: file name and a hash of its contents
@@ -39,7 +40,7 @@ function keepHistory() {
   const result = git('commit', '-q', '-m', `Publish: ${names.slice(0, 3).join(', ')}${more}`)
 
   if (result.status === 0) {
-    console.log(`Content history: saved ${names.length} changed ${names.length === 1 ? 'file' : 'files'}.`)
+    console.log(`Content history: saved ${count(names.length, 'changed file', 'changed files')}.`)
   } else {
     console.log(`Content history: not saved (${result.stderr.trim().split('\n')[0]}).`)
   }

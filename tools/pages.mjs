@@ -5,11 +5,13 @@
 **              a page is made of are in templates.mjs.
 ** ---------------------
 */
-import { today } from './content.mjs'
+import { linkCount } from './content.mjs'
+import { SITE } from './site.mjs'
 import {
-  LIST_LIMIT, SITE, bookmarksArticle, bookmarksList, count, entryArticle, entryRow, fullDay, group,
-  nothingYet, notebookList, onward, projectArticle, projectRow, render, titled, workList,
+  LIST_LIMIT, bookmarksArticle, bookmarksList, entryArticle, entryRow, group, nothingYet, notebookList,
+  onward, projectArticle, projectRow, render, titled, workList,
 } from './templates.mjs'
+import { count, fullDay, today } from './text.mjs'
 
 // How many of the newest entries the home page shows
 const HOME_ENTRIES = 3
@@ -50,7 +52,7 @@ const missingPage = `<h1>Nothing at this address.</h1>
 ** ---------------------
 */
 export function pages({ about, colophon, entries, projects, folders }) {
-  const total = folders.reduce((sum, folder) => sum + folder.links.length, 0)
+  const total = linkCount(folders)
   const out   = []
 
   // Every page carries the same menu: how much each section holds, the places

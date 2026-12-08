@@ -7,14 +7,11 @@
 */
 import { renameSync } from 'node:fs'
 import { join } from 'node:path'
-import { CONTENT, escape, read, readNotebook, slugify, today, write } from '../content.mjs'
+import { read, readNotebook, write } from '../content.mjs'
+import { CONTENT } from '../site.mjs'
+import { count, day, escape, fullDay, slugify, today } from '../text.mjs'
 import { deleteForm, details, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-const day     = iso => `${Number(iso.slice(8))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`
-const fullDay = iso => `${day(iso)} ${iso.slice(0, 4)}`
 
 function notebookList(current) {
   const entries = readNotebook({ drafts: true })
@@ -35,7 +32,7 @@ function notebookList(current) {
 
   return listPane({
     title: 'Notebook',
-    total: `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`,
+    total: count(entries.length, 'entry', 'entries'),
     actions: '<a class="tab" href="/admin/notebook/new">+ Entry</a>',
     rows: entries.map(row).join('\n          '),
   })
