@@ -1,22 +1,51 @@
 /*
 ** ---------------------
 ** Title: site.test.mjs
-** Description: What the build promises, checked on made-up content: all
-**              but the last test read nothing from content/ or example/.
+** Description: What the tools promise: most of it checked on made-up
+**              content, the build and the admin on the example.
 **              Run them with: npm test
 ** ---------------------
 */
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { test } from 'node:test'
-import { DIST, build } from '../tools/build.mjs'
-import { parseBookmarks } from '../tools/content.mjs'
-import { feed, searchIndex, sitemap } from '../tools/feeds.mjs'
-import { markdown } from '../tools/markdown.mjs'
-import { pages } from '../tools/pages.mjs'
-import { SITE } from '../tools/site.mjs'
-import { hostOf, slugify } from '../tools/text.mjs'
+import { Readable } from 'node:stream'
+import { after, test } from 'node:test'
+import { pathToFileURL } from 'node:url'
+
+/*
+** A copy to test on
+** Description: The tools work on the folder they are in. So the tests run
+**              on a copy of them in a folder of its own, with the example
+**              as its content: nothing in your content/ or dist/ is read
+**              or written, and the tests say the same on every machine.
+** ---------------------
+*/
+const REPO = join(import.meta.dirname, '..')
+const COPY = mkdtempSync(join(tmpdir(), 'studio92-'))
+
+for (const name of ['tools', 'assets', 'root']) {
+  cpSync(join(REPO, name), join(COPY, name), { recursive: true })
+}
+
+cpSync(join(REPO, 'example'), join(COPY, 'content'), { recursive: true })
+symlinkSync(join(REPO, 'node_modules'), join(COPY, 'node_modules'), 'junction')
+
+after(() => rmSync(COPY, { recursive: true, force: true }))
+
+const tool = name => import(pathToFileURL(join(COPY, 'tools', name)))
+
+const { admin }                      = await tool('admin.mjs')
+const { TOKEN }                      = await tool('admin/layout.mjs')
+const { DIST, build }                = await tool('build.mjs')
+const { parseBookmarks }             = await tool('content.mjs')
+const { feed, searchIndex, sitemap } = await tool('feeds.mjs')
+const { markdown }                   = await tool('markdown.mjs')
+const { pages }                      = await tool('pages.mjs')
+const { plan }                       = await tool('publish.mjs')
+const { SITE }                       = await tool('site.mjs')
+const { hostOf, slugify }            = await tool('text.mjs')
 
 /*
 ** A made-up site
@@ -404,7 +433,7 @@ test('the search file holds sections, entries, projects and bookmarks', () => {
 
 /*
 ** The build itself
-** Description: Builds the real site into dist/, as ./s92 build does
+** Description: Builds the example into the copy's dist/, as ./s92 build does
 ** ---------------------
 */
 test('a build writes one stylesheet, stamps what a page asks for, and the files beside the pages', () => {
@@ -423,5 +452,105 @@ test('a build writes one stylesheet, stamps what a page asks for, and the files 
   }
   for (const name of ['feed.xml', 'search.json', 'sitemap.xml', 'robots.txt', '404.html']) {
     assert.ok(existsSync(join(DIST, name)), `${name} is there`)
+  }
+})
+
+/*
+** Publishing
+** ---------------------
+*/
+test('a publish sends what changed, assets first, and removes what is gone with its empty folder', () => {
+  const before = { 'index.html': '1', 'notebook/old/index.html': '2', 'notebook/kept/index.html': '3' }
+  const now    = { 'index.html': '1!', 'notebook/kept/index.html': '3', 'assets/site.css': '4' }
+
+  assert.deepEqual(plan(now, before), {
+    changed: ['assets/site.css', 'index.html'],
+    removed: ['notebook/old/index.html'],
+    folders: ['assets'],
+    emptied: ['notebook/old'],
+  })
+  assert.equal(plan(now, before, true).changed.length, 3, 'all: every file goes up again')
+})
+
+/*
+** The admin
+** Description: The one part that writes, moves and deletes your files.
+**              Here it works on the copy's content.
+** ---------------------
+*/
+const ORIGIN = 'http://127.0.0.1:8092'
+
+// A form as one of the admin's own pages sends it, with the token in it
+function post(path, fields, token = TOKEN) {
+  const form    = new URLSearchParams({ token, ...fields }).toString()
+  const request = Object.assign(Readable.from([Buffer.from(form)]), {
+    method:  'POST',
+    headers: { origin: ORIGIN },
+  })
+
+  return admin(request, new URL(path, ORIGIN), [ORIGIN])
+}
+
+const file = (...path) => join(COPY, 'content', ...path)
+
+test('the admin saves an entry, moves its file with its name, and deletes it only when sure', async () => {
+  const entry = { title: 'A test', lede: '', body: 'Text.', date: '2026-05-05', slug: '' }
+
+  assert.equal((await post('/admin/notebook/save', entry, 'not the token')).status, 403)
+  assert.ok(!existsSync(file('notebook', '2026-05-05-a-test.md')), 'refused without the token')
+
+  await post('/admin/notebook/save', entry)
+  assert.equal(
+    readFileSync(file('notebook', '2026-05-05-a-test.md'), 'utf8'),
+    '---\ntitle: A test\n---\n\nText.\n',
+  )
+
+  // Made a draft and moved a day: the same entry under another name
+  const moved = { ...entry, original: '2026-05-05-a-test', slug: 'a-test', date: '2026-05-06', draft: 'on' }
+
+  await post('/admin/notebook/save', moved)
+  assert.deepEqual(
+    readdirSync(file('notebook')).filter(name => name.includes('a-test')),
+    ['_2026-05-06-a-test.md'],
+  )
+
+  await post('/admin/notebook/delete', { file: '_2026-05-06-a-test' })
+  assert.ok(existsSync(file('notebook', '_2026-05-06-a-test.md')), 'not without the box ticked')
+
+  await post('/admin/notebook/delete', { file: '_2026-05-06-a-test', sure: 'on' })
+  assert.ok(!existsSync(file('notebook', '_2026-05-06-a-test.md')))
+})
+
+test('the admin changes a bookmark in its own lines, and leaves the rest of the file alone', async () => {
+  const before = readFileSync(file('bookmarks.md'), 'utf8').trimEnd()
+  const added  = { url: 'https://example.com/x', title: 'A test', new_folder: 'Tests', note: '' }
+  const which  = { from: 'tests', index: '0', was: 'https://example.com/x' }
+
+  await post('/admin/bookmarks/add', added)
+  await post('/admin/bookmarks/update', { ...which, ...added, title: 'Renamed', note: 'With a note' })
+
+  assert.equal(
+    readFileSync(file('bookmarks.md'), 'utf8'),
+    `${before}\n\n## Tests\n\n- [Renamed](https://example.com/x)\n  With a note\n`,
+  )
+})
+
+/*
+** The code itself
+** ---------------------
+*/
+test('no line of the tools, the scripts or the tests is longer than 110 characters', () => {
+  // One HTML element or one pattern cannot be broken, and may be longer
+  const whole = line => /^\s*<.*>$/.test(line) || /^\s*const \w+ += \/.*\/[a-z]*$/.test(line)
+
+  const folders = ['tools', 'test', join('assets', 'javascript')]
+  const files   = folders
+    .flatMap(folder => readdirSync(join(REPO, folder), { recursive: true }).map(name => join(folder, name)))
+    .filter(name => /\.m?js$/.test(name) && !name.endsWith('.min.js'))
+
+  for (const name of ['s92', ...files]) {
+    readFileSync(join(REPO, name), 'utf8').split('\n').forEach((line, index) => {
+      assert.ok(line.length <= 110 || whole(line), `${name}:${index + 1} has ${line.length} characters`)
+    })
   }
 })

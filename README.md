@@ -67,7 +67,7 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 | `./s92 publish` | Builds and uploads what changed since the last publish. |
 | `./s92 publish --dry-run` | Lists what would be uploaded and removed. Sends nothing. |
 | `./s92 publish --all` | Uploads every file again. |
-| `npm test` | Checks what the build promises, on made-up content, and builds the real site once into `dist/`. |
+| `npm test` | Checks what the build, the admin and publishing promise. The tests run on a copy of the tools with the example as its content, so nothing of yours is read or written. |
 
 ## The admin
 
@@ -293,7 +293,7 @@ There is no framework and no bundler: Node reads files and writes files.
 | `tools/admin.mjs` | The admin: reads a request and hands it to the page it is for |
 | `tools/admin/` | The admin's pages and what its forms do to your files, one file a section. Its stylesheet, its script and the editor are here too |
 | `tools/new.mjs` | Starts a notebook entry |
-| `test/site.test.mjs` | The tests: pages built from made-up content, and one real build |
+| `test/site.test.mjs` | The tests: pages built from made-up content, one real build of the example, the admin's saves, and what a publish sends |
 
 In the browser, `assets/javascript/theme.js` runs before a page is drawn (the
 saved theme, and which way a change of page goes) and `application.js` after
