@@ -12,12 +12,13 @@ import { inline } from './markdown.mjs'
 import { DOMAIN, SITE } from './site.mjs'
 import { count, day, escape, fullDay, month } from './text.mjs'
 
+// In the order of the menu. What grows fastest comes first: the links.
 export const NAV = [
   { id: 'about', href: '/', label: 'About' },
-  { id: 'writing', href: '/writing/', label: 'Writing' },
   { id: 'bookmarks', href: '/bookmarks/', label: 'Bookmarks' },
-  { id: 'work', href: '/work/', label: 'Work' },
   { id: 'music', href: '/music/', label: 'Music' },
+  { id: 'writing', href: '/writing/', label: 'Writing' },
+  { id: 'work', href: '/work/', label: 'Work' },
 ]
 
 // The sections a site has: all of these, but the music only when some is

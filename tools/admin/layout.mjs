@@ -20,8 +20,9 @@ import { linksText } from './links-file.mjs'
 export const TOKEN = randomBytes(16).toString('hex')
 
 // The site's own sections in the site's own order, so a number key leads to
-// the same section in both. The colophon comes after them: on the site it is
-// a row at the foot of the menu.
+// the same section in both: on a site that has music, that is. Without it
+// the site's keys from 3 on are one lower, as the admin always has the music.
+// The colophon comes after them: on the site it is a row at the foot of the menu.
 export const SECTIONS = [...NAV.map(({ id, label }) => [id, label]), ['colophon', 'Colophon']]
 
 // Has anything that ends up on the site changed since the last publish?

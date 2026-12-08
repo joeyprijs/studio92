@@ -212,7 +212,7 @@ back?.addEventListener('click', event => {
 **              Not while you type, and not while the search box is open.
 **              The search box lists the keys.
 ** ---------------------
-<a href="/writing/" data-hotkey="2">Writing</a>
+<a href="/bookmarks/" data-hotkey="2">Bookmarks</a>
 
 <ol class="list">
   <li><a class="list_row" aria-current="page">…</a></li>

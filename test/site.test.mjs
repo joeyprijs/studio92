@@ -372,7 +372,7 @@ test('there is music when some is kept, and it is laid out as the bookmarks are'
   assert.doesNotMatch(page('/'), /href="\/music\/"/)
   assert.match(page('/'), /<kbd>1<\/kbd>–<kbd>4<\/kbd> Sections/)
 
-  assert.match(kept['/'], /href="\/music\/" data-hotkey="5"[^>]*>Music <span class="menu_value">1<\/span>/)
+  assert.match(kept['/'], /href="\/music\/" data-hotkey="3"[^>]*>Music <span class="menu_value">1<\/span>/)
   assert.match(kept['/'], /<kbd>1<\/kbd>–<kbd>5<\/kbd> Sections/)
   assert.match(kept['/music/'], /class="app app--both"[\s\S]*<h1>Music<\/h1>/)
   assert.match(kept['/music/'], song)

@@ -11,9 +11,9 @@ It runs [studio92.dev](https://studio92.dev).
 - **Three panes** that meet at a line: the menu, a list of what is in a section,
   and the page you are reading. On a small screen there is one pane at a time,
   the menu slides in from a button, and an entry slides in over its list.
-- **Five sections:** a home page with your own text, writing, bookmarks sorted
-  into folders, work, and music, kept the way the bookmarks are. The music is
-  there when you keep some, and so is a colophon when you write one.
+- **Five sections:** a home page with your own text, bookmarks sorted into
+  folders, music, kept the way the bookmarks are, writing, and work. The music
+  is there when you keep some, and so is a colophon when you write one.
 - **Lists that can grow:** a page carries the first thirty rows of a list, and
   the rest arrives as you scroll.
 - **Search** over all of it, from the menu or with Cmd+K, and keys to move
@@ -83,7 +83,7 @@ Long texts are written in [House](https://github.com/basecamp/writebook), the
 Markdown editor from 37signals: a toolbar, Cmd+B and Cmd+I, and pictures by
 button or by dropping them on the text. What it saves is plain Markdown.
 
-Cmd+S saves the form you are in. The keys of the site work here too: 5 leads to
+Cmd+S saves the form you are in. The keys of the site work here too: 3 leads to
 the music, also before there is any, and 6 to the colophon.
 
 The admin only writes the Markdown files described below, so it and your editor
@@ -193,7 +193,7 @@ The example's writing has an entry that uses each of these once.
 |---|---|
 | Cmd+K, or Ctrl+K off a Mac | Opens and closes the search |
 | ↑ ↓ and Enter | In the search: choose a find and open it |
-| 1 to 5 | Home, writing, bookmarks, work, and music when there is some |
+| 1 to 5 | Home, bookmarks, music, writing, work. Without music there are four, and writing is 3 |
 | J and K | Down and up the list in the second pane |
 | T | Switches the theme: auto, light, dark, and then the themes |
 
