@@ -282,7 +282,8 @@ There is no framework and no bundler: Node reads files and writes files.
 | `tools/build.mjs` | Writes `dist/`: the pages, the one stylesheet, the stamps |
 | `tools/publish.mjs` | Compares `dist/` with what was last sent, and uploads the difference over SFTP |
 | `tools/dev.mjs` | The preview: serves a build with drafts, builds again when a file changes, reloads the browser |
-| `tools/admin.mjs` | The admin's pages and what its forms do to your files |
+| `tools/admin.mjs` | The admin: reads a request and hands it to the page it is for |
+| `tools/admin/` | The admin's pages and what its forms do to your files, one file a section. Its stylesheet, its script and the editor are here too |
 | `tools/new.mjs` | Starts a notebook entry |
 | `test/site.test.mjs` | The tests: pages built from made-up content, and one real build |
 

@@ -1,0 +1,152 @@
+/*
+** ---------------------
+** Title: layout.mjs
+** Description: The page every admin page is laid out in: the same three
+**              panes as the site, with its menu, its keys and its script.
+**              Also what a request gets back: a page or a redirect.
+** ---------------------
+*/
+import { randomBytes } from 'node:crypto'
+import { existsSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { ROOT, escape, parseBookmarks, readNotebook, readWork } from '../content.mjs'
+import { SITE } from '../templates.mjs'
+import { bookmarksText } from './bookmarks-file.mjs'
+
+// Every form carries this, and a save without it is refused. Another website
+// open in your browser cannot read it, so it cannot write to your files.
+export const TOKEN = randomBytes(16).toString('hex')
+
+// In the site's own order, so a number key leads to the same section in both.
+// The colophon comes after them: on the site it is a row at the foot of the menu.
+export const SECTIONS = [
+  ['about', 'About'],
+  ['notebook', 'Notebook'],
+  ['bookmarks', 'Bookmarks'],
+  ['work', 'Work'],
+  ['colophon', 'Colophon'],
+]
+
+// Has anything that ends up on the site changed since the last publish?
+function waiting() {
+  const sent = join(ROOT, '.s92', 'published.json')
+  if (!existsSync(sent)) return true
+
+  const since  = statSync(sent).mtimeMs
+  const hidden = name => name.split('/').some(part => part.startsWith('.'))
+  const newer  = (folder, name) => !hidden(name) && statSync(join(ROOT, folder, name)).mtimeMs > since
+
+  return ['content', 'assets', 'root', 'tools']
+    .filter(folder => existsSync(join(ROOT, folder)))
+    .some(folder => readdirSync(join(ROOT, folder), { recursive: true }).some(name => newer(folder, name)))
+}
+
+/*
+** Layout
+** Description: The third pane holds a form (main), or a page laid out by
+**              the site's own templates (article).
+** ---------------------
+*/
+export function layout({ title, section, list = '', crumbs = [], main = '', article = '' }) {
+  // As on the site: how much each section holds. Here drafts count too.
+  const counts = {
+    notebook:  readNotebook({ drafts: true }).length,
+    bookmarks: parseBookmarks(bookmarksText()).reduce((sum, folder) => sum + folder.links.length, 0),
+    work:      readWork({ drafts: true }).length,
+  }
+
+  const items = SECTIONS.map(([id, label], index) => {
+    const keys   = `data-hotkey="${index + 1}" aria-keyshortcuts="${index + 1}"`
+    const mark   = id === section ? ' aria-current="true"' : ''
+    const amount = id in counts ? ` <span class="menu_value">${counts[id]}</span>` : ''
+
+    return `<li><a class="menu_item" href="/admin/${id}/" ${keys}${mark}>${label}${amount}</a></li>`
+  }).join('\n          ')
+
+  const crumb      = crumbs.length ? `/${escape(crumbs.at(-1))}` : 'admin' // as on the site: the last part
+  const publishing = section === 'publish' ? ' aria-current="page"' : ''
+  const changes    = waiting() ? ' <span class="menu_value">changes</span>' : ''
+
+  return `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-param" content="token">
+    <meta name="csrf-token" content="${TOKEN}">
+
+    <title>${escape(title)} · ${SITE.name} admin</title>
+
+    <script src="/assets/javascript/theme.js"></script>
+    <link rel="stylesheet" href="/assets/stylesheets/application.css">
+    <link rel="stylesheet" href="/admin/admin.css">
+    <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+
+    <script src="/assets/javascript/application.js" type="module"></script>
+    <script src="/admin/admin.js" type="module"></script>
+  </head>
+
+  <body>
+    <div class="app app--admin">
+      <nav class="pane pane--menu menu" aria-label="Admin">
+        <a class="menu_brand" href="/admin/">${SITE.name}<span> admin</span></a>
+
+        <ul class="menu_list" role="list">
+          ${items}
+        </ul>
+
+        <a class="menu_item menu_foot" href="/">View the site</a>
+        <a class="menu_item" href="/admin/publish/"${publishing}>Publish${changes}</a>
+      </nav>
+
+      ${list}
+
+      <main class="pane pane--content">
+        <nav class="pane_bar" aria-label="Breadcrumb">
+          <p class="crumbs">${crumb}</p>
+        </nav>
+
+        <div class="pane_body" id="content" tabindex="-1">
+          ${article || `<div class="form">\n            ${main}\n          </div>`}
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
+`
+}
+
+// The second pane: a title, how much there is, what can be started, and the rows
+export function listPane({ title, total, actions, rows }) {
+  return `<section class="pane pane--list" aria-labelledby="list-title">
+        <header class="pane_header">
+          <h2 class="pane_title" id="list-title">${title}</h2>
+          <span class="pane_count">${total}</span>
+        </header>
+
+        <nav class="tabs" aria-label="New">
+          ${actions}
+        </nav>
+
+        <ol class="list" role="list">
+          ${rows}
+        </ol>
+      </section>`
+}
+
+/*
+** Answers
+** Description: What a request gets back
+** ---------------------
+*/
+export const PLAIN = 'text/plain; charset=utf-8'
+
+// X-Frame-Options: no other website may show the admin inside one of its own
+// pages and have you press its buttons there
+export const page = (status, body, type = 'text/html; charset=utf-8') => ({
+  status,
+  body,
+  headers: { 'Content-Type': type, 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY' },
+})
+
+export const redirect = to => ({ status: 303, body: '', headers: { Location: to } })

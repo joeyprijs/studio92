@@ -1,0 +1,103 @@
+/*
+** ---------------------
+** Title: form.mjs
+** Description: What a form in the admin is made of: its fields, the token
+**              nobody sees, and the line that says how a save went.
+** ---------------------
+*/
+import { escape } from '../content.mjs'
+import { SITE } from '../templates.mjs'
+import { TOKEN } from './layout.mjs'
+
+const DOMAIN   = new URL(SITE.url).hostname
+const MARKDOWN = 'Markdown: **bold**, *italic*, [a link](address), ## a heading, - a list'
+const COMPACT  = 'Markdown: **bold**, *italic*, [a link](address)'
+
+/*
+** Fields
+** ---------------------
+*/
+// The fields nobody sees. The token is in every form.
+export const hidden = fields => Object.entries({ token: TOKEN, ...fields })
+  .map(([name, value]) => `<input type="hidden" name="${name}" value="${escape(value)}">`)
+  .join('\n  ')
+
+const hint = text => (text ? `\n  <span class="field_hint">${text}</span>` : '')
+
+export const field = (label, name, value = '', extra = '', help = '') => `<label class="field">
+  <span class="field_label">${label}</span>
+  <input class="field_input" name="${name}" value="${escape(value ?? '')}" ${extra}>${hint(help)}
+</label>`
+
+// The line break after the opening tag keeps a first empty line of the text
+export const area = (label, name, value = '', extra = '', help = '', modifier = '') => `<label class="field">
+  <span class="field_label">${label}</span>
+  <textarea class="field_input field_input--text ${modifier}" name="${name}" ${extra}>
+${escape(value ?? '')}</textarea>${hint(help)}
+</label>`
+
+// A text written in Markdown. It is a plain text box, which admin.js turns
+// into House, the Markdown editor. If that script cannot load, the text box
+// still works. A short text gets the compact editor: bold, italic and link.
+export function editor(label, name, value = '', options = {}) {
+  const { folder = 'notebook', rows = 18, compact = false, extra = '' } = options
+
+  const tools = compact ? ' data-house-tools="bold italic link"' : ''
+  const attrs = `id="${name}" name="${name}" rows="${rows}" data-house="${folder}"${tools} ${extra}`
+
+  return `<div class="field">
+  <label class="field_label" for="${name}">${label}</label>
+  <textarea class="field_input field_input--text" ${attrs}>
+${escape(value ?? '')}</textarea>${hint(compact ? COMPACT : MARKDOWN)}
+</div>`
+}
+
+export const check = (label, name, checked, extra = '') => `<label class="field field--check">
+  <input type="checkbox" name="${name}"${checked ? ' checked' : ''} ${extra}>
+  <span>${label}</span>
+</label>`
+
+// What was typed in a field, without the room around it
+export const trimmed = (form, name) => (form.get(name) || '').trim()
+
+/*
+** Parts of a form
+** ---------------------
+*/
+export const notice = (text, kind = 'done') => `<p class="notice notice--${kind}" role="status">${text}</p>`
+
+// What "Saved" means for the site: a draft stays here, anything else waits for a publish
+export function saved(isDraft, view) {
+  const what = isDraft
+    ? 'Saved as a draft.'
+    : 'Saved here. It is not on the site until you <a href="/admin/publish/">publish</a>.'
+
+  return notice(`${what} <a href="${view}">View it in the preview</a>`)
+}
+
+// Under a form: the way to delete what the form is about, behind a box to tick
+export function deleteForm(action, fields, what) {
+  return `<form class="form_delete" method="post" action="${action}">
+  ${hidden(fields)}
+  ${check(`Yes, delete this ${what}`, 'sure', false, 'required')}
+  <button class="button button--danger" type="submit">Delete</button>
+</form>`
+}
+
+// The lines that decide the file's name: a first field (a date, a place in
+// the list), the address and the draft box. Under the address is the link
+// the entry will get, filled in as you type.
+export function details(first, values, base, fallback) {
+  const slug = escape(values.slug ?? '')
+
+  return `<fieldset class="form_details">
+  <legend class="form_kind">Details</legend>
+  ${first}
+  <label class="field">
+    <span class="field_label">Address</span>
+    <input class="field_input" name="slug" value="${slug}" placeholder="made from the title">
+    <span class="field_hint form_address" data-address="${DOMAIN}${base}" data-fallback="${fallback}"></span>
+  </label>
+  ${check('Draft: keep it out of the published site', 'draft', values.draft)}
+</fieldset>`
+}
