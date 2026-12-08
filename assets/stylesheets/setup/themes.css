@@ -125,6 +125,41 @@
 }
 
 /*
+** Rosé Pine
+** Description: All natural pine, faux fur and a bit of soho vibes, for the
+**              classy minimalist. rosepinetheme.com
+**              Base, surface and overlay are its three levels, in that
+**              order. Code follows its own theme: gold for what is
+**              written out, rose for functions, foam for types. Keywords
+**              are pine, in the brighter value its Moon variant has: its
+**              own is too dark to read on base.
+** ---------------------
+*/
+:root[data-theme="rose-pine"] {
+  color-scheme: dark;
+
+  --co_code:   #191724; /* base */
+  --co_pane:   #1f1d2e; /* surface */
+  --co_paper:  #26233a; /* overlay */
+  --co_line:   #403d52; /* highlight med */
+  --co_ink:    #e0def4; /* text */
+  --co_body:   #e0def4;
+  --co_mute:   #908caa; /* subtle */
+  --co_accent: #c4a7e7; /* iris */
+  --co_hover:  color-mix(in srgb, var(--co_ink) 6%, transparent);
+  --co_select: #403d52; /* highlight med */
+
+  --sx_comment: #908caa; /* subtle */
+  --sx_keyword: #3e8fb0; /* pine, as in Moon */
+  --sx_name:    #ebbcba; /* rose */
+  --sx_type:    #9ccfd8; /* foam */
+  --sx_string:  #f6c177; /* gold */
+  --sx_number:  #f6c177; /* gold */
+  --sx_attr:    #9ccfd8; /* foam */
+  --sx_weight:  var(--fw--regular);
+}
+
+/*
 ** Mocha
 ** Description: Catppuccin's darkest flavour: soothing pastels on a deep
 **              blue-black. catppuccin.com
@@ -189,41 +224,6 @@
   --sx_string:  #9ece6a; /* green */
   --sx_number:  #ff9e64; /* orange */
   --sx_attr:    #73daca; /* green1 */
-  --sx_weight:  var(--fw--regular);
-}
-
-/*
-** Rosé Pine
-** Description: All natural pine, faux fur and a bit of soho vibes, for the
-**              classy minimalist. rosepinetheme.com
-**              Base, surface and overlay are its three levels, in that
-**              order. Code follows its own theme: gold for what is
-**              written out, rose for functions, foam for types. Keywords
-**              are pine, in the brighter value its Moon variant has: its
-**              own is too dark to read on base.
-** ---------------------
-*/
-:root[data-theme="rose-pine"] {
-  color-scheme: dark;
-
-  --co_code:   #191724; /* base */
-  --co_pane:   #1f1d2e; /* surface */
-  --co_paper:  #26233a; /* overlay */
-  --co_line:   #403d52; /* highlight med */
-  --co_ink:    #e0def4; /* text */
-  --co_body:   #e0def4;
-  --co_mute:   #908caa; /* subtle */
-  --co_accent: #c4a7e7; /* iris */
-  --co_hover:  color-mix(in srgb, var(--co_ink) 6%, transparent);
-  --co_select: #403d52; /* highlight med */
-
-  --sx_comment: #908caa; /* subtle */
-  --sx_keyword: #3e8fb0; /* pine, as in Moon */
-  --sx_name:    #ebbcba; /* rose */
-  --sx_type:    #9ccfd8; /* foam */
-  --sx_string:  #f6c177; /* gold */
-  --sx_number:  #f6c177; /* gold */
-  --sx_attr:    #9ccfd8; /* foam */
   --sx_weight:  var(--fw--regular);
 }
 

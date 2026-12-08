@@ -1,8 +1,8 @@
 /*
 ** ---------------------
 ** Title: bookmarks.css
-** Description: Links, grouped by collection. A collection's link targets
-**              its group, which hides the other groups.
+** Description: Links, grouped by folder. A folder's link targets its
+**              group, which hides the other groups.
 ** ---------------------
 */
 .bookmarks,

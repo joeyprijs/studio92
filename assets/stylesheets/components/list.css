@@ -1,7 +1,7 @@
 /*
 ** ---------------------
 ** Title: list.css
-** Description: The second pane: a list of entries, projects or collections,
+** Description: The second pane: a list of entries, projects or folders,
 **              and the same rows where they stand inside a text
 ** ---------------------
 */
@@ -45,7 +45,6 @@
 ** ---------------------
 */
 .list_row:has(.list_sub) {
-
   &::after {
     content: "";
     position: absolute;

@@ -104,7 +104,9 @@
   justify-content: space-between;
   gap: var(--sp--100);
   min-height: var(--sp--600);
-  padding: 0 var(--sp--100); /* none above or under: a button brings its own, uneven in Safari, and would sit higher than a link */
+  /* None above or under: a button brings its own, uneven in Safari, and
+     would sit higher than a link */
+  padding: 0 var(--sp--100);
   border-radius: var(--br--small);
   font-weight: var(--fw--medium);
   color: var(--co_body);
@@ -163,7 +165,9 @@
   padding-block-start: var(--sp--200);
 }
 
+/* Its rows are quiet */
 .menu_search,
+.menu_theme,
 .menu_foot {
   color: var(--co_mute);
 }
@@ -172,12 +176,12 @@
   margin-top: auto;
 }
 
+/* Two of them are buttons, made to look like the links beside them */
 .menu_search,
 .menu_theme {
   width: 100%;
   border: 0;
   background: none;
-  color: var(--co_mute);
   cursor: pointer;
 }
 

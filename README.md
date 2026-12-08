@@ -256,6 +256,8 @@ stamped files for a year. Other hosts ignore both.
 
 - **Faces:** Inter for everything, JetBrains Mono for dates, addresses and code.
   Both are in `assets/fonts`, so no page asks another site for anything.
+- **Insets:** two distances that words keep from an edge, each under one name:
+  in a row you can pick, and in a pane.
 - **Colours:** ten, each given once for light and once for dark. Three are the
   surfaces, a step of brightness apart: the menu lies furthest back, the list
   in between, the text nearest. One is an accent, used for links and little

@@ -8,6 +8,7 @@
   <input class="search_field">
   <ol class="list search_results">…</ol>
   <p class="search_none" hidden>Nothing with those words.</p>
+  <p class="search_none" data-search-failed hidden>The search could not be loaded.</p>
   <p class="search_keys">…</p>
 </dialog>
 ** ---------------------

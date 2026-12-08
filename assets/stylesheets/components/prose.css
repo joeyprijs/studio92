@@ -77,8 +77,10 @@
     text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   }
 
-  & a:not([class]):hover {
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    & a:not([class]):hover {
+      text-decoration-color: currentColor;
+    }
   }
 
   & h1 a:not([class]) {
@@ -188,7 +190,9 @@
   **              as --sx_ values (themes.css), and they take the place of
   **              these.
   ** ---------------------
-  <pre><code class="language-js"><span class="hljs-keyword">const</span> rows = <span class="hljs-number">12</span></code></pre>
+  <pre><code class="language-js">
+    <span class="hljs-keyword">const</span> rows = <span class="hljs-number">12</span>
+  </code></pre>
   ** ---------------------
   */
   & :is(.hljs-comment, .hljs-quote, .hljs-meta, .hljs-doctag) {
@@ -218,7 +222,10 @@
     color: var(--sx_number, var(--co_accent));
   }
 
-  & :is(.hljs-attr, .hljs-attribute, .hljs-property, .hljs-built_in, .hljs-selector-class, .hljs-selector-pseudo) {
+  & :is(
+    .hljs-attr, .hljs-attribute, .hljs-property,
+    .hljs-built_in, .hljs-selector-class, .hljs-selector-pseudo
+  ) {
     color: var(--sx_attr, inherit);
   }
 
@@ -355,10 +362,22 @@
   --arrow: 0.065em; /* a tenth of the arrow's size */
 
   padding-inline-end: 0.9em;
+  /* Each of the three: what is drawn, then where, then how large */
   background:
-    linear-gradient(currentColor, currentColor) right calc(var(--arrow) * 0.3) bottom calc(0.28em + var(--arrow) * 8.3) / calc(var(--arrow) * 7.2) calc(var(--arrow) * 1.4) no-repeat,
-    linear-gradient(currentColor, currentColor) right calc(var(--arrow) * 0.3) bottom calc(0.28em + var(--arrow) * 2.5) / calc(var(--arrow) * 1.4) calc(var(--arrow) * 7.2) no-repeat,
-    linear-gradient(to bottom right, transparent calc(50% - var(--arrow) * 0.7), currentColor calc(50% - var(--arrow) * 0.7) calc(50% + var(--arrow) * 0.7), transparent calc(50% + var(--arrow) * 0.7)) right var(--arrow) bottom calc(0.28em + var(--arrow)) / calc(var(--arrow) * 8) calc(var(--arrow) * 8) no-repeat;
+    linear-gradient(currentColor, currentColor)
+      right calc(var(--arrow) * 0.3) bottom calc(0.28em + var(--arrow) * 8.3)
+      / calc(var(--arrow) * 7.2) calc(var(--arrow) * 1.4) no-repeat,
+    linear-gradient(currentColor, currentColor)
+      right calc(var(--arrow) * 0.3) bottom calc(0.28em + var(--arrow) * 2.5)
+      / calc(var(--arrow) * 1.4) calc(var(--arrow) * 7.2) no-repeat,
+    linear-gradient(
+      to bottom right,
+      transparent calc(50% - var(--arrow) * 0.7),
+      currentColor calc(50% - var(--arrow) * 0.7) calc(50% + var(--arrow) * 0.7),
+      transparent calc(50% + var(--arrow) * 0.7)
+    )
+      right var(--arrow) bottom calc(0.28em + var(--arrow))
+      / calc(var(--arrow) * 8) calc(var(--arrow) * 8) no-repeat;
 }
 
 /*

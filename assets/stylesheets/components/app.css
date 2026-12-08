@@ -64,7 +64,8 @@ h1, h2, h3, h4 {
 /*
 ** App
 ** Description: Narrow screens stack the panes and show one at a time.
-**              The modifier says which: --home, --list or --entry.
+**              The modifier says which: --home, --list or --entry, or
+**              --both for a list that is one page with its text.
 ** ---------------------
 */
 .app {
