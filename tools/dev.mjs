@@ -5,8 +5,9 @@
 **              into its own folder and serves that, builds again when a
 **              file changes, and reloads the page in the browser.
 **              The admin (admin.mjs) is served from here too, at /admin/.
-**              When a file under tools/ changes, the server stops and
-**              ./s92 starts it again, so it never runs on old code.
+**              When a file under tools/ changes, or the site's settings
+**              do, the server stops and ./s92 starts it again, so it never
+**              runs on old code or under an old name.
 ** ---------------------
 */
 import { spawnSync } from 'node:child_process'
@@ -15,7 +16,7 @@ import { createServer } from 'node:http'
 import { extname, join } from 'node:path'
 import { admin } from './admin.mjs'
 import { PREVIEW } from './build.mjs'
-import { ROOT, dotted } from './site.mjs'
+import { CONTENT, ROOT, dotted } from './site.mjs'
 
 const TYPES = {
   '.html':  'text/html; charset=utf-8',
@@ -73,18 +74,23 @@ export function dev({ port = 8092 } = {}) {
       .map(name => seenAs(folder, name)))
     .join('\n')
 
-  let seen  = snapshot(folders)
-  let tools = snapshot(['tools'])
+  // What this server loaded once, when it started: its own code, which is
+  // the admin's too, and the site's name and address
+  const settings = join(CONTENT, 'site.json')
+  const loaded   = () => `${snapshot(['tools'])}\n${existsSync(settings) ? statSync(settings).mtimeMs : ''}`
+
+  let seen    = snapshot(folders)
+  const start = loaded()
 
   setInterval(() => {
     // A file that vanishes mid-look is seen in the next round
     let now, code
-    try { [now, code] = [snapshot(folders), snapshot(['tools'])] } catch { return }
+    try { [now, code] = [snapshot(folders), loaded()] } catch { return }
 
-    // The tools are this server's own code, and the admin's: with a change
-    // there it stops, and ./s92 starts it again on the new code (75 says so)
-    if (code !== tools) {
-      console.log('The tools changed: starting again.')
+    // With a change to what it loaded the server stops, and ./s92 starts it
+    // again on what is there now (75 says so)
+    if (code !== start) {
+      console.log('The tools or the settings changed: starting again.')
       process.exit(75)
     }
 

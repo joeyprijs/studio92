@@ -61,7 +61,7 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 
 | Command | What it does |
 |---|---|
-| `./s92 dev` | Preview at http://127.0.0.1:8092, admin at http://127.0.0.1:8092/admin/. Rebuilds and reloads the browser when you save. Shows drafts. Add a number for another port. Starts itself again when a file under `tools/` changes. |
+| `./s92 dev` | Preview at http://127.0.0.1:8092, admin at http://127.0.0.1:8092/admin/. Rebuilds and reloads the browser when you save. Shows drafts. Add a number for another port. Starts itself again when a file under `tools/` or `content/site.json` changes. |
 | `./s92 new [title]` | Starts a notebook entry and opens it in your editor: the one in `$VISUAL` or `$EDITOR`, or on a Mac the app that opens Markdown. |
 | `./s92 build` | Writes the site to `dist/`, without drafts. |
 | `./s92 publish` | Builds and uploads what changed since the last publish. |
