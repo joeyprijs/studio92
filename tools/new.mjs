@@ -19,8 +19,7 @@ export function create(words) {
   }
 
   const title = words.join(' ')
-
-  const slug = slugify(title) || 'entry'
+  const slug  = slugify(title) || 'entry'
 
   // A second entry with the same name on the same day gets a number
   let file = join(NOTEBOOK, `${today()}-${slug}.md`)

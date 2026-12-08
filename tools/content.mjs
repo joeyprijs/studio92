@@ -2,7 +2,7 @@
 ** ---------------------
 ** Title: content.mjs
 ** Description: Reads the content folder. What you write comes out as plain
-**              data; templates.mjs turns that data into pages.
+**              data; pages.mjs and templates.mjs turn that data into pages.
 **              Also writes a file back, for the admin.
 ** ---------------------
 */
@@ -20,14 +20,27 @@ export const CONTENT = existsSync(join(ROOT, 'content')) ? join(ROOT, 'content')
 ** Helpers
 ** ---------------------
 */
-export const escape = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+// Text that is safe to put in a page: the signs HTML reads as its own, written out
+export const escape = text => String(text)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
 
-export const slugify = text => text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-|-$/g, '')
+// The words of a title as they go in an address: "A Title!" becomes a-title
+export const slugify = text => text
+  .toLowerCase()
+  .normalize('NFKD')
+  .replace(/[^\w\s-]/g, '')
+  .replace(/[\s_-]+/g, '-')
+  .replace(/^-|-$/g, '')
 
 // Today as 2026-12-04, by the clock of this machine
 export const today = () => {
   const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  const two = number => String(number).padStart(2, '0')
+
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
 }
 
 // The address shown for a link: its host, plus the first folder if it has one
@@ -38,8 +51,16 @@ export const hostOf = url => {
   return hostname.replace(/^www\./, '') + (folder ? `/${folder}` : '')
 }
 
-export const plain = html => html.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
-
+// The words of a piece of HTML: no tags, and the signs as they are typed
+export const plain = html => html
+  .replace(/<[^>]+>/g, '')
+  .replace(/&#39;/g, "'")
+  .replace(/&quot;/g, '"')
+  .replace(/&lt;/g, '<')
+  .replace(/&gt;/g, '>')
+  .replace(/&amp;/g, '&')
+  .replace(/\s+/g, ' ')
+  .trim()
 
 /*
 ** Code
@@ -54,8 +75,10 @@ marked.use({ renderer: {
   code({ text, lang }) {
     const language = (lang || '').split(/\s/)[0]
     const known    = hljs.getLanguage(language)
+    const name     = known ? ` class="language-${language}"` : ''
+    const words    = known ? hljs.highlight(text, { language }).value : escape(text)
 
-    return `<pre><code${known ? ` class="language-${language}"` : ''}>${known ? hljs.highlight(text, { language }).value : escape(text)}\n</code></pre>\n`
+    return `<pre><code${name}>${words}\n</code></pre>\n`
   },
 } })
 
@@ -74,7 +97,8 @@ marked.use({ extensions: [{
   level: 'block',
   start: src => src.match(/^\[\^[^\]\s]+\]:/m)?.index,
   tokenizer(src) {
-    const match = notes && src.match(/^\[\^([^\]\s]+)\]:[ \t]+(.+(?:\n[ \t]+\S.*)*)\n*/) // a note runs on over indented lines
+    // A note runs on over indented lines
+    const match = notes && src.match(/^\[\^([^\]\s]+)\]:[ \t]+(.+(?:\n[ \t]+\S.*)*)\n*/)
     if (!match) return
 
     const token = { type: 'note', raw: match[0], tokens: [] }
@@ -99,7 +123,10 @@ marked.use({ extensions: [{
     // Its place is taken before its text is made: the text may point at a note of its own
     if (!again) notes.html[number - 1] = this.parser.parseInline(notes.named[name])
 
-    return `<sup class="note_ref"><a href="#note-${number}"${again ? '' : ` id="note-${number}-ref"`}>${number}</a></sup>`
+    // The first pointer at a note is where the note's way back leads
+    const id = again ? '' : ` id="note-${number}-ref"`
+
+    return `<sup class="note_ref"><a href="#note-${number}"${id}>${number}</a></sup>`
   },
 }] })
 
@@ -116,13 +143,19 @@ function pictureSize(file) {
 
   // WebP comes in three kinds, each with the size in another place
   if (sign.endsWith('WEBPVP8 ')) return [data.readUInt16LE(26) & 0x3fff, data.readUInt16LE(28) & 0x3fff]
-  if (sign.endsWith('WEBPVP8L')) return [(data.readUInt32LE(21) & 0x3fff) + 1, ((data.readUInt32LE(21) >> 14) & 0x3fff) + 1]
+  if (sign.endsWith('WEBPVP8L')) {
+    const bits = data.readUInt32LE(21)
+    return [(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1]
+  }
+
   if (sign.endsWith('WEBPVP8X')) return [data.readUIntLE(24, 3) + 1, data.readUIntLE(27, 3) + 1]
 
   // JPEG is a row of segments: the first one that starts a frame holds the size
   if (sign.startsWith('\xff\xd8')) {
+    const startsFrame = kind => kind >= 0xc0 && kind <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(kind)
+
     for (let at = 2; data[at] === 0xff && at + 9 < data.length; at += 2 + data.readUInt16BE(at + 2)) {
-      if (data[at + 1] >= 0xc0 && data[at + 1] <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(data[at + 1])) return [data.readUInt16BE(at + 7), data.readUInt16BE(at + 5)]
+      if (startsFrame(data[at + 1])) return [data.readUInt16BE(at + 7), data.readUInt16BE(at + 5)]
     }
   }
 }
@@ -140,8 +173,17 @@ export function markdown(text, base) {
 
   notes = { named: Object.create(null), order: [], html: [] }
 
-  const html = marked.parse(text).trim() + (notes.html.length ? `\n<ol class="notes">\n${notes.html.map((note, index) => (
-    `<li id="note-${index + 1}">${note} <a class="note_back" href="#note-${index + 1}-ref" aria-label="Back to the text">↩\uFE0E</a></li>`)).join('\n')}\n</ol>` : '')
+  // Reading the text also gathers its notes. They are listed under it, each
+  // with a way back to where the text points at it.
+  const words = marked.parse(text).trim()
+  const list  = notes.html.map((note, index) => {
+    const number = index + 1
+    const back   = `<a class="note_back" href="#note-${number}-ref" aria-label="Back to the text">↩\uFE0E</a>`
+
+    return `<li id="note-${number}">${note} ${back}</li>`
+  })
+
+  const html = list.length ? `${words}\n<ol class="notes">\n${list.join('\n')}\n</ol>` : words
 
   notes = null
 
@@ -149,8 +191,9 @@ export function markdown(text, base) {
     .replace(/(<img[^>]*\ssrc=")(?![a-z]+:|\/)/g, `$1${base}`)
     .replace(/<img (?![^>]*\sloading=)/g, '<img loading="lazy" ')
     .replace(/<img (?![^>]*\swidth=)[^>]*?\ssrc="\/([^"]+)"/g, (picture, path) => {
+      // A name that cannot be read as an address has no size
       let size
-      try { size = pictureSize(join(CONTENT, decodeURI(path))) } catch {} // a name that cannot be read as an address: no size
+      try { size = pictureSize(join(CONTENT, decodeURI(path))) } catch {}
 
       return size ? `${picture} width="${size[0]}" height="${size[1]}"` : picture
     })
@@ -164,7 +207,11 @@ export function markdown(text, base) {
 
 export const inline = text => marked.parseInline(text || '')
 
-export const files = folder => (existsSync(join(CONTENT, folder)) ? readdirSync(join(CONTENT, folder)).filter(name => name.endsWith('.md')).sort() : [])
+// The texts in a folder of content/, by name
+export function files(folder) {
+  const path = join(CONTENT, folder)
+  return existsSync(path) ? readdirSync(path).filter(name => name.endsWith('.md')).sort() : []
+}
 
 // A file is an optional header between two --- lines, then the text. A missing file reads as empty.
 export function read(...path) {
@@ -183,8 +230,11 @@ export function read(...path) {
 
 // The other way round: header lines and text back into a file
 export function write(path, head, body) {
+  // A line of the header stays one line, whatever was typed
+  const oneLine = value => String(value).replace(/\s*\n\s*/g, ' ').trim()
+
   const file  = join(CONTENT, ...path)
-  const lines = Object.entries(head).map(([key, value]) => `${key}: ${String(value).replace(/\s*\n\s*/g, ' ').trim()}`.trimEnd())
+  const lines = Object.entries(head).map(([key, value]) => `${key}: ${oneLine(value)}`.trimEnd())
   const text  = body.replace(/\r\n/g, '\n').trim()
 
   mkdirSync(dirname(file), { recursive: true })
@@ -203,10 +253,11 @@ export function readNotebook({ drafts = false, warn = () => {} } = {}) {
   const entries = []
 
   for (const name of files('notebook')) {
+    const where = `notebook/${name}`
     const match = name.match(/^(_?)(\d{4}-\d{2}-\d{2})-(.+)\.md$/)
 
     if (!match) {
-      warn(`notebook/${name} is skipped: name it like 2026-12-04-a-title.md`)
+      warn(`${where} is skipped: name it like 2026-12-04-a-title.md`)
       continue
     }
 
@@ -214,17 +265,22 @@ export function readNotebook({ drafts = false, warn = () => {} } = {}) {
     if (draft && !drafts) continue
 
     if (Number.isNaN(Date.parse(date))) {
-      warn(`notebook/${name} is skipped: ${date} is not a date`)
+      warn(`${where} is skipped: ${date} is not a date`)
       continue
     }
 
-    if (entries.some(entry => entry.slug === slug)) warn(`notebook/${name} shares the address /notebook/${slug}/ with another entry`)
-    if (slug === 'all') warn(`notebook/${name} has the address /notebook/all/, which a long list uses for the page with every entry`)
+    if (entries.some(entry => entry.slug === slug)) {
+      warn(`${where} shares the address /notebook/${slug}/ with another entry`)
+    }
+
+    if (slug === 'all') {
+      warn(`${where} has the address /notebook/all/, which a long list uses for the page with every entry`)
+    }
 
     const { head, body } = read('notebook', name)
     const lede = inline(head.lede)
 
-    if (!head.title) warn(`notebook/${name} has no title`)
+    if (!head.title) warn(`${where} has no title`)
 
     entries.push({
       slug, date, draft: Boolean(draft), file: name.slice(0, -3),
@@ -245,19 +301,27 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
   const projects = []
 
   for (const name of files('work')) {
+    const where = `work/${name}`
     const [, draft, number, slug] = name.match(/^(_?)(?:(\d+)-)?(.+)\.md$/)
     if (draft && !drafts) continue
 
-    if (projects.some(project => project.slug === slug)) warn(`work/${name} shares the address /work/${slug}/ with another project`)
-    if (slug === 'all') warn(`work/${name} has the address /work/all/, which a long list uses for the page with every project`)
+    if (projects.some(project => project.slug === slug)) {
+      warn(`${where} shares the address /work/${slug}/ with another project`)
+    }
+
+    if (slug === 'all') {
+      warn(`${where} has the address /work/all/, which a long list uses for the page with every project`)
+    }
 
     const { head, body } = read('work', name)
-    if (!head.title) warn(`work/${name} has no title`)
+    const lede = inline(head.lede)
 
-    const project = { slug, order: Number(number ?? Infinity), draft: Boolean(draft), file: name.slice(0, -3), title: head.title || slug, lede: inline(head.lede), html: markdown(body, '/work/') }
-    project.sub = plain(project.lede)
+    if (!head.title) warn(`${where} has no title`)
 
-    projects.push(project)
+    projects.push({
+      slug, order: Number(number ?? Infinity), draft: Boolean(draft), file: name.slice(0, -3),
+      title: head.title || slug, lede, sub: plain(lede), html: markdown(body, '/work/'),
+    })
   }
 
   // By number, so 10 comes after 2 and a draft keeps its place. A file without a number comes last.
@@ -285,7 +349,11 @@ export function parseBookmarks(text, warn = () => {}) {
       link = null
     } else if (bookmark && folders.length) {
       let host = bookmark[2]
-      try { host = hostOf(bookmark[2]) } catch { warn(`bookmarks.md: "${bookmark[1]}" has an address that is not a full address`) }
+      try {
+        host = hostOf(bookmark[2])
+      } catch {
+        warn(`bookmarks.md: "${bookmark[1]}" has an address that is not a full address`)
+      }
 
       link = { title: bookmark[1], url: bookmark[2], host, note: bookmark[3], from: index, to: index }
       folders.at(-1).links.push(link)
@@ -322,7 +390,13 @@ export function readAbout({ warn } = {}) {
   const { head, body } = read('about.md')
   const lede = inline(head.lede)
 
-  return { title: head.title || '', lede, description: head.description || plain(lede), elsewhere: parseElsewhere(head.elsewhere, warn), html: markdown(body, '/') }
+  return {
+    title: head.title || '',
+    lede,
+    description: head.description || plain(lede),
+    elsewhere: parseElsewhere(head.elsewhere, warn),
+    html: markdown(body, '/'),
+  }
 }
 
 /*
@@ -336,5 +410,12 @@ export function readColophon() {
   const { head, body } = read('colophon.md')
   const lede = inline(head.lede)
 
-  return head.title || body ? { title: head.title || 'Colophon', lede, description: head.description || plain(lede), html: markdown(body, '/') } : null
+  if (!head.title && !body) return null
+
+  return {
+    title: head.title || 'Colophon',
+    lede,
+    description: head.description || plain(lede),
+    html: markdown(body, '/'),
+  }
 }

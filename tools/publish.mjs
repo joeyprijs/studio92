@@ -12,7 +12,9 @@
 */
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, utimesSync, writeFileSync } from 'node:fs'
+import {
+  existsSync, mkdirSync, readFileSync, readdirSync, statSync, utimesSync, writeFileSync,
+} from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { ROOT } from './content.mjs'
@@ -21,7 +23,8 @@ import { DIST, build } from './build.mjs'
 const STATE = join(ROOT, '.s92')
 const SENT  = join(STATE, 'published.json') // what the host has: file name and a hash of its contents
 
-// One commit per publish, named after the files that changed. Drafts are included: the repository is yours alone.
+// One commit per publish, named after the files that changed. Drafts are
+// included: the repository is yours alone.
 function keepHistory() {
   const folder = join(ROOT, 'content')
   if (!existsSync(join(folder, '.git'))) return
@@ -32,8 +35,14 @@ function keepHistory() {
   const names = git('diff', '--cached', '--name-only').stdout.trim().split('\n').filter(Boolean)
   if (!names.length) return
 
-  const result = git('commit', '-q', '-m', `Publish: ${names.slice(0, 3).join(', ')}${names.length > 3 ? ` and ${names.length - 3} more` : ''}`)
-  console.log(result.status === 0 ? `Content history: saved ${names.length} changed ${names.length === 1 ? 'file' : 'files'}.` : `Content history: not saved (${result.stderr.trim().split('\n')[0]}).`)
+  const more   = names.length > 3 ? ` and ${names.length - 3} more` : ''
+  const result = git('commit', '-q', '-m', `Publish: ${names.slice(0, 3).join(', ')}${more}`)
+
+  if (result.status === 0) {
+    console.log(`Content history: saved ${names.length} changed ${names.length === 1 ? 'file' : 'files'}.`)
+  } else {
+    console.log(`Content history: not saved (${result.stderr.trim().split('\n')[0]}).`)
+  }
 }
 
 export function publish({ dryRun = false, all = false } = {}) {
@@ -53,7 +62,8 @@ export function publish({ dryRun = false, all = false } = {}) {
 
   // Without content/ the build is of the example, which should never go over a site
   if (!existsSync(join(ROOT, 'content'))) {
-    console.error('There is no content/ folder, so this would publish the example. Start with: cp -R example content')
+    console.error('There is no content/ folder, so this would publish the example. '
+      + 'Start with: cp -R example content')
     return 1
   }
 
@@ -77,7 +87,8 @@ export function publish({ dryRun = false, all = false } = {}) {
   if (!changed.length && !removed.length) {
     console.log('Nothing to publish: the host is up to date.')
     if (!dryRun) {
-      if (existsSync(SENT)) utimesSync(SENT, new Date(), new Date()) // the admin reads this time as "last published"
+      // The admin reads this file's time as "last published"
+      if (existsSync(SENT)) utimesSync(SENT, new Date(), new Date())
       keepHistory()
     }
     return 0
@@ -110,7 +121,10 @@ export function publish({ dryRun = false, all = false } = {}) {
   emptied.forEach(folder => console.log(`  remove  ${folder}/`))
 
   if (dryRun) {
-    console.log(`Dry run: ${changed.length} to upload, ${removed.length} to remove on ${user}@${host}:${path}. Nothing was sent.`)
+    const where = `${user}@${host}:${path}`
+
+    console.log(`Dry run: ${changed.length} to upload, ${removed.length} to remove on ${where}. `
+      + 'Nothing was sent.')
     return 0
   }
 
@@ -127,12 +141,15 @@ export function publish({ dryRun = false, all = false } = {}) {
   const result = spawnSync('sftp', [...options, '-b', batchFile, `${user}@${host}`], { stdio: 'inherit' })
 
   if (result.status !== 0) {
-    console.error('The upload did not finish. Nothing is marked as published, so the next publish tries again.')
+    console.error('The upload did not finish. '
+      + 'Nothing is marked as published, so the next publish tries again.')
     return 1
   }
 
   writeFileSync(SENT, `${JSON.stringify(now, null, 1)}\n`)
-  console.log(`Published: ${changed.length} uploaded, ${removed.length} removed (${pages} pages in the site).`)
+  const sent = `${changed.length} uploaded, ${removed.length} removed`
+
+  console.log(`Published: ${sent} (${pages} pages in the site).`)
   keepHistory()
   return 0
 }

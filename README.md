@@ -278,7 +278,9 @@ There is no framework and no bundler: Node reads files and writes files.
 |---|---|
 | `s92` | The one command. Hands over to one of the tools below |
 | `tools/content.mjs` | Reads `content/` into plain data: entries, projects, folders of bookmarks, the two single pages. Markdown becomes HTML here |
-| `tools/templates.mjs` | Turns that data into pages. Every piece of the site's HTML is a function in this file, and the feed, the sitemap and the search file are too |
+| `tools/templates.mjs` | The HTML: the parts a page is made of (menu, list pane, content pane) and what goes in them. Every piece of the site's HTML is a function in this file |
+| `tools/pages.mjs` | Which pages the site has, and what goes in each. The words of the feed page and the 404 page are here |
+| `tools/feeds.mjs` | The files for programs, not readers: the feed, the search file, the sitemap |
 | `tools/build.mjs` | Writes `dist/`: the pages, the one stylesheet, the stamps |
 | `tools/publish.mjs` | Compares `dist/` with what was last sent, and uploads the difference over SFTP |
 | `tools/dev.mjs` | The preview: serves a build with drafts, builds again when a file changes, reloads the browser |

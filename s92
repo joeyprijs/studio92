@@ -27,11 +27,14 @@ if (command === 'dev' && rest.includes('--serve')) {
   const { join } = await import('node:path')
 
   const tools = join(import.meta.dirname, 'tools')
-  const state = () => readdirSync(tools, { recursive: true }).map(name => `${name} ${statSync(join(tools, name)).mtimeMs}`).join('\n')
+  const serve = [import.meta.filename, 'dev', ...rest, '--serve']
+  const state = () => readdirSync(tools, { recursive: true })
+    .map(name => `${name} ${statSync(join(tools, name)).mtimeMs}`)
+    .join('\n')
 
   for (;;) {
     const before = state()
-    const { status, signal } = spawnSync(process.execPath, [import.meta.filename, 'dev', ...rest, '--serve'], { stdio: 'inherit' })
+    const { status, signal } = spawnSync(process.execPath, serve, { stdio: 'inherit' })
 
     if (signal || status === 0) break // stopped by you
     if (status === 75) continue       // stopped by a change to tools/: see dev.mjs

@@ -18,10 +18,27 @@ import { PREVIEW } from './build.mjs'
 import { admin } from './admin.mjs'
 
 const TYPES = {
-  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.xml': 'application/xml; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.gif': 'image/gif',
+  '.html':  'text/html; charset=utf-8',
+  '.css':   'text/css; charset=utf-8',
+  '.js':    'text/javascript; charset=utf-8',
+  '.xml':   'application/xml; charset=utf-8',
+  '.txt':   'text/plain; charset=utf-8',
+  '.svg':   'image/svg+xml',
+  '.png':   'image/png',
+  '.jpg':   'image/jpeg',
+  '.jpeg':  'image/jpeg',
+  '.webp':  'image/webp',
+  '.avif':  'image/avif',
+  '.gif':   'image/gif',
+  '.woff2': 'font/woff2',
 }
+
+// How the Edit button on a previewed page looks: a pill in the corner
+const EDIT = [
+  'position:fixed', 'right:16px', 'bottom:16px', 'padding:10px 16px', 'border-radius:99px',
+  'background:var(--co_ink)', 'color:var(--co_paper)', 'font:500 14px/1 var(--ff_text)',
+  'text-decoration:none',
+].join(';')
 
 // Added to every previewed page, never to the built site: reload on change, and a way to the admin.
 // A preview that went away and came back has started again on new code: that is a change too.
@@ -29,7 +46,8 @@ const EXTRAS = `<script>
       const changes = new EventSource('/__reload')
       changes.onmessage = () => location.reload()
       changes.onerror = () => { changes.onopen = () => location.reload() }
-      document.body.insertAdjacentHTML('beforeend', '<a href="/admin/edit?path=' + encodeURIComponent(location.pathname) + '" style="position:fixed;right:16px;bottom:16px;padding:10px 16px;border-radius:99px;background:var(--co_ink);color:var(--co_paper);font:500 14px/1 var(--ff_text);text-decoration:none">Edit</a>')
+      document.body.insertAdjacentHTML('beforeend',
+        '<a href="/admin/edit?path=' + encodeURIComponent(location.pathname) + '" style="${EDIT}">Edit</a>')
     </script>`
 
 export function dev({ port = 8092 } = {}) {
@@ -37,7 +55,8 @@ export function dev({ port = 8092 } = {}) {
 
   // Each build runs on its own, so a change to the tools themselves counts too
   const rebuild = () => {
-    const result = spawnSync(process.execPath, [join(ROOT, 's92'), 'build', '--preview'], { stdio: 'inherit' })
+    const words  = [join(ROOT, 's92'), 'build', '--preview']
+    const result = spawnSync(process.execPath, words, { stdio: 'inherit' })
     if (result.status === 0) browsers.forEach(browser => browser.write('data: reload\n\n'))
   }
 
@@ -45,17 +64,23 @@ export function dev({ port = 8092 } = {}) {
   // events, and it works the same on every disk and in every terminal.
   const folders  = ['content', 'example', 'assets', 'root'].filter(folder => existsSync(join(ROOT, folder)))
   const hidden   = name => name.split('/').some(part => part.startsWith('.'))
-  const snapshot = watched => watched.flatMap(folder => readdirSync(join(ROOT, folder), { recursive: true }).filter(name => !hidden(name)).map(name => {
+  const seenAs   = (folder, name) => {
     const { mtimeMs, size } = statSync(join(ROOT, folder, name))
     return `${folder}/${name} ${mtimeMs} ${size}`
-  })).join('\n')
+  }
+  const snapshot = watched => watched
+    .flatMap(folder => readdirSync(join(ROOT, folder), { recursive: true })
+      .filter(name => !hidden(name))
+      .map(name => seenAs(folder, name)))
+    .join('\n')
 
   let seen  = snapshot(folders)
   let tools = snapshot(['tools'])
 
   setInterval(() => {
+    // A file that vanishes mid-look is seen in the next round
     let now, code
-    try { [now, code] = [snapshot(folders), snapshot(['tools'])] } catch { return } // a file vanished mid-look: next round
+    try { [now, code] = [snapshot(folders), snapshot(['tools'])] } catch { return }
 
     // The tools are this server's own code, and the admin's: with a change
     // there it stops, and ./s92 starts it again on the new code (75 says so)
@@ -93,8 +118,17 @@ export function dev({ port = 8092 } = {}) {
     }
 
     if (path === '/admin' || path.startsWith('/admin/')) {
+      // An error in the admin shows as text, and the preview goes on
       let result
-      try { result = await admin(request, url, origins) } catch (error) { result = { status: 500, body: String(error.stack || error), headers: { 'Content-Type': 'text/plain; charset=utf-8' } } }
+      try {
+        result = await admin(request, url, origins)
+      } catch (error) {
+        result = {
+          status: 500,
+          body: String(error.stack || error),
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+        }
+      }
 
       response.writeHead(result.status, result.headers)
       response.end(result.body)
@@ -114,11 +148,13 @@ export function dev({ port = 8092 } = {}) {
       return
     }
 
-    let file = join(PREVIEW, path)
-    if (file.startsWith(PREVIEW) && existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html')
+    // Only what is in the preview's own folder. An address that is a folder shows its index.html.
+    let file     = join(PREVIEW, path)
+    const inside = file.startsWith(PREVIEW)
+    if (inside && existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html')
 
     // A missing address gets the site's own 404 page, as it does on the host
-    const found = file.startsWith(PREVIEW) && existsSync(file)
+    const found = inside && existsSync(file)
     if (!found) file = join(PREVIEW, '404.html')
 
     if (!existsSync(file)) {
@@ -128,11 +164,15 @@ export function dev({ port = 8092 } = {}) {
     }
 
     const type = TYPES[extname(file)] || 'application/octet-stream'
-    const body = type.startsWith('text/html') ? readFileSync(file, 'utf8').replace('</body>', `${EXTRAS}\n  </body>`) : readFileSync(file)
+    const body = type.startsWith('text/html')
+      ? readFileSync(file, 'utf8').replace('</body>', `${EXTRAS}\n  </body>`)
+      : readFileSync(file)
 
     response.writeHead(found ? 200 : 404, { 'Content-Type': type, 'Cache-Control': 'no-store' })
     response.end(body)
-  }).listen(port, '127.0.0.1', () => console.log(`Preview at http://127.0.0.1:${port}\nAdmin at   http://127.0.0.1:${port}/admin/`))
+  }).listen(port, '127.0.0.1', () => {
+    console.log(`Preview at http://127.0.0.1:${port}\nAdmin at   http://127.0.0.1:${port}/admin/`)
+  })
 
   rebuild()
 }
