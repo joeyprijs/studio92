@@ -30,7 +30,7 @@ It runs [studio92.dev](https://studio92.dev).
   with a Publish button.
 
 Every page works without JavaScript. With it you get the search, the keys and
-a few comforts: about 300 lines, no framework. The build has two dependencies.
+a few comforts: under 400 lines, no framework. The build has two dependencies.
 
 ## Try it
 

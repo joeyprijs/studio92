@@ -20,7 +20,8 @@ const themeSwitch = document.querySelector('[data-theme-switch]')
 if (themeSwitch) {
   const root   = document.documentElement
   const label  = themeSwitch.querySelector('[data-theme-label]')
-  const themes = ['auto', 'light', 'dark', ...getComputedStyle(root).getPropertyValue('--themes').split(/\s+/).filter(Boolean)]
+  const named  = getComputedStyle(root).getPropertyValue('--themes').split(/\s+/).filter(Boolean)
+  const themes = ['auto', 'light', 'dark', ...named]
 
   const currentTheme = () => root.dataset.theme || 'auto'
 
@@ -81,24 +82,38 @@ if (search) {
 
     const words = field.value.toLowerCase().split(/\s+/).filter(Boolean)
     const named = item => words.every(word => item.title.toLowerCase().includes(word))
-    const found = items.filter(item => words.every(word => item.words.includes(word))).sort((a, b) => named(b) - named(a)).slice(0, 20)
+    const found = items
+      .filter(item => words.every(word => item.words.includes(word)))
+      .sort((a, b) => named(b) - named(a))
+      .slice(0, 20)
 
     results.replaceChildren(...found.map(item => {
-      const find = document.importNode(row, true) // into this page, so the link's address is read from here
-      const link = find.querySelector('a')
+      // A copy of the row, taken into this page so the link's address is read from here
+      const copy = document.importNode(row, true)
+      const link = copy.querySelector('a')
 
       link.href = item.url
       if (link.origin !== location.origin) link.target = '_blank'
 
-      find.querySelector('.list_title').textContent = item.title
-      find.querySelector('.list_sub').textContent   = item.sub
-      find.querySelector('.list_meta').textContent  = item.kind
+      copy.querySelector('.list_title').textContent = item.title
+      copy.querySelector('.list_sub').textContent   = item.sub
+      copy.querySelector('.list_meta').textContent  = item.kind
 
-      return find
+      return copy
     }))
 
     results.querySelector('a')?.setAttribute('aria-current', 'true')
     none.hidden = found.length > 0
+  }
+
+  // Everything that can be found, each with its words in small letters to look through
+  const load = async () => {
+    const file = await fetch('/search.json')
+
+    return (await file.json()).map(item => ({
+      ...item,
+      words: `${item.title} ${item.sub} ${item.text}`.toLowerCase(),
+    }))
   }
 
   const open = async () => {
@@ -107,9 +122,9 @@ if (search) {
     field.select()
     failed.hidden = true
 
-    // Without the file there is nothing to find. The box says so, and asks for the file again next time.
+    // Without the file there is nothing to find. The box says so, and asks for it again next time.
     try {
-      items ??= (await (await fetch('/search.json')).json()).map(item => ({ ...item, words: `${item.title} ${item.sub} ${item.text}`.toLowerCase() }))
+      items ??= await load()
       find()
     } catch {
       failed.hidden = false
@@ -146,7 +161,8 @@ if (search) {
 
   // The row in the menu shows the keys, where there are keys
   if (button) {
-    if (matchMedia('(hover: hover)').matches) button.querySelector('[data-search-key]').textContent = /Mac/.test(navigator.platform) ? '⌘K' : 'Ctrl K'
+    const keys = /Mac/.test(navigator.platform) ? '⌘K' : 'Ctrl K'
+    if (matchMedia('(hover: hover)').matches) button.querySelector('[data-search-key]').textContent = keys
 
     button.addEventListener('click', open)
     button.hidden = false
@@ -210,8 +226,12 @@ document.addEventListener('keydown', event => {
 
   const step = { j: 'nextElementSibling', k: 'previousElementSibling' }[event.key]
 
-  if (step) document.querySelector('.pane--list [aria-current]')?.parentElement[step]?.querySelector('a')?.click()
-  else document.querySelector(`[data-hotkey="${CSS.escape(event.key)}"]`)?.click()
+  if (step) {
+    const current = document.querySelector('.pane--list [aria-current]')?.parentElement
+    current?.[step]?.querySelector('a')?.click()
+  } else {
+    document.querySelector(`[data-hotkey="${CSS.escape(event.key)}"]`)?.click()
+  }
 })
 
 /*
@@ -230,14 +250,17 @@ const bar     = document.querySelector('.pane--content > .pane_bar')
 const heading = document.querySelector('.pane_body h1')
 
 if (bar && heading) {
-  const title = Object.assign(document.createElement('span'), { className: 'pane_now', textContent: heading.textContent })
+  const title = document.createElement('span')
 
+  title.className   = 'pane_now'
+  title.textContent = heading.textContent
   title.setAttribute('aria-hidden', 'true') // the heading itself is still in the page
   bar.append(title)
 
   // Out of view above the bar, not waiting below the fold
   new IntersectionObserver(([entry]) => {
-    bar.classList.toggle('pane_bar--titled', !entry.isIntersecting && entry.boundingClientRect.top < bar.getBoundingClientRect().bottom)
+    const above = entry.boundingClientRect.top < bar.getBoundingClientRect().bottom
+    bar.classList.toggle('pane_bar--titled', !entry.isIntersecting && above)
   }, { rootMargin: `-${bar.offsetHeight}px 0px 0px` }).observe(heading)
 }
 
@@ -300,13 +323,26 @@ if (list) {
   if (more) {
     let rest
 
-    const load = () => rest ??= fetch(more.href).then(response => (response.ok ? response.text() : Promise.reject(response))).then(html => {
-      const shown = new Set([...list.querySelectorAll('a')].map(row => row.getAttribute('href')))
-      const rows  = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.pane--list > .list > li')]
+    // The rows of the page that has every row go where the last row was,
+    // without the ones that are here already
+    const fill = html => {
+      const page  = new DOMParser().parseFromString(html, 'text/html')
+      const shown = new Set([...list.querySelectorAll('a')].map(link => link.getAttribute('href')))
+      const rows  = [...page.querySelectorAll('.pane--list > .list > li')]
+      const fresh = rows.filter(row => !shown.has(row.querySelector('a').getAttribute('href')))
 
-      more.closest('li').replaceWith(...rows.filter(row => !shown.has(row.querySelector('a').getAttribute('href'))))
-      if (!list.querySelector('[aria-current]')) list.querySelector(`a[href="${CSS.escape(location.pathname)}"]`)?.setAttribute('aria-current', 'page')
-    })
+      more.closest('li').replaceWith(...fresh)
+
+      // The row of the page you are on may be one of them
+      if (!list.querySelector('[aria-current]')) {
+        const here = list.querySelector(`a[href="${CSS.escape(location.pathname)}"]`)
+        here?.setAttribute('aria-current', 'page')
+      }
+    }
+
+    const load = () => rest ??= fetch(more.href)
+      .then(response => (response.ok ? response.text() : Promise.reject(response)))
+      .then(fill)
 
     // If the rows cannot be fetched, the row is still a link to the page that has them
     more.addEventListener('click', event => {

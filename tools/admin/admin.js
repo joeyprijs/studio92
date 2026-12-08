@@ -7,7 +7,12 @@
 ** ---------------------
 */
 // The same steps the admin takes when it makes a file name from a title
-const slugify = text => text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').replace(/[\s_-]+/g, '-').replace(/^-|-$/g, '')
+const slugify = text => text
+  .toLowerCase()
+  .normalize('NFKD')
+  .replace(/[^\w\s-]/g, '')
+  .replace(/[\s_-]+/g, '-')
+  .replace(/^-|-$/g, '')
 
 /*
 ** Unsaved changes
@@ -41,7 +46,8 @@ window.addEventListener('beforeunload', event => {
 ** ---------------------
 */
 document.addEventListener('keydown', event => {
-  if (!(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== 's') return
+  const command = (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey
+  if (!command || event.key.toLowerCase() !== 's') return
 
   const saves = 'form:not(.form_delete, [action="/admin/publish/"])'
   const form  = event.target.closest(saves) || document.querySelector(`.form ${saves}`)
@@ -67,7 +73,9 @@ if (address) {
   const text = name => form.elements[name]?.value || ''
 
   const show = () => {
-    const slug = slugify(text('slug') || text('title') || text('body').split(/\s+/).slice(0, 5).join(' ')) || address.dataset.fallback
+    const words = text('slug') || text('title') || text('body').split(/\s+/).slice(0, 5).join(' ')
+    const slug  = slugify(words) || address.dataset.fallback
+
     address.textContent = `${address.dataset.address}${slug}/`
   }
 
