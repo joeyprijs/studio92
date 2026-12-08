@@ -9,7 +9,7 @@ import { linkCount } from './content.mjs'
 import { SITE } from './site.mjs'
 import {
   LIST_LIMIT, bookmarksArticle, bookmarksList, entryArticle, entryRow, group, nothingYet, notebookList,
-  onward, projectArticle, projectRow, render, titled, workList,
+  onward, projectArticle, render, titled, workList,
 } from './templates.mjs'
 import { count, fullDay } from './text.mjs'
 
@@ -62,19 +62,15 @@ export function pages({ about, colophon, entries, projects, folders, changed }) 
   const shared = { elsewhere: about.elsewhere, counts, colophon: Boolean(colophon) }
   const page   = options => render({ ...options, shared })
 
-  // The home page: the About text, then the newest entries and the projects
+  // The home page: the About text, then the newest entries
   const newestYear = entries[0]?.date.slice(0, 4)
   const newest     = entries.slice(0, HOME_ENTRIES).map(entry => entryRow(entry, { newestYear }))
-  const rows       = [
-    group('Notebook', '/notebook/', newest),
-    group('Work', '/work/', projects.map(project => projectRow(project))),
-  ]
 
   out.push(['/', page({
     path: '/', view: 'home', section: 'about',
     title: SITE.name,
     description: about.description,
-    article: `${titled(about)}\n\n${about.html}${rows.join('')}`,
+    article: `${titled(about)}\n\n${about.html}${group('Notebook', '/notebook/', newest)}`,
   })])
 
   out.push(['/notebook/', page({

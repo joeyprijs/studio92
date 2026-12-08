@@ -323,13 +323,13 @@ test('a section\'s own address shows its first item beside the list', () => {
   assert.match(html, /<h1>About newest<\/h1>/)
 })
 
-test('the home page ends with the newest entries and the work', () => {
+test('the home page ends with the newest entries, and not with the work', () => {
   const html = page('/')
   const rows = [...html.matchAll(/<a class="list_row" href="([^"]+)"/g)].map(match => match[1])
 
-  assert.deepEqual(rows, ['/notebook/newest/', '/notebook/middle/', '/notebook/oldest/', '/work/one/'])
+  assert.deepEqual(rows, ['/notebook/newest/', '/notebook/middle/', '/notebook/oldest/'])
   assert.match(html, /<a class="rows_label" href="\/notebook\/">Notebook<\/a>/)
-  assert.doesNotMatch(built({ entries: [], projects: [] })['/'], /class="rows/)
+  assert.doesNotMatch(built({ entries: [] })['/'], /class="rows/)
 })
 
 test('a long list is cut short, and leads to a page with every row', () => {
