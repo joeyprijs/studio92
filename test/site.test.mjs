@@ -39,7 +39,7 @@ const tool = name => import(pathToFileURL(join(COPY, 'tools', name)))
 const { admin }                      = await tool('admin.mjs')
 const { TOKEN }                      = await tool('admin/layout.mjs')
 const { DIST, build }                = await tool('build.mjs')
-const { parseBookmarks }             = await tool('content.mjs')
+const { parseLinks }             = await tool('content.mjs')
 const { feed, searchIndex, sitemap } = await tool('feeds.mjs')
 const { markdown }                   = await tool('markdown.mjs')
 const { pages }                      = await tool('pages.mjs')
@@ -82,15 +82,18 @@ const site = {
   projects: [{
     slug: 'one', draft: false, file: '01-one', title: 'One', lede: '', sub: '', html: '<p>A project.</p>',
   }],
-  folders: parseBookmarks(text(
-    '## Tools',
-    '',
-    '- [A tool](https://www.tool.example/path/deeper)',
-    '  A note',
-    '  over two lines.',
-    '- [Another](https://other.example)',
-    '',
-  )),
+  links: {
+    bookmarks: parseLinks(text(
+      '## Tools',
+      '',
+      '- [A tool](https://www.tool.example/path/deeper)',
+      '  A note',
+      '  over two lines.',
+      '- [Another](https://other.example)',
+      '',
+    )),
+    music: [],
+  },
 }
 
 const built = extra => Object.fromEntries(pages({ ...site, ...extra }))
@@ -113,7 +116,7 @@ test('a link is shown by its host and first folder', () => {
 })
 
 test('bookmarks: folders, links, and notes over several lines', () => {
-  const [tools] = site.folders
+  const [tools] = site.links.bookmarks
 
   assert.equal(tools.id, 'tools')
   assert.deepEqual(tools.links.map(link => link.title), ['A tool', 'Another'])
@@ -123,7 +126,7 @@ test('bookmarks: folders, links, and notes over several lines', () => {
 })
 
 test('bookmarks: an address may have brackets of its own', () => {
-  const [folder] = parseBookmarks(text(
+  const [folder] = parseLinks(text(
     '## Words',
     '',
     '- [Markdown](https://en.wikipedia.org/wiki/Markdown_(markup_language)) A note.',
@@ -136,7 +139,7 @@ test('bookmarks: an address may have brackets of its own', () => {
 
 test('bookmarks: what cannot be placed is said, not built', () => {
   const warnings = []
-  const folders  = parseBookmarks(
+  const folders  = parseLinks(
     text('- [Early](https://example.com)', '', '## Folder', '', '- [Half](not-an-address)', ''),
     warning => warnings.push(warning),
   )
@@ -358,6 +361,21 @@ test('the colophon is there only when it is written', () => {
     /Made by hand\.[\s\S]*Built from 3 entries, 2 bookmarks and 1 project\.<br>Last changed on 3 Mar 2026\./,
   )
   assert.match(written['/'], /<a class="menu_item menu_foot" href="\/colophon\/">Colophon<\/a>/)
+})
+
+test('there is music when some is kept, and it is laid out as the bookmarks are', () => {
+  const music = parseLinks(text('## On repeat', '', '- [A song](https://music.example/a-song)'))
+  const kept  = built({ links: { ...site.links, music } })
+  const song  = /<a class="bookmark_title" href="https:\/\/music\.example\/a-song" target="_blank">A song<\/a>/
+
+  assert.equal(page('/music/'), undefined)
+  assert.doesNotMatch(page('/'), /href="\/music\/"/)
+  assert.match(page('/'), /<kbd>1<\/kbd>–<kbd>4<\/kbd> Sections/)
+
+  assert.match(kept['/'], /href="\/music\/" data-hotkey="5"[^>]*>Music <span class="menu_value">1<\/span>/)
+  assert.match(kept['/'], /<kbd>1<\/kbd>–<kbd>5<\/kbd> Sections/)
+  assert.match(kept['/music/'], /class="app app--both"[\s\S]*<h1>Music<\/h1>/)
+  assert.match(kept['/music/'], song)
 })
 
 test('the menu counts what each section holds', () => {

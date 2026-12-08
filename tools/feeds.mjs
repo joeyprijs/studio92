@@ -6,9 +6,10 @@
 **              the sitemap for search engines.
 ** ---------------------
 */
+import { LINK_SECTIONS, linkCount } from './content.mjs'
 import { inline } from './markdown.mjs'
 import { SITE } from './site.mjs'
-import { NAV, entryArticle } from './templates.mjs'
+import { NAV, entryArticle, sections } from './templates.mjs'
 import { escape, plain } from './text.mjs'
 
 /*
@@ -53,16 +54,18 @@ ${entries.slice(0, FEED_ENTRIES).map(entry => `  <entry>
 /*
 ** Search
 ** Description: Everything the search box can find, as one file: the
-**              sections, then the entries, the projects and the bookmarks.
-**              An entry or a project is found by any word in its text.
+**              sections, then the entries, the projects, the bookmarks
+**              and the music. An entry or a project is found by any word
+**              in its text.
 ** ---------------------
 */
-export function searchIndex({ about, colophon, entries, projects, folders }) {
+export function searchIndex({ about, colophon, entries, projects, links }) {
   const descriptions = { about: about.description, ...SITE.descriptions }
+  const label        = id => NAV.find(item => item.id === id).label
 
   // One find: what its row shows (title, sub, kind), where it leads (url),
   // and the words it is found by besides those (text)
-  const sections = NAV.map(item => ({
+  const parts = sections({ music: linkCount(links.music) }).map(item => ({
     title: item.label,
     sub:   descriptions[item.id],
     url:   item.href,
@@ -94,15 +97,15 @@ export function searchIndex({ about, colophon, entries, projects, folders }) {
     text:  plain(project.html),
   }))
 
-  const kept = folders.flatMap(folder => folder.links.map(link => ({
+  const kept = LINK_SECTIONS.flatMap(id => links[id].flatMap(folder => folder.links.map(link => ({
     title: link.title,
     sub:   plain(inline(link.note)),
     url:   link.url,
-    kind:  'Bookmarks',
+    kind:  label(id),
     text:  `${link.host} ${folder.title}`,
-  })))
+  }))))
 
-  return JSON.stringify([...sections, ...single, ...written, ...made, ...kept])
+  return JSON.stringify([...parts, ...single, ...written, ...made, ...kept])
 }
 
 /*

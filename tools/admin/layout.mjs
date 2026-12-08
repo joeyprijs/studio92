@@ -9,11 +9,11 @@
 import { randomBytes } from 'node:crypto'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { linkCount, parseBookmarks, readEntries, readWork } from '../content.mjs'
+import { linkCount, parseLinks, readEntries, readWork } from '../content.mjs'
 import { ROOT, SITE, dotted } from '../site.mjs'
 import { NAV, indent } from '../templates.mjs'
 import { escape } from '../text.mjs'
-import { bookmarksText } from './bookmarks-file.mjs'
+import { linksText } from './links-file.mjs'
 
 // Every form carries this, and a save without it is refused. Another website
 // open in your browser cannot read it, so it cannot write to your files.
@@ -47,8 +47,9 @@ export function layout({ title, section, list = '', crumbs = [], main = '', arti
   // As on the site: how much each section holds. Here drafts count too.
   const counts = {
     writing:   readEntries({ drafts: true }).length,
-    bookmarks: linkCount(parseBookmarks(bookmarksText())),
+    bookmarks: linkCount(parseLinks(linksText('bookmarks'))),
     work:      readWork({ drafts: true }).length,
+    music:     linkCount(parseLinks(linksText('music'))),
   }
 
   const items = SECTIONS.map(([id, label], index) => {

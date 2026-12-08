@@ -11,8 +11,9 @@ It runs [studio92.dev](https://studio92.dev).
 - **Three panes** that meet at a line: the menu, a list of what is in a section,
   and the page you are reading. On a small screen there is one pane at a time,
   the menu slides in from a button, and an entry slides in over its list.
-- **Four sections:** writing, bookmarks sorted into folders, work, and a home
-  page with your own text. A colophon if you write one.
+- **Five sections:** a home page with your own text, writing, bookmarks sorted
+  into folders, work, and music, kept the way the bookmarks are. The music is
+  there when you keep some, and so is a colophon when you write one.
 - **Lists that can grow:** a page carries the first thirty rows of a list, and
   the rest arrives as you scroll.
 - **Search** over all of it, from the menu or with Cmd+K, and keys to move
@@ -71,8 +72,8 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 ## The admin
 
 `./s92 dev` also serves an admin at http://127.0.0.1:8092/admin/: forms in the
-browser for the writing, work, bookmarks, the home page and the colophon, with
-a Publish button. Every previewed page has an Edit link that opens its form.
+browser for the writing, work, bookmarks, music, the home page and the colophon,
+with a Publish button. Every previewed page has an Edit link that opens its form.
 
 The admin is laid out like the site: the same menu and keys, the same lists,
 and forms in the column the site's text sits in. The bookmarks page is the
@@ -82,8 +83,8 @@ Long texts are written in [House](https://github.com/basecamp/writebook), the
 Markdown editor from 37signals: a toolbar, Cmd+B and Cmd+I, and pictures by
 button or by dropping them on the text. What it saves is plain Markdown.
 
-Cmd+S saves the form you are in. The keys of the site work here too, and 5
-leads to the colophon.
+Cmd+S saves the form you are in. The keys of the site work here too: 5 leads to
+the music, also before there is any, and 6 to the colophon.
 
 The admin only writes the Markdown files described below, so it and your editor
 can be used side by side. It runs on your machine alone, is never built into the
@@ -124,6 +125,22 @@ Its note follows on the same line or on the lines under it:
 
 The page shows every folder, and the list beside it narrows the page to one.
 Where there is no room for the list, the folders are a row of tabs over the page.
+
+### Music: `content/music.md`
+
+Music to pass on, kept exactly as the bookmarks are: folders, and under each
+the links with a note if you like. A link is the address of a video, a song, an
+album or a playlist, on YouTube, Spotify or anywhere else, and opens there:
+
+```
+## On repeat
+
+- [Massive Attack – Teardrop](https://www.youtube.com/watch?v=u7K72X4eo_s)
+  A harpsichord, a heartbeat, and Elizabeth Fraser.
+```
+
+Without the file, or with no link in it, the site has no music: no row in the
+menu and no page.
 
 ### About: `content/about.md`
 
@@ -176,7 +193,7 @@ The example's writing has an entry that uses each of these once.
 |---|---|
 | Cmd+K, or Ctrl+K off a Mac | Opens and closes the search |
 | ↑ ↓ and Enter | In the search: choose a find and open it |
-| 1 to 4 | Home, writing, bookmarks, work |
+| 1 to 5 | Home, writing, bookmarks, work, and music when there is some |
 | J and K | Down and up the list in the second pane |
 | T | Switches the theme: auto, light, dark, and then the themes |
 
@@ -285,7 +302,7 @@ There is no framework and no bundler: Node reads files and writes files.
 | `tools/site.mjs` | Where the site is on this machine, and its name and address from `content/site.json` |
 | `tools/text.mjs` | Small helpers for words and dates: text made safe for a page, a title made into an address |
 | `tools/markdown.mjs` | Markdown to HTML, with what the site adds: code marked up by kind, notes, headings with an id, pictures with a size |
-| `tools/content.mjs` | Reads `content/` into plain data: entries, projects, folders of bookmarks, the two single pages |
+| `tools/content.mjs` | Reads `content/` into plain data: entries, projects, folders of bookmarks and of music, the two single pages |
 | `tools/templates.mjs` | The HTML: the parts a page is made of (menu, list pane, content pane) and what goes in them. Every piece of the site's HTML is a function in this file |
 | `tools/pages.mjs` | Which pages the site has, and what goes in each. The words of the feed page and the 404 page are here |
 | `tools/feeds.mjs` | The files for programs, not readers: the feed, the search file, the sitemap |

@@ -10,13 +10,11 @@
 */
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { files, readEntries, readWork } from './content.mjs'
+import { LINK_SECTIONS, files, readEntries, readWork } from './content.mjs'
 import { CONTENT, ROOT } from './site.mjs'
-import {
-  bookmarkAdd, bookmarkChange, bookmarkForm, bookmarksPage, bookmarksSave, bookmarksWhole,
-} from './admin/bookmarks.mjs'
 import { notice } from './admin/form.mjs'
 import { PLAIN, SECTIONS, TOKEN, layout, page, redirect } from './admin/layout.mjs'
+import { linkAdd, linkChange, linkForm, linksPage, linksSave, linksWhole } from './admin/links.mjs'
 import { multipart, upload } from './admin/pictures.mjs'
 import { publishNow, publishPreview } from './admin/publish.mjs'
 import { singlePage, singleSave } from './admin/single.mjs'
@@ -109,9 +107,14 @@ export async function admin(request, url, origins) {
     if (path === '/admin/work') return workForm(url, readWork({ drafts: true })[0]?.file)
     if (path === '/admin/work/new' || path === '/admin/work/edit') return workForm(url)
 
-    if (path === '/admin/bookmarks') return bookmarksPage(url)
-    if (path === '/admin/bookmarks/new' || path === '/admin/bookmarks/edit') return bookmarkForm(url)
-    if (path === '/admin/bookmarks/file') return bookmarksWhole(url)
+    // The bookmarks and the music are kept the same way, and have the same pages
+    for (const section of LINK_SECTIONS) {
+      const base = `/admin/${section}`
+
+      if (path === base) return linksPage(section, url)
+      if (path === `${base}/new` || path === `${base}/edit`) return linkForm(section, url)
+      if (path === `${base}/file`) return linksWhole(section, url)
+    }
 
     if (path === '/admin/about') return singlePage('about', url)
     if (path === '/admin/colophon') return singlePage('colophon', url)
@@ -148,10 +151,16 @@ export async function admin(request, url, origins) {
     if (path === '/admin/writing/delete') return remove('writing', form)
     if (path === '/admin/work/save') return workSave(form)
     if (path === '/admin/work/delete') return remove('work', form)
-    if (path === '/admin/bookmarks/add') return bookmarkAdd(form)
-    if (path === '/admin/bookmarks/update') return bookmarkChange(form, false)
-    if (path === '/admin/bookmarks/delete') return bookmarkChange(form, true)
-    if (path === '/admin/bookmarks/save') return bookmarksSave(form)
+
+    for (const section of LINK_SECTIONS) {
+      const base = `/admin/${section}`
+
+      if (path === `${base}/add`) return linkAdd(section, form)
+      if (path === `${base}/update`) return linkChange(section, form, false)
+      if (path === `${base}/delete`) return linkChange(section, form, true)
+      if (path === `${base}/save`) return linksSave(section, form)
+    }
+
     if (path === '/admin/about/save') return singleSave('about', form)
     if (path === '/admin/colophon/save') return singleSave('colophon', form)
     if (path === '/admin/publish') return publishNow()

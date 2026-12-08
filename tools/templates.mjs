@@ -17,7 +17,12 @@ export const NAV = [
   { id: 'writing', href: '/writing/', label: 'Writing' },
   { id: 'bookmarks', href: '/bookmarks/', label: 'Bookmarks' },
   { id: 'work', href: '/work/', label: 'Work' },
+  { id: 'music', href: '/music/', label: 'Music' },
 ]
+
+// The sections a site has: all of these, but the music only when some is
+// kept. Without it the menu has no such row and the site no such page.
+export const sections = counts => NAV.filter(item => item.id !== 'music' || counts.music > 0)
 
 // The brand: the name, with the rest of the address set smaller
 const BRAND = DOMAIN.startsWith(SITE.name)
@@ -47,11 +52,11 @@ const current = (isCurrent, exact) => (isCurrent ? ` aria-current="${exact ? 'pa
 ** Menu
 ** ---------------------
 */
-// A section shows how much is in it. The number keys 1 to 4 still lead to
-// the sections, without a label: as a label they read as a count. The search
-// box lists the keys.
+// A section shows how much is in it. The number keys still lead to the
+// sections, 1 to the first, without a label: as a label they read as a
+// count. The search box lists the keys.
 function menu(section, path, { elsewhere = [], counts = {}, colophon = false } = {}) {
-  const items = NAV.map((item, index) => {
+  const items = sections(counts).map((item, index) => {
     const keys   = `data-hotkey="${index + 1}" aria-keyshortcuts="${index + 1}"`
     const mark   = current(item.id === section, item.href === path)
     const amount = item.id in counts ? ` <span class="menu_value">${counts[item.id]}</span>` : ''
@@ -159,8 +164,8 @@ export function projectRow(project, { mark = '', href = `/work/${project.slug}/`
 </a>`
 }
 
-// A row for all the bookmarks at once, then one for every folder. On a page
-// that is not the bookmarks page itself, a row leads back to it (base).
+// A row for all the links at once, then one for every folder. On a page
+// that is not the page of those links itself, a row leads back to it (base).
 export function folderRows(folders, { base = '', mark = () => ' data-anchor' } = {}) {
   const all = { id: 'all', title: 'All', links: { length: linkCount(folders) } }
 
@@ -196,8 +201,9 @@ export function workList(projects, currentSlug, exact, whole = false) {
   })
 }
 
-export const bookmarksList = folders => listPane({
-  title: 'Bookmarks',
+// The list pane of the bookmarks or of the music: their folders
+export const linksList = (title, folders) => listPane({
+  title,
   total: count(linkCount(folders), 'link', 'links'),
   rows:  folderRows(folders),
 })
@@ -263,9 +269,10 @@ export function onward(...rows) {
   return `\n\n<nav class="rows rows--onward" aria-label="More to read">\n${links.join('\n')}\n</nav>`
 }
 
-// The admin shows this same page. There a bookmark leads to its form
-// (href), and every folder has something beside its name (add).
-export function bookmarksArticle(folders, { href = link => link.url, add } = {}) {
+// The page of the bookmarks, and of the music, which is shown the same way:
+// every link of every folder. The admin shows this same page. There a link
+// leads to its form (href), and every folder has something beside its name (add).
+export function linksArticle(title, folders, { href = link => link.url, add } = {}) {
   const total = linkCount(folders)
 
   // A way to a folder, with how much it holds
@@ -294,7 +301,7 @@ ${folder.links.map((link, index) => bookmark(link, folder, index)).join('\n')}
 </section>`
   }
 
-  return `<h1>Bookmarks</h1>
+  return `<h1>${title}</h1>
 
 <nav class="tabs" aria-label="Folders">
 ${tab('all', 'All', total)}
@@ -313,7 +320,7 @@ ${folders.map(shelf).join('\n\n')}`
 **              the one place that shows them.
 ** ---------------------
 */
-const searchBox = `<dialog class="search" aria-label="Search">
+const searchBox = keys => `<dialog class="search" aria-label="Search">
   <input class="search_field" type="text" placeholder="Search" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
   <ol class="list search_results" role="list"></ol>
   <p class="search_none" hidden>Nothing with those words.</p>
@@ -321,7 +328,7 @@ const searchBox = `<dialog class="search" aria-label="Search">
 
   <p class="search_keys">
     Keys
-    <span><kbd>1</kbd>–<kbd>4</kbd> Sections</span>
+    <span><kbd>1</kbd>–<kbd>${keys}</kbd> Sections</span>
     <span><kbd>J</kbd> <kbd>K</kbd> Down and up the list</span>
     <span><kbd>T</kbd> Theme</span>
   </p>
@@ -407,7 +414,7 @@ export function render({
 ${outgoing(panes.join('\n\n'))}
     </div>
 
-${indent(searchBox, 4)}
+${indent(searchBox(sections(shared.counts).length), 4)}
   </body>
 </html>
 `

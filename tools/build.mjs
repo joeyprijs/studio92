@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import {
-  lastChange, readAbout, readBookmarks, readColophon, readEntries, readWork,
+  LINK_SECTIONS, lastChange, readAbout, readColophon, readEntries, readLinks, readWork,
 } from './content.mjs'
 import { feed, robots, searchIndex, sitemap } from './feeds.mjs'
 import { pages } from './pages.mjs'
@@ -61,7 +61,7 @@ export function build({ preview = false } = {}) {
     colophon: readColophon(),
     entries,
     projects: readWork({ drafts, warn }),
-    folders:  readBookmarks({ warn }),
+    links:    Object.fromEntries(LINK_SECTIONS.map(section => [section, readLinks(section, { warn })])),
     changed:  lastChange({ drafts }),
   }
   const site     = pages(content)

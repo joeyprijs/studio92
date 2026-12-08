@@ -159,36 +159,41 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
 }
 
 /*
-** Bookmarks
-** Description: content/bookmarks.md, one file. A "## Heading" starts a
-**              folder. A "- [Title](address)" line is a bookmark, and the
-**              lines under it are its note.
+** Bookmarks and music
+** Description: Two sections that are kept the same way, each in one file:
+**              content/bookmarks.md and content/music.md. A "## Heading"
+**              starts a folder. A "- [Title](address)" line is a link,
+**              and the lines under it are its note.
 ** ---------------------
 */
-// Works on any text, so the admin can find a bookmark's lines in the file
-export function parseBookmarks(text, warn = () => {}) {
+// The sections that are links in folders. Each has the file that carries its name.
+export const LINK_SECTIONS = ['bookmarks', 'music']
+
+// Works on any text, so the admin can find a link's lines in the file.
+// file: the name of the file the text is from, for what is said about it.
+export function parseLinks(text, warn = () => {}, file = 'bookmarks.md') {
   const folders = []
   let link
 
   text.split('\n').forEach((line, index) => {
-    const heading  = line.match(/^##\s+(.+)$/)
-    const bookmark = line.match(/^[-*]\s+\[(.+?)\]\((\S+)\)\s*(.*)$/)
+    const heading = line.match(/^##\s+(.+)$/)
+    const item    = line.match(/^[-*]\s+\[(.+?)\]\((\S+)\)\s*(.*)$/)
 
     if (heading) {
       folders.push({ id: slugify(heading[1]), title: heading[1].trim(), links: [] })
       link = null
-    } else if (bookmark && folders.length) {
-      let host = bookmark[2]
+    } else if (item && folders.length) {
+      let host = item[2]
       try {
-        host = hostOf(bookmark[2])
+        host = hostOf(item[2])
       } catch {
-        warn(`bookmarks.md: "${bookmark[1]}" has an address that is not a full address`)
+        warn(`${file}: "${item[1]}" has an address that is not a full address`)
       }
 
-      link = { title: bookmark[1], url: bookmark[2], host, note: bookmark[3], from: index, to: index }
+      link = { title: item[1], url: item[2], host, note: item[3], from: index, to: index }
       folders.at(-1).links.push(link)
-    } else if (bookmark) {
-      warn(`bookmarks.md: "${bookmark[1]}" comes before the first ## folder and is skipped`)
+    } else if (item) {
+      warn(`${file}: "${item[1]}" comes before the first ## folder and is skipped`)
     } else if (line.trim() && link) {
       link.note += (link.note ? ' ' : '') + line.trim()
       link.to    = index
@@ -198,9 +203,12 @@ export function parseBookmarks(text, warn = () => {}) {
   return folders
 }
 
-export const readBookmarks = ({ warn } = {}) => parseBookmarks(read('bookmarks.md').body, warn)
+export function readLinks(section, { warn } = {}) {
+  const file = `${section}.md`
+  return parseLinks(read(file).body, warn, file)
+}
 
-// How many bookmarks there are in all the folders together
+// How many links there are in all the folders together
 export const linkCount = folders => folders.reduce((sum, folder) => sum + folder.links.length, 0)
 
 /*

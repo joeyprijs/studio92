@@ -2,7 +2,8 @@
 ** ---------------------
 ** Title: bookmarks.css
 ** Description: Links, grouped by folder. A folder's link targets its
-**              group, which hides the other groups.
+**              group, which hides the other groups. The music is shown
+**              the same way, with these same rules.
 ** ---------------------
 */
 .bookmarks,

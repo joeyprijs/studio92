@@ -5,11 +5,11 @@
 **              a page is made of are in templates.mjs.
 ** ---------------------
 */
-import { linkCount } from './content.mjs'
+import { LINK_SECTIONS, linkCount } from './content.mjs'
 import { SITE } from './site.mjs'
 import {
-  LIST_LIMIT, bookmarksArticle, bookmarksList, entryArticle, nothingYet, onward, projectArticle,
-  render, titled, workList, writingList,
+  LIST_LIMIT, entryArticle, linksArticle, linksList, nothingYet, onward, projectArticle, render,
+  sections, titled, workList, writingList,
 } from './templates.mjs'
 import { count, fullDay } from './text.mjs'
 
@@ -49,13 +49,17 @@ const missingPage = `<h1>Nothing at this address.</h1>
 **              changed: the day the content last changed, as 2026-12-04.
 ** ---------------------
 */
-export function pages({ about, colophon, entries, projects, folders, changed }) {
-  const total = linkCount(folders)
-  const out   = []
+export function pages({ about, colophon, entries, projects, links, changed }) {
+  const out = []
 
   // Every page carries the same menu: how much each section holds, the places
   // elsewhere, and the colophon if there is one
-  const counts = { writing: entries.length, bookmarks: total, work: projects.length }
+  const counts = {
+    writing:   entries.length,
+    bookmarks: linkCount(links.bookmarks),
+    work:      projects.length,
+    music:     linkCount(links.music),
+  }
   const shared = { elsewhere: about.elsewhere, counts, colophon: Boolean(colophon) }
   const page   = options => render({ ...options, shared })
 
@@ -104,14 +108,18 @@ export function pages({ about, colophon, entries, projects, folders, changed }) 
     })])
   })
 
-  out.push(['/bookmarks/', page({
-    path: '/bookmarks/', view: 'both', section: 'bookmarks',
-    title: `Bookmarks · ${SITE.name}`,
-    description: SITE.descriptions.bookmarks,
-    list: bookmarksList(folders),
-    articleClass: 'prose bookmarks', articleId: 'all',
-    article: bookmarksArticle(folders),
-  })])
+  // The bookmarks and the music: links in folders, all of a section on one
+  // page, with its folders in the list beside it
+  for (const { id, href, label } of sections(counts).filter(item => LINK_SECTIONS.includes(item.id))) {
+    out.push([href, page({
+      path: href, view: 'both', section: id,
+      title: `${label} · ${SITE.name}`,
+      description: SITE.descriptions[id],
+      list: linksList(label, links[id]),
+      articleClass: 'prose bookmarks', articleId: 'all',
+      article: linksArticle(label, links[id]),
+    })])
+  }
 
   out.push(['/work/', page({
     path: '/work/', view: 'list', section: 'work',
@@ -156,7 +164,7 @@ export function pages({ about, colophon, entries, projects, folders, changed }) 
   if (colophon) {
     const holds = [
       count(entries.length, 'entry', 'entries'),
-      count(total, 'bookmark', 'bookmarks'),
+      count(counts.bookmarks, 'bookmark', 'bookmarks'),
       count(projects.length, 'project', 'projects'),
     ]
     const built = `Built from ${holds[0]}, ${holds[1]} and ${holds[2]}.`
