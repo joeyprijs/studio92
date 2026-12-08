@@ -133,7 +133,7 @@ export function workSave(form) {
     else delete head[name]
   }
 
-  // A new name moves the file first, and then it is written: see notebookSave
+  // A new name moves the file first, and then it is written: see entrySave
   if (project && original !== stem) renameSync(join(folder, `${original}.md`), join(folder, `${stem}.md`))
   write(['work', `${stem}.md`], head, form.get('body') || '')
 

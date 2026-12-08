@@ -14,7 +14,7 @@ import { count, day, escape, fullDay, month } from './text.mjs'
 
 export const NAV = [
   { id: 'about', href: '/', label: 'About' },
-  { id: 'notebook', href: '/notebook/', label: 'Notebook' },
+  { id: 'writing', href: '/writing/', label: 'Writing' },
   { id: 'bookmarks', href: '/bookmarks/', label: 'Bookmarks' },
   { id: 'work', href: '/work/', label: 'Work' },
 ]
@@ -139,8 +139,8 @@ ${shown.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
 // form (href). mark: what says that a row is the current one.
 const draftKind = item => (item.draft ? '<span class="list_kind">Draft</span>\n  ' : '')
 
-// One row of the notebook. Entries from the newest year show the day, older ones the year.
-export function entryRow(entry, { newestYear, mark = '', href = `/notebook/${entry.slug}/` }) {
+// One row of the writing. Entries from the newest year show the day, older ones the year.
+export function entryRow(entry, { newestYear, mark = '', href = `/writing/${entry.slug}/` }) {
   const when = entry.date.startsWith(newestYear)
     ? day(entry.date)
     : `${month(entry.date)} ${entry.date.slice(0, 4)}`
@@ -171,16 +171,16 @@ export function folderRows(folders, { base = '', mark = () => ' data-anchor' } =
 }
 
 // whole: every row, however many. That is the page a list that is cut short leads to.
-export function notebookList(entries, currentSlug, exact, whole = false) {
+export function writingList(entries, currentSlug, exact, whole = false) {
   const newestYear = entries[0]?.date.slice(0, 4)
   const cut        = !whole && entries.length > LIST_LIMIT
   const mark       = entry => current(entry.slug === currentSlug, exact)
 
   return listPane({
-    title: 'Notebook',
+    title: 'Writing',
     total: count(entries.length, 'entry', 'entries'),
     rows:  entries.map(entry => entryRow(entry, { newestYear, mark: mark(entry) })),
-    all:   cut ? ['/notebook/all/', `All ${entries.length} entries`] : undefined,
+    all:   cut ? ['/writing/all/', `All ${entries.length} entries`] : undefined,
   })
 }
 
@@ -394,7 +394,7 @@ export function render({
     <link rel="stylesheet" href="/assets/stylesheets/application.css">
     <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-    <link rel="alternate" href="/feed.xml" type="application/atom+xml" title="${SITE.name} notebook">
+    <link rel="alternate" href="/feed.xml" type="application/atom+xml" title="${SITE.name} writing">
 
     <script src="/assets/javascript/application.js" type="module"></script>
     <script type="speculationrules">${JSON.stringify(SPECULATION)}</script>

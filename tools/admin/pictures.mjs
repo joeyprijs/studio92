@@ -12,7 +12,7 @@ import { slugify } from '../text.mjs'
 import { PLAIN, page } from './layout.mjs'
 
 // Where the pictures of a text go: the editor says which kind of text it is
-const FOLDERS = { notebook: 'notebook', work: 'work', home: '' }
+const FOLDERS = { writing: 'writing', work: 'work', home: '' }
 
 const TYPES = {
   '.jpg':  'image/jpeg',
@@ -25,7 +25,7 @@ const TYPES = {
 }
 
 export function upload(url, given, bytes) {
-  const folder = join(CONTENT, FOLDERS[url.searchParams.get('folder')] ?? 'notebook')
+  const folder = join(CONTENT, FOLDERS[url.searchParams.get('folder')] ?? 'writing')
   const type   = extname(basename(given || '')).toLowerCase()
 
   if (!TYPES[type]) return page(415, 'Only pictures can be added: jpg, png, webp, avif, gif or svg.', PLAIN)

@@ -10,18 +10,18 @@
 */
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { files, readNotebook, readWork } from './content.mjs'
+import { files, readEntries, readWork } from './content.mjs'
 import { CONTENT, ROOT } from './site.mjs'
 import {
   bookmarkAdd, bookmarkChange, bookmarkForm, bookmarksPage, bookmarksSave, bookmarksWhole,
 } from './admin/bookmarks.mjs'
 import { notice } from './admin/form.mjs'
 import { PLAIN, SECTIONS, TOKEN, layout, page, redirect } from './admin/layout.mjs'
-import { notebookForm, notebookSave } from './admin/notebook.mjs'
 import { multipart, upload } from './admin/pictures.mjs'
 import { publishNow, publishPreview } from './admin/publish.mjs'
 import { singlePage, singleSave } from './admin/single.mjs'
 import { workForm, workSave } from './admin/work.mjs'
+import { entryForm, entrySave } from './admin/writing.mjs'
 
 const NO_CONTENT = 'There is no content/ folder yet. '
   + 'Start from the example: <code>cp -R example content</code>, then start <code>./s92 dev</code> again.'
@@ -37,9 +37,9 @@ const FILES = {
 function editorFor(path) {
   const [section, slug] = path.split('/').filter(Boolean)
 
-  if (section === 'notebook' && slug) {
-    const entry = readNotebook({ drafts: true }).find(candidate => candidate.slug === slug)
-    if (entry) return `/admin/notebook/edit?file=${encodeURIComponent(entry.file)}`
+  if (section === 'writing' && slug) {
+    const entry = readEntries({ drafts: true }).find(candidate => candidate.slug === slug)
+    if (entry) return `/admin/writing/edit?file=${encodeURIComponent(entry.file)}`
   }
 
   if (section === 'work' && slug) {
@@ -47,10 +47,10 @@ function editorFor(path) {
     if (project) return `/admin/work/edit?file=${encodeURIComponent(project.file)}`
   }
 
-  // Any other page: its section, or the notebook when the admin has no such section
+  // Any other page: its section, or the writing when the admin has no such section
   if (!section) return '/admin/about/'
 
-  return `/admin/${SECTIONS.some(([id]) => id === section) ? section : 'notebook'}/`
+  return `/admin/${SECTIONS.some(([id]) => id === section) ? section : 'writing'}/`
 }
 
 // Deletes an entry or a project. The file has to be one of the listed ones.
@@ -103,8 +103,8 @@ export async function admin(request, url, origins) {
     if (path === '/admin') return redirect('/admin/about/')
     if (path === '/admin/edit') return redirect(editorFor(url.searchParams.get('path') || '/'))
 
-    if (path === '/admin/notebook') return notebookForm(url, readNotebook({ drafts: true })[0]?.file)
-    if (path === '/admin/notebook/new' || path === '/admin/notebook/edit') return notebookForm(url)
+    if (path === '/admin/writing') return entryForm(url, readEntries({ drafts: true })[0]?.file)
+    if (path === '/admin/writing/new' || path === '/admin/writing/edit') return entryForm(url)
 
     if (path === '/admin/work') return workForm(url, readWork({ drafts: true })[0]?.file)
     if (path === '/admin/work/new' || path === '/admin/work/edit') return workForm(url)
@@ -144,8 +144,8 @@ export async function admin(request, url, origins) {
   }
 
   if (posted) {
-    if (path === '/admin/notebook/save') return notebookSave(form)
-    if (path === '/admin/notebook/delete') return remove('notebook', form)
+    if (path === '/admin/writing/save') return entrySave(form)
+    if (path === '/admin/writing/delete') return remove('writing', form)
     if (path === '/admin/work/save') return workSave(form)
     if (path === '/admin/work/delete') return remove('work', form)
     if (path === '/admin/bookmarks/add') return bookmarkAdd(form)

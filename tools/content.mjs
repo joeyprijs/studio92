@@ -67,18 +67,23 @@ export function lastChange({ drafts = false } = {}) {
 }
 
 /*
-** Notebook
-** Description: content/notebook/2026-12-04-a-title.md. The name gives the
+** Writing
+** Description: content/writing/2026-12-04-a-title.md. The name gives the
 **              date and the address, the header a title and a lede. The
 **              text is Markdown: a quote, a link or a picture goes in it.
 **              A name that starts with _ is a draft.
 ** ---------------------
 */
-export function readNotebook({ drafts = false, warn = () => {} } = {}) {
+export function readEntries({ drafts = false, warn = () => {} } = {}) {
   const entries = []
 
-  for (const name of files('notebook')) {
-    const where = `notebook/${name}`
+  // The section was called the notebook once, and its folder with it
+  if (existsSync(join(CONTENT, 'notebook')) && !existsSync(join(CONTENT, 'writing'))) {
+    warn('notebook/ is not read any more: the section is called writing now. Rename the folder to writing/')
+  }
+
+  for (const name of files('writing')) {
+    const where = `writing/${name}`
     const match = name.match(/^(_?)(\d{4}-\d{2}-\d{2})-(.+)\.md$/)
 
     if (!match) {
@@ -95,21 +100,21 @@ export function readNotebook({ drafts = false, warn = () => {} } = {}) {
     }
 
     if (entries.some(entry => entry.slug === slug)) {
-      warn(`${where} shares the address /notebook/${slug}/ with another entry`)
+      warn(`${where} shares the address /writing/${slug}/ with another entry`)
     }
 
     if (slug === 'all') {
-      warn(`${where} has the address /notebook/all/, which a long list uses for the page with every entry`)
+      warn(`${where} has the address /writing/all/, which a long list uses for the page with every entry`)
     }
 
-    const { head, body } = read('notebook', name)
+    const { head, body } = read('writing', name)
     const lede = inline(head.lede)
 
     if (!head.title) warn(`${where} has no title`)
 
     entries.push({
       slug, date, draft: Boolean(draft), file: name.slice(0, -3),
-      title: head.title || 'Untitled', lede, sub: plain(lede), html: markdown(body, '/notebook/'),
+      title: head.title || 'Untitled', lede, sub: plain(lede), html: markdown(body, '/writing/'),
     })
   }
 

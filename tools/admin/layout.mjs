@@ -9,7 +9,7 @@
 import { randomBytes } from 'node:crypto'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { linkCount, parseBookmarks, readNotebook, readWork } from '../content.mjs'
+import { linkCount, parseBookmarks, readEntries, readWork } from '../content.mjs'
 import { ROOT, SITE, dotted } from '../site.mjs'
 import { NAV, indent } from '../templates.mjs'
 import { escape } from '../text.mjs'
@@ -46,7 +46,7 @@ function waiting() {
 export function layout({ title, section, list = '', crumbs = [], main = '', article = '' }) {
   // As on the site: how much each section holds. Here drafts count too.
   const counts = {
-    notebook:  readNotebook({ drafts: true }).length,
+    writing:   readEntries({ drafts: true }).length,
     bookmarks: linkCount(parseBookmarks(bookmarksText())),
     work:      readWork({ drafts: true }).length,
   }

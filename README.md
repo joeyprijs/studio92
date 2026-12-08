@@ -11,7 +11,7 @@ It runs [studio92.dev](https://studio92.dev).
 - **Three panes** that meet at a line: the menu, a list of what is in a section,
   and the page you are reading. On a small screen there is one pane at a time,
   the menu slides in from a button, and an entry slides in over its list.
-- **Four sections:** a notebook, bookmarks sorted into folders, work, and a home
+- **Four sections:** writing, bookmarks sorted into folders, work, and a home
   page with your own text. A colophon if you write one.
 - **Lists that can grow:** a page carries the first thirty rows of a list, and
   the rest arrives as you scroll.
@@ -61,7 +61,7 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 | Command | What it does |
 |---|---|
 | `./s92 dev` | Preview at http://127.0.0.1:8092, admin at http://127.0.0.1:8092/admin/. Rebuilds and reloads the browser when you save. Shows drafts. Add a number for another port. Starts itself again when a file under `tools/` or `content/site.json` changes. |
-| `./s92 new [title]` | Starts a notebook entry and opens it in your editor: the one in `$VISUAL` or `$EDITOR`, or on a Mac the app that opens Markdown. |
+| `./s92 new [title]` | Starts an entry in the writing and opens it in your editor: the one in `$VISUAL` or `$EDITOR`, or on a Mac the app that opens Markdown. |
 | `./s92 build` | Writes the site to `dist/`, without drafts. |
 | `./s92 publish` | Builds and uploads what changed since the last publish. |
 | `./s92 publish --dry-run` | Lists what would be uploaded and removed. Sends nothing. |
@@ -71,7 +71,7 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 ## The admin
 
 `./s92 dev` also serves an admin at http://127.0.0.1:8092/admin/: forms in the
-browser for the notebook, work, bookmarks, the home page and the colophon, with
+browser for the writing, work, bookmarks, the home page and the colophon, with
 a Publish button. Every previewed page has an Edit link that opens its form.
 
 The admin is laid out like the site: the same menu and keys, the same lists,
@@ -90,14 +90,14 @@ can be used side by side. It runs on your machine alone, is never built into the
 site, refuses a save that does not come from one of its own pages, and cannot be
 shown inside a page of another website.
 
-## Writing
+## Your content
 
 Every file is an optional header between two `---` lines, then the text. A
 header line is a name, a colon and a value.
 
-### Notebook: `content/notebook/2026-12-04-a-title.md`
+### Writing: `content/writing/2026-12-04-a-title.md`
 
-The file name gives the date and the address (`/notebook/a-title/`). The header
+The file name gives the date and the address (`/writing/a-title/`). The header
 has a `title` and, if you like, a `lede`: the line under the title, which is
 also what the list shows under the title.
 
@@ -168,7 +168,7 @@ lists, quotes, tables, links, pictures, code. A few things are done for you:
   picture is fetched only when it comes near the screen.
 - **HTML:** anything Markdown cannot say can be written as HTML in the text.
 
-The example's notebook has an entry that uses each of these once.
+The example's writing has an entry that uses each of these once.
 
 ## Keys
 
@@ -176,7 +176,7 @@ The example's notebook has an entry that uses each of these once.
 |---|---|
 | Cmd+K, or Ctrl+K off a Mac | Opens and closes the search |
 | ↑ ↓ and Enter | In the search: choose a find and open it |
-| 1 to 4 | Home, notebook, bookmarks, work |
+| 1 to 4 | Home, writing, bookmarks, work |
 | J and K | Down and up the list in the second pane |
 | T | Switches the theme: auto, light, dark, and then the themes |
 
@@ -191,9 +191,9 @@ No key does anything while you type.
   each section, each entry and project, the colophon, a page that explains the
   feed, and `404.html` for the host to show at an address that does not exist.
   A list of more than thirty rows also gets a page with every row
-  (`/notebook/all/`): it is where the cut list leads without script, and where
+  (`/writing/all/`): it is where the cut list leads without script, and where
   the script takes the other rows from.
-- **`feed.xml`:** the twenty newest entries of the notebook as an Atom feed, in
+- **`feed.xml`:** the twenty newest entries of the writing as an Atom feed, in
   full, without drafts. "RSS feed" in the menu leads to a page that says what a
   feed is for and gives its address.
 - **`search.json`:** everything the search box can find. An entry or a project
@@ -233,8 +233,9 @@ drafts included, so your writing keeps a history.
 ### The host
 
 Any host that serves files will do. For an Apache host two files in `root/` do
-some work: `.htaccess` gives a missing address the site's own 404 page and sends
-`www.` to the bare address, and `assets/.htaccess` lets a browser keep the
+some work: `.htaccess` gives a missing address the site's own 404 page, sends
+`www.` to the bare address and an old `/notebook/` address to `/writing/`, as
+the section was called the notebook once. `assets/.htaccess` lets a browser keep the
 stamped files for a year. Other hosts ignore both.
 
 ## The look
@@ -293,7 +294,7 @@ There is no framework and no bundler: Node reads files and writes files.
 | `tools/dev.mjs` | The preview: serves a build with drafts, builds again when a file changes, reloads the browser |
 | `tools/admin.mjs` | The admin: reads a request and hands it to the page it is for |
 | `tools/admin/` | The admin's pages and what its forms do to your files, one file a section. Its stylesheet, its script and the editor are here too |
-| `tools/new.mjs` | Starts a notebook entry |
+| `tools/new.mjs` | Starts an entry in the writing |
 | `test/site.test.mjs` | The tests: pages built from made-up content, one real build of the example, the admin's saves, and what a publish sends |
 
 In the browser, `assets/javascript/theme.js` runs before a page is drawn (the

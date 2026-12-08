@@ -1,8 +1,8 @@
 /*
 ** ---------------------
 ** Title: new.mjs
-** Description: Starts a notebook entry: makes the file with today's date
-**              and a header to fill in, then opens it in your editor.
+** Description: Starts an entry in the writing: makes the file with today's
+**              date and a header to fill in, then opens it in your editor.
 ** ---------------------
 */
 import { spawnSync } from 'node:child_process'
@@ -11,7 +11,7 @@ import { join, relative } from 'node:path'
 import { ROOT } from './site.mjs'
 import { slugify, today } from './text.mjs'
 
-const NOTEBOOK = join(ROOT, 'content', 'notebook')
+const WRITING = join(ROOT, 'content', 'writing')
 
 export function create(words) {
   if (!existsSync(join(ROOT, 'content'))) {
@@ -23,10 +23,10 @@ export function create(words) {
   const slug  = slugify(title) || 'entry'
 
   // A second entry with the same name on the same day gets a number
-  let file = join(NOTEBOOK, `${today()}-${slug}.md`)
-  for (let number = 2; existsSync(file); number++) file = join(NOTEBOOK, `${today()}-${slug}-${number}.md`)
+  let file = join(WRITING, `${today()}-${slug}.md`)
+  for (let number = 2; existsSync(file); number++) file = join(WRITING, `${today()}-${slug}-${number}.md`)
 
-  mkdirSync(NOTEBOOK, { recursive: true })
+  mkdirSync(WRITING, { recursive: true })
   writeFileSync(file, `---\ntitle: ${title}\nlede: \n---\n\n`)
   console.log(`Created ${relative(ROOT, file)}`)
 

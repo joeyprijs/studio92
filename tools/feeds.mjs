@@ -13,7 +13,7 @@ import { escape, plain } from './text.mjs'
 
 /*
 ** Feed
-** Description: The notebook as an Atom feed, full text. A feed reader
+** Description: The writing as an Atom feed, full text. A feed reader
 **              fetches the whole file every time it looks, so the feed
 **              holds the newest entries and not all of them.
 ** ---------------------
@@ -29,7 +29,7 @@ export function feed(entries) {
     .replace(/^<p class="prose_meta">.*<\/p>\n/, '')
     .replace(/^<h1>(?!<a)[^\n]*<\/h1>\n?/, '')
     .replace(/(src|href)="\/(?!\/)/g, `$1="${SITE.url}/`)
-    .replace(/href="#/g, `href="${SITE.url}/notebook/${entry.slug}/#`)
+    .replace(/href="#/g, `href="${SITE.url}/writing/${entry.slug}/#`)
 
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
@@ -41,8 +41,8 @@ export function feed(entries) {
   <author><name>${SITE.name}</name></author>
 ${entries.slice(0, FEED_ENTRIES).map(entry => `  <entry>
     <title>${escape(entry.title)}</title>
-    <link href="${SITE.url}/notebook/${entry.slug}/"/>
-    <id>${SITE.url}/notebook/${entry.slug}/</id>
+    <link href="${SITE.url}/writing/${entry.slug}/"/>
+    <id>${SITE.url}/writing/${entry.slug}/</id>
     <updated>${stamp(entry.date)}</updated>
     <content type="html">${escape(body(entry))}</content>
   </entry>`).join('\n')}
@@ -81,8 +81,8 @@ export function searchIndex({ about, colophon, entries, projects, folders }) {
   const written = entries.map(entry => ({
     title: entry.title,
     sub:   entry.sub,
-    url:   `/notebook/${entry.slug}/`,
-    kind:  'Notebook',
+    url:   `/writing/${entry.slug}/`,
+    kind:  'Writing',
     text:  plain(entry.html),
   }))
 

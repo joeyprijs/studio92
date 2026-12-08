@@ -56,7 +56,7 @@ const text = (...lines) => lines.join('\n')
 
 const entry = (slug, date, words) => ({
   slug, date, draft: false, file: `${date}-${slug}`,
-  title: `About ${slug}`, lede: '', sub: '', html: markdown(words, '/notebook/'),
+  title: `About ${slug}`, lede: '', sub: '', html: markdown(words, '/writing/'),
 })
 
 // The newest entry holds every kind of link, and a picture
@@ -256,14 +256,14 @@ test('code that names its language is marked up, other code is left alone', () =
 
 test('a picture named by its file is looked for next to the text', () => {
   const three = '![Near](near.jpg) ![Far](https://example.com/far.jpg) ![Root](/root.jpg)'
-  const html  = markdown(three, '/notebook/')
+  const html  = markdown(three, '/writing/')
 
-  assert.match(html, /<img loading="lazy" src="\/notebook\/near\.jpg" alt="Near">/)
+  assert.match(html, /<img loading="lazy" src="\/writing\/near\.jpg" alt="Near">/)
   assert.match(html, /src="https:\/\/example\.com\/far\.jpg"/)
   assert.match(html, /src="\/root\.jpg"/)
   assert.match(
-    markdown('![Sale](50%-off.png)', '/notebook/'),
-    /src="\/notebook\/50%-off\.png"/,
+    markdown('![Sale](50%-off.png)', '/writing/'),
+    /src="\/writing\/50%-off\.png"/,
     'an odd name does not stop the build',
   )
 })
@@ -275,10 +275,10 @@ test('a picture named by its file is looked for next to the text', () => {
 test('every section, entry and project has a page, and there is a 404', () => {
   assert.deepEqual(Object.keys(built()), [
     '/',
-    '/notebook/',
-    '/notebook/newest/',
-    '/notebook/middle/',
-    '/notebook/oldest/',
+    '/writing/',
+    '/writing/newest/',
+    '/writing/middle/',
+    '/writing/oldest/',
     '/bookmarks/',
     '/work/',
     '/work/one/',
@@ -288,7 +288,7 @@ test('every section, entry and project has a page, and there is a 404', () => {
 })
 
 test('a link that leaves the site opens in a new tab, and no other does', () => {
-  const html  = page('/notebook/newest/')
+  const html  = page('/writing/newest/')
   const blank = links(html).filter(link => link.includes('target="_blank"'))
 
   assert.deepEqual(blank, [
@@ -307,19 +307,19 @@ test('a link that leaves the site opens in a new tab, and no other does', () => 
 })
 
 test('an entry page marks its row, and ends with the rows on either side', () => {
-  const html = page('/notebook/middle/')
+  const html = page('/writing/middle/')
 
-  assert.match(html, /<a class="list_row" href="\/notebook\/middle\/" aria-current="page">/)
+  assert.match(html, /<a class="list_row" href="\/writing\/middle\/" aria-current="page">/)
   assert.match(html, /<span class="list_kind">Newer<\/span>\s*<span class="list_title">About newest<\/span>/)
   assert.match(html, /<span class="list_kind">Older<\/span>\s*<span class="list_title">About oldest<\/span>/)
-  assert.doesNotMatch(page('/notebook/newest/'), /<span class="list_kind">Newer/)
+  assert.doesNotMatch(page('/writing/newest/'), /<span class="list_kind">Newer/)
   assert.doesNotMatch(page('/work/one/'), /rows--onward/, 'a project on its own has nothing on either side')
 })
 
 test('a section\'s own address shows its first item beside the list', () => {
-  const html = page('/notebook/')
+  const html = page('/writing/')
 
-  assert.match(html, /<a class="list_row" href="\/notebook\/newest\/" aria-current="true">/)
+  assert.match(html, /<a class="list_row" href="\/writing\/newest\/" aria-current="true">/)
   assert.match(html, /<h1>About newest<\/h1>/)
 })
 
@@ -335,16 +335,16 @@ test('a long list is cut short, and leads to a page with every row', () => {
   const rows  = html => [...html.matchAll(/<a class="list_row[^"]*" href="([^"]+)"/g)].map(match => match[1])
   const paned = html => rows(html.slice(html.indexOf('class="list"'), html.indexOf('</ol>')))
 
-  assert.equal(paned(long['/notebook/']).length, 31)
-  assert.equal(paned(long['/notebook/']).at(-1), '/notebook/all/')
-  assert.match(long['/notebook/'], /data-list-more>\s*<span class="list_title">All 35 entries<\/span>/)
-  assert.equal(paned(long['/notebook/all/']).length, 35)
-  assert.doesNotMatch(long['/notebook/all/'], /data-list-more/)
+  assert.equal(paned(long['/writing/']).length, 31)
+  assert.equal(paned(long['/writing/']).at(-1), '/writing/all/')
+  assert.match(long['/writing/'], /data-list-more>\s*<span class="list_title">All 35 entries<\/span>/)
+  assert.equal(paned(long['/writing/all/']).length, 35)
+  assert.doesNotMatch(long['/writing/all/'], /data-list-more/)
   assert.ok(
-    !paned(long['/notebook/entry-33/']).includes('/notebook/entry-33/'),
+    !paned(long['/writing/entry-33/']).includes('/writing/entry-33/'),
     'a row past the cut is fetched by the script',
   )
-  assert.equal(built()['/notebook/all/'], undefined, 'a short list has no such page')
+  assert.equal(built()['/writing/all/'], undefined, 'a short list has no such page')
 })
 
 test('the colophon is there only when it is written', () => {
@@ -361,21 +361,21 @@ test('the colophon is there only when it is written', () => {
 })
 
 test('the menu counts what each section holds', () => {
-  assert.match(page('/'), /Notebook <span class="menu_value">3<\/span>/)
+  assert.match(page('/'), /Writing <span class="menu_value">3<\/span>/)
   assert.match(page('/'), /Bookmarks <span class="menu_value">2<\/span>/)
   assert.match(page('/'), /Work <span class="menu_value">1<\/span>/)
 })
 
 test('a small screen gets a list, an entry, or for the bookmarks both', () => {
-  assert.match(page('/notebook/'), /class="app app--list"/)
-  assert.match(page('/notebook/newest/'), /class="app app--entry"/)
+  assert.match(page('/writing/'), /class="app app--list"/)
+  assert.match(page('/writing/newest/'), /class="app app--entry"/)
   assert.match(page('/bookmarks/'), /class="app app--both"/)
 })
 
 test('the bar says the last part of the address, and the home page its domain', () => {
   assert.match(page('/'), /<p class="crumbs">[^/<]+\.[^/<]+<\/p>/)
-  assert.match(page('/notebook/'), /<p class="crumbs">\/notebook<\/p>/)
-  assert.match(page('/notebook/newest/'), /<p class="crumbs">\/newest<\/p>/)
+  assert.match(page('/writing/'), /<p class="crumbs">\/writing<\/p>/)
+  assert.match(page('/writing/newest/'), /<p class="crumbs">\/newest<\/p>/)
 })
 
 test('the last group of the menu has a name, as the places elsewhere have', () => {
@@ -398,10 +398,10 @@ test('the feed holds the newest entries in full, with whole addresses and no new
 
   assert.equal(xml.match(/<entry>/g).length, 3)
   assert.doesNotMatch(xml, /target=/)
-  assert.ok(xml.includes(`src=&quot;${SITE.url}/notebook/harbour.jpg&quot;`))
+  assert.ok(xml.includes(`src=&quot;${SITE.url}/writing/harbour.jpg&quot;`))
   assert.ok(xml.includes(`href=&quot;${SITE.url}/work/&quot;`))
   assert.ok(
-    xml.includes(`href=&quot;${SITE.url}/notebook/middle/#note-1&quot;`),
+    xml.includes(`href=&quot;${SITE.url}/writing/middle/#note-1&quot;`),
     'a note\'s number leads to the entry on the site',
   )
 
@@ -413,17 +413,17 @@ test('the sitemap lists pages, not the 404', () => {
   const xml = sitemap(Object.keys(built()).filter(path => path.endsWith('/')))
 
   assert.equal(xml.match(/<loc>/g).length, 9)
-  assert.ok(xml.includes(`<loc>${SITE.url}/notebook/oldest/</loc>`))
+  assert.ok(xml.includes(`<loc>${SITE.url}/writing/oldest/</loc>`))
   assert.doesNotMatch(xml, /404/)
 })
 
 test('the search file holds sections, entries, projects and bookmarks', () => {
   const items = JSON.parse(searchIndex(site))
 
-  const kinds = ['', '', '', '', 'Notebook', 'Notebook', 'Notebook', 'Work', 'Bookmarks', 'Bookmarks']
+  const kinds = ['', '', '', '', 'Writing', 'Writing', 'Writing', 'Work', 'Bookmarks', 'Bookmarks']
 
   assert.deepEqual(items.map(item => item.kind), kinds)
-  assert.equal(items.find(item => item.url === '/notebook/oldest/').text, 'Plain.')
+  assert.equal(items.find(item => item.url === '/writing/oldest/').text, 'Plain.')
   assert.equal(items.at(-2).url, 'https://www.tool.example/path/deeper')
 })
 
@@ -456,14 +456,14 @@ test('a build writes one stylesheet, stamps what a page asks for, and the files 
 ** ---------------------
 */
 test('a publish sends what changed, assets first, and removes what is gone with its empty folder', () => {
-  const before = { 'index.html': '1', 'notebook/old/index.html': '2', 'notebook/kept/index.html': '3' }
-  const now    = { 'index.html': '1!', 'notebook/kept/index.html': '3', 'assets/site.css': '4' }
+  const before = { 'index.html': '1', 'writing/old/index.html': '2', 'writing/kept/index.html': '3' }
+  const now    = { 'index.html': '1!', 'writing/kept/index.html': '3', 'assets/site.css': '4' }
 
   assert.deepEqual(plan(now, before), {
     changed: ['assets/site.css', 'index.html'],
-    removed: ['notebook/old/index.html'],
+    removed: ['writing/old/index.html'],
     folders: ['assets'],
-    emptied: ['notebook/old'],
+    emptied: ['writing/old'],
   })
   assert.equal(plan(now, before, true).changed.length, 3, 'all: every file goes up again')
 })
@@ -492,29 +492,29 @@ const file = (...path) => join(COPY, 'content', ...path)
 test('the admin saves an entry, moves its file with its name, and deletes it only when sure', async () => {
   const entry = { title: 'A test', lede: '', body: 'Text.', date: '2026-05-05', slug: '' }
 
-  assert.equal((await post('/admin/notebook/save', entry, 'not the token')).status, 403)
-  assert.ok(!existsSync(file('notebook', '2026-05-05-a-test.md')), 'refused without the token')
+  assert.equal((await post('/admin/writing/save', entry, 'not the token')).status, 403)
+  assert.ok(!existsSync(file('writing', '2026-05-05-a-test.md')), 'refused without the token')
 
-  await post('/admin/notebook/save', entry)
+  await post('/admin/writing/save', entry)
   assert.equal(
-    readFileSync(file('notebook', '2026-05-05-a-test.md'), 'utf8'),
+    readFileSync(file('writing', '2026-05-05-a-test.md'), 'utf8'),
     '---\ntitle: A test\n---\n\nText.\n',
   )
 
   // Made a draft and moved a day: the same entry under another name
   const moved = { ...entry, original: '2026-05-05-a-test', slug: 'a-test', date: '2026-05-06', draft: 'on' }
 
-  await post('/admin/notebook/save', moved)
+  await post('/admin/writing/save', moved)
   assert.deepEqual(
-    readdirSync(file('notebook')).filter(name => name.includes('a-test')),
+    readdirSync(file('writing')).filter(name => name.includes('a-test')),
     ['_2026-05-06-a-test.md'],
   )
 
-  await post('/admin/notebook/delete', { file: '_2026-05-06-a-test' })
-  assert.ok(existsSync(file('notebook', '_2026-05-06-a-test.md')), 'not without the box ticked')
+  await post('/admin/writing/delete', { file: '_2026-05-06-a-test' })
+  assert.ok(existsSync(file('writing', '_2026-05-06-a-test.md')), 'not without the box ticked')
 
-  await post('/admin/notebook/delete', { file: '_2026-05-06-a-test', sure: 'on' })
-  assert.ok(!existsSync(file('notebook', '_2026-05-06-a-test.md')))
+  await post('/admin/writing/delete', { file: '_2026-05-06-a-test', sure: 'on' })
+  assert.ok(!existsSync(file('writing', '_2026-05-06-a-test.md')))
 })
 
 test('the admin changes a bookmark in its own lines, and leaves the rest of the file alone', async () => {

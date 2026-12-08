@@ -191,7 +191,7 @@ matchMedia('(width >= 64em)').addEventListener('change', event => {
 **              way the browser's own button does, so the list is where
 **              you left it and not at its top again.
 ** ---------------------
-<a class="pane_back" href="/notebook/">Notebook</a>
+<a class="pane_back" href="/writing/">Writing</a>
 ** ---------------------
 */
 const back = document.querySelector('.pane_back')
@@ -212,7 +212,7 @@ back?.addEventListener('click', event => {
 **              Not while you type, and not while the search box is open.
 **              The search box lists the keys.
 ** ---------------------
-<a href="/notebook/" data-hotkey="2">Notebook</a>
+<a href="/writing/" data-hotkey="2">Writing</a>
 
 <ol class="list">
   <li><a class="list_row" aria-current="page">…</a></li>
@@ -294,10 +294,10 @@ document.addEventListener('keydown', event => {
 **              shown. So the list simply goes on as you scroll.
 ** ---------------------
 <section class="pane pane--list">
-  <h2 class="pane_title">Notebook</h2>
+  <h2 class="pane_title">Writing</h2>
   <ol class="list">
     <li><a class="list_row" aria-current="page">…</a></li>
-    <li><a class="list_row" href="/notebook/all/" data-list-more>All 240 entries</a></li>
+    <li><a class="list_row" href="/writing/all/" data-list-more>All 240 entries</a></li>
   </ol>
 </section>
 ** ---------------------

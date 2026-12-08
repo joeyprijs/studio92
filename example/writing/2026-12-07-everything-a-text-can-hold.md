@@ -36,11 +36,11 @@ A rule like the one above closes a part of the text without naming the next.
 
 ## Code
 
-A block that names its language gets its words marked by kind. There is more of that in [Writing about code](/notebook/writing-about-code/).
+A block that names its language gets its words marked by kind. There is more of that in [Writing about code](/writing/writing-about-code/).
 
 ```js
 // Every entry, as an address and the page that goes there
-const pages = entries.map(entry => [`/notebook/${entry.slug}/`, render(entry)])
+const pages = entries.map(entry => [`/writing/${entry.slug}/`, render(entry)])
 ```
 
 ## A table

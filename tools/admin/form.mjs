@@ -39,7 +39,7 @@ ${escape(value ?? '')}</textarea>${hint(help)}
 // into House, the Markdown editor. If that script cannot load, the text box
 // still works. A short text gets the compact editor: bold, italic and link.
 export function editor(label, name, value = '', options = {}) {
-  const { folder = 'notebook', rows = 18, compact = false, extra = '' } = options
+  const { folder = 'writing', rows = 18, compact = false, extra = '' } = options
 
   const tools = compact ? ' data-house-tools="bold italic link"' : ''
   const attrs = `id="${name}" name="${name}" rows="${rows}" data-house="${folder}"${tools} ${extra}`

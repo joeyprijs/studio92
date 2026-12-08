@@ -8,8 +8,8 @@
 import { linkCount } from './content.mjs'
 import { SITE } from './site.mjs'
 import {
-  LIST_LIMIT, bookmarksArticle, bookmarksList, entryArticle, nothingYet, notebookList, onward,
-  projectArticle, render, titled, workList,
+  LIST_LIMIT, bookmarksArticle, bookmarksList, entryArticle, nothingYet, onward, projectArticle,
+  render, titled, workList, writingList,
 } from './templates.mjs'
 import { count, fullDay } from './text.mjs'
 
@@ -23,7 +23,7 @@ import { count, fullDay } from './text.mjs'
 */
 // Where "RSS feed" in the menu leads. The feed itself is a file for a feed
 // reader, and a browser shows it as raw markup: this page says what it is for.
-const feedPage = `<h1>The notebook as a feed</h1>
+const feedPage = `<h1>The writing as a feed</h1>
 <p class="prose_lede">New entries come to your feed reader, in full, when they are published.</p>
 
 <p>Copy this address into a feed reader:</p>
@@ -38,7 +38,7 @@ page to read.</p>`
 const missingPage = `<h1>Nothing at this address.</h1>
 <p class="prose_lede">The page may have moved, or the link that brought you here was wrong.</p>
 
-<p>Try the <a href="/notebook/">notebook</a>, the <a href="/bookmarks/">bookmarks</a> or the \
+<p>Try the <a href="/writing/">writing</a>, the <a href="/bookmarks/">bookmarks</a> or the \
 <a href="/work/">work</a>, or start again at the <a href="/">home page</a>.</p>`
 
 /*
@@ -55,7 +55,7 @@ export function pages({ about, colophon, entries, projects, folders, changed }) 
 
   // Every page carries the same menu: how much each section holds, the places
   // elsewhere, and the colophon if there is one
-  const counts = { notebook: entries.length, bookmarks: total, work: projects.length }
+  const counts = { writing: entries.length, bookmarks: total, work: projects.length }
   const shared = { elsewhere: about.elsewhere, counts, colophon: Boolean(colophon) }
   const page   = options => render({ ...options, shared })
 
@@ -67,21 +67,21 @@ export function pages({ about, colophon, entries, projects, folders, changed }) 
     article: `${titled(about)}\n\n${about.html}`,
   })])
 
-  out.push(['/notebook/', page({
-    path: '/notebook/', view: 'list', section: 'notebook',
-    title: `Notebook · ${SITE.name}`,
-    description: SITE.descriptions.notebook,
-    list: notebookList(entries, entries[0]?.slug, false),
+  out.push(['/writing/', page({
+    path: '/writing/', view: 'list', section: 'writing',
+    title: `Writing · ${SITE.name}`,
+    description: SITE.descriptions.writing,
+    list: writingList(entries, entries[0]?.slug, false),
     article: entries.length ? entryArticle(entries[0]) : nothingYet,
   })])
 
   // Every entry in one list: where a list that is cut short leads
   if (entries.length > LIST_LIMIT) {
-    out.push(['/notebook/all/', page({
-      path: '/notebook/all/', view: 'list', section: 'notebook',
+    out.push(['/writing/all/', page({
+      path: '/writing/all/', view: 'list', section: 'writing',
       title: `Every entry · ${SITE.name}`,
-      description: SITE.descriptions.notebook,
-      list: notebookList(entries, entries[0].slug, false, true),
+      description: SITE.descriptions.writing,
+      list: writingList(entries, entries[0].slug, false, true),
       article: entryArticle(entries[0]),
     })])
   }
@@ -90,16 +90,16 @@ export function pages({ about, colophon, entries, projects, folders, changed }) 
     const newer = entries[index - 1]
     const older = entries[index + 1]
     const links = onward(
-      newer && ['Newer', `/notebook/${newer.slug}/`, newer.title],
-      older && ['Older', `/notebook/${older.slug}/`, older.title],
+      newer && ['Newer', `/writing/${newer.slug}/`, newer.title],
+      older && ['Older', `/writing/${older.slug}/`, older.title],
     )
 
-    out.push([`/notebook/${entry.slug}/`, page({
-      path: `/notebook/${entry.slug}/`, view: 'entry', section: 'notebook',
+    out.push([`/writing/${entry.slug}/`, page({
+      path: `/writing/${entry.slug}/`, view: 'entry', section: 'writing',
       title: `${entry.title} · ${SITE.name}`,
       description: entry.sub || entry.title,
-      list: notebookList(entries, entry.slug, true),
-      back: ['/notebook/', 'Notebook'],
+      list: writingList(entries, entry.slug, true),
+      back: ['/writing/', 'Writing'],
       article: entryArticle(entry) + links,
     })])
   })
@@ -121,7 +121,7 @@ export function pages({ about, colophon, entries, projects, folders, changed }) 
     article: projects.length ? projectArticle(projects[0]) : nothingYet,
   })])
 
-  // Every project in one list, as for the notebook
+  // Every project in one list, as for the writing
   if (projects.length > LIST_LIMIT) {
     out.push(['/work/all/', page({
       path: '/work/all/', view: 'list', section: 'work',
@@ -173,7 +173,7 @@ export function pages({ about, colophon, entries, projects, folders, changed }) 
   out.push(['/feed/', page({
     path: '/feed/', view: 'home', section: 'feed',
     title: `Feed · ${SITE.name}`,
-    description: 'The notebook as a feed, for a feed reader.',
+    description: 'The writing as a feed, for a feed reader.',
     article: feedPage,
   })])
 

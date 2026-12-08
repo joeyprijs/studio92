@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import {
-  lastChange, readAbout, readBookmarks, readColophon, readNotebook, readWork,
+  lastChange, readAbout, readBookmarks, readColophon, readEntries, readWork,
 } from './content.mjs'
 import { feed, robots, searchIndex, sitemap } from './feeds.mjs'
 import { pages } from './pages.mjs'
@@ -55,7 +55,7 @@ export function build({ preview = false } = {}) {
   const warnings = []
   const warn     = message => warnings.push(message)
 
-  const entries  = readNotebook({ drafts, warn })
+  const entries  = readEntries({ drafts, warn })
   const content  = {
     about:    readAbout({ warn }),
     colophon: readColophon(),

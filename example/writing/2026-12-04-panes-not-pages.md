@@ -3,7 +3,7 @@ title: Panes, not pages
 lede: Why this site is laid out like an app, and where it stops pretending to be one.
 ---
 
-Most personal sites are a stack of pages. This one is three panes: a menu on the left, a list in the middle, and whatever you are reading on the right. It is the layout of a mail client or a notes app, and it turns out to be a good shape for a notebook.
+Most personal sites are a stack of pages. This one is three panes: a menu on the left, a list in the middle, and whatever you are reading on the right. It is the layout of a mail client or a notes app, and it turns out to be a good shape for a personal site.
 
 Each pane has one job. The menu says where you are. The list says what is here. The third pane gets out of the way so the words can be read.
 
@@ -12,7 +12,7 @@ Each pane has one job. The menu says where you are. The list says what is here. 
 The app look is only a layout. Underneath, everything behaves like the web: every pane state has its own address, links are links, the back button works, and text can be selected, copied and searched.
 
 ```
-studio92.dev/notebook/panes-not-pages
+studio92.dev/writing/panes-not-pages
 studio92.dev/bookmarks/#typography
 studio92.dev/work/first-project
 ```

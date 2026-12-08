@@ -63,7 +63,7 @@ document.addEventListener('keydown', event => {
 ** Description: Shows the link an entry will get, as you type its title
 **              or its address
 ** ---------------------
-<span data-address="example.com/notebook/" data-fallback="text"></span>
+<span data-address="example.com/writing/" data-fallback="text"></span>
 ** ---------------------
 */
 const address = document.querySelector('[data-address]')
@@ -94,8 +94,8 @@ if (address) {
 **              for short texts.
 ** ---------------------
 <label for="body">Text</label>
-<textarea id="body" name="body" rows="18" data-house="notebook"></textarea>
-<textarea id="note" name="note" rows="3" data-house="notebook" data-house-tools="bold italic link"></textarea>
+<textarea id="body" name="body" rows="18" data-house="writing"></textarea>
+<textarea id="note" name="note" rows="3" data-house="writing" data-house-tools="bold italic link"></textarea>
 ** ---------------------
 */
 const areas = document.querySelectorAll('textarea[data-house]')

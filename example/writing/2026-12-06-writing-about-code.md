@@ -40,7 +40,7 @@ The rule under a row in the list:
 And the row itself:
 
 ```html
-<a class="list_row" href="/notebook/panes-not-pages/" aria-current="page">
+<a class="list_row" href="/writing/panes-not-pages/" aria-current="page">
   <span class="list_title">Panes, not pages</span>
   <time class="list_meta" datetime="2026-12-04">4 Dec</time>
 </a>
@@ -70,5 +70,5 @@ The shell is another:
 A block that names no language is left as it is:
 
 ```
-studio92.dev/notebook/writing-about-code
+studio92.dev/writing/writing-about-code
 ```
