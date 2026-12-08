@@ -30,7 +30,7 @@ const BRAND = DOMAIN.startsWith(SITE.name)
 */
 
 // Indents every line, except the lines of a <pre> after its first: those are content
-const indent = (text, spaces) => {
+export const indent = (text, spaces) => {
   let inPre = false
 
   return text.split('\n').map(line => {
@@ -135,58 +135,72 @@ ${shown.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
 </section>`
 }
 
+// The rows of a list. The admin shows the same rows: there a row leads to a
+// form (href). mark: what says that a row is the current one.
+const draftKind = item => (item.draft ? '<span class="list_kind">Draft</span>\n  ' : '')
+
 // One row of the notebook. Entries from the newest year show the day, older ones the year.
-export function entryRow(entry, newestYear, mark = '') {
-  const draft = entry.draft ? '<span class="list_kind">Draft</span>\n  ' : ''
-  const when  = entry.date.startsWith(newestYear)
+export function entryRow(entry, { newestYear, mark = '', href = `/notebook/${entry.slug}/` }) {
+  const when = entry.date.startsWith(newestYear)
     ? day(entry.date)
     : `${month(entry.date)} ${entry.date.slice(0, 4)}`
 
-  return `<a class="list_row" href="/notebook/${entry.slug}/"${mark}>
-  ${draft}<span class="list_title">${escape(entry.title)}</span>
+  return `<a class="list_row" href="${href}"${mark}>
+  ${draftKind(entry)}<span class="list_title">${escape(entry.title)}</span>
   <span class="list_sub">${escape(entry.sub)}</span>
   <time class="list_meta" datetime="${entry.date}">${when}</time>
 </a>`
 }
 
-export const projectRow = (project, mark = '') => `<a class="list_row" href="/work/${project.slug}/"${mark}>
-  <span class="list_title">${escape(project.title)}</span>
+export function projectRow(project, { mark = '', href = `/work/${project.slug}/` } = {}) {
+  return `<a class="list_row" href="${href}"${mark}>
+  ${draftKind(project)}<span class="list_title">${escape(project.title)}</span>
   <span class="list_sub">${escape(project.sub)}</span>
 </a>`
+}
+
+// A row for all the bookmarks at once, then one for every folder. On a page
+// that is not the bookmarks page itself, a row leads back to it (base).
+export function folderRows(folders, { base = '', mark = () => ' data-anchor' } = {}) {
+  const all = { id: 'all', title: 'All', links: { length: linkCount(folders) } }
+
+  return [all, ...folders].map(folder => `<a class="list_row" href="${base}#${folder.id}"${mark(folder)}>
+  <span class="list_title">${escape(folder.title)}</span>
+  <span class="list_meta">${folder.links.length}</span>
+</a>`)
+}
 
 // whole: every row, however many. That is the page a list that is cut short leads to.
 export function notebookList(entries, currentSlug, exact, whole = false) {
   const newestYear = entries[0]?.date.slice(0, 4)
   const cut        = !whole && entries.length > LIST_LIMIT
+  const mark       = entry => current(entry.slug === currentSlug, exact)
 
   return listPane({
     title: 'Notebook',
     total: count(entries.length, 'entry', 'entries'),
-    rows:  entries.map(entry => entryRow(entry, newestYear, current(entry.slug === currentSlug, exact))),
+    rows:  entries.map(entry => entryRow(entry, { newestYear, mark: mark(entry) })),
     all:   cut ? ['/notebook/all/', `All ${entries.length} entries`] : undefined,
   })
 }
 
 export function workList(projects, currentSlug, exact, whole = false) {
-  const cut = !whole && projects.length > LIST_LIMIT
+  const cut  = !whole && projects.length > LIST_LIMIT
+  const mark = project => current(project.slug === currentSlug, exact)
 
   return listPane({
     title: 'Work',
     total: count(projects.length, 'project', 'projects'),
-    rows:  projects.map(project => projectRow(project, current(project.slug === currentSlug, exact))),
+    rows:  projects.map(project => projectRow(project, { mark: mark(project) })),
     all:   cut ? ['/work/all/', `All ${projects.length} projects`] : undefined,
   })
 }
 
-export function bookmarksList(folders, total) {
-  const all  = { id: 'all', title: 'All', links: { length: total } } // a row for every folder at once
-  const rows = [all, ...folders].map(folder => `<a class="list_row" href="#${folder.id}" data-anchor>
-  <span class="list_title">${escape(folder.title)}</span>
-  <span class="list_meta">${folder.links.length}</span>
-</a>`)
-
-  return listPane({ title: 'Bookmarks', total: count(total, 'link', 'links'), rows })
-}
+export const bookmarksList = folders => listPane({
+  title: 'Bookmarks',
+  total: count(linkCount(folders), 'link', 'links'),
+  rows:  folderRows(folders),
+})
 
 /*
 ** Content pane

@@ -9,6 +9,7 @@ import { renameSync } from 'node:fs'
 import { join } from 'node:path'
 import { read, readWork, write } from '../content.mjs'
 import { CONTENT } from '../site.mjs'
+import { projectRow } from '../templates.mjs'
 import { count, escape, slugify } from '../text.mjs'
 import { deleteForm, details, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
@@ -16,27 +17,20 @@ import { layout, listPane, page, redirect } from './layout.mjs'
 // The number a file's name starts with: its place in the list
 const workOrder = file => Number(file.match(/^_?(\d+)-/)?.[1] || 0)
 
+// The site's own rows. Here a row leads to the project's form.
 function workList(current) {
   const projects = readWork({ drafts: true })
 
-  const row = project => {
-    const href = `/admin/work/edit?file=${encodeURIComponent(project.file)}`
-    const mark = project.file === current ? ' aria-current="page"' : ''
-
-    return `<li>
-            <a class="list_row" href="${href}"${mark}>
-              ${project.draft ? '<span class="list_kind">Draft</span>' : ''}
-              <span class="list_title">${escape(project.title)}</span>
-              <span class="list_sub">${escape(project.sub)}</span>
-            </a>
-          </li>`
-  }
+  const row = project => projectRow(project, {
+    mark: project.file === current ? ' aria-current="page"' : '',
+    href: `/admin/work/edit?file=${encodeURIComponent(project.file)}`,
+  })
 
   return listPane({
     title: 'Work',
     total: count(projects.length, 'project', 'projects'),
-    actions: '<a class="tab" href="/admin/work/new">+ Project</a>',
-    rows: projects.map(row).join('\n          '),
+    actions: ['<a class="tab" href="/admin/work/new">+ Project</a>'],
+    rows: projects.map(row),
   })
 }
 

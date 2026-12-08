@@ -11,7 +11,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { linkCount, parseBookmarks, readNotebook, readWork } from '../content.mjs'
 import { ROOT, SITE, dotted } from '../site.mjs'
-import { NAV } from '../templates.mjs'
+import { NAV, indent } from '../templates.mjs'
 import { escape } from '../text.mjs'
 import { bookmarksText } from './bookmarks-file.mjs'
 
@@ -57,7 +57,7 @@ export function layout({ title, section, list = '', crumbs = [], main = '', arti
     const amount = id in counts ? ` <span class="menu_value">${counts[id]}</span>` : ''
 
     return `<li><a class="menu_item" href="/admin/${id}/" ${keys}${mark}>${label}${amount}</a></li>`
-  }).join('\n          ')
+  }).join('\n')
 
   const crumb      = crumbs.length ? `/${escape(crumbs.at(-1))}` : 'admin' // as on the site: the last part
   const publishing = section === 'publish' ? ' aria-current="page"' : ''
@@ -88,14 +88,14 @@ export function layout({ title, section, list = '', crumbs = [], main = '', arti
         <a class="menu_brand" href="/admin/">${SITE.name}<span> admin</span></a>
 
         <ul class="menu_list" role="list">
-          ${items}
+${indent(items, 10)}
         </ul>
 
         <a class="menu_item menu_foot" href="/">View the site</a>
         <a class="menu_item" href="/admin/publish/"${publishing}>Publish${changes}</a>
       </nav>
 
-      ${list}
+${indent(list, 6)}
 
       <main class="pane pane--content">
         <nav class="pane_bar" aria-label="Breadcrumb">
@@ -112,22 +112,23 @@ export function layout({ title, section, list = '', crumbs = [], main = '', arti
 `
 }
 
-// The second pane: a title, how much there is, what can be started, and the rows
+// The second pane: a title, how much there is, what can be started (actions),
+// and the rows. The rows are the site's own, from templates.mjs.
 export function listPane({ title, total, actions, rows }) {
   return `<section class="pane pane--list" aria-labelledby="list-title">
-        <header class="pane_header">
-          <h2 class="pane_title" id="list-title">${title}</h2>
-          <span class="pane_count">${total}</span>
-        </header>
+  <header class="pane_header">
+    <h2 class="pane_title" id="list-title">${title}</h2>
+    <span class="pane_count">${total}</span>
+  </header>
 
-        <nav class="tabs" aria-label="New">
-          ${actions}
-        </nav>
+  <nav class="tabs" aria-label="New">
+${indent(actions.join('\n'), 4)}
+  </nav>
 
-        <ol class="list" role="list">
-          ${rows}
-        </ol>
-      </section>`
+  <ol class="list" role="list">
+${rows.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
+  </ol>
+</section>`
 }
 
 /*

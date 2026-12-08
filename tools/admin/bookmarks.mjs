@@ -9,7 +9,7 @@
 */
 import { writeFileSync } from 'node:fs'
 import { linkCount, parseBookmarks } from '../content.mjs'
-import { bookmarksArticle } from '../templates.mjs'
+import { bookmarksArticle, folderRows } from '../templates.mjs'
 import { count, escape, hostOf, slugify } from '../text.mjs'
 import { addBookmark, bookmarksFile, bookmarksText, replaceBookmark } from './bookmarks-file.mjs'
 import { area, deleteForm, editor, field, hidden, notice, trimmed } from './form.mjs'
@@ -23,40 +23,27 @@ const WHOLE = 'To put folders or bookmarks in another order, or rename a folder,
 ** Pages
 ** ---------------------
 */
-// On the bookmarks page a row shows its folder in place, as on the site
-// (here). From a form it leads back to that page, with its folder marked.
+// The site's own rows. On the bookmarks page a row shows its folder in place,
+// as on the site (here). From a form it leads back to that page, and the
+// folder the form is about is marked.
 function bookmarksList({ current = '', here = false } = {}) {
   const folders = parseBookmarks(bookmarksText())
-  const total   = linkCount(folders)
-  const base    = here ? '' : '/admin/bookmarks/'
 
-  const mark = id => {
-    if (here) return ' data-anchor'
-    return id === current ? ' aria-current="true"' : ''
-  }
-
-  const row = (id, title, amount) => `<li>
-            <a class="list_row" href="${base}#${id}"${mark(id)}>
-              <span class="list_title">${escape(title)}</span>
-              <span class="list_meta">${amount}</span>
-            </a>
-          </li>`
-
-  const rows = [
-    row('all', 'All', total),
-    ...folders.map(folder => row(folder.id, folder.title, folder.links.length)),
-  ]
-
-  const actions = [
-    `<a class="tab" href="/admin/bookmarks/new${current ? `?folder=${current}` : ''}">+ Bookmark</a>`,
-    '<a class="tab" href="/admin/bookmarks/file">The whole file</a>',
-  ]
+  const rows = here
+    ? folderRows(folders)
+    : folderRows(folders, {
+      base: '/admin/bookmarks/',
+      mark: folder => (folder.id === current ? ' aria-current="true"' : ''),
+    })
 
   return listPane({
     title: 'Bookmarks',
-    total: count(total, 'link', 'links'),
-    actions: actions.join('\n          '),
-    rows: rows.join('\n          '),
+    total: count(linkCount(folders), 'link', 'links'),
+    actions: [
+      `<a class="tab" href="/admin/bookmarks/new${current ? `?folder=${current}` : ''}">+ Bookmark</a>`,
+      '<a class="tab" href="/admin/bookmarks/file">The whole file</a>',
+    ],
+    rows,
   })
 }
 

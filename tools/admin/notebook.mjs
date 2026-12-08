@@ -9,32 +9,27 @@ import { renameSync } from 'node:fs'
 import { join } from 'node:path'
 import { read, readNotebook, write } from '../content.mjs'
 import { CONTENT } from '../site.mjs'
-import { count, day, escape, fullDay, slugify, today } from '../text.mjs'
+import { entryRow } from '../templates.mjs'
+import { count, escape, fullDay, slugify, today } from '../text.mjs'
 import { deleteForm, details, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
 
+// The site's own rows. Here a row leads to the entry's form.
 function notebookList(current) {
-  const entries = readNotebook({ drafts: true })
+  const entries    = readNotebook({ drafts: true })
+  const newestYear = entries[0]?.date.slice(0, 4)
 
-  const row = entry => {
-    const href = `/admin/notebook/edit?file=${encodeURIComponent(entry.file)}`
-    const mark = entry.file === current ? ' aria-current="page"' : ''
-
-    return `<li>
-            <a class="list_row" href="${href}"${mark}>
-              ${entry.draft ? '<span class="list_kind">Draft</span>' : ''}
-              <span class="list_title">${escape(entry.title)}</span>
-              <span class="list_sub">${escape(entry.sub)}</span>
-              <time class="list_meta" datetime="${entry.date}">${day(entry.date)}</time>
-            </a>
-          </li>`
-  }
+  const row = entry => entryRow(entry, {
+    newestYear,
+    mark: entry.file === current ? ' aria-current="page"' : '',
+    href: `/admin/notebook/edit?file=${encodeURIComponent(entry.file)}`,
+  })
 
   return listPane({
     title: 'Notebook',
     total: count(entries.length, 'entry', 'entries'),
-    actions: '<a class="tab" href="/admin/notebook/new">+ Entry</a>',
-    rows: entries.map(row).join('\n          '),
+    actions: ['<a class="tab" href="/admin/notebook/new">+ Entry</a>'],
+    rows: entries.map(row),
   })
 }
 

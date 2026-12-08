@@ -63,8 +63,9 @@ export function pages({ about, colophon, entries, projects, folders }) {
 
   // The home page: the About text, then the newest entries and the projects
   const newestYear = entries[0]?.date.slice(0, 4)
+  const newest     = entries.slice(0, HOME_ENTRIES).map(entry => entryRow(entry, { newestYear }))
   const rows       = [
-    group('Notebook', '/notebook/', entries.slice(0, HOME_ENTRIES).map(entry => entryRow(entry, newestYear))),
+    group('Notebook', '/notebook/', newest),
     group('Work', '/work/', projects.map(project => projectRow(project))),
   ]
 
@@ -116,7 +117,7 @@ export function pages({ about, colophon, entries, projects, folders }) {
     path: '/bookmarks/', view: 'both', section: 'bookmarks',
     title: `Bookmarks · ${SITE.name}`,
     description: SITE.descriptions.bookmarks,
-    list: bookmarksList(folders, total),
+    list: bookmarksList(folders),
     articleClass: 'prose bookmarks', articleId: 'all',
     article: bookmarksArticle(folders),
   })])
