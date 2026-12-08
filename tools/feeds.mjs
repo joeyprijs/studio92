@@ -13,9 +13,13 @@ import { escape, plain } from './text.mjs'
 
 /*
 ** Feed
-** Description: The notebook as an Atom feed, full text
+** Description: The notebook as an Atom feed, full text. A feed reader
+**              fetches the whole file every time it looks, so the feed
+**              holds the newest entries and not all of them.
 ** ---------------------
 */
+const FEED_ENTRIES = 20
+
 export function feed(entries) {
   const stamp = iso => `${iso}T12:00:00Z`
 
@@ -35,7 +39,7 @@ export function feed(entries) {
   <id>${SITE.url}/</id>
   <updated>${stamp(entries[0]?.date || '1970-01-01')}</updated>
   <author><name>${SITE.name}</name></author>
-${entries.map(entry => `  <entry>
+${entries.slice(0, FEED_ENTRIES).map(entry => `  <entry>
     <title>${escape(entry.title)}</title>
     <link href="${SITE.url}/notebook/${entry.slug}/"/>
     <id>${SITE.url}/notebook/${entry.slug}/</id>

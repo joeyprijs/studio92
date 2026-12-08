@@ -10,7 +10,7 @@ import { join } from 'node:path'
 import { read, readNotebook, write } from '../content.mjs'
 import { CONTENT } from '../site.mjs'
 import { entryRow } from '../templates.mjs'
-import { count, escape, fullDay, slugify, today } from '../text.mjs'
+import { count, escape, fullDay, isDay, slugify, today } from '../text.mjs'
 import { deleteForm, details, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
 
@@ -102,7 +102,7 @@ export function notebookSave(form) {
   const original = form.get('original') || ''
   const entry    = entries.find(candidate => candidate.file === original)
   const body     = form.get('body') || ''
-  const date     = /^\d{4}-\d{2}-\d{2}$/.test(form.get('date') || '') ? form.get('date') : today()
+  const date     = isDay(form.get('date') || '') ? form.get('date') : today()
 
   // An address you did not touch stays as it is. A new one is made from what
   // was typed for it, or else from the title, or else from the first words.

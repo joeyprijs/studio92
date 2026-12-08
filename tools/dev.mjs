@@ -13,7 +13,7 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { extname, join } from 'node:path'
+import { extname, join, sep } from 'node:path'
 import { admin } from './admin.mjs'
 import { PREVIEW } from './build.mjs'
 import { CONTENT, ROOT, dotted } from './site.mjs'
@@ -24,6 +24,8 @@ const TYPES = {
   '.js':    'text/javascript; charset=utf-8',
   '.xml':   'application/xml; charset=utf-8',
   '.txt':   'text/plain; charset=utf-8',
+  '.json':  'application/json',
+  '.pdf':   'application/pdf',
   '.svg':   'image/svg+xml',
   '.png':   'image/png',
   '.jpg':   'image/jpeg',
@@ -155,7 +157,7 @@ export function dev({ port = 8092 } = {}) {
 
     // Only what is in the preview's own folder. An address that is a folder shows its index.html.
     let file     = join(PREVIEW, path)
-    const inside = file.startsWith(PREVIEW)
+    const inside = file.startsWith(PREVIEW + sep)
     if (inside && existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html')
 
     // A missing address gets the site's own 404 page, as it does on the host

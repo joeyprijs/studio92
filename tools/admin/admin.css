@@ -369,13 +369,6 @@ house-md-upload {
   }
 }
 
-.button--quiet {
-  align-self: start;
-  min-height: var(--sp--400);
-  font-weight: var(--fw--regular);
-  color: var(--co_mute);
-}
-
 /*
 ** Delete
 ** Description: Set apart from the form, and it needs its box ticked

@@ -70,18 +70,20 @@ function remove(section, form) {
   return redirect(`/admin/${section}/?deleted`)
 }
 
-// Everything a request sends, up to a size no form of the admin comes near
-function body(request, limit = 30 * 1024 * 1024) {
+// Everything a request sends, up to a size no form of the admin comes near.
+// More than that is not kept, and then there is nothing to give back.
+const LIMIT = 30 * 1024 * 1024
+
+function body(request) {
   return new Promise((resolve, reject) => {
     const chunks = []
     let size = 0
 
     request.on('data', chunk => {
       size += chunk.length
-      if (size > limit) reject(new Error('too large'))
-      else chunks.push(chunk)
+      if (size <= LIMIT) chunks.push(chunk)
     })
-    request.on('end', () => resolve(Buffer.concat(chunks)))
+    request.on('end', () => resolve(size > LIMIT ? null : Buffer.concat(chunks)))
     request.on('error', reject)
   })
 }
@@ -125,7 +127,9 @@ export async function admin(request, url, origins) {
   // Anything that changes a file: only from the admin's own pages, and only
   // with the token. A picture comes as a form with a file in it (sent), the
   // rest as a plain form.
-  const bytes  = await body(request)
+  const bytes = await body(request)
+  if (!bytes) return page(413, 'That is too large: the admin takes 30 MB at most.', PLAIN)
+
   const posted = request.method === 'POST'
   const sent   = posted && path === '/admin/upload' ? multipart(bytes, request.headers['content-type']) : null
   const form   = new URLSearchParams(posted && !sent ? bytes.toString('utf8') : '')

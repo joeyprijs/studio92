@@ -44,6 +44,7 @@ const site = {
     html: '<p>About.</p>',
   },
   colophon: null,
+  changed: '2026-03-03',
   entries: [
     entry('newest', '2026-03-03', newest),
     entry('middle', '2026-02-02', text('A claim.[^b] Another.[^a]', '', '[^a]: Second.', '[^b]: First.')),
@@ -329,7 +330,7 @@ test('the colophon is there only when it is written', () => {
   assert.doesNotMatch(page('/'), /href="\/colophon\/"/)
   assert.match(
     written['/colophon/'],
-    /Made by hand\.[\s\S]*Built on \d+ \w+ \d{4} from 3 entries, 2 bookmarks and 1 project\./,
+    /Made by hand\.[\s\S]*Built from 3 entries, 2 bookmarks and 1 project\. Last changed on 3 Mar 2026\./,
   )
   assert.match(written['/'], /<a class="menu_item menu_foot" href="\/colophon\/">Colophon<\/a>/)
 })
@@ -367,7 +368,7 @@ test('the last group of the menu has a name, as the places elsewhere have', () =
 ** Feed, sitemap and search
 ** ---------------------
 */
-test('the feed holds every entry in full, with whole addresses and no new tabs', () => {
+test('the feed holds the newest entries in full, with whole addresses and no new tabs', () => {
   const xml = feed(site.entries)
 
   assert.equal(xml.match(/<entry>/g).length, 3)

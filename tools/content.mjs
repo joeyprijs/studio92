@@ -6,11 +6,11 @@
 **              Also writes a file back, for the admin.
 ** ---------------------
 */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
 import { inline, markdown } from './markdown.mjs'
-import { CONTENT } from './site.mjs'
-import { hostOf, plain, slugify } from './text.mjs'
+import { CONTENT, dotted } from './site.mjs'
+import { hostOf, isDay, isoDay, plain, slugify } from './text.mjs'
 
 /*
 ** Files
@@ -46,8 +46,24 @@ export function write(path, head, body) {
   const lines = Object.entries(head).map(([key, value]) => `${key}: ${oneLine(value)}`.trimEnd())
   const text  = body.replace(/\r\n/g, '\n').trim()
 
+  // A text that starts with a rule of its own gets a header too, an empty
+  // one: without it that rule would be read as the start of a header
+  const header = lines.length || text.startsWith('---') ? `---\n${lines.join('\n')}\n---\n\n` : ''
+
   mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, `${lines.length ? `---\n${lines.join('\n')}\n---\n\n` : ''}${text}\n`)
+  writeFileSync(file, `${header}${text}\n`)
+}
+
+// The day the content last changed: that of its newest file. A draft counts
+// only where drafts are shown, so a draft never changes the published site.
+export function lastChange({ drafts = false } = {}) {
+  const times = readdirSync(CONTENT, { recursive: true })
+    .filter(name => !dotted(name) && (drafts || !basename(name).startsWith('_')))
+    .map(name => statSync(join(CONTENT, name)))
+    .filter(file => file.isFile())
+    .map(file => file.mtimeMs)
+
+  return isoDay(new Date(Math.max(...times)))
 }
 
 /*
@@ -73,7 +89,7 @@ export function readNotebook({ drafts = false, warn = () => {} } = {}) {
     const [, draft, date, slug] = match
     if (draft && !drafts) continue
 
-    if (Number.isNaN(Date.parse(date))) {
+    if (!isDay(date)) {
       warn(`${where} is skipped: ${date} is not a date`)
       continue
     }

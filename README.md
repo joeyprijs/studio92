@@ -141,8 +141,9 @@ elsewhere: GitHub https://github.com/you, Mastodon https://example.social/@you
 
 How the site is made, who made it and what it owes to others. Header: `title`,
 `lede` and `description`. With the file there, the menu gets a Colophon row at
-its foot and the page is at `/colophon/`; under your text it says when the site
-was built and from how much. Without the file there is no such page.
+its foot and the page is at `/colophon/`; under your text it says from how much
+the site is built and on which day your content last changed. Without the file
+there is no such page.
 
 ### What a text can hold
 
@@ -193,9 +194,9 @@ No key does anything while you type.
   A list of more than thirty rows also gets a page with every row
   (`/notebook/all/`): it is where the cut list leads without script, and where
   the script takes the other rows from.
-- **`feed.xml`:** the notebook as an Atom feed, in full, without drafts. "RSS
-  feed" in the menu leads to a page that says what a feed is for and gives its
-  address.
+- **`feed.xml`:** the twenty newest entries of the notebook as an Atom feed, in
+  full, without drafts. "RSS feed" in the menu leads to a page that says what a
+  feed is for and gives its address.
 - **`search.json`:** everything the search box can find. An entry or a project
   is found by any word in its text.
 - **`sitemap.xml`**, the address of every page, and a `robots.txt` that tells
@@ -340,8 +341,9 @@ a menu that is simply there, pages that change without a fade.
   [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme) by
   enkia. All are under the MIT licence.
 - The admin's Markdown editor is House (MD) by 37signals, copied from
-  [Writebook](https://github.com/basecamp/writebook) under the MIT licence. Its
-  licence is in `tools/admin/HOUSE-LICENSE`.
+  [Writebook](https://github.com/basecamp/writebook) under the MIT licence:
+  `vendor/javascript/house.min.js` as of commit `2dc8ec0` (24 June 2024),
+  unchanged. Its licence is in `tools/admin/HOUSE-LICENSE`.
 
 ## Licence
 

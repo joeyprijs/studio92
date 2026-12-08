@@ -56,12 +56,21 @@ export const count = (number, one, many) => `${number} ${number === 1 ? one : ma
 */
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-// Today as 2026-12-04, by the clock of this machine
-export const today = () => {
-  const now = new Date()
+// A moment as 2026-12-04, by the clock of this machine
+export const isoDay = moment => {
   const two = number => String(number).padStart(2, '0')
 
-  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
+  return `${moment.getFullYear()}-${two(moment.getMonth() + 1)}-${two(moment.getDate())}`
+}
+
+export const today = () => isoDay(new Date())
+
+// Is it a day of the calendar? 2026-02-31 is written like one, and is not.
+export const isDay = iso => {
+  const moment = new Date(`${iso}T00:00:00Z`)
+  const real   = !Number.isNaN(moment.getTime()) && moment.toISOString().startsWith(iso)
+
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) && real
 }
 
 export const month   = iso => MONTHS[Number(iso.slice(5, 7)) - 1]     // Dec

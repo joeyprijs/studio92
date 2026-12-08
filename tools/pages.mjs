@@ -11,7 +11,7 @@ import {
   LIST_LIMIT, bookmarksArticle, bookmarksList, entryArticle, entryRow, group, nothingYet, notebookList,
   onward, projectArticle, projectRow, render, titled, workList,
 } from './templates.mjs'
-import { count, fullDay, today } from './text.mjs'
+import { count, fullDay } from './text.mjs'
 
 // How many of the newest entries the home page shows
 const HOME_ENTRIES = 3
@@ -49,9 +49,10 @@ const missingPage = `<h1>Nothing at this address.</h1>
 ** Description: Every page of the site, as [path, html]. A path that ends
 **              in / is a folder with an index.html in it. A section's own
 **              address shows its list and, beside it, the first item.
+**              changed: the day the content last changed, as 2026-12-04.
 ** ---------------------
 */
-export function pages({ about, colophon, entries, projects, folders }) {
+export function pages({ about, colophon, entries, projects, folders, changed }) {
   const total = linkCount(folders)
   const out   = []
 
@@ -159,14 +160,16 @@ export function pages({ about, colophon, entries, projects, folders }) {
     })])
   })
 
-  // How the site is made. Under the text, what this build was made from.
+  // How the site is made. Under the text, what this build was made from. It
+  // names the day the content last changed and not the day of the build: so
+  // a build of the same content is the same page, and has nothing to upload.
   if (colophon) {
     const holds = [
       count(entries.length, 'entry', 'entries'),
       count(total, 'bookmark', 'bookmarks'),
       count(projects.length, 'project', 'projects'),
     ]
-    const built = `Built on ${fullDay(today())} from ${holds[0]}, ${holds[1]} and ${holds[2]}.`
+    const built = `Built from ${holds[0]}, ${holds[1]} and ${holds[2]}. Last changed on ${fullDay(changed)}.`
 
     out.push(['/colophon/', page({
       path: '/colophon/', view: 'home', section: 'colophon',

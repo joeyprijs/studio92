@@ -56,4 +56,5 @@ if (command === 'dev' && rest.includes('--serve')) {
   process.exitCode = publish({ dryRun: rest.includes('--dry-run'), all: rest.includes('--all') })
 } else {
   console.log(usage)
+  if (command) process.exitCode = 1 // that command does not exist
 }

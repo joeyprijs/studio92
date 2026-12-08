@@ -59,6 +59,7 @@ if (themeSwitch) {
   <input class="search_field">
   <ol class="search_results"></ol>
   <p class="search_none" hidden>Nothing with those words.</p>
+  <p class="search_none" data-search-failed hidden>The search could not be loaded.</p>
   <template><li><a class="list_row">…</a></li></template>
 </dialog>
 ** ---------------------
@@ -69,6 +70,7 @@ if (search) {
   const field   = search.querySelector('.search_field')
   const results = search.querySelector('.search_results')
   const none    = search.querySelector('.search_none')
+  const failed  = search.querySelector('[data-search-failed]')
   const row     = search.querySelector('template').content
   const button  = document.querySelector('[data-search]')
 
@@ -103,9 +105,15 @@ if (search) {
     document.querySelector('.menu:popover-open')?.hidePopover()
     search.showModal()
     field.select()
+    failed.hidden = true
 
-    items ??= (await (await fetch('/search.json')).json()).map(item => ({ ...item, words: `${item.title} ${item.sub} ${item.text}`.toLowerCase() }))
-    find()
+    // Without the file there is nothing to find. The box says so, and asks for the file again next time.
+    try {
+      items ??= (await (await fetch('/search.json')).json()).map(item => ({ ...item, words: `${item.title} ${item.sub} ${item.text}`.toLowerCase() }))
+      find()
+    } catch {
+      failed.hidden = false
+    }
   }
 
   field.addEventListener('input', find)

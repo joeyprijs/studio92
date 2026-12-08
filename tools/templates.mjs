@@ -325,6 +325,7 @@ const searchBox = `<dialog class="search" aria-label="Search">
   <input class="search_field" type="text" placeholder="Search" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
   <ol class="list search_results" role="list"></ol>
   <p class="search_none" hidden>Nothing with those words.</p>
+  <p class="search_none" data-search-failed hidden>The search could not be loaded.</p>
 
   <p class="search_keys">
     Keys
