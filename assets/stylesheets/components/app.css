@@ -83,8 +83,6 @@ h1, h2, h3, h4 {
 ** ---------------------
 */
 .pane {
-  --pane_inset: calc(var(--sp--200) + var(--sp--50));
-
   /* The room above a text, and what is measured by it (see .prose). It
      grows with the window, without a step at any width, and is the same
      on every page in one window: --sp--500 on a small screen and where
@@ -294,7 +292,7 @@ h1, h2, h3, h4 {
   /* Both: a list whose rows lead nowhere else, as the folders of the
      bookmarks do. Here it is one page with its text. The list gives its
      first row, which stays at the top; the text lies under it on the same
-     ground and brings its own way to choose (the tabs, see list.css). */
+     ground and brings its own way to choose (the tabs, see tabs.css). */
   .app--both {
     & .pane--list {
       position: sticky;

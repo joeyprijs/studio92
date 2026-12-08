@@ -5,6 +5,10 @@
 **              site's own; this only adds what a form needs. A form sits
 **              in the column the site's text sits in. It is served by
 **              ./s92 dev and never copied into the site.
+**              The admin's page brings it in as part of the site's
+**              components layer (see layout.mjs), so it wins from the
+**              site's components by coming after them, and a theme has
+**              the last word here as it has on the site.
 ** ---------------------
 */
 .form {
@@ -63,7 +67,7 @@
 
 .field_input {
   width: 100%;
-  padding: var(--sp--100) calc(var(--sp--100) + var(--sp--50));
+  padding: var(--sp--100) var(--row_inset);
   border: 1px solid var(--co_line);
   border-radius: var(--br--small);
   background: var(--co_pane);
@@ -164,7 +168,7 @@ house-md-toolbar {
 
 .house-md-content {
   min-height: calc(var(--rows, 12) * 1lh);
-  padding: var(--sp--100) calc(var(--sp--100) + var(--sp--50));
+  padding: var(--sp--100) var(--row_inset);
   font-size: var(--fs--text);
   line-height: var(--lh--text);
   white-space: break-spaces;
@@ -177,7 +181,7 @@ house-md-toolbar {
 house-md-upload {
   display: block;
   position: relative;
-  padding: var(--sp--100) calc(var(--sp--100) + var(--sp--50));
+  padding: var(--sp--100) var(--row_inset);
   border-top: 1px solid var(--co_line);
   font-family: var(--ff_code);
   font-size: var(--fs--label);
@@ -394,7 +398,7 @@ house-md-upload {
 ** ---------------------
 */
 .notice {
-  padding: var(--sp--100) calc(var(--sp--100) + var(--sp--50));
+  padding: var(--sp--100) var(--row_inset);
   border: 1px solid var(--co_line);
   border-radius: var(--br--small);
   background: var(--co_code);
@@ -453,7 +457,7 @@ house-md-upload {
 
 /* The tabs for "new" over a list: their words line up with the rows' */
 .pane--list > .tabs {
-  padding: 0 calc(var(--sp--100) + var(--sp--50)) var(--sp--100);
+  padding: 0 var(--row_inset) var(--sp--100);
 }
 
 /*

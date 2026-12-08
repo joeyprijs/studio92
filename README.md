@@ -269,8 +269,8 @@ stamped files for a year. Other hosts ignore both.
   every theme has a contrast of at least 4.5 to 1 with what it lies on.
 
 The stylesheets are plain CSS in layers: Grillplate's reset and variables, then
-the theme, then one file for each component (`app`, `menu`, `list`, `prose`,
-`bookmarks`, `search`), and the themes last, so a theme can change anything. Under 64em wide there is one pane at a time; from 64em
+the theme, then one file for each component (`app`, `menu`, `list`, `tabs`,
+`prose`, `bookmarks`, `search`), and the themes last, so a theme can change anything. Under 64em wide there is one pane at a time; from 64em
 the panes sit side by side.
 
 ## How it is put together

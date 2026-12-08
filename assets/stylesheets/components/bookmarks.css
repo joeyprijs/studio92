@@ -32,7 +32,7 @@
   flex-direction: column;
   gap: 3px; /* as in the lists: highlighted rows stay apart, the rule sits in the middle */
   margin-inline: calc(var(--bookmark_inset) * -1);
-  margin-block-end: calc((var(--sp--100) + var(--sp--50)) * -1);
+  margin-block-end: calc(var(--row_inset) * -1);
   padding: 0;
 }
 
@@ -45,7 +45,7 @@
 .prose .bookmark {
   position: relative;
   margin: 0;
-  padding: calc(var(--sp--100) + var(--sp--50)) var(--bookmark_inset);
+  padding: var(--row_inset) var(--bookmark_inset);
   border-radius: var(--br--medium);
 
   /* The rule under a row: as wide as the text, not as the highlight.
@@ -192,7 +192,7 @@
     }
 
     & .bookmarks_list {
-      --bookmark_inset: calc(var(--sp--100) + var(--sp--50));
+      --bookmark_inset: var(--row_inset);
 
       margin-block-start: var(--sp--50);
     }

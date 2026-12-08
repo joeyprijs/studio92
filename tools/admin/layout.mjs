@@ -75,7 +75,7 @@ export function layout({ title, section, list = '', crumbs = [], main = '', arti
 
     <script src="/assets/javascript/theme.js"></script>
     <link rel="stylesheet" href="/assets/stylesheets/application.css">
-    <link rel="stylesheet" href="/admin/admin.css">
+    <style>@import "/admin/admin.css" layer(components);</style>
     <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
 
     <script src="/assets/javascript/application.js" type="module"></script>

@@ -34,6 +34,7 @@ Category: Components
 @import "components/app.css" layer(components);
 @import "components/menu.css" layer(components);
 @import "components/list.css" layer(components);
+@import "components/tabs.css" layer(components);
 @import "components/prose.css" layer(components);
 @import "components/bookmarks.css" layer(components);
 @import "components/search.css" layer(components);

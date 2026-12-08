@@ -38,7 +38,7 @@
 .search_field {
   flex: none;
   height: var(--sp--600);
-  padding-inline: calc(var(--sp--200) + var(--sp--50));
+  padding-inline: var(--pane_inset);
   border: 0;
   background: none;
   font-size: var(--fs--text);
@@ -62,7 +62,7 @@
 }
 
 .search_none {
-  padding: var(--sp--200) calc(var(--sp--200) + var(--sp--50));
+  padding: var(--sp--200) var(--pane_inset);
   border-top: 1px solid var(--co_line);
   color: var(--co_mute);
 }
@@ -80,7 +80,7 @@
   flex: none;
   flex-wrap: wrap;
   gap: var(--sp--50) var(--sp--200);
-  padding: var(--sp--100) calc(var(--sp--200) + var(--sp--50));
+  padding: var(--sp--100) var(--pane_inset);
   border-top: 1px solid var(--co_line);
   font-family: var(--ff_code);
   font-size: var(--fs--label);

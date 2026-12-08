@@ -44,6 +44,18 @@
   --ff_code: "JetBrains Mono", var(--ff_monospace);
 
   /*
+  ** Insets
+  ** Description: How far words stand from the edge of what holds them.
+  **              --row_inset is for a row that can be picked, and for a
+  **              field or a notice in the admin. --pane_inset is for the
+  **              first row of a pane and the text under it, and for the
+  **              search box, whose words stand as a pane's do.
+  ** ---------------------
+  */
+  --row_inset:  calc(var(--sp--100) + var(--sp--50));
+  --pane_inset: calc(var(--sp--200) + var(--sp--50));
+
+  /*
   ** Colors
   ** Description: light-dark(light, dark) follows color-scheme,
   **              which Grillplate sets to follow the system.
