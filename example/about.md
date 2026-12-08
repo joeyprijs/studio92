@@ -6,5 +6,3 @@ elsewhere: Source https://github.com/joeyprijs/studio92
 ---
 
 [A few sentences about you: where you are, what you make, and what has your attention right now.]
-
-<p class="prose_note">Set in Inter and JetBrains Mono. Light and dark follow your system.</p>

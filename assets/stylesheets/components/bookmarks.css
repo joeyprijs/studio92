@@ -133,7 +133,7 @@
 **              pane has the title, so the one in the text is not shown,
 **              and the rows are set and placed as the rows of a list are:
 **              as wide as the pane. A folder's name is a label, as the
-**              name of a group of rows.
+**              name of a group in the menu.
 ** ---------------------
 */
 @media (width < 64em) {

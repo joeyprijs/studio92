@@ -8,13 +8,10 @@
 import { linkCount } from './content.mjs'
 import { SITE } from './site.mjs'
 import {
-  LIST_LIMIT, bookmarksArticle, bookmarksList, entryArticle, entryRow, group, nothingYet, notebookList,
-  onward, projectArticle, render, titled, workList,
+  LIST_LIMIT, bookmarksArticle, bookmarksList, entryArticle, nothingYet, notebookList, onward,
+  projectArticle, render, titled, workList,
 } from './templates.mjs'
 import { count, fullDay } from './text.mjs'
-
-// How many of the newest entries the home page shows
-const HOME_ENTRIES = 3
 
 /*
 ** Fixed pages
@@ -62,15 +59,12 @@ export function pages({ about, colophon, entries, projects, folders, changed }) 
   const shared = { elsewhere: about.elsewhere, counts, colophon: Boolean(colophon) }
   const page   = options => render({ ...options, shared })
 
-  // The home page: the About text, then the newest entries
-  const newestYear = entries[0]?.date.slice(0, 4)
-  const newest     = entries.slice(0, HOME_ENTRIES).map(entry => entryRow(entry, { newestYear }))
-
+  // The home page: the About text, and nothing under it
   out.push(['/', page({
     path: '/', view: 'home', section: 'about',
     title: SITE.name,
     description: about.description,
-    article: `${titled(about)}\n\n${about.html}${group('Notebook', '/notebook/', newest)}`,
+    article: `${titled(about)}\n\n${about.html}`,
   })])
 
   out.push(['/notebook/', page({

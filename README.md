@@ -12,7 +12,7 @@ It runs [studio92.dev](https://studio92.dev).
   and the page you are reading. On a small screen there is one pane at a time,
   the menu slides in from a button, and an entry slides in over its list.
 - **Four sections:** a notebook, bookmarks sorted into folders, work, and a home
-  page that ends with the newest entries. A colophon if you write one.
+  page with your own text. A colophon if you write one.
 - **Lists that can grow:** a page carries the first thirty rows of a list, and
   the rest arrives as you scroll.
 - **Search** over all of it, from the menu or with Cmd+K, and keys to move
@@ -127,7 +127,7 @@ Where there is no room for the list, the folders are a row of tabs over the page
 
 ### About: `content/about.md`
 
-The home page. Under your text it shows the three newest entries.
+The home page: your text, and nothing under it.
 Header: `title`, `lede` and `description` (for search engines).
 `elsewhere` lists your places on other sites, which the menu shows as a group
 of its own: a name and an address each, with commas between.

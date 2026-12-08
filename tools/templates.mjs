@@ -263,14 +263,6 @@ export function onward(...rows) {
   return `\n\n<nav class="rows rows--onward" aria-label="More to read">\n${links.join('\n')}\n</nav>`
 }
 
-// A few rows of a section on the home page, under the section's name
-export const group = (label, href, rows) => (rows.length ? `
-
-<a class="rows_label" href="${href}">${label}</a>
-<nav class="rows" aria-label="${label}">
-${rows.map(row => indent(row, 2)).join('\n')}
-</nav>` : '')
-
 // The admin shows this same page. There a bookmark leads to its form
 // (href), and every folder has something beside its name (add).
 export function bookmarksArticle(folders, { href = link => link.url, add } = {}) {
