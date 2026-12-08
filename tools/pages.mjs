@@ -169,13 +169,14 @@ export function pages({ about, colophon, entries, projects, folders, changed }) 
       count(total, 'bookmark', 'bookmarks'),
       count(projects.length, 'project', 'projects'),
     ]
-    const built = `Built from ${holds[0]}, ${holds[1]} and ${holds[2]}. Last changed on ${fullDay(changed)}.`
+    const built = `Built from ${holds[0]}, ${holds[1]} and ${holds[2]}.`
+    const when  = `Last changed on ${fullDay(changed)}.`
 
     out.push(['/colophon/', page({
       path: '/colophon/', view: 'home', section: 'colophon',
       title: `${colophon.title} · ${SITE.name}`,
       description: colophon.description,
-      article: `${titled(colophon)}\n\n${colophon.html}\n\n<p class="prose_note">${built}</p>`,
+      article: `${titled(colophon)}\n\n${colophon.html}\n\n<p class="prose_note">${built}<br>${when}</p>`,
     })])
   }
 

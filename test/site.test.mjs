@@ -359,7 +359,7 @@ test('the colophon is there only when it is written', () => {
   assert.doesNotMatch(page('/'), /href="\/colophon\/"/)
   assert.match(
     written['/colophon/'],
-    /Made by hand\.[\s\S]*Built from 3 entries, 2 bookmarks and 1 project\. Last changed on 3 Mar 2026\./,
+    /Made by hand\.[\s\S]*Built from 3 entries, 2 bookmarks and 1 project\.<br>Last changed on 3 Mar 2026\./,
   )
   assert.match(written['/'], /<a class="menu_item menu_foot" href="\/colophon\/">Colophon<\/a>/)
 })
