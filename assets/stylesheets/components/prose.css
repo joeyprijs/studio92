@@ -287,11 +287,13 @@
 
 /*
 ** Lede
-** Description: The line under a title
+** Description: The line under a title. It stands further under the
+**              title than the title's own lines stand apart, so under a
+**              title of two lines it is not read as a third.
 ** ---------------------
 */
 .prose_lede {
-  margin-block-start: 0.45em;
+  margin-block-start: 0.775em;
   font-size: var(--fs--lede);
   line-height: var(--lh--lede);
   color: var(--co_mute);
