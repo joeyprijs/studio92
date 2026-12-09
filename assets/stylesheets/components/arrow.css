@@ -1,44 +1,125 @@
 /*
 ** ---------------------
 ** Title: arrow.css
-** Description: The small arrows of the site, drawn alike: a line of the
-**              weight of the letters, in a box of 0.73em, in the colour
-**              of the words it stands with. None of them is a character:
-**              the fonts hold no arrows, and the ones a device would
-**              lend look and sit different on each.
+** Description: The small marks of the site, drawn alike: as tall as a
+**              capital, standing on the line, in the colour of the words
+**              they stand with. Two are arrows: back to a list, and back
+**              from a note. One is two windows: this link leaves the
+**              site. None of them is a character: the fonts hold no such
+**              signs, and the ones a device would lend look and sit
+**              different on each.
 **
-**              An arrow is as tall as a capital and stands on the line.
 **              0.73em is the height of a capital, and the middle of a
-**              line is the middle of its capitals: so an arrow that is
-**              put in the middle of its line stands right. The arrow
-**              after a link in a text is drawn another way, to the same
-**              size and on the same rule: see prose.css.
+**              line is the middle of its capitals: so a mark of that
+**              height that is put in the middle of its line stands on
+**              the line.
 ** ---------------------
 <a class="button external" href="https://rsms.me/inter/">rsms.me/inter</a>
 <a class="pane_back" href="/writing/">Writing</a>
 <a class="note_back" href="#note-1-ref">↩</a>
 ** ---------------------
 */
+
+/* The smallest step a screen can show: one of its own dots */
+:root {
+  --dot: 1px;
+}
+
+@media (resolution >= 2dppx) {
+  :root {
+    --dot: 0.5px;
+  }
+}
+
+@media (resolution >= 3dppx) {
+  :root {
+    --dot: calc(1px / 3);
+  }
+}
+
+/*
+** Out
+** Description: This link leaves the site, and opens in a tab of its own:
+**              a window, and the corner of the one it comes from behind
+**              it. It is drawn from six bars, as backgrounds. Where the
+**              browser can round, every bar is a whole number of the
+**              screen's dots thick and long: lines of one weight, with
+**              sharp edges, which a drawing that is scaled does not give.
+**
+**              After a host or a name it stands in a box of its own.
+**              After a plain link in a text it is drawn in room the link
+**              keeps at its end: a link is a box that can run over
+**              several lines, and this is the one way that keeps the
+**              mark at the end of the last line, never alone on the next.
+** ---------------------
+*/
 .external::after,
+.prose a[target="_blank"]:not([class]) {
+  --unit: 0.073em;                 /* a tenth of the mark */
+  --thin: calc(var(--unit) * 1.5); /* a line */
+  --long: calc(var(--unit) * 6.5); /* the side of a window */
+  --step: calc(var(--unit) * 3.5); /* how far the window behind stands out */
+  --foot: 0px;                     /* the mark over the foot of its box */
+  --bar:  linear-gradient(currentColor, currentColor);
+
+  /* Each bar: where it starts from the right and from the foot, then how
+     large it is. The window in front: its foot, its top, its left and its
+     right. Then the corner of the one behind it: its top and its right. */
+  background:
+    var(--bar)
+      right var(--step) bottom var(--foot)
+      / var(--long) var(--thin) no-repeat,
+    var(--bar)
+      right var(--step) bottom calc(var(--foot) + var(--long) - var(--thin))
+      / var(--long) var(--thin) no-repeat,
+    var(--bar)
+      right calc(var(--step) + var(--long) - var(--thin)) bottom var(--foot)
+      / var(--thin) var(--long) no-repeat,
+    var(--bar)
+      right var(--step) bottom var(--foot)
+      / var(--thin) var(--long) no-repeat,
+    var(--bar)
+      right 0 bottom calc(var(--foot) + var(--step) + var(--long) - var(--thin))
+      / var(--long) var(--thin) no-repeat,
+    var(--bar)
+      right 0 bottom calc(var(--foot) + var(--step))
+      / var(--thin) var(--long) no-repeat;
+}
+
+@supports (width: round(1px, 1px)) {
+  .external::after,
+  .prose a[target="_blank"]:not([class]) {
+    --thin: round(calc(var(--unit) * 1.5), var(--dot));
+    --long: round(calc(var(--unit) * 6.5), var(--dot));
+    --step: round(calc(var(--unit) * 3.5), var(--dot));
+  }
+}
+
+.external::after {
+  content: "";
+  display: inline-block;
+  width: calc(var(--step) + var(--long));
+  height: calc(var(--step) + var(--long));
+  margin-inline-start: 0.6em;
+}
+
+.prose a[target="_blank"]:not([class]) {
+  --foot: 0.22em; /* on the line of the letters: the link's own box reaches under it */
+
+  padding-inline-end: 0.98em;
+}
+
+/*
+** Arrows
+** Description: A line of the weight of the letters, in a box of 0.73em
+** ---------------------
+*/
 .pane_back::before,
 .note_back {
   width: 0.73em;
   height: 0.73em;
   background: currentColor;
   mask: var(--arrow) center / contain no-repeat;
-}
-
-/*
-** Out
-** Description: This link leaves the site, and opens in a tab of its own
-** ---------------------
-*/
-.external::after {
-  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M4.2 1.3H8.7V5.8M8.7 1.3 1.3 8.7' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E");
-
-  content: "";
-  display: inline-block;
-  margin-inline-start: 0.6em;
 }
 
 /*

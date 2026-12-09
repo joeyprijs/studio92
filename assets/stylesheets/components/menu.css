@@ -139,9 +139,9 @@
   color: var(--co_mute);
 }
 
-/* The arrow of a link that leaves the site sits at the end of its row */
+/* The mark of a link that leaves the site sits at the end of its row */
 .menu_item.external::after {
-  background: var(--co_mute);
+  color: var(--co_mute);
 }
 
 /* What a row has to say at its far end: a count, or the theme in use */

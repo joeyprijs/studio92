@@ -23,7 +23,8 @@ It runs [studio92.dev](https://studio92.dev).
   around: see [Keys](#keys).
 - **A text can hold** headings you can link to, lists, quotes, tables, pictures
   that say how large they are, notes under the text, and code marked up by
-  kind. A link that leaves the site opens in a new tab and says so with an arrow.
+  kind. A link that leaves the site opens in a new tab and says so with a small
+  mark: two windows.
 - **Light and dark**, following the system, with a switch in the menu, and six
   themes after them: Flexoki, Gruvbox, Everforest, Rosé Pine, Catppuccin Mocha
   and Tokyo Night.
@@ -182,8 +183,8 @@ there is no such page.
 The text is Markdown, as [marked](https://marked.js.org) reads it: headings,
 lists, quotes, tables, links, pictures, code. A few things are done for you:
 
-- **Links:** a link to another site opens in a new tab and gets a small arrow,
-  wherever it is: in a text, in the bookmarks or in the menu. Links within the
+- **Links:** a link to another site opens in a new tab and gets a small mark,
+  two windows, wherever it is: in a text, in the bookmarks or in the menu. Links within the
   site stay in the same tab.
 - **Headings:** a heading gets an id made of its words, so `#a-heading` after
   the page's address opens the page there. A second heading with the same

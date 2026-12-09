@@ -7,7 +7,7 @@ This is a test page with manners. It uses every thing a text can hold once, says
 
 ## Words
 
-A paragraph is the plain case. Inside it, words can be **strong** or *stressed*, a `word of code` sits a step smaller on its line, and a link either [stays on the site](/bookmarks/) or [leaves it](https://practicaltypography.com). One that leaves says so with an arrow, and opens in a new tab.
+A paragraph is the plain case. Inside it, words can be **strong** or *stressed*, a `word of code` sits a step smaller on its line, and a link either [stays on the site](/bookmarks/) or [leaves it](https://practicaltypography.com). One that leaves says so with two small windows, and opens in a new tab.
 
 ### A heading under a heading
 
