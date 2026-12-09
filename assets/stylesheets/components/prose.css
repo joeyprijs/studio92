@@ -315,6 +315,10 @@
 **              how strong it is: weaker on a light page, where a dark
 **              cover would be a grey cloud. The grey text of a page keeps
 **              its contrast over the lightest and the darkest of them.
+**              It is light and never shade: the darkest of a picture is
+**              lifted to the dark of the paper, so on a dark page it can
+**              only add. It goes out slowly towards its foot and its
+**              sides, with no line where it ends.
 ** ---------------------
 <div class="pane_body">
   <article class="prose">
@@ -336,7 +340,15 @@
   height: 30rem;
   margin: 0;
   overflow: hidden;
-  mask-image: linear-gradient(#000 35%, transparent);
+  /* Down: full, then out along a curve, which a straight fade ends with a
+     line. Sideways: out towards both edges of the pane. */
+  mask-image:
+    linear-gradient(
+      #000 20%, rgb(0 0 0 / 0.72) 40%, rgb(0 0 0 / 0.42) 56%,
+      rgb(0 0 0 / 0.2) 70%, rgb(0 0 0 / 0.07) 84%, transparent
+    ),
+    linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+  mask-composite: intersect;
   pointer-events: none;
 
   /* Larger than its frame, so the blur has no edge to fade at */
@@ -349,7 +361,7 @@
     border-radius: 0;
     box-shadow: none;
     object-fit: cover;
-    filter: blur(4.5rem) saturate(1.6);
+    filter: blur(4.5rem) saturate(1.6) contrast(0.75);
   }
 
   &::after {
