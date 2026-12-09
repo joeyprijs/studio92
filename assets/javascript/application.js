@@ -222,7 +222,7 @@ back?.addEventListener('click', event => {
 */
 document.addEventListener('keydown', event => {
   if (event.metaKey || event.ctrlKey || event.altKey) return
-  if (event.target.closest('input, textarea, select, [contenteditable], dialog')) return
+  if (event.target.closest('input, textarea, select, [contenteditable], dialog, .pane_picks')) return
 
   const step = { j: 'nextElementSibling', k: 'previousElementSibling' }[event.key]
 
@@ -299,6 +299,11 @@ document.addEventListener('keydown', event => {
 **              kept while you go from link to link. It is let go when
 **              you open a link from another folder, which a find or the
 **              text of a page can lead to.
+**
+**              The choice is a select, and opens the browser's own menu.
+**              Where the browser can place a box by the choice, and the
+**              screen is not one you touch, the folders are in a menu of
+**              our own instead: the rows of the main menu in a small box.
 ** ---------------------
 <section class="pane pane--list">
   <h2 class="pane_title">Writing</h2>
@@ -387,18 +392,30 @@ if (list) {
     const choice        = pick.closest('label')
     const [name, count] = pick.previousElementSibling.children
 
-    let rows // every row of the list, from the first time one folder is shown
+    // An option says the name of a folder and how many it holds: here the two apart
+    const said = option => [option.text.slice(0, -option.dataset.count.length).trim(), option.dataset.count]
+
+    let rows   // every row of the list, from the first time one folder is shown
+    let opener // the button and the rows of a menu of our own, when there is one
+    let ours = []
+
+    // What is picked, said in the bar and marked in our own menu
+    const mark = () => {
+      ;[name.textContent, count.textContent] = said(pick.selectedOptions[0])
+      opener?.setAttribute('aria-label', `Folder: ${name.textContent}`)
+
+      for (const row of ours) {
+        if (row.value === pick.value) row.setAttribute('aria-current', 'true')
+        else row.removeAttribute('aria-current')
+      }
+    }
 
     const show = () => {
-      const picked = pick.selectedOptions[0]
-      const inIt   = row => !pick.value || row.querySelector('a').dataset.folder === pick.value
+      const inIt = row => !pick.value || row.querySelector('a').dataset.folder === pick.value
 
       rows ??= [...list.children]
       list.replaceChildren(...rows.filter(inIt))
-
-      // An option says the name of a folder and how many it holds: here the two stand apart
-      count.textContent = picked.dataset.count
-      name.textContent  = picked.text.slice(0, -count.textContent.length).trim()
+      mark()
     }
 
     const keep = () => { try { sessionStorage.setItem(kept, pick.value) } catch {} }
@@ -426,5 +443,61 @@ if (list) {
       keep()
       whole().then(() => { show(); list.scrollTop = 0 })
     })
+
+    const placed = 'popover' in HTMLElement.prototype && CSS.supports('position-anchor', '--pick')
+
+    if (placed && matchMedia('(hover: hover)').matches) {
+      const menu = document.createElement('div')
+
+      ours = [...pick.options].map(option => {
+        const row    = document.createElement('button')
+        const amount = document.createElement('span')
+
+        row.type      = 'button'
+        row.className = 'menu_item'
+        row.value     = option.value
+        amount.className = 'menu_value'
+        ;[row.textContent, amount.textContent] = said(option)
+        row.append(amount)
+
+        return row
+      })
+
+      menu.popover   = 'auto'
+      menu.className = 'pane_picks'
+      menu.append(...ours)
+
+      // The button lies over the words as the select did, and the select only holds the choice
+      opener = document.createElement('button')
+      opener.type = 'button'
+      opener.popoverTargetElement = menu
+      pick.hidden = true
+      pick.after(opener)
+      choice.after(menu)
+
+      menu.addEventListener('toggle', event => {
+        if (event.newState === 'open') (menu.querySelector('[aria-current]') ?? ours[0]).focus()
+      })
+
+      menu.addEventListener('keydown', event => {
+        const step = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[event.key]
+
+        if (step) {
+          event.preventDefault()
+          document.activeElement[step]?.focus()
+        }
+      })
+
+      menu.addEventListener('click', event => {
+        const row = event.target.closest('button')
+        if (!row) return
+
+        pick.value = row.value
+        pick.dispatchEvent(new Event('change'))
+        menu.hidePopover()
+      })
+
+      mark()
+    }
   }
 }

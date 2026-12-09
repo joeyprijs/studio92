@@ -166,9 +166,9 @@
   margin-top: auto;
 }
 
-/* Two of that group's rows are buttons, made to look like the links beside them */
-.menu_search,
-.menu_theme {
+/* A row that is a button is made to look like the links beside it: two
+   at the foot of the menu, and the folders a list lets you pick from */
+button.menu_item {
   width: 100%;
   border: 0;
   background: none;
