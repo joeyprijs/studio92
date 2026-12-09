@@ -269,15 +269,15 @@
 
 /*
 ** Meta
-** Description: The line above a title: an entry's date, or what it is
+** Description: The line above a title: an entry's date, or what it is.
+**              Set as a date or a folder is at the end of a row in the
+**              list beside it: in the code face, as it is written.
 ** ---------------------
 */
 .prose_meta {
   font-family: var(--ff_code);
   font-size: var(--fs--label);
   line-height: var(--lh--label);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--co_mute);
 
   & + h1 {

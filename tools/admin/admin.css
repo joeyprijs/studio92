@@ -48,8 +48,6 @@
   font-family: var(--ff_code);
   font-size: var(--fs--label);
   line-height: var(--lh--label);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--co_mute);
 }
 

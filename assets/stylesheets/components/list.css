@@ -121,11 +121,6 @@
   line-height: var(--lh--label);
 }
 
-.list_kind {
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 /* A long one, such as the name of a folder, ends in dots and leaves the title its half */
 .list_meta {
   grid-area: 1 / 2;
