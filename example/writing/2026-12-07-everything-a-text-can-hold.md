@@ -53,8 +53,8 @@ The sizes this site is set in, each with the one line height that goes with it:
 | ui    |   14 |   20 | The menu, the lists, small print   |
 | text  |   17 |   26 | Reading                            |
 | lede  |   20 |   28 | The line under a title, a heading  |
-| head  |   24 |   30 | A title on a small screen          |
-| title |   30 |   36 | A title                            |
+| head  |   24 |   34 | A title on a small screen          |
+| title |   30 |   42 | A title                            |
 
 ## A picture
 
