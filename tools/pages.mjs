@@ -5,7 +5,7 @@
 **              a page is made of are in templates.mjs.
 ** ---------------------
 */
-import { LINK_SECTIONS, everyLink, linkCount } from './content.mjs'
+import { LINK_SECTIONS, linkCount, linksByDate } from './content.mjs'
 import { inline } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import {
@@ -114,7 +114,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
   for (const section of sections(counts).filter(item => LINK_SECTIONS.includes(item.id))) {
     const { id, href, label } = section
     const folders = links[id]
-    const all     = everyLink(folders)
+    const all     = linksByDate(folders)
 
     out.push([href, page({
       path: href, view: 'list', section: id,

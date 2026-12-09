@@ -7,7 +7,7 @@
 **              there are.
 ** ---------------------
 */
-import { everyLink, linkCount } from './content.mjs'
+import { linkCount, linksByDate } from './content.mjs'
 import { inline, markdown } from './markdown.mjs'
 import { DOMAIN, SITE } from './site.mjs'
 import { count, day, escape, fullDay, month } from './text.mjs'
@@ -168,7 +168,7 @@ export function projectRow(project, { mark = '', href = `/work/${project.slug}/`
 }
 
 // One row of the bookmarks or of the music: a link by its title, with the
-// folder it is in where an entry has its date. link: one of everyLink().
+// folder it is in where an entry has its date. link: one of linksByDate().
 export function linkRow(link, { mark = '', href }) {
   return `<a class="list_row" href="${href}" data-folder="${link.folder.id}"${mark}>
   <span class="list_title">${escape(link.title)}</span>
@@ -224,10 +224,10 @@ export function workList(projects, currentSlug, exact, whole = false) {
   })
 }
 
-// The list pane of the bookmarks or of the music: every link, folder after
-// folder as they are in the file. section: its row in NAV.
+// The list pane of the bookmarks or of the music: every link, the newest
+// first. section: its row in NAV.
 export function linksList({ id, label }, folders, currentSlug, exact, whole = false) {
-  const links = everyLink(folders)
+  const links = linksByDate(folders)
   const cut   = !whole && links.length > LIST_LIMIT
   const row   = link => linkRow(link, {
     mark: current(link.slug === currentSlug, exact),
@@ -305,12 +305,14 @@ export function onward(...rows) {
 }
 
 // The page of one link of the bookmarks or of the music: the folder it is
-// in, its title, what it is (the note), why it is here (your remark, as the
-// text of the page), and the way to it. link: one of everyLink().
+// in and the day it was added, its title, what it is (the note), why it is
+// here (your remark, as the text of the page), and the way to it.
+// link: one of linksByDate().
 export function linkArticle(link) {
   const remark = link.remark ? `\n\n${markdown(link.remark, '/')}` : ''
+  const added  = link.date ? ` · <time datetime="${link.date}">${fullDay(link.date)}</time>` : ''
 
-  return `<p class="prose_meta">${escape(link.folder.title)}</p>
+  return `<p class="prose_meta">${escape(link.folder.title)}${added}</p>
 ${titled({ title: link.title, lede: inline(link.note) })}${remark}
 
 <p class="prose_open"><a class="button external" href="${escape(link.url)}">${escape(link.host)}</a></p>`

@@ -167,6 +167,8 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
 **              among them that starts with > is part of your own remark
 **              on it: why it is here. A > with nothing after it starts a
 **              new paragraph of the remark.
+**              The day a link was added may stand after its address, as
+**              2026-12-04. The lists show the newest link first.
 **              Every link has a page of its own, at an address made of
 **              its title.
 ** ---------------------
@@ -206,7 +208,17 @@ export function parseLinks(text, warn = () => {}, file = 'bookmarks.md') {
         warn(`${file}: "${item[1]}" has the address a long list uses for the page with every link`)
       }
 
-      link = { title: item[1], url: item[2], host, slug, note: item[3], remark: '', from: index, to: index }
+      // The day it was added may come first in what follows the address
+      const [, date = '', note] = item[3].match(/^(?:(\d{4}-\d{2}-\d{2})(?:\s+|$))?(.*)$/)
+
+      if (date && !isDay(date)) {
+        warn(`${file}: "${item[1]}" has a date that is not a day of the calendar`)
+      }
+
+      link = {
+        title: item[1], url: item[2], host, slug, date: isDay(date) ? date : '',
+        note, remark: '', from: index, to: index,
+      }
       folders.at(-1).links.push(link)
     } else if (item) {
       warn(`${file}: "${item[1]}" comes before the first ## folder and is skipped`)
@@ -241,6 +253,11 @@ export const linkCount = folders => folders.reduce((sum, folder) => sum + folder
 export const everyLink = folders => folders.flatMap(folder => (
   folder.links.map((link, index) => ({ ...link, folder, index }))
 ))
+
+// Every link as a list shows them: the newest first, by the day each was
+// added. Links of one day keep the order of the file. So do the links
+// without a day, which come last.
+export const linksByDate = folders => everyLink(folders).sort((a, b) => b.date.localeCompare(a.date))
 
 /*
 ** About

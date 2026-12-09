@@ -9,9 +9,9 @@
 ** ---------------------
 */
 import { writeFileSync } from 'node:fs'
-import { everyLink, linkCount, parseLinks } from '../content.mjs'
+import { everyLink, linkCount, linksByDate, parseLinks } from '../content.mjs'
 import { NAV, folderPick, linkRow } from '../templates.mjs'
-import { count, escape, hostOf, slugify } from '../text.mjs'
+import { count, escape, hostOf, isDay, slugify, today } from '../text.mjs'
 import { area, deleteForm, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
 import { addLink, linksFile, linksText, replaceLink } from './links-file.mjs'
@@ -19,8 +19,9 @@ import { addLink, linksFile, linksText, replaceLink } from './links-file.mjs'
 // What one link is called in a section, and several of them
 const WORDS = { bookmarks: ['bookmark', 'bookmarks'], music: ['link', 'links'] }
 
-// The line under the field for your own remark on a link
+// The lines under the fields for your own remark on a link, and for its day
 const REMARK = 'Why it is here: the text of its page. An empty line starts a new paragraph.'
+const ADDED  = 'The list has the newest first. Without a day, it comes after the ones that have one.'
 
 const title   = section => NAV.find(item => item.id === section).label
 const capital = word => `${word[0].toUpperCase()}${word.slice(1)}`
@@ -57,7 +58,7 @@ function linksList(section, { folder, index } = {}) {
       `<a class="tab" href="${fresh}">${add(section)}</a>`,
       `<a class="tab" href="/admin/${section}/file">The whole file</a>`,
     ],
-    rows: everyLink(folders).map(row),
+    rows: linksByDate(folders).map(row),
     pick: folderPick(folders),
   })
 }
@@ -101,6 +102,7 @@ function linkPage(section, { folders, folder, link, values, said = '', status = 
   ${field('Address', 'url', values.url, 'type="url" required placeholder="https://" autofocus')}
   ${field('Title', 'title', values.title, 'placeholder="left empty, the address is used"')}
   ${where}
+  ${field('Added', 'date', values.date, 'type="date"', ADDED)}
   ${editor('Note', 'note', values.note, { rows: 3, compact: true })}
   ${editor('Remark', 'remark', values.remark, { rows: 6, compact: true, help: REMARK })}
 
@@ -117,14 +119,14 @@ ${link ? deleteForm(`/admin/${section}/delete`, which, one) : ''}`,
 // A section opens on its first link, as it does on the site: that is "first"
 export function linkForm(section, url, first = false) {
   const folders = parseLinks(linksText(section))
-  const all     = everyLink(folders)
+  const all     = linksByDate(folders)
   const gone    = url.searchParams.has('deleted') ? notice('Deleted.') : ''
   const given   = name => url.searchParams.get(name) || ''
 
   // A new link can arrive filled in, from a bookmark-bar button
   if (url.pathname.replace(/\/$/, '').endsWith('/new')) {
     const folder = folders.find(candidate => candidate.id === given('folder')) || folders[0]
-    const values = { url: given('url'), title: given('title'), note: given('note') }
+    const values = { url: given('url'), title: given('title'), note: given('note'), date: today() }
 
     return linkPage(section, { folders, folder, values })
   }
@@ -155,13 +157,13 @@ export function linkForm(section, url, first = false) {
     }))
   }
 
-  const { url: address, title: name, note, remark } = link
+  const { url: address, title: name, date, note, remark } = link
 
   return linkPage(section, {
     folders,
     folder: link.folder,
     link,
-    values: { url: address, title: name, note, remark, was: address },
+    values: { url: address, title: name, date, note, remark, was: address },
     said: url.searchParams.has('saved') ? saved(false, `/${section}/${link.slug}/`) : gone,
   })
 }
@@ -212,6 +214,7 @@ function linkFrom(form) {
     link: {
       url,
       title:  trimmed(form, 'title') || hostOf(url),
+      date:   isDay(trimmed(form, 'date')) ? trimmed(form, 'date') : '',
       note:   trimmed(form, 'note'),
       remark: trimmed(form, 'remark'),
     },

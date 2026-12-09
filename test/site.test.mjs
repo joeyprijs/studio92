@@ -40,6 +40,7 @@ const { admin }                      = await tool('admin.mjs')
 const { TOKEN }                      = await tool('admin/layout.mjs')
 const { DIST, build }                = await tool('build.mjs')
 const { parseLinks }             = await tool('content.mjs')
+const { addLink }                = await tool('admin/links-file.mjs')
 const { feed, searchIndex, sitemap } = await tool('feeds.mjs')
 const { markdown }                   = await tool('markdown.mjs')
 const { pages }                      = await tool('pages.mjs')
@@ -400,6 +401,32 @@ test('a list of links can be narrowed to one folder, when there is more than one
   assert.doesNotMatch(page('/bookmarks/'), /data-list-pick/)
   assert.match(kept['/bookmarks/'], choice)
   assert.match(kept['/bookmarks/'], /<a class="list_row" href="\/bookmarks\/a-face\/" data-folder="type">/)
+})
+
+test('links are listed by the day they were added, the newest first', () => {
+  const warnings = []
+  const folders  = parseLinks(text(
+    '## Tools',
+    '',
+    '- [Old](https://old.example) 2026-01-02',
+    '- [No day](https://none.example)',
+    '',
+    '## Type',
+    '',
+    '- [New](https://new.example) 2026-03-04 A note.',
+    '- [Wrong](https://wrong.example) 2026-02-31',
+  ), warning => warnings.push(warning))
+
+  const kept  = built({ links: { ...site.links, bookmarks: folders } })
+  const row   = /data-folder="\w+"[^>]*>\s*<span class="list_title">([^<]+)</g
+  const rows  = [...kept['/bookmarks/'].matchAll(row)].map(match => match[1])
+  const again = parseLinks(addLink('', { folder: 'Tools', ...folders[1].links[0] }))
+
+  assert.deepEqual(rows, ['New', 'Old', 'No day', 'Wrong'])
+  assert.equal(warnings.length, 1)
+  assert.match(kept['/bookmarks/'], /<h1>New<\/h1>\s*<p class="prose_lede">A note\.<\/p>/)
+  assert.match(kept['/bookmarks/new/'], /Type · <time datetime="2026-03-04">4 Mar 2026<\/time><\/p>/)
+  assert.equal(again[0].links[0].date, '2026-03-04')
 })
 
 test('the menu counts what each section holds', () => {

@@ -117,27 +117,29 @@ out of the address (`/work/a-project/`). A name that starts with `_` is a draft.
 ### Bookmarks: `content/bookmarks.md`
 
 One file. A `## Heading` starts a folder. A bookmark is a list item with a link.
-Its note, what it is, follows on the same line or on the lines under it. A line
-among them that starts with `>` is part of your own remark: why it is here. A
-`>` on its own starts a new paragraph of it.
+The day you added it may stand right after the link, as `2026-11-21`: the admin
+writes today's when you add one there. Its note, what it is, follows on the same
+line or on the lines under it. A line among them that starts with `>` is part of
+your own remark: why it is here. A `>` on its own starts a new paragraph of it.
 
 ```
 ## Typography
 
-- [Practical Typography](https://practicaltypography.com)
+- [Practical Typography](https://practicaltypography.com) 2026-11-21
   Matthew Butterick’s book on type, published as a website.
   > The one to read first.
   >
   > Most of what this site does with type is in it.
 ```
 
-The list shows every bookmark as a row, folder after folder: its title, and
-the folder it is in. With more than one folder, the bar over the list has a
-choice of folder where its count stands: pick one, and the list shows the
-bookmarks in it. Each has a page of its own, at an address made of its title
-(`/bookmarks/practical-typography/`): the folder, the title, the note, your
-remark as the text of the page, and a button that opens the link. A find in the
-search leads to that page too.
+The list shows every bookmark as a row, the newest first: its title, and the
+folder it is in. Bookmarks of one day keep the order of the file, and so do the
+ones without a day, which come last. With more than one folder, the bar over
+the list has a choice of folder where its count stands: pick one, and the list
+shows the bookmarks in it. Each has a page of its own, at an address made of its
+title (`/bookmarks/practical-typography/`): the folder and the day, the title,
+the note, your remark as the text of the page, and a button that opens the link.
+A find in the search leads to that page too.
 
 ### Music: `content/music.md`
 

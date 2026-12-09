@@ -21,9 +21,10 @@ export function linksText(section) {
   return existsSync(file) ? readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : ''
 }
 
-// A link as it is written in the file: its title and address, then its note
-// on one line, then your remark on it behind a >. A paragraph of the remark
-// is one line, and a > on its own stands between two of them.
+// A link as it is written in the file: its title and address, and the day
+// it was added if it has one. Then its note on one line, then your remark
+// on it behind a >. A paragraph of the remark is one line, and a > on its
+// own stands between two of them.
 const oneLine = text => text.replace(/\s*\n\s*/g, ' ').trim()
 
 const remarkLines = (remark = '') => remark
@@ -33,11 +34,12 @@ const remarkLines = (remark = '') => remark
   .filter(Boolean)
   .flatMap((paragraph, index) => [...(index ? ['  >'] : []), `  > ${paragraph}`])
 
-const linkLines = ({ title, url, note, remark }) => [
-  `- [${title.replace(/[[\]]/g, '')}](${url.replace(/\(/g, '%28').replace(/\)/g, '%29')})`,
-  ...(note ? [`  ${oneLine(note)}`] : []),
-  ...remarkLines(remark),
-]
+const linkLines = ({ title, url, date, note, remark }) => {
+  const address = url.replace(/\(/g, '%28').replace(/\)/g, '%29')
+  const first   = `- [${title.replace(/[[\]]/g, '')}](${address})${date ? ` ${date}` : ''}`
+
+  return [first, ...(note ? [`  ${oneLine(note)}`] : []), ...remarkLines(remark)]
+}
 
 // Adds a link at the end of its folder
 export function addLink(text, { folder, ...link }) {
