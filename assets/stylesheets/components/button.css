@@ -2,10 +2,10 @@
 ** ---------------------
 ** Title: button.css
 ** Description: The one button of the site: the way to a link from its
-**              page. The admin's buttons are this one too, and add their
-**              colours to it: see admin.css.
+**              page, which is the filled one. The admin's buttons are
+**              this one too, and add their colours to it: see admin.css.
 ** ---------------------
-<a class="button external" href="https://rsms.me/inter/">rsms.me/inter</a>
+<a class="button button--filled external" href="https://rsms.me/inter/">rsms.me/inter</a>
 ** ---------------------
 */
 .button {
@@ -34,5 +34,29 @@
 
   &:active {
     background: var(--co_select);
+  }
+}
+
+/*
+** Button - Filled
+** Description: The button a page is there for. It is filled with the
+**              colour of the text, so it is the first thing seen under
+**              it, and gives way a little when you point at it.
+** ---------------------
+*/
+.button--filled {
+  border-color: transparent;
+  background: var(--co_ink);
+  color: var(--co_paper);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: transparent;
+      background: color-mix(in srgb, var(--co_ink) 85%, var(--co_paper));
+    }
+  }
+
+  &:active {
+    background: color-mix(in srgb, var(--co_ink) 70%, var(--co_paper));
   }
 }

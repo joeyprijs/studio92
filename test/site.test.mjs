@@ -313,7 +313,7 @@ test('a link that leaves the site opens in a new tab, and no other does', () => 
 
 test('a link has a page: its folder, what it is, your remark, and the way to it', () => {
   const html   = page('/bookmarks/a-tool/')
-  const out    = /<a class="button external" href="https:\/\/www\.tool\.example\/path\/deeper" target="_blank">/
+  const out    = /<a class="button button--filled external" href="https:\/\/www\.tool\.example\/path\/deeper" target="_blank">/
   const marked = /aria-current="page">\s*<span class="list_title">A tool<\/span>\s*<span class="list_meta">Tools<\/span>/
 
   assert.match(html, /<p class="prose_meta">Tools<\/p>\s*<h1>A tool<\/h1>/)
@@ -380,7 +380,7 @@ test('the colophon is there only when it is written', () => {
 test('there is music when some is kept, and it is laid out as the bookmarks are', () => {
   const music = parseLinks(text('## On repeat', '', '- [A song](https://music.example/a-song)'))
   const kept  = built({ links: { ...site.links, music } })
-  const song  = /<h1>A song<\/h1>[\s\S]*<a class="button external" href="https:\/\/music\.example\/a-song"/
+  const song  = /<h1>A song<\/h1>[\s\S]*<a class="button button--filled external" href="https:\/\/music\.example\/a-song"/
 
   assert.equal(page('/music/'), undefined)
   assert.doesNotMatch(page('/'), /href="\/music\/"/)

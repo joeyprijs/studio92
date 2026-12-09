@@ -315,7 +315,9 @@ export function linkArticle(link) {
   return `<p class="prose_meta">${escape(link.folder.title)}${added}</p>
 ${titled({ title: link.title, lede: inline(link.note) })}${remark}
 
-<p class="prose_open"><a class="button external" href="${escape(link.url)}">${escape(link.host)}</a></p>`
+<p class="prose_open">
+  <a class="button button--filled external" href="${escape(link.url)}">${escape(link.host)}</a>
+</p>`
 }
 
 /*
