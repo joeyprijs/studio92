@@ -129,8 +129,13 @@
   white-space: nowrap;
 }
 
+/* A title has two lines at most: one that needs a third ends in dots */
 .list_title {
+  display: -webkit-box;
   grid-column: 1;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-weight: var(--fw--semibold);
   color: var(--co_ink);
 }

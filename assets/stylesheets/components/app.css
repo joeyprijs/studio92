@@ -441,12 +441,14 @@ h1, h2, h3, h4 {
     overscroll-behavior-y: none;
   }
 
-  /* The menu and the list are 13rem and 20rem from 80em to 100em. Under
-     that they give way a little, so the text keeps more of a narrow
-     window. Over it they grow, so the text stays near them in a wide one. */
+  /* The menu and the list are 13rem and 23rem from 80em to 100em: a list
+     that wide holds a title and what stands at its far end. Under that
+     they give way, the list from 68em on, so the text keeps more of a
+     narrow window. Over it they grow, so the text stays near them in a
+     wide one. */
   .app {
     --app_menu: clamp(11rem, 16.25vw, 13rem);
-    --app_list: clamp(17rem, 25vw, 20rem);
+    --app_list: clamp(17rem, 17rem + (100vw - 68rem) / 2, 23rem);
 
     display: grid;
     grid-template-columns: var(--app_menu) minmax(0, 1fr);
@@ -459,7 +461,7 @@ h1, h2, h3, h4 {
 
     @media (width >= 100em) {
       --app_menu: clamp(13rem, 13vw, 17rem);
-      --app_list: clamp(20rem, 20vw, 26rem);
+      --app_list: clamp(23rem, 23vw, 29rem);
     }
   }
 
