@@ -227,7 +227,7 @@ document.addEventListener('keydown', event => {
   const step = { j: 'nextElementSibling', k: 'previousElementSibling' }[event.key]
 
   if (step) {
-    const current = document.querySelector('.pane--list [aria-current]')?.parentElement
+    const current = document.querySelector('.pane--list > .list [aria-current]')?.parentElement
     current?.[step]?.querySelector('a')?.click()
   } else {
     document.querySelector(`[data-hotkey="${CSS.escape(event.key)}"]`)?.click()
