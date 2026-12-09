@@ -94,7 +94,7 @@ ${indent(items, 4)}
 ${outside}
   <p class="menu_label menu_label--foot" id="menu-site">Site</p>
   <ul class="menu_list" role="list" aria-labelledby="menu-site">
-    <li><button class="menu_item menu_search" type="button" data-search hidden>Search <span class="menu_value" data-search-key></span></button></li>
+    <li><button class="menu_item menu_search" type="button" data-search hidden>Search</button></li>
 ${colophonRow}    <li><a class="menu_item menu_foot" href="/feed/"${here('feed')}>RSS feed</a></li>
     <li><button class="menu_item menu_theme" type="button" data-theme-switch data-hotkey="t" aria-keyshortcuts="t" hidden>Theme <span class="menu_value" data-theme-label>Auto</span></button></li>
   </ul>
@@ -343,7 +343,8 @@ const searchBox = keys => `<dialog class="search" aria-label="Search">
   <p class="search_keys">
     Keys
     <span><kbd>1</kbd>–<kbd>${keys}</kbd> Sections</span>
-    <span><kbd>J</kbd> <kbd>K</kbd> Down and up the list</span>
+    <span><kbd>J</kbd> <kbd>K</kbd> List</span>
+    <span><kbd data-search-key>Ctrl K</kbd> Search</span>
     <span><kbd>T</kbd> Theme</span>
   </p>
 

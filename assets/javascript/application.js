@@ -52,15 +52,14 @@ if (themeSwitch) {
 **              and the finds with those words in their title come first.
 **              The arrow keys choose a find and Enter opens it.
 ** ---------------------
-<button type="button" data-search hidden>
-  Search <span data-search-key></span>
-</button>
+<button type="button" data-search hidden>Search</button>
 
 <dialog class="search">
   <input class="search_field">
   <ol class="search_results"></ol>
   <p class="search_none" hidden>Nothing with those words.</p>
   <p class="search_none" data-search-failed hidden>The search could not be loaded.</p>
+  <p class="search_keys"><kbd data-search-key>Ctrl K</kbd> Search</p>
   <template><li><a class="list_row">…</a></li></template>
 </dialog>
 ** ---------------------
@@ -159,11 +158,10 @@ if (search) {
     else open()
   })
 
-  // The row in the menu shows the keys, where there are keys
-  if (button) {
-    const keys = /Mac/.test(navigator.platform) ? '⌘K' : 'Ctrl K'
-    if (matchMedia('(hover: hover)').matches) button.querySelector('[data-search-key]').textContent = keys
+  // The foot of the box names the keys that open it: on a Mac, the Mac's own
+  if (/Mac/.test(navigator.platform)) search.querySelector('[data-search-key]').textContent = '⌘K'
 
+  if (button) {
     button.addEventListener('click', open)
     button.hidden = false
   }
