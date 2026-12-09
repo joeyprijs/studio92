@@ -63,6 +63,13 @@
     margin-block-start: 0.35em;
   }
 
+  /* The text starts as far under the title as it does under a lede (see
+     .prose_lede): one distance under the head of a page, whichever line
+     the head ends on */
+  & h1 + :not([class], h2, h3, h4) {
+    margin-block-start: 1.6em;
+  }
+
   /*
   ** Links
   ** Description: Plain links only: a link with a class styles itself.
