@@ -304,34 +304,67 @@
 }
 
 /*
-** Cover
-** Description: The picture of a link: the cover of a record, the still
-**              of a video. A wide one is as wide as the text. None is
-**              taller than 20rem, so a square cover leaves the text and
-**              the button under it in sight.
-**              It is a box, as the button is, and stands as the button
-**              does: one distance under the head, and the text one
-**              distance under it.
+** Glow
+** Description: The picture kept for a link, the cover of a record or the
+**              still of a video, is not shown large: a cover can be a
+**              fine thing or a loud one. It is blurred until nothing is
+**              left of it but its colours, and lies behind the top of the
+**              page as light. So every piece of music has a colour of
+**              its own, and none of them shouts.
+**              A veil in the colour of the paper lies over it, and sets
+**              how strong it is: weaker on a light page, where a dark
+**              cover would be a grey cloud. The grey text of a page keeps
+**              its contrast over the lightest and the darkest of them.
 ** ---------------------
-<figure class="prose_cover"><img src="/music/kind-of-blue.jpg" width="640" height="640" alt=""></figure>
+<div class="pane_body">
+  <article class="prose">
+    …
+    <div class="prose_glow"><img src="/music/kind-of-blue.jpg" width="300" height="300" alt=""></div>
+  </article>
+</div>
 ** ---------------------
 */
-.prose_cover {
-  margin-block-start: 2em;
+.pane_body:has(.prose_glow) {
+  position: relative;
+  isolation: isolate; /* so the light lies behind the text, and before the paper */
+}
 
-  h1 + & {
-    margin-block-start: 1.85em;
-  }
+.prose_glow {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 30rem;
+  margin: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(#000 35%, transparent);
+  pointer-events: none;
 
-  & + * {
-    margin-block-start: 2em;
-  }
-
+  /* Larger than its frame, so the blur has no edge to fade at */
   & img {
-    display: block;
-    width: auto;
-    max-width: 100%;
-    max-height: 20rem;
+    position: absolute;
+    inset: -4.5rem;
+    width: calc(100% + 9rem);
+    height: calc(100% + 9rem);
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+    object-fit: cover;
+    filter: blur(4.5rem) saturate(1.6);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: light-dark(
+      color-mix(in srgb, var(--co_paper) 84%, transparent),
+      color-mix(in srgb, var(--co_paper) 70%, transparent)
+    );
+  }
+
+  /* Not for someone who asked for more contrast, and not on paper */
+  @media (prefers-contrast: more), print {
+    display: none;
   }
 }
 
@@ -347,13 +380,26 @@
 **              a box has none, so the box is given that room: more above
 **              it, and as much under it as a last line of text has.
 ** ---------------------
-<p class="prose_open"><a class="button button--filled external" href="https://rsms.me/inter/">rsms.me/inter</a></p>
+<p class="prose_open">
+  <img class="prose_chip" src="/music/kind-of-blue.jpg" width="300" height="300" alt="">
+  <a class="button button--filled external" href="https://rsms.me/inter/">rsms.me/inter</a>
+</p>
 ** ---------------------
 */
 .prose_open {
   display: flex; /* the button is the paragraph: no line of text around it to add to its height */
+  align-items: center;
+  gap: var(--sp--100);
   margin-block-start: 2em;
   padding-block-end: 0.4em;
+
+  /* The picture of what it opens, as tall as the button and cut to a square */
+  & .prose_chip {
+    width: var(--sp--500);
+    height: var(--sp--500);
+    border-radius: var(--br--small);
+    object-fit: cover;
+  }
 
   /* A title has more room around its letters than a line of text has */
   h1 + & {

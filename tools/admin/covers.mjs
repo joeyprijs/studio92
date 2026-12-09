@@ -6,7 +6,8 @@
 **              and kept as a file next to the content. So the site shows
 **              a file of its own: the build asks nobody, and a reader's
 **              browser is not sent to YouTube or Spotify for a picture.
-**              The admin does this for the music.
+**              The admin does this for the music. A small picture is
+**              asked for: a page shows it small, and as light.
 ** ---------------------
 */
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -28,8 +29,8 @@ const fileOf = (section, slug, kind) => join(CONTENT, section, `${slug}.${kind}`
 ** Where a picture is
 ** ---------------------
 */
-// The stills YouTube keeps for a video, the largest first. Not every video
-// has the large ones. An address that is not a video's gives none.
+// The stills YouTube keeps for a video: a small wide one, which every video
+// has, and one that is taller. An address that is not a video's gives none.
 export function youtubeStills(address) {
   const url  = new URL(address)
   const host = url.hostname.replace(/^(www|m|music)\./, '')
@@ -39,7 +40,7 @@ export function youtubeStills(address) {
     : host === 'youtube.com' ? url.searchParams.get('v') || path?.[1]
     : ''
 
-  const sizes = id ? ['maxresdefault', 'hq720', 'mqdefault'] : []
+  const sizes = id ? ['mqdefault', 'hqdefault'] : []
 
   return sizes.map(size => `https://i.ytimg.com/vi/${id}/${size}.jpg`)
 }
@@ -59,13 +60,12 @@ async function picture(address) {
   return bytes.length <= LARGEST ? { bytes, kind } : undefined
 }
 
-// Spotify says where the cover of an album, a song or a playlist is. The
-// address it gives is of a small one: the same picture is kept larger.
+// Spotify says where the cover of an album, a song or a playlist is
 async function spotifyCovers(address) {
   const response = await answer(`https://open.spotify.com/oembed?url=${encodeURIComponent(address)}`)
-  const small    = response.ok ? (await response.json()).thumbnail_url : ''
+  const cover    = response.ok ? (await response.json()).thumbnail_url : ''
 
-  return small ? [small.replace(/(\/ab67616d)0000[0-9a-f]{4}/, '$10000b273'), small] : []
+  return cover ? [cover] : []
 }
 
 // Any other page: the picture it offers to whoever passes its link on

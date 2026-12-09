@@ -29,8 +29,12 @@ export function feed(entries, links = {}) {
   const label = id => NAV.find(item => item.id === id).label
 
   // A reader shows the date and the title itself: leave them out of the text,
-  // and make addresses whole. path: where the text is on the site.
+  // and make addresses whole. The picture of a link is small on its page, and
+  // light behind it: a reader would show it large, so it stays out.
+  // path: where the text is on the site.
   const body = ({ article, path }) => article
+    .replace(/\n*<div class="prose_glow">.*<\/div>/, '')
+    .replace(/\n *<img class="prose_chip"[^>]*>/, '')
     .replace(/^<p class="prose_meta">.*<\/p>\n/, '')
     .replace(/^<h1>(?!<a)[^\n]*<\/h1>\n?/, '')
     .replace(/(src|href)="\/(?!\/)/g, `$1="${SITE.url}/`)

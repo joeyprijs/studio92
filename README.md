@@ -157,7 +157,9 @@ or anywhere else, and the button on its page opens it there:
 ```
 
 A piece of music can have a picture, the cover of a record or the still of a
-video, which stands on its page. It is a file named after the link's address on
+video. Its page does not show it large, since not every cover is a fine one: it
+stands small before the button, and its colours, blurred past recognition, light
+the top of the page. It is a file named after the link's address on
 the site, in `content/music/`: `content/music/massive-attack-teardrop.jpg` for
 `/music/massive-attack-teardrop/`. The admin fetches one when you add a link or
 change its address: from YouTube for a video, from Spotify for what it holds,

@@ -431,10 +431,11 @@ test('links are listed by the day they were added, the newest first', () => {
 })
 
 test('a piece of music has a picture: where a video keeps one, and where it stands', () => {
-  const still = 'https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg'
+  const still = 'https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg'
   const lines = ['## On repeat', '', '- [A song](https://music.example/a-song) 2026-05-05', '  > Why.']
   const music = parseLinks(text(...lines))
-  const shown = /<h1>A song<\/h1>\s*<figure class="prose_cover"><img src="\/music\/a-song\.jpg" width="640"/
+  const small = /<p class="prose_open">\s*<img class="prose_chip" src="\/music\/a-song\.jpg" width="640"/
+  const light = /<div class="prose_glow"><img src="\/music\/a-song\.jpg" width="640" height="640" alt=""><\/div>/
 
   assert.equal(youtubeStills('https://youtu.be/abcdefghijk?si=x')[0], still)
   assert.equal(youtubeStills('https://music.youtube.com/watch?v=abcdefghijk&list=y')[0], still)
@@ -442,8 +443,11 @@ test('a piece of music has a picture: where a video keeps one, and where it stan
 
   music[0].links[0].cover = { src: '/music/a-song.jpg', width: 640, height: 640 }
 
-  assert.match(built({ links: { ...site.links, music } })['/music/a-song/'], shown)
-  assert.ok(feed([], { music }).includes(`src=&quot;${SITE.url}/music/a-song.jpg&quot;`))
+  const page = built({ links: { ...site.links, music } })['/music/a-song/']
+
+  assert.match(page, small)
+  assert.match(page, light)
+  assert.doesNotMatch(feed([], { music }), /a-song\.jpg/, 'a feed reader would show it large')
 })
 
 test('the menu counts what each section holds', () => {
