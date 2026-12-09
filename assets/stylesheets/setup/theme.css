@@ -77,11 +77,13 @@
   ** Colors - States
   ** Description: The same everywhere something can be picked. Hover is a
   **              light wash of the ink, so it works on any surface.
-  **              Pressed and current are the solid select colour.
+  **              Pressed and current: in light a stronger wash, so the
+  **              step is the same on the menu as on the list, and in
+  **              dark one solid colour.
   ** ---------------------
   */
   --co_hover:  color-mix(in srgb, var(--co_ink) 4%, transparent);
-  --co_select: light-dark(#dde0e6, #282b31);
+  --co_select: light-dark(color-mix(in srgb, var(--co_ink) 9%, transparent), #282b31);
 }
 
 /*
