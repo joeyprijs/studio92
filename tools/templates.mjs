@@ -408,7 +408,7 @@ export function render({
     <link rel="stylesheet" href="/assets/stylesheets/application.css">
     <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
-    <link rel="alternate" href="/feed.xml" type="application/atom+xml" title="${SITE.name} writing">
+    <link rel="alternate" href="/feed.xml" type="application/atom+xml" title="${SITE.name}">
 
     <script src="/assets/javascript/application.js" type="module"></script>
     <script type="speculationrules">${JSON.stringify(SPECULATION)}</script>

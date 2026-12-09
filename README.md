@@ -226,9 +226,10 @@ No key does anything while you type.
   A list of more than thirty rows also gets a page with every row
   (`/writing/all/`): it is where the cut list leads without script, and where
   the script takes the other rows from.
-- **`feed.xml`:** the twenty newest entries of the writing as an Atom feed, in
-  full, without drafts. "RSS feed" in the menu leads to a page that says what a
-  feed is for and gives its address.
+- **`feed.xml`:** the twenty newest things as an Atom feed: the entries of the
+  writing in full, without drafts, and the bookmarks and the music that have a
+  day, each with its note, your remark and its address. "RSS feed" in the menu
+  leads to a page that says what a feed is for and gives its address.
 - **`search.json`:** everything the search box can find. An entry or a project
   is found by any word in its text.
 - **`sitemap.xml`**, the address of every page, and a `robots.txt` that tells

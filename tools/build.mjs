@@ -129,7 +129,7 @@ export function build({ preview = false } = {}) {
   writeFileSync(join(out, 'search.json'), searchIndex(content))
 
   // Drafts never go in the feed, also not in a preview
-  writeFileSync(join(out, 'feed.xml'), feed(entries.filter(entry => !entry.draft)))
+  writeFileSync(join(out, 'feed.xml'), feed(entries.filter(entry => !entry.draft), content.links))
 
   return { pages: site.length, warnings }
 }

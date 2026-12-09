@@ -24,8 +24,9 @@ import { count, fullDay, plain } from './text.mjs'
 */
 // Where "RSS feed" in the menu leads. The feed itself is a file for a feed
 // reader, and a browser shows it as raw markup: this page says what it is for.
-const feedPage = `<h1>The writing as a feed</h1>
-<p class="prose_lede">New entries come to your feed reader, in full, when they are published.</p>
+const feedPage = `<h1>The site as a feed</h1>
+<p class="prose_lede">New writing comes to your feed reader in full when it is published, and so \
+does every link that is added.</p>
 
 <p>Copy this address into a feed reader:</p>
 
@@ -214,7 +215,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
   out.push(['/feed/', page({
     path: '/feed/', view: 'home', section: 'feed',
     title: `Feed · ${SITE.name}`,
-    description: 'The writing as a feed, for a feed reader.',
+    description: 'What is new on the site as a feed, for a feed reader.',
     article: feedPage,
   })])
 

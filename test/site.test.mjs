@@ -475,6 +475,14 @@ test('the feed holds the newest entries in full, with whole addresses and no new
     'a note\'s number leads to the entry on the site',
   )
 
+  // A link with a day is in the feed too, one without a day is not
+  const lines = ['## Tools', '', '- [Dated](https://d.example) 2027-01-01', '- [No day](https://n.example)']
+  const both  = feed(site.entries, { bookmarks: parseLinks(text(...lines)) })
+
+  assert.equal(both.match(/<entry>/g).length, 4)
+  assert.match(both, /<entry>\s*<title>Dated<\/title>[\s\S]*?<category term="Bookmarks"\/>/)
+  assert.ok(both.includes('href=&quot;https://d.example&quot;'))
+
   const far = feed([entry('far', '2026-01-01', '<img src="//cdn.example/p.png">')])
   assert.ok(far.includes('src=&quot;//cdn.example/p.png&quot;'), 'an address on another host is left alone')
 })

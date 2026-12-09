@@ -9,28 +9,47 @@
 import { LINK_SECTIONS, everyLink, linkCount } from './content.mjs'
 import { inline, markdown } from './markdown.mjs'
 import { SITE } from './site.mjs'
-import { NAV, entryArticle, sections } from './templates.mjs'
+import { NAV, entryArticle, linkArticle, sections } from './templates.mjs'
 import { escape, plain } from './text.mjs'
 
 /*
 ** Feed
-** Description: The writing as an Atom feed, full text. A feed reader
+** Description: What is new as an Atom feed: the writing in full, and the
+**              bookmarks and the music that have a day, each with what it
+**              is, your remark on it and the way to it. A feed reader
 **              fetches the whole file every time it looks, so the feed
-**              holds the newest entries and not all of them.
+**              holds the newest of them and not all.
 ** ---------------------
 */
 const FEED_ENTRIES = 20
 
-export function feed(entries) {
+// links: the folders of every section that is links, by the section's name
+export function feed(entries, links = {}) {
   const stamp = iso => `${iso}T12:00:00Z`
+  const label = id => NAV.find(item => item.id === id).label
 
   // A reader shows the date and the title itself: leave them out of the text,
-  // and make addresses whole
-  const body = entry => entryArticle(entry)
+  // and make addresses whole. path: where the text is on the site.
+  const body = ({ article, path }) => article
     .replace(/^<p class="prose_meta">.*<\/p>\n/, '')
     .replace(/^<h1>(?!<a)[^\n]*<\/h1>\n?/, '')
     .replace(/(src|href)="\/(?!\/)/g, `$1="${SITE.url}/`)
-    .replace(/href="#/g, `href="${SITE.url}/writing/${entry.slug}/#`)
+    .replace(/href="#/g, `href="${SITE.url}${path}#`)
+
+  const written = entries.map(entry => ({
+    date: entry.date, title: entry.title, kind: label('writing'),
+    path: `/writing/${entry.slug}/`, article: entryArticle(entry),
+  }))
+
+  // A link without a day has no place among the days, and stays out
+  const dated = id => everyLink(links[id] ?? []).filter(link => link.date)
+  const kept  = LINK_SECTIONS.flatMap(id => dated(id).map(link => ({
+    date: link.date, title: link.title, kind: label(id),
+    path: `/${id}/${link.slug}/`, article: linkArticle(link),
+  })))
+
+  // The newest first. On one day an entry comes before a link.
+  const items = [...written, ...kept].sort((a, b) => b.date.localeCompare(a.date)).slice(0, FEED_ENTRIES)
 
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
@@ -38,14 +57,15 @@ export function feed(entries) {
   <link href="${SITE.url}/"/>
   <link rel="self" href="${SITE.url}/feed.xml"/>
   <id>${SITE.url}/</id>
-  <updated>${stamp(entries[0]?.date || '1970-01-01')}</updated>
+  <updated>${stamp(items[0]?.date || '1970-01-01')}</updated>
   <author><name>${SITE.name}</name></author>
-${entries.slice(0, FEED_ENTRIES).map(entry => `  <entry>
-    <title>${escape(entry.title)}</title>
-    <link href="${SITE.url}/writing/${entry.slug}/"/>
-    <id>${SITE.url}/writing/${entry.slug}/</id>
-    <updated>${stamp(entry.date)}</updated>
-    <content type="html">${escape(body(entry))}</content>
+${items.map(item => `  <entry>
+    <title>${escape(item.title)}</title>
+    <link href="${SITE.url}${item.path}"/>
+    <id>${SITE.url}${item.path}</id>
+    <updated>${stamp(item.date)}</updated>
+    <category term="${escape(item.kind)}"/>
+    <content type="html">${escape(body(item))}</content>
   </entry>`).join('\n')}
 </feed>
 `
