@@ -304,6 +304,38 @@
 }
 
 /*
+** Cover
+** Description: The picture of a link: the cover of a record, the still
+**              of a video. A wide one is as wide as the text. None is
+**              taller than 20rem, so a square cover leaves the text and
+**              the button under it in sight.
+**              It is a box, as the button is, and stands as the button
+**              does: one distance under the head, and the text one
+**              distance under it.
+** ---------------------
+<figure class="prose_cover"><img src="/music/kind-of-blue.jpg" width="640" height="640" alt=""></figure>
+** ---------------------
+*/
+.prose_cover {
+  margin-block-start: 2em;
+
+  h1 + & {
+    margin-block-start: 1.85em;
+  }
+
+  & + * {
+    margin-block-start: 2em;
+  }
+
+  & img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: 20rem;
+  }
+}
+
+/*
 ** Open
 ** Description: The button that opens a link, on the link's page. It is a
 **              part of its own, and stands one distance under whatever

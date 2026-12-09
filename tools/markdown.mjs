@@ -87,7 +87,7 @@ marked.use({ extensions: [{
 */
 // How large a picture is, as [width, height], read from the first bytes of
 // its file. Knows PNG, GIF, WebP and JPEG; anything else has no size here.
-function pictureSize(file) {
+export function pictureSize(file) {
   if (!existsSync(file)) return
 
   const data = readFileSync(file)

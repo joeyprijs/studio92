@@ -9,9 +9,10 @@
 ** ---------------------
 */
 import { writeFileSync } from 'node:fs'
-import { everyLink, linkCount, linksByDate, parseLinks } from '../content.mjs'
+import { coverOf, everyLink, linkCount, linksByDate, parseLinks } from '../content.mjs'
 import { NAV, folderPick, linkRow } from '../templates.mjs'
 import { count, escape, hostOf, isDay, slugify, today } from '../text.mjs'
+import { COVERED, fetchCover, moveCover, removeCover } from './covers.mjs'
 import { area, deleteForm, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
 import { addLink, linksFile, linksText, replaceLink } from './links-file.mjs'
@@ -22,6 +23,7 @@ const WORDS = { bookmarks: ['bookmark', 'bookmarks'], music: ['link', 'links'] }
 // The lines under the fields for your own remark on a link, and for its day
 const REMARK = 'Why it is here: the text of its page. An empty line starts a new paragraph.'
 const ADDED  = 'The list has the newest first. Without a day, it comes after the ones that have one.'
+const COVER  = 'Its picture, a cover or the still of a video, is fetched from there when this is saved.'
 
 const title   = section => NAV.find(item => item.id === section).label
 const capital = word => `${word[0].toUpperCase()}${word.slice(1)}`
@@ -73,6 +75,9 @@ function linkPage(section, { folders, folder, link, values, said = '', status = 
   // address it had when the form was made
   const which = link ? { from: folder.id, index, was: values.was } : {}
 
+  // A link of the music has a picture, which the address field says
+  const pictured = COVERED.includes(section) ? COVER : ''
+
   // The folder it goes in: one there is, or a new one. With no folder yet,
   // the first one is named here.
   const chosen  = slugify(values.folder || folder?.title || '')
@@ -99,7 +104,7 @@ function linkPage(section, { folders, folder, link, values, said = '', status = 
   ${hidden(which)}
   <p class="form_kind">${capital(one)}${link ? '' : ' · new'}</p>
 
-  ${field('Address', 'url', values.url, 'type="url" required placeholder="https://" autofocus')}
+  ${field('Address', 'url', values.url, 'type="url" required placeholder="https://" autofocus', pictured)}
   ${field('Title', 'title', values.title, 'placeholder="left empty, the address is used"')}
   ${where}
   ${field('Added', 'date', values.date, 'type="date"', ADDED)}
@@ -158,13 +163,14 @@ export function linkForm(section, url, first = false) {
   }
 
   const { url: address, title: name, date, note, remark } = link
+  const missing = url.searchParams.has('nocover') ? notice('No picture could be fetched for this link.') : ''
 
   return linkPage(section, {
     folders,
     folder: link.folder,
     link,
     values: { url: address, title: name, date, note, remark, was: address },
-    said: url.searchParams.has('saved') ? saved(false, `/${section}/${link.slug}/`) : gone,
+    said: url.searchParams.has('saved') ? saved(false, `/${section}/${link.slug}/`) + missing : gone,
   })
 }
 
@@ -224,14 +230,32 @@ function linkFrom(form) {
 }
 
 // Writes the file, and leads to the form of the link that was saved: the
-// last one with its address in its folder
-function save(section, text, target, url) {
+// last one with its address in its folder. A link of the music has a
+// picture. It goes along when the link gets another address on the site
+// (before: the link as it was), and is fetched when there is none yet or
+// the link leads somewhere else.
+async function save(section, text, target, url, before) {
   writeFileSync(linksFile(section), text)
 
   const inFolder = each => each.folder.id === slugify(target) && each.url === url
   const kept     = everyLink(parseLinks(text)).findLast(inFolder)
 
-  return redirect(kept ? `${formOf(section, kept.folder, kept.index)}&saved` : `/admin/${section}/`)
+  if (!kept) return redirect(`/admin/${section}/`)
+
+  let missing = ''
+
+  if (COVERED.includes(section)) {
+    if (before) moveCover(section, before.slug, kept.slug)
+
+    // The picture of the place it led to before is not the picture of this one
+    if (before && before.url !== url) removeCover(section, kept.slug)
+
+    if (!coverOf(section, kept.slug)) {
+      missing = (await fetchCover(section, kept.slug, url)).problem ? '&nocover' : ''
+    }
+  }
+
+  return redirect(`${formOf(section, kept.folder, kept.index)}&saved${missing}`)
 }
 
 export function linkAdd(section, form) {
@@ -280,6 +304,8 @@ export function linkChange(section, form, drop) {
     if (!form.has('sure')) return back('Nothing was deleted.')
 
     writeFileSync(linksFile(section), replaceLink(text, link))
+    if (COVERED.includes(section)) removeCover(section, link.slug)
+
     return redirect(`/admin/${section}/?deleted`)
   }
 
@@ -291,7 +317,7 @@ export function linkChange(section, form, drop) {
     ? replaceLink(text, link, changed)
     : addLink(replaceLink(text, link), { folder: target, ...changed })
 
-  return save(section, after, target, changed.url)
+  return save(section, after, target, changed.url, link)
 }
 
 export function linksSave(section, form) {

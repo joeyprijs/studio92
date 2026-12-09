@@ -156,6 +156,16 @@ or anywhere else, and the button on its page opens it there:
   A harpsichord, a heartbeat, and Elizabeth Fraser.
 ```
 
+A piece of music can have a picture, the cover of a record or the still of a
+video, which stands on its page. It is a file named after the link's address on
+the site, in `content/music/`: `content/music/massive-attack-teardrop.jpg` for
+`/music/massive-attack-teardrop/`. The admin fetches one when you add a link or
+change its address: from YouTube for a video, from Spotify for what it holds,
+and from any other page the picture it offers for sharing. It is fetched once
+and kept with your content, so the build asks nobody and a reader's browser is
+sent nowhere for it. The example has none: a cover is someone's work, and not
+ours to hand out.
+
 Without the file, or with no link in it, the site has no music: no row in the
 menu and no page.
 

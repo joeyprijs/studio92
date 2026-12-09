@@ -305,15 +305,19 @@ export function onward(...rows) {
 }
 
 // The page of one link of the bookmarks or of the music: the folder it is
-// in and the day it was added, its title, what it is (the note), why it is
-// here (your remark, as the text of the page), and the way to it.
-// link: one of linksByDate().
+// in and the day it was added, its title, what it is (the note), its
+// picture if one is kept for it, why it is here (your remark, as the text
+// of the page), and the way to it. link: one of linksByDate().
 export function linkArticle(link) {
   const remark = link.remark ? `\n\n${markdown(link.remark, '/')}` : ''
   const added  = link.date ? ` · <time datetime="${link.date}">${fullDay(link.date)}</time>` : ''
+  const { src, width, height } = link.cover ?? {}
+  const cover  = src
+    ? `\n\n<figure class="prose_cover"><img src="${src}" width="${width}" height="${height}" alt=""></figure>`
+    : ''
 
   return `<p class="prose_meta">${escape(link.folder.title)}${added}</p>
-${titled({ title: link.title, lede: inline(link.note) })}${remark}
+${titled({ title: link.title, lede: inline(link.note) })}${cover}${remark}
 
 <p class="prose_open">
   <a class="button button--filled external" href="${escape(link.url)}">${escape(link.host)}</a>

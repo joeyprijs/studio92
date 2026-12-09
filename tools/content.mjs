@@ -8,7 +8,7 @@
 */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
-import { inline, markdown } from './markdown.mjs'
+import { inline, markdown, pictureSize } from './markdown.mjs'
 import { CONTENT, dotted } from './site.mjs'
 import { hostOf, isDay, isoDay, plain, slugify } from './text.mjs'
 
@@ -169,6 +169,10 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
 **              new paragraph of the remark.
 **              The day a link was added may stand after its address, as
 **              2026-12-04. The lists show the newest link first.
+**              A link can have a picture, the cover of a record or the
+**              still of a video: a file named after the link's address,
+**              in the folder named after its section. The admin fetches
+**              one for a piece of music.
 **              Every link has a page of its own, at an address made of
 **              its title.
 ** ---------------------
@@ -240,9 +244,26 @@ export function parseLinks(text, warn = () => {}, file = 'bookmarks.md') {
   return folders
 }
 
+// The picture kept for a link, if there is one: content/music/kind-of-blue.jpg
+// for the link at /music/kind-of-blue/. Where it is on the site, and how large.
+export const COVER_KINDS = ['jpg', 'png', 'webp']
+
+export function coverOf(section, slug) {
+  const kind = COVER_KINDS.find(each => existsSync(join(CONTENT, section, `${slug}.${each}`)))
+  const size = kind && pictureSize(join(CONTENT, section, `${slug}.${kind}`))
+
+  return size && { src: `/${section}/${slug}.${kind}`, width: size[0], height: size[1] }
+}
+
 export function readLinks(section, { warn } = {}) {
-  const file = `${section}.md`
-  return parseLinks(read(file).body, warn, file)
+  const file    = `${section}.md`
+  const folders = parseLinks(read(file).body, warn, file)
+
+  for (const folder of folders) {
+    for (const link of folder.links) link.cover = coverOf(section, link.slug)
+  }
+
+  return folders
 }
 
 // How many links there are in all the folders together

@@ -41,6 +41,7 @@ const { TOKEN }                      = await tool('admin/layout.mjs')
 const { DIST, build }                = await tool('build.mjs')
 const { parseLinks }             = await tool('content.mjs')
 const { addLink }                = await tool('admin/links-file.mjs')
+const { youtubeStills }          = await tool('admin/covers.mjs')
 const { feed, searchIndex, sitemap } = await tool('feeds.mjs')
 const { markdown }                   = await tool('markdown.mjs')
 const { pages }                      = await tool('pages.mjs')
@@ -427,6 +428,22 @@ test('links are listed by the day they were added, the newest first', () => {
   assert.match(kept['/bookmarks/'], /<h1>New<\/h1>\s*<p class="prose_lede">A note\.<\/p>/)
   assert.match(kept['/bookmarks/new/'], /Type · <time datetime="2026-03-04">4 Mar 2026<\/time><\/p>/)
   assert.equal(again[0].links[0].date, '2026-03-04')
+})
+
+test('a piece of music has a picture: where a video keeps one, and where it stands', () => {
+  const still = 'https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg'
+  const lines = ['## On repeat', '', '- [A song](https://music.example/a-song) 2026-05-05', '  > Why.']
+  const music = parseLinks(text(...lines))
+  const shown = /<h1>A song<\/h1>\s*<figure class="prose_cover"><img src="\/music\/a-song\.jpg" width="640"/
+
+  assert.equal(youtubeStills('https://youtu.be/abcdefghijk?si=x')[0], still)
+  assert.equal(youtubeStills('https://music.youtube.com/watch?v=abcdefghijk&list=y')[0], still)
+  assert.deepEqual(youtubeStills('https://open.spotify.com/album/abcdefghijk'), [])
+
+  music[0].links[0].cover = { src: '/music/a-song.jpg', width: 640, height: 640 }
+
+  assert.match(built({ links: { ...site.links, music } })['/music/a-song/'], shown)
+  assert.ok(feed([], { music }).includes(`src=&quot;${SITE.url}/music/a-song.jpg&quot;`))
 })
 
 test('the menu counts what each section holds', () => {
