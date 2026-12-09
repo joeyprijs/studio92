@@ -37,6 +37,7 @@ Category: Components
 @import "components/prose.css" layer(components);
 @import "components/button.css" layer(components);
 @import "components/search.css" layer(components);
+@import "components/arrow.css" layer(components);
 
 /*
 ---------------------

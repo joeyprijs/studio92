@@ -217,9 +217,8 @@ h1, h2, h3, h4 {
   color: var(--co_ink);
   text-decoration: none;
 
+  /* Its arrow: see arrow.css */
   &::before {
-    content: "←";
-    content: "←" / "";
     color: var(--co_mute);
   }
 

@@ -1,0 +1,78 @@
+/*
+** ---------------------
+** Title: arrow.css
+** Description: The small arrows of the site, drawn alike: a line of one
+**              weight in a box of 0.65em, in the colour of the words it
+**              stands with. None of them is a character: the fonts hold
+**              no arrows, and the ones a device would lend look and sit
+**              different on each.
+**
+**              An arrow stands in the middle of the small letters, as
+**              the arrows of a typeface do. The middle of a line is the
+**              middle of its capitals, and the small letters' middle is
+**              0.09em under that. The arrow after a link in a text is
+**              drawn another way, on the same rule: see prose.css.
+** ---------------------
+<a class="button external" href="https://rsms.me/inter/">rsms.me/inter</a>
+<a class="pane_back" href="/writing/">Writing</a>
+<a class="note_back" href="#note-1-ref">↩</a>
+** ---------------------
+*/
+.external::after,
+.pane_back::before,
+.note_back {
+  width: 0.65em;
+  height: 0.65em;
+  background: currentColor;
+  mask: var(--arrow) center / contain no-repeat;
+}
+
+/*
+** Out
+** Description: This link leaves the site, and opens in a tab of its own
+** ---------------------
+*/
+.external::after {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 1H9v6.5M9 1 1 9' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E");
+
+  content: "";
+  display: inline-block;
+  margin-inline-start: 0.6em;
+  translate: 0 0.09em;
+}
+
+/*
+** Back
+** Description: To the list, from a page on a small screen
+** ---------------------
+*/
+.pane_back::before {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M9 5H1.5M4.5 2 1.5 5l3 3' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E");
+
+  content: "";
+  translate: 0 0.09em;
+}
+
+/*
+** Return
+** Description: From a note to its number in the text. The link holds the
+**              character, for a feed reader and a page without styles:
+**              here it is pushed out of sight and the arrow drawn in its
+**              place. The room around it is to press on, and takes none
+**              in the line.
+** ---------------------
+*/
+.note_back {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M4.5 1.6H6.6a2.4 2.4 0 0 1 0 4.8H1.4M3.9 3.9 1.4 6.4l2.5 2.5' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E");
+
+  box-sizing: content-box;
+  display: inline-block;
+  margin-block: -0.3em;
+  padding: 0.3em;
+  overflow: hidden;
+  vertical-align: -0.05em; /* the box, 0.65em high, with its middle on the small letters' */
+  white-space: nowrap;
+  text-indent: 100%;
+  mask-origin: content-box;
+  mask-clip: content-box;
+}
