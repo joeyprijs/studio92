@@ -131,8 +131,8 @@ among them that starts with `>` is part of your own remark: why it is here. A
   > Most of what this site does with type is in it.
 ```
 
-The list shows every bookmark under the name of its folder: its title, and
-where it leads. Each has a page of its own, at an address made of its title
+The list shows every bookmark as a row, folder after folder: its title, and
+the folder it is in. Each has a page of its own, at an address made of its title
 (`/bookmarks/practical-typography/`): the folder, the title, the note, your
 remark as the text of the page, and a button that opens the link. A find in the
 search leads to that page too.

@@ -227,11 +227,8 @@ document.addEventListener('keydown', event => {
   const step = { j: 'nextElementSibling', k: 'previousElementSibling' }[event.key]
 
   if (step) {
-    // To the next row that way: the name of a folder is in the list too, and is not one
-    let item = document.querySelector('.pane--list [aria-current]')?.parentElement?.[step]
-    while (item && !item.querySelector('a')) item = item[step]
-
-    item?.querySelector('a')?.click()
+    const current = document.querySelector('.pane--list [aria-current]')?.parentElement
+    current?.[step]?.querySelector('a')?.click()
   } else {
     document.querySelector(`[data-hotkey="${CSS.escape(event.key)}"]`)?.click()
   }
@@ -329,12 +326,10 @@ if (list) {
     // The rows of the page that has every row go where the last row was,
     // without the ones that are here already
     const fill = html => {
-      // A row is known by where it leads, the name of a folder by its words
-      const key   = item => item.querySelector('a')?.getAttribute('href') ?? item.textContent.trim()
       const page  = new DOMParser().parseFromString(html, 'text/html')
-      const shown = new Set([...list.children].map(key))
+      const shown = new Set([...list.querySelectorAll('a')].map(link => link.getAttribute('href')))
       const rows  = [...page.querySelectorAll('.pane--list > .list > li')]
-      const fresh = rows.filter(row => !shown.has(key(row)))
+      const fresh = rows.filter(row => !shown.has(row.querySelector('a').getAttribute('href')))
 
       more.closest('li').replaceWith(...fresh)
 

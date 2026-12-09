@@ -37,14 +37,15 @@
 
 /*
 ** Rules
-** Description: A row with more than one line of text gets a rule under it,
-**              as wide as its text. One-line rows, like folders, need none,
-**              and neither does the last row: the list ends there.
+** Description: A row that says more than its title, in a second line or
+**              at its far end, gets a rule under it, as wide as its text.
+**              A row that is a title alone needs none, and neither does
+**              the last row: the list ends there.
 **              A highlighted row drops its own rule and covers the one above,
 **              in the colour of what the list lies on (--list_ground).
 ** ---------------------
 */
-.list_row:has(.list_sub) {
+.list_row:has(.list_sub, .list_meta) {
   &::after {
     content: "";
     position: absolute;
@@ -74,36 +75,8 @@
   }
 }
 
-/* Nor does the last row of a folder, before the name of the next one */
-.list li:last-child .list_row::after,
-.list li:has(+ .list_label) .list_row::after {
+.list li:last-child .list_row::after {
   content: none;
-}
-
-/*
-** Label
-** Description: The name the rows under it share: a folder of bookmarks or
-**              of music. Set as the name of a group in the menu is
-**              (.menu_label): a word in the face and the size of a row's
-**              title, and quieter than one. Its words are on the edge of
-**              the rows' words.
-** ---------------------
-<ol class="list">
-  <li class="list_label">Typography</li>
-  <li><a class="list_row" href="/bookmarks/inter/">…</a></li>
-</ol>
-** ---------------------
-*/
-.list_label {
-  margin-block-start: var(--sp--200);
-  padding: 0 var(--row_inset) var(--sp--50);
-  font-weight: var(--fw--medium);
-  color: var(--co_mute);
-
-  /* The first one is as far under the rule above the list as a row is */
-  &:first-child {
-    margin-block-start: var(--sp--100);
-  }
 }
 
 /*
@@ -175,13 +148,6 @@
   &:empty {
     display: none;
   }
-}
-
-/* Where a link leads, under its title: in the code face, as an address is */
-.list_sub--code {
-  font-family: var(--ff_code);
-  font-size: var(--fs--label);
-  line-height: var(--lh--label);
 }
 
 /*

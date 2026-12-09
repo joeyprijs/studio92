@@ -313,7 +313,7 @@ test('a link that leaves the site opens in a new tab, and no other does', () => 
 test('a link has a page: its folder, what it is, your remark, and the way to it', () => {
   const html   = page('/bookmarks/a-tool/')
   const out    = /<a class="button external" href="https:\/\/www\.tool\.example\/path\/deeper" target="_blank">/
-  const marked = /<li class="list_label">Tools<\/li>\s*<li>\s*<a class="list_row" [^>]*aria-current="page">/
+  const marked = /aria-current="page">\s*<span class="list_title">A tool<\/span>\s*<span class="list_meta">Tools<\/span>/
 
   assert.match(html, /<p class="prose_meta">Tools<\/p>\s*<h1>A tool<\/h1>/)
   assert.match(html, /<p class="prose_lede">A note over two lines\.<\/p>\s*<p>Why it is kept\.<\/p>/)
@@ -387,7 +387,7 @@ test('there is music when some is kept, and it is laid out as the bookmarks are'
 
   assert.match(kept['/'], /href="\/music\/" data-hotkey="3"[^>]*>Music <span class="menu_value">1<\/span>/)
   assert.match(kept['/'], /<kbd>1<\/kbd>–<kbd>5<\/kbd> Sections/)
-  assert.match(kept['/music/'], /class="app app--list"[\s\S]*<li class="list_label">On repeat<\/li>/)
+  assert.match(kept['/music/'], /class="app app--list"[\s\S]*<span class="list_meta">On repeat<\/span>/)
   assert.match(kept['/music/a-song/'], song)
 })
 

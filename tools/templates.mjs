@@ -7,7 +7,7 @@
 **              there are.
 ** ---------------------
 */
-import { linkCount } from './content.mjs'
+import { everyLink } from './content.mjs'
 import { inline, markdown } from './markdown.mjs'
 import { DOMAIN, SITE } from './site.mjs'
 import { count, day, escape, fullDay, month } from './text.mjs'
@@ -121,11 +121,6 @@ const menuButton = `<button class="pane_menu" type="button" popovertarget="menu"
 // with script the list simply goes on.
 export const LIST_LIMIT = 30
 
-// One item of a list: a row, or the name the rows under it share (label)
-export const listItem = row => (typeof row === 'string'
-  ? `<li>\n${indent(row, 2)}\n</li>`
-  : `<li class="list_label">${escape(row.label)}</li>`)
-
 function listPane({ title, total, rows, all }) {
   const more = all && `<a class="list_row list_row--more" href="${all[0]}" data-list-more>
   <span class="list_title">${all[1]}</span>
@@ -141,7 +136,7 @@ ${indent(menuButton, 4)}
   </header>
 
   <ol class="list" role="list">
-${shown.map(row => indent(listItem(row), 4)).join('\n')}
+${shown.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
   </ol>
 </section>`
 }
@@ -170,22 +165,14 @@ export function projectRow(project, { mark = '', href = `/work/${project.slug}/`
 </a>`
 }
 
-// One row of the bookmarks or of the music: a link by its title, and where it leads
+// One row of the bookmarks or of the music: a link by its title, with the
+// folder it is in where an entry has its date. link: one of everyLink().
 export function linkRow(link, { mark = '', href }) {
   return `<a class="list_row" href="${href}"${mark}>
   <span class="list_title">${escape(link.title)}</span>
-  <span class="list_sub list_sub--code">${escape(link.host)}</span>
+  <span class="list_meta">${escape(link.folder.title)}</span>
 </a>`
 }
-
-// The rows of a list of links: the name of every folder that holds any, and
-// under it a row for each of its links (row: what makes one)
-export const linkRows = (folders, row) => folders
-  .filter(folder => folder.links.length)
-  .flatMap(folder => [
-    { label: folder.title },
-    ...folder.links.map((link, index) => row(link, folder, index)),
-  ])
 
 // whole: every row, however many. That is the page a list that is cut short leads to.
 export function writingList(entries, currentSlug, exact, whole = false) {
@@ -213,11 +200,11 @@ export function workList(projects, currentSlug, exact, whole = false) {
   })
 }
 
-// The list pane of the bookmarks or of the music: every link, under the name
-// of its folder. section: its row in NAV.
+// The list pane of the bookmarks or of the music: every link, folder after
+// folder as they are in the file. section: its row in NAV.
 export function linksList({ id, label }, folders, currentSlug, exact, whole = false) {
-  const total = linkCount(folders)
-  const cut   = !whole && total > LIST_LIMIT
+  const links = everyLink(folders)
+  const cut   = !whole && links.length > LIST_LIMIT
   const row   = link => linkRow(link, {
     mark: current(link.slug === currentSlug, exact),
     href: `/${id}/${link.slug}/`,
@@ -225,9 +212,9 @@ export function linksList({ id, label }, folders, currentSlug, exact, whole = fa
 
   return listPane({
     title: label,
-    total: count(total, 'link', 'links'),
-    rows:  linkRows(folders, row),
-    all:   cut ? [`/${id}/all/`, `All ${total} links`] : undefined,
+    total: count(links.length, 'link', 'links'),
+    rows:  links.map(row),
+    all:   cut ? [`/${id}/all/`, `All ${links.length} links`] : undefined,
   })
 }
 

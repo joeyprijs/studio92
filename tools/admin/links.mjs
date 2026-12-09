@@ -10,7 +10,7 @@
 */
 import { writeFileSync } from 'node:fs'
 import { everyLink, linkCount, parseLinks } from '../content.mjs'
-import { NAV, linkRow, linkRows } from '../templates.mjs'
+import { NAV, linkRow } from '../templates.mjs'
 import { count, escape, hostOf, slugify } from '../text.mjs'
 import { area, deleteForm, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
@@ -45,9 +45,9 @@ function linksList(section, { folder, index } = {}) {
   const folders = parseLinks(linksText(section))
   const fresh   = `/admin/${section}/new${folder ? `?folder=${folder.id}` : ''}`
 
-  const row = (link, its, place) => linkRow(link, {
-    mark: its.id === folder?.id && place === index ? ' aria-current="page"' : '',
-    href: formOf(section, its, place),
+  const row = link => linkRow(link, {
+    mark: link.folder.id === folder?.id && link.index === index ? ' aria-current="page"' : '',
+    href: formOf(section, link.folder, link.index),
   })
 
   return listPane({
@@ -57,7 +57,7 @@ function linksList(section, { folder, index } = {}) {
       `<a class="tab" href="${fresh}">${add(section)}</a>`,
       `<a class="tab" href="/admin/${section}/file">The whole file</a>`,
     ],
-    rows: linkRows(folders, row),
+    rows: everyLink(folders).map(row),
   })
 }
 
