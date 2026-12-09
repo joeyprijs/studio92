@@ -19,8 +19,8 @@
   **              ui      14 / 20   the interface: menu, lists, small print
   **              text    17 / 26   reading
   **              lede    20 / 28   the line under a title, a heading in a text
-  **              head    24 / 30   a title on a small screen
-  **              title   30 / 36   a title
+  **              head    24 / 34   a title on a small screen
+  **              title   30 / 42   a title
   ** ---------------------
   */
   --fs--label: 0.8125rem;

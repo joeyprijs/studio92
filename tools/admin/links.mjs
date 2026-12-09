@@ -172,8 +172,9 @@ export function linkForm(section, url, first = false) {
 export function linksWhole(section, url) {
   const view = `<a href="/${section}/">View the ${section} in the preview</a>`
   const many = WORDS[section][1]
-  const help = `To put folders or ${many} in another order, or rename a folder, move the lines here. `
-    + 'A “## Name” line starts a folder.'
+  const help = 'To put folders in another order, or rename one, move the lines here. '
+    + `A “## Name” line starts a folder. The ${many} are listed by their day, the newest first: `
+    + 'the order of the lines only decides between two of one day.'
   const file = area(
     `${section}.md`, 'text', linksText(section), 'rows="24" autofocus', help, 'field_input--code',
   )
