@@ -303,8 +303,9 @@ house-md-upload {
 
 /*
 ** Buttons
-** Description: The one place with colour. Blue is the thing the form is
-**              for, red deletes. Both turn towards the ink when hovered.
+** Description: The site's own button (button.css), and here the one
+**              place with colour. Blue is the thing the form is for, red
+**              deletes. Both turn towards the ink when hovered.
 ** ---------------------
 */
 :root {
@@ -315,33 +316,6 @@ house-md-upload {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp--100);
-}
-
-.button {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  min-height: var(--sp--500);
-  padding-inline: var(--sp--200);
-  border: 1px solid var(--co_line);
-  border-radius: var(--br--small);
-  background: none;
-  font: inherit;
-  font-weight: var(--fw--medium);
-  white-space: nowrap;
-  color: var(--co_ink);
-  text-decoration: none;
-  cursor: pointer;
-
-  @media (hover: hover) {
-    &:hover {
-      border-color: var(--co_mute);
-    }
-  }
-
-  &:active {
-    background: var(--co_select);
-  }
 }
 
 .button--primary {
@@ -427,38 +401,46 @@ house-md-upload {
 }
 
 /*
-** Bookmarks
-** Description: The site's own bookmarks page, with a "new" beside every
-**              folder's name. The list pane is always there, so the page
-**              needs no tabs of its own.
+** Tabs
+** Description: A row of small choices over a list, each a link: what can
+**              be started there. Plain words, marked the way a row in the
+**              menu is when you point at one.
+** ---------------------
+<nav class="tabs">
+  <a class="tab" href="/admin/writing/new">+ Entry</a>
+</nav>
 ** ---------------------
 */
-.bookmarks_head {
+.tabs {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sp--200);
-  margin-block-start: calc(var(--fs--lede) * 2); /* what the heading has on the site: see below */
-
-  /* The heading stands in a row here, where its own margin would be added to
-     the folder's and not shared with it as on the site. So the row carries
-     the margin, and what follows keeps the distance it has to a heading. */
-  & h2 {
-    margin-block-start: 0;
-  }
-
-  & + * {
-    margin-block-start: 0.6em;
-  }
-
-  /* The tab is as tall as its words here, so the row is as tall as the heading */
-  & .tab {
-    margin-block: calc((var(--sp--50) + 2px) * -1);
-  }
+  flex-wrap: wrap;
+  gap: var(--sp--50) var(--sp--100);
 }
 
-.app--admin .prose .tabs {
-  display: none;
+.tab {
+  display: inline-flex;
+  align-items: center; /* by their lines: the box is the height of one */
+  gap: calc(var(--sp--50) + 2px);
+  padding: calc(var(--sp--50) + 2px) var(--sp--100);
+  border-radius: var(--br--small);
+  font-size: var(--fs--ui);
+  font-weight: var(--fw--medium);
+  line-height: var(--lh--ui);
+  color: var(--co_mute);
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--co_hover);
+      color: var(--co_ink);
+    }
+  }
+
+  &:active,
+  &[aria-current] {
+    background: var(--co_select);
+    color: var(--co_ink);
+  }
 }
 
 /* The tabs for "new" over a list: their words line up with the rows' */

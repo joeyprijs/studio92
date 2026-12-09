@@ -38,8 +38,9 @@ ${escape(value ?? '')}</textarea>${hint(help)}
 // A text written in Markdown. It is a plain text box, which admin.js turns
 // into House, the Markdown editor. If that script cannot load, the text box
 // still works. A short text gets the compact editor: bold, italic and link.
+// help: the line under it, where the usual one about Markdown is not enough.
 export function editor(label, name, value = '', options = {}) {
-  const { folder = 'writing', rows = 18, compact = false, extra = '' } = options
+  const { folder = 'writing', rows = 18, compact = false, extra = '', help } = options
 
   const tools = compact ? ' data-house-tools="bold italic link"' : ''
   const attrs = `id="${name}" name="${name}" rows="${rows}" data-house="${folder}"${tools} ${extra}`
@@ -47,7 +48,7 @@ export function editor(label, name, value = '', options = {}) {
   return `<div class="field">
   <label class="field_label" for="${name}">${label}</label>
   <textarea class="field_input field_input--text" ${attrs}>
-${escape(value ?? '')}</textarea>${hint(compact ? COMPACT : MARKDOWN)}
+${escape(value ?? '')}</textarea>${hint(help ?? (compact ? COMPACT : MARKDOWN))}
 </div>`
 }
 

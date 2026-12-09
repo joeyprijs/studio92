@@ -2,93 +2,74 @@
 ** ---------------------
 ** Title: links.mjs
 ** Description: The bookmarks and the music in the admin, which are kept
-**              the same way: the section's page of the site with a form
-**              behind every link, the form itself, and the whole file as
-**              one text. What a change does to the file's lines is in
-**              links-file.mjs.
+**              the same way: the list of a section's links, the form of
+**              one link, and the whole file as one text. What a change
+**              does to the file's lines is in links-file.mjs.
 **              section: bookmarks or music, in every function here.
 ** ---------------------
 */
 import { writeFileSync } from 'node:fs'
-import { linkCount, parseLinks } from '../content.mjs'
-import { NAV, folderRows, linksArticle } from '../templates.mjs'
+import { everyLink, linkCount, parseLinks } from '../content.mjs'
+import { NAV, linkRow, linkRows } from '../templates.mjs'
 import { count, escape, hostOf, slugify } from '../text.mjs'
-import { area, deleteForm, editor, field, hidden, notice, trimmed } from './form.mjs'
+import { area, deleteForm, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
 import { addLink, linksFile, linksText, replaceLink } from './links-file.mjs'
 
 // What one link is called in a section, and several of them
 const WORDS = { bookmarks: ['bookmark', 'bookmarks'], music: ['link', 'links'] }
 
+// The line under the field for your own remark on a link
+const REMARK = 'Why it is here: the text of its page. An empty line starts a new paragraph.'
+
 const title   = section => NAV.find(item => item.id === section).label
 const capital = word => `${word[0].toUpperCase()}${word.slice(1)}`
 const add     = section => `+ ${capital(WORDS[section][0])}`
-const view    = section => `<a href="/${section}/">View the ${section} in the preview</a>`
+
+// Where the form of a link is. A link is known by its folder and its place there.
+const formOf = (section, folder, index) => `/admin/${section}/edit?folder=${folder.id}&index=${index}`
+
+// Where the Edit button on the page of a link leads: its form, if there is such a link
+export function linkEditor(section, slug) {
+  const link = everyLink(parseLinks(linksText(section))).find(candidate => candidate.slug === slug)
+  return link && formOf(section, link.folder, link.index)
+}
 
 /*
 ** Pages
 ** ---------------------
 */
-// The site's own rows. On the section's page a row shows its folder in
-// place, as on the site (here). From a form it leads back to that page, and
-// the folder the form is about is marked.
-function linksList(section, { current = '', here = false } = {}) {
+// The site's own rows. Here a row leads to the form of its link. The row of
+// the link a form is about is marked, and a new link starts in that folder.
+function linksList(section, { folder, index } = {}) {
   const folders = parseLinks(linksText(section))
+  const fresh   = `/admin/${section}/new${folder ? `?folder=${folder.id}` : ''}`
 
-  const rows = here
-    ? folderRows(folders)
-    : folderRows(folders, {
-      base: `/admin/${section}/`,
-      mark: folder => (folder.id === current ? ' aria-current="true"' : ''),
-    })
+  const row = (link, its, place) => linkRow(link, {
+    mark: its.id === folder?.id && place === index ? ' aria-current="page"' : '',
+    href: formOf(section, its, place),
+  })
 
   return listPane({
     title: title(section),
     total: count(linkCount(folders), 'link', 'links'),
     actions: [
-      `<a class="tab" href="/admin/${section}/new${current ? `?folder=${current}` : ''}">${add(section)}</a>`,
+      `<a class="tab" href="${fresh}">${add(section)}</a>`,
       `<a class="tab" href="/admin/${section}/file">The whole file</a>`,
     ],
-    rows,
+    rows: linkRows(folders, row),
   })
 }
 
-// The section's page of the site, laid out by the site's own template. Here
-// a link leads to its form, and every folder has a "new" beside it.
-export function linksPage(section, url) {
-  const folders = parseLinks(linksText(section))
-
-  // "Added.", "Saved." or "Deleted.", after the change that led here
-  const said = ['added', 'saved', 'deleted']
-    .filter(word => url.searchParams.has(word))
-    .map(word => notice(`${capital(word)}. ${view(section)}`))
-    .join('')
-
-  const none    = `No ${WORDS[section][1]} yet. Start with the button above the list.`
-  const article = folders.length
-    ? linksArticle(title(section), folders, {
-      href: (link, folder, index) => `/admin/${section}/edit?folder=${folder.id}&index=${index}`,
-      add:  folder => `<a class="tab" href="/admin/${section}/new?folder=${folder.id}">${add(section)}</a>`,
-    })
-    : `<h1>${title(section)}</h1>\n\n<p>${none}</p>`
-
-  return page(200, layout({
-    title: title(section),
-    section,
-    list: linksList(section, { here: true }),
-    crumbs: [section],
-    article: `<article class="prose bookmarks" id="all">\n${said}\n${article}\n</article>`,
-  }))
-}
-
-// One page for a new link, an existing one, and one that could not be saved
-function linkPage(section, { folders, folder, index, values, said = '', status = 200 }) {
-  const [one]   = WORDS[section]
-  const editing = index !== undefined
+// One page for a new link, an existing one, and one that could not be saved.
+// link: the link as it is in the file, when the form is about one that exists.
+function linkPage(section, { folders, folder, link, values, said = '', status = 200 }) {
+  const [one] = WORDS[section]
+  const index = link?.index
 
   // Which link the form is about: its folder, its place there, and the
   // address it had when the form was made
-  const which = editing ? { from: folder.id, index, was: values.was } : {}
+  const which = link ? { from: folder.id, index, was: values.was } : {}
 
   // The folder it goes in: one there is, or a new one. With no folder yet,
   // the first one is named here.
@@ -107,43 +88,61 @@ function linkPage(section, { folders, folder, index, values, said = '', status =
     : field('Folder', 'new_folder', values.new_folder, 'required placeholder="the name of your first folder"')
 
   return page(status, layout({
-    title: editing ? values.title || capital(one) : `New ${one}`,
+    title: link ? values.title || capital(one) : `New ${one}`,
     section,
-    list: linksList(section, { current: folder?.id }),
-    crumbs: [section, ...(folder ? [folder.id] : []), editing ? 'edit' : 'new'],
+    list: linksList(section, { folder, index }),
+    crumbs: [section, ...(folder ? [folder.id] : []), link ? 'edit' : 'new'],
     main: `${said}
-<form method="post" action="/admin/${section}/${editing ? 'update' : 'add'}">
+<form method="post" action="/admin/${section}/${link ? 'update' : 'add'}">
   ${hidden(which)}
-  <p class="form_kind">${capital(one)}${editing ? '' : ' · new'}</p>
+  <p class="form_kind">${capital(one)}${link ? '' : ' · new'}</p>
 
   ${field('Address', 'url', values.url, 'type="url" required placeholder="https://" autofocus')}
   ${field('Title', 'title', values.title, 'placeholder="left empty, the address is used"')}
   ${where}
   ${editor('Note', 'note', values.note, { rows: 3, compact: true })}
+  ${editor('Remark', 'remark', values.remark, { rows: 6, compact: true, help: REMARK })}
 
   <p class="form_actions">
-    <button class="button button--primary" type="submit">${editing ? 'Save' : 'Add'}</button>
-    ${editing ? `<a class="button" href="${escape(values.url)}">Open the link</a>` : ''}
+    <button class="button button--primary" type="submit">${link ? 'Save' : 'Add'}</button>
+    ${link ? `<a class="button" href="/${section}/${link.slug}/">View</a>` : ''}
+    ${link ? `<a class="button" href="${escape(values.url)}">Open the link</a>` : ''}
   </p>
 </form>
-${editing ? deleteForm(`/admin/${section}/delete`, which, one) : ''}`,
+${link ? deleteForm(`/admin/${section}/delete`, which, one) : ''}`,
   }))
 }
 
-export function linkForm(section, url) {
+// A section opens on its first link, as it does on the site: that is "first"
+export function linkForm(section, url, first = false) {
   const folders = parseLinks(linksText(section))
-  const folder  = folders.find(candidate => candidate.id === url.searchParams.get('folder'))
+  const all     = everyLink(folders)
+  const gone    = url.searchParams.has('deleted') ? notice('Deleted.') : ''
+  const given   = name => url.searchParams.get(name) || ''
 
   // A new link can arrive filled in, from a bookmark-bar button
   if (url.pathname.replace(/\/$/, '').endsWith('/new')) {
-    const given  = name => url.searchParams.get(name) || ''
+    const folder = folders.find(candidate => candidate.id === given('folder')) || folders[0]
     const values = { url: given('url'), title: given('title'), note: given('note') }
 
-    return linkPage(section, { folders, folder: folder || folders[0], values })
+    return linkPage(section, { folders, folder, values })
   }
 
-  const index = Number(url.searchParams.get('index'))
-  const link  = folder?.links[index]
+  if (first && !all.length) {
+    return page(200, layout({
+      title: title(section),
+      section,
+      list: linksList(section),
+      crumbs: [section],
+      main: `${gone}
+<p class="form_kind">${title(section)}</p>
+<p>No ${WORDS[section][1]} yet. Start with the button above the list.</p>`,
+    }))
+  }
+
+  const link = first
+    ? all[0]
+    : all.find(each => each.folder.id === given('folder') && each.index === Number(given('index')))
 
   if (!link) {
     return page(404, layout({
@@ -155,11 +154,20 @@ export function linkForm(section, url) {
     }))
   }
 
-  return linkPage(section, { folders, folder, index, values: { ...link, was: link.url } })
+  const { url: address, title: name, note, remark } = link
+
+  return linkPage(section, {
+    folders,
+    folder: link.folder,
+    link,
+    values: { url: address, title: name, note, remark, was: address },
+    said: url.searchParams.has('saved') ? saved(false, `/${section}/${link.slug}/`) : gone,
+  })
 }
 
 // The whole file as one text, to move its lines about
 export function linksWhole(section, url) {
+  const view = `<a href="/${section}/">View the ${section} in the preview</a>`
   const many = WORDS[section][1]
   const help = `To put folders or ${many} in another order, or rename a folder, move the lines here. `
     + 'A “## Name” line starts a folder.'
@@ -172,7 +180,7 @@ export function linksWhole(section, url) {
     section,
     list: linksList(section),
     crumbs: [section, 'file'],
-    main: `${url.searchParams.has('saved') ? notice(`Saved. ${view(section)}`) : ''}
+    main: `${url.searchParams.has('saved') ? notice(`Saved. ${view}`) : ''}
 <form method="post" action="/admin/${section}/save">
   ${hidden({})}
   <p class="form_kind">The whole file</p>
@@ -200,9 +208,25 @@ function linkFrom(form) {
   const url = address.href
 
   return {
-    link: { url, title: trimmed(form, 'title') || hostOf(url), note: trimmed(form, 'note') },
+    link: {
+      url,
+      title:  trimmed(form, 'title') || hostOf(url),
+      note:   trimmed(form, 'note'),
+      remark: trimmed(form, 'remark'),
+    },
     target: trimmed(form, 'new_folder') || trimmed(form, 'folder') || 'Unsorted',
   }
+}
+
+// Writes the file, and leads to the form of the link that was saved: the
+// last one with its address in its folder
+function save(section, text, target, url) {
+  writeFileSync(linksFile(section), text)
+
+  const inFolder = each => each.folder.id === slugify(target) && each.url === url
+  const kept     = everyLink(parseLinks(text)).findLast(inFolder)
+
+  return redirect(kept ? `${formOf(section, kept.folder, kept.index)}&saved` : `/admin/${section}/`)
 }
 
 export function linkAdd(section, form) {
@@ -219,8 +243,7 @@ export function linkAdd(section, form) {
     })
   }
 
-  writeFileSync(linksFile(section), addLink(linksText(section), { folder: target, ...link }))
-  return redirect(`/admin/${section}/?added#${slugify(target)}`)
+  return save(section, addLink(linksText(section), { folder: target, ...link }), target, link.url)
 }
 
 // The link is found by its folder and place, and checked against the
@@ -231,13 +254,13 @@ export function linkChange(section, form, drop) {
   const folders = parseLinks(text)
   const folder  = folders.find(candidate => candidate.id === form.get('from'))
   const index   = Number(form.get('index'))
-  const link    = folder?.links[index]
+  const link    = everyLink(folders).find(each => each.folder === folder && each.index === index)
 
   // Whatever goes wrong, the form comes back with what was typed
   const back = problem => linkPage(section, {
     folders,
     folder,
-    index: link ? index : undefined,
+    link,
     values: Object.fromEntries(form),
     said: notice(problem, 'problem'),
     status: 400,
@@ -245,25 +268,25 @@ export function linkChange(section, form, drop) {
 
   if (!link || link.url !== form.get('was')) {
     return back(`Not saved: the ${section} file changed since this form was opened. `
-      + `Open the ${WORDS[section][0]} again from its folder.`)
+      + `Open the ${WORDS[section][0]} again from the list.`)
   }
 
   if (drop) {
     if (!form.has('sure')) return back('Nothing was deleted.')
 
     writeFileSync(linksFile(section), replaceLink(text, link))
-    return redirect(`/admin/${section}/?deleted#${folder.id}`)
+    return redirect(`/admin/${section}/?deleted`)
   }
 
   const { link: changed, target, problem } = linkFrom(form)
   if (problem) return back(problem)
 
   // Same folder: the lines are swapped in place. Another folder: taken out here, added there.
-  writeFileSync(linksFile(section), slugify(target) === folder.id
+  const after = slugify(target) === folder.id
     ? replaceLink(text, link, changed)
-    : addLink(replaceLink(text, link), { folder: target, ...changed }))
+    : addLink(replaceLink(text, link), { folder: target, ...changed })
 
-  return redirect(`/admin/${section}/?saved#${slugify(target)}`)
+  return save(section, after, target, changed.url)
 }
 
 export function linksSave(section, form) {

@@ -1,7 +1,7 @@
 /*
 ** ---------------------
 ** Title: list.css
-** Description: The second pane: a list of entries, projects or folders,
+** Description: The second pane: a list of entries, projects or links,
 **              and the same rows where they stand inside a text
 ** ---------------------
 */
@@ -74,8 +74,38 @@
   }
 }
 
-.list li:last-child .list_row::after {
+/* Nor does the last row of a folder, before the name of the next one */
+.list li:last-child .list_row::after,
+.list li:has(+ .list_label) .list_row::after {
   content: none;
+}
+
+/*
+** Label
+** Description: The name the rows under it share: a folder of bookmarks or
+**              of music. Set as the name of a group in the menu is, with
+**              its words on the edge of the rows' words.
+** ---------------------
+<ol class="list">
+  <li class="list_label">Typography</li>
+  <li><a class="list_row" href="/bookmarks/inter/">…</a></li>
+</ol>
+** ---------------------
+*/
+.list_label {
+  margin-block-start: var(--sp--200);
+  padding: 0 var(--row_inset) var(--sp--50);
+  font-family: var(--ff_code);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--co_mute);
+
+  /* The first one is as far under the rule above the list as a row is */
+  &:first-child {
+    margin-block-start: var(--sp--100);
+  }
 }
 
 /*
@@ -147,6 +177,13 @@
   &:empty {
     display: none;
   }
+}
+
+/* Where a link leads, under its title: in the code face, as an address is */
+.list_sub--code {
+  font-family: var(--ff_code);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
 }
 
 /*

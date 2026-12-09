@@ -14,7 +14,7 @@ import { LINK_SECTIONS, files, readEntries, readWork } from './content.mjs'
 import { CONTENT, ROOT } from './site.mjs'
 import { notice } from './admin/form.mjs'
 import { PLAIN, SECTIONS, TOKEN, layout, page, redirect } from './admin/layout.mjs'
-import { linkAdd, linkChange, linkForm, linksPage, linksSave, linksWhole } from './admin/links.mjs'
+import { linkAdd, linkChange, linkEditor, linkForm, linksSave, linksWhole } from './admin/links.mjs'
 import { multipart, upload } from './admin/pictures.mjs'
 import { publishNow, publishPreview } from './admin/publish.mjs'
 import { singlePage, singleSave } from './admin/single.mjs'
@@ -43,6 +43,11 @@ function editorFor(path) {
   if (section === 'work' && slug) {
     const project = readWork({ drafts: true }).find(candidate => candidate.slug === slug)
     if (project) return `/admin/work/edit?file=${encodeURIComponent(project.file)}`
+  }
+
+  if (LINK_SECTIONS.includes(section) && slug) {
+    const form = linkEditor(section, slug)
+    if (form) return form
   }
 
   // Any other page: its section, or the writing when the admin has no such section
@@ -111,7 +116,7 @@ export async function admin(request, url, origins) {
     for (const section of LINK_SECTIONS) {
       const base = `/admin/${section}`
 
-      if (path === base) return linksPage(section, url)
+      if (path === base) return linkForm(section, url, true)
       if (path === `${base}/new` || path === `${base}/edit`) return linkForm(section, url)
       if (path === `${base}/file`) return linksWhole(section, url)
     }

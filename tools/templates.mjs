@@ -8,7 +8,7 @@
 ** ---------------------
 */
 import { linkCount } from './content.mjs'
-import { inline } from './markdown.mjs'
+import { inline, markdown } from './markdown.mjs'
 import { DOMAIN, SITE } from './site.mjs'
 import { count, day, escape, fullDay, month } from './text.mjs'
 
@@ -121,6 +121,11 @@ const menuButton = `<button class="pane_menu" type="button" popovertarget="menu"
 // with script the list simply goes on.
 export const LIST_LIMIT = 30
 
+// One item of a list: a row, or the name the rows under it share (label)
+export const listItem = row => (typeof row === 'string'
+  ? `<li>\n${indent(row, 2)}\n</li>`
+  : `<li class="list_label">${escape(row.label)}</li>`)
+
 function listPane({ title, total, rows, all }) {
   const more = all && `<a class="list_row list_row--more" href="${all[0]}" data-list-more>
   <span class="list_title">${all[1]}</span>
@@ -136,7 +141,7 @@ ${indent(menuButton, 4)}
   </header>
 
   <ol class="list" role="list">
-${shown.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
+${shown.map(row => indent(listItem(row), 4)).join('\n')}
   </ol>
 </section>`
 }
@@ -165,16 +170,22 @@ export function projectRow(project, { mark = '', href = `/work/${project.slug}/`
 </a>`
 }
 
-// A row for all the links at once, then one for every folder. On a page
-// that is not the page of those links itself, a row leads back to it (base).
-export function folderRows(folders, { base = '', mark = () => ' data-anchor' } = {}) {
-  const all = { id: 'all', title: 'All', links: { length: linkCount(folders) } }
-
-  return [all, ...folders].map(folder => `<a class="list_row" href="${base}#${folder.id}"${mark(folder)}>
-  <span class="list_title">${escape(folder.title)}</span>
-  <span class="list_meta">${folder.links.length}</span>
-</a>`)
+// One row of the bookmarks or of the music: a link by its title, and where it leads
+export function linkRow(link, { mark = '', href }) {
+  return `<a class="list_row" href="${href}"${mark}>
+  <span class="list_title">${escape(link.title)}</span>
+  <span class="list_sub list_sub--code">${escape(link.host)}</span>
+</a>`
 }
+
+// The rows of a list of links: the name of every folder that holds any, and
+// under it a row for each of its links (row: what makes one)
+export const linkRows = (folders, row) => folders
+  .filter(folder => folder.links.length)
+  .flatMap(folder => [
+    { label: folder.title },
+    ...folder.links.map((link, index) => row(link, folder, index)),
+  ])
 
 // whole: every row, however many. That is the page a list that is cut short leads to.
 export function writingList(entries, currentSlug, exact, whole = false) {
@@ -202,12 +213,23 @@ export function workList(projects, currentSlug, exact, whole = false) {
   })
 }
 
-// The list pane of the bookmarks or of the music: their folders
-export const linksList = (title, folders) => listPane({
-  title,
-  total: count(linkCount(folders), 'link', 'links'),
-  rows:  folderRows(folders),
-})
+// The list pane of the bookmarks or of the music: every link, under the name
+// of its folder. section: its row in NAV.
+export function linksList({ id, label }, folders, currentSlug, exact, whole = false) {
+  const total = linkCount(folders)
+  const cut   = !whole && total > LIST_LIMIT
+  const row   = link => linkRow(link, {
+    mark: current(link.slug === currentSlug, exact),
+    href: `/${id}/${link.slug}/`,
+  })
+
+  return listPane({
+    title: label,
+    total: count(total, 'link', 'links'),
+    rows:  linkRows(folders, row),
+    all:   cut ? [`/${id}/all/`, `All ${total} links`] : undefined,
+  })
+}
 
 /*
 ** Content pane
@@ -270,46 +292,16 @@ export function onward(...rows) {
   return `\n\n<nav class="rows rows--onward" aria-label="More to read">\n${links.join('\n')}\n</nav>`
 }
 
-// The page of the bookmarks, and of the music, which is shown the same way:
-// every link of every folder. The admin shows this same page. There a link
-// leads to its form (href), and every folder has something beside its name (add).
-export function linksArticle(title, folders, { href = link => link.url, add } = {}) {
-  const total = linkCount(folders)
+// The page of one link of the bookmarks or of the music: the folder it is
+// in, its title, what it is (the note), why it is here (your remark, as the
+// text of the page), and the way to it. link: one of everyLink().
+export function linkArticle(link) {
+  const remark = link.remark ? `\n\n${markdown(link.remark, '/')}` : ''
 
-  // A way to a folder, with how much it holds
-  const tab = (id, title, amount) => (
-    `  <a class="tab" href="#${id}" data-anchor>${title} <span class="tab_count">${amount}</span></a>`
-  )
+  return `<p class="prose_meta">${escape(link.folder.title)}</p>
+${titled({ title: link.title, lede: inline(link.note) })}${remark}
 
-  const bookmark = (link, folder, index) => {
-    const note = link.note ? `\n      <p class="bookmark_note">${inline(link.note)}</p>` : ''
-
-    return `    <li class="bookmark">
-      <a class="bookmark_title" href="${escape(href(link, folder, index))}">${escape(link.title)}</a>
-      <span class="bookmark_host external">${escape(link.host)}</span>${note}
-    </li>`
-  }
-
-  const shelf = folder => {
-    const name = `<h2>${escape(folder.title)}</h2>`
-    const head = add ? `<header class="bookmarks_head">\n    ${name}\n    ${add(folder)}\n  </header>` : name
-
-    return `<section class="bookmarks_group" id="${folder.id}">
-  ${head}
-  <ul class="bookmarks_list" role="list">
-${folder.links.map((link, index) => bookmark(link, folder, index)).join('\n')}
-  </ul>
-</section>`
-  }
-
-  return `<h1>${title}</h1>
-
-<nav class="tabs" aria-label="Folders">
-${tab('all', 'All', total)}
-${folders.map(folder => tab(folder.id, escape(folder.title), folder.links.length)).join('\n')}
-</nav>
-
-${folders.map(shelf).join('\n\n')}`
+<p class="prose_open"><a class="button external" href="${escape(link.url)}">${escape(link.host)}</a></p>`
 }
 
 /*

@@ -5,13 +5,14 @@
 **              a page is made of are in templates.mjs.
 ** ---------------------
 */
-import { LINK_SECTIONS, linkCount } from './content.mjs'
+import { LINK_SECTIONS, everyLink, linkCount } from './content.mjs'
+import { inline } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import {
-  LIST_LIMIT, entryArticle, linksArticle, linksList, nothingYet, onward, projectArticle, render,
+  LIST_LIMIT, entryArticle, linkArticle, linksList, nothingYet, onward, projectArticle, render,
   sections, titled, workList, writingList,
 } from './templates.mjs'
-import { count, fullDay } from './text.mjs'
+import { count, fullDay, plain } from './text.mjs'
 
 /*
 ** Fixed pages
@@ -108,17 +109,49 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     })])
   })
 
-  // The bookmarks and the music: links in folders, all of a section on one
-  // page, with its folders in the list beside it
-  for (const { id, href, label } of sections(counts).filter(item => LINK_SECTIONS.includes(item.id))) {
+  // The bookmarks and the music: links in folders. Every link has a page,
+  // with the list of them all beside it, as an entry of the writing has.
+  for (const section of sections(counts).filter(item => LINK_SECTIONS.includes(item.id))) {
+    const { id, href, label } = section
+    const folders = links[id]
+    const all     = everyLink(folders)
+
     out.push([href, page({
-      path: href, view: 'both', section: id,
+      path: href, view: 'list', section: id,
       title: `${label} · ${SITE.name}`,
       description: SITE.descriptions[id],
-      list: linksList(label, links[id]),
-      articleClass: 'prose bookmarks', articleId: 'all',
-      article: linksArticle(label, links[id]),
+      list: linksList(section, folders, all[0]?.slug, false),
+      article: all.length ? linkArticle(all[0]) : nothingYet,
     })])
+
+    // Every link in one list, as for the writing
+    if (all.length > LIST_LIMIT) {
+      out.push([`${href}all/`, page({
+        path: `${href}all/`, view: 'list', section: id,
+        title: `Every link · ${label} · ${SITE.name}`,
+        description: SITE.descriptions[id],
+        list: linksList(section, folders, all[0].slug, false, true),
+        article: linkArticle(all[0]),
+      })])
+    }
+
+    all.forEach((link, index) => {
+      const previous = all[index - 1]
+      const next     = all[index + 1]
+      const beside   = onward(
+        previous && ['Previous', `${href}${previous.slug}/`, previous.title],
+        next && ['Next', `${href}${next.slug}/`, next.title],
+      )
+
+      out.push([`${href}${link.slug}/`, page({
+        path: `${href}${link.slug}/`, view: 'entry', section: id,
+        title: `${link.title} · ${SITE.name}`,
+        description: plain(inline(link.note)) || link.title,
+        list: linksList(section, folders, link.slug, true),
+        back: [href, label],
+        article: linkArticle(link) + beside,
+      })])
+    })
   }
 
   out.push(['/work/', page({

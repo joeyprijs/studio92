@@ -163,7 +163,12 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
 ** Description: Two sections that are kept the same way, each in one file:
 **              content/bookmarks.md and content/music.md. A "## Heading"
 **              starts a folder. A "- [Title](address)" line is a link,
-**              and the lines under it are its note.
+**              and the lines under it are its note: what it is. A line
+**              among them that starts with > is part of your own remark
+**              on it: why it is here. A > with nothing after it starts a
+**              new paragraph of the remark.
+**              Every link has a page of its own, at an address made of
+**              its title.
 ** ---------------------
 */
 // The sections that are links in folders. Each has the file that carries its name.
@@ -173,6 +178,7 @@ export const LINK_SECTIONS = ['bookmarks', 'music']
 // file: the name of the file the text is from, for what is said about it.
 export function parseLinks(text, warn = () => {}, file = 'bookmarks.md') {
   const folders = []
+  const taken   = new Set() // the addresses the links before this one have
   let link
 
   text.split('\n').forEach((line, index) => {
@@ -190,15 +196,34 @@ export function parseLinks(text, warn = () => {}, file = 'bookmarks.md') {
         warn(`${file}: "${item[1]}" has an address that is not a full address`)
       }
 
-      link = { title: item[1], url: item[2], host, note: item[3], from: index, to: index }
+      // A second link with the same title gets a number in its address
+      const base = slugify(item[1]) || 'link'
+      let slug   = base
+      for (let number = 2; taken.has(slug); number++) slug = `${base}-${number}`
+      taken.add(slug)
+
+      if (slug === 'all') {
+        warn(`${file}: "${item[1]}" has the address a long list uses for the page with every link`)
+      }
+
+      link = { title: item[1], url: item[2], host, slug, note: item[3], remark: '', from: index, to: index }
       folders.at(-1).links.push(link)
     } else if (item) {
       warn(`${file}: "${item[1]}" comes before the first ## folder and is skipped`)
     } else if (line.trim() && link) {
-      link.note += (link.note ? ' ' : '') + line.trim()
-      link.to    = index
+      const remark = line.trim().match(/^>\s*(.*)$/)
+
+      if (!remark) link.note += (link.note ? ' ' : '') + line.trim()
+      else if (!remark[1]) link.remark += '\n\n'
+      else link.remark += (link.remark && !link.remark.endsWith('\n') ? ' ' : '') + remark[1]
+
+      link.to = index
     }
   })
+
+  for (const folder of folders) {
+    for (const each of folder.links) each.remark = each.remark.trim()
+  }
 
   return folders
 }
@@ -210,6 +235,12 @@ export function readLinks(section, { warn } = {}) {
 
 // How many links there are in all the folders together
 export const linkCount = folders => folders.reduce((sum, folder) => sum + folder.links.length, 0)
+
+// Every link of every folder in one row, in the order of the file. Each
+// knows its folder, and its place there (index).
+export const everyLink = folders => folders.flatMap(folder => (
+  folder.links.map((link, index) => ({ ...link, folder, index }))
+))
 
 /*
 ** About

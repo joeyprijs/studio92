@@ -176,7 +176,7 @@
   }
 
   /* In small print a word of code is a step smaller too */
-  & :is(.notes, .bookmark_note, table, figcaption) code {
+  & :is(.notes, table, figcaption) code {
     font-size: var(--fs--label);
   }
 
@@ -292,6 +292,27 @@
   & + * {
     margin-block-start: 1.6em;
   }
+}
+
+/*
+** Open
+** Description: The button that opens a link, on the link's page. It is a
+**              part of its own, and stands one distance under whatever
+**              is above it: the lede, your remark or the title. That is
+**              the distance at which the text starts under a lede, as
+**              the eye measures it: from the foot of the letters above
+**              to the edge of the box.
+**              A line of text has room of its own around its letters and
+**              a box has none, so the box is given that room: more above
+**              it, and as much under it as a last line of text has.
+** ---------------------
+<p class="prose_open"><a class="button external" href="https://rsms.me/inter/">rsms.me/inter</a></p>
+** ---------------------
+*/
+.prose_open {
+  display: flex; /* the button is the paragraph: no line of text around it to add to its height */
+  margin-block-start: 2em;
+  padding-block-end: 0.4em;
 }
 
 /*

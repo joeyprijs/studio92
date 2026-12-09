@@ -14,6 +14,9 @@ It runs [studio92.dev](https://studio92.dev).
 - **Five sections:** a home page with your own text, bookmarks sorted into
   folders, music, kept the way the bookmarks are, writing, and work. The music
   is there when you keep some, and so is a colophon when you write one.
+- **A page for every link:** a bookmark or a piece of music is not only a line
+  in a list. It has a page with what it is, why you kept it in your own words,
+  and a button that opens it.
 - **Lists that can grow:** a page carries the first thirty rows of a list, and
   the rest arrives as you scroll.
 - **Search** over all of it, from the menu or with Cmd+K, and keys to move
@@ -76,8 +79,8 @@ browser for the writing, work, bookmarks, music, the home page and the colophon,
 with a Publish button. Every previewed page has an Edit link that opens its form.
 
 The admin is laid out like the site: the same menu and keys, the same lists,
-and forms in the column the site's text sits in. The bookmarks page is the
-site's own, with each bookmark leading to its form.
+and forms in the column the site's text sits in. A row in a list leads to the
+form of what it lists.
 
 Long texts are written in [House](https://github.com/basecamp/writebook), the
 Markdown editor from 37signals: a toolbar, Cmd+B and Cmd+I, and pictures by
@@ -114,23 +117,32 @@ out of the address (`/work/a-project/`). A name that starts with `_` is a draft.
 ### Bookmarks: `content/bookmarks.md`
 
 One file. A `## Heading` starts a folder. A bookmark is a list item with a link.
-Its note follows on the same line or on the lines under it:
+Its note, what it is, follows on the same line or on the lines under it. A line
+among them that starts with `>` is part of your own remark: why it is here. A
+`>` on its own starts a new paragraph of it.
 
 ```
 ## Typography
 
 - [Practical Typography](https://practicaltypography.com)
   Matthew Butterick’s book on type, published as a website.
+  > The one to read first.
+  >
+  > Most of what this site does with type is in it.
 ```
 
-The page shows every folder, and the list beside it narrows the page to one.
-Where there is no room for the list, the folders are a row of tabs over the page.
+The list shows every bookmark under the name of its folder: its title, and
+where it leads. Each has a page of its own, at an address made of its title
+(`/bookmarks/practical-typography/`): the folder, the title, the note, your
+remark as the text of the page, and a button that opens the link. A find in the
+search leads to that page too.
 
 ### Music: `content/music.md`
 
-Music to pass on, kept exactly as the bookmarks are: folders, and under each
-the links with a note if you like. A link is the address of a video, a song, an
-album or a playlist, on YouTube, Spotify or anywhere else, and opens there:
+Music to pass on, kept and shown exactly as the bookmarks are: folders, and
+under each the links, with a note and a remark of your own if you like. A link
+is the address of a video, a song, an album or a playlist, on YouTube, Spotify
+or anywhere else, and the button on its page opens it there:
 
 ```
 ## On repeat
@@ -205,7 +217,7 @@ No key does anything while you type.
 `./s92 build` empties `dist/` and writes the whole site into it:
 
 - **A page for every address**, as a folder with an `index.html`: the home page,
-  each section, each entry and project, the colophon, a page that explains the
+  each section, each entry, project, bookmark and piece of music, the colophon, a page that explains the
   feed, and `404.html` for the host to show at an address that does not exist.
   A list of more than thirty rows also gets a page with every row
   (`/writing/all/`): it is where the cut list leads without script, and where
@@ -288,8 +300,8 @@ stamped files for a year. Other hosts ignore both.
   every theme has a contrast of at least 4.5 to 1 with what it lies on.
 
 The stylesheets are plain CSS in layers: Grillplate's reset and variables, then
-the theme, then one file for each component (`app`, `menu`, `list`, `tabs`,
-`prose`, `bookmarks`, `search`), and the themes last, so a theme can change anything. Under 64em wide there is one pane at a time; from 64em
+the theme, then one file for each component (`app`, `menu`, `list`, `prose`,
+`button`, `search`), and the themes last, so a theme can change anything. Under 64em wide there is one pane at a time; from 64em
 the panes sit side by side.
 
 ## How it is put together

@@ -1,0 +1,38 @@
+/*
+** ---------------------
+** Title: button.css
+** Description: The one button of the site: the way to a link from its
+**              page. The admin's buttons are this one too, and add their
+**              colours to it: see admin.css.
+** ---------------------
+<a class="button external" href="https://rsms.me/inter/">rsms.me/inter</a>
+** ---------------------
+*/
+.button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: var(--sp--500);
+  padding-inline: var(--sp--200);
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--small);
+  background: none;
+  font: inherit;
+  font-size: var(--fs--ui);
+  font-weight: var(--fw--medium);
+  line-height: var(--lh--ui);
+  white-space: nowrap;
+  color: var(--co_ink);
+  text-decoration: none;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--co_mute);
+    }
+  }
+
+  &:active {
+    background: var(--co_select);
+  }
+}

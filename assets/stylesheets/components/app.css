@@ -64,8 +64,7 @@ h1, h2, h3, h4 {
 /*
 ** App
 ** Description: Narrow screens stack the panes and show one at a time.
-**              The modifier says which: --home, --list or --entry, or
-**              --both for a list that is one page with its text.
+**              The modifier says which: --home, --list or --entry.
 ** ---------------------
 */
 .app {
@@ -288,29 +287,6 @@ h1, h2, h3, h4 {
   .app--list .pane--content,
   .app--entry .pane--list {
     display: none;
-  }
-
-  /* Both: a list whose rows lead nowhere else, as the folders of the
-     bookmarks do. Here it is one page with its text. The list gives its
-     first row, which stays at the top; the text lies under it on the same
-     ground and brings its own way to choose (the tabs, see tabs.css). */
-  .app--both {
-    & .pane--list {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      flex: none;
-      border-bottom: 1px solid var(--co_line);
-    }
-
-    & .pane--list > .list,
-    & .pane--content > .pane_bar {
-      display: none;
-    }
-
-    & .pane--content {
-      background: var(--co_pane);
-    }
   }
 
   .app:not(.app--admin) {

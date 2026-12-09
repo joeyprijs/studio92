@@ -22,9 +22,21 @@ export function linksText(section) {
 }
 
 // A link as it is written in the file: its title and address, then its note
-const linkLines = ({ title, url, note }) => [
+// on one line, then your remark on it behind a >. A paragraph of the remark
+// is one line, and a > on its own stands between two of them.
+const oneLine = text => text.replace(/\s*\n\s*/g, ' ').trim()
+
+const remarkLines = (remark = '') => remark
+  .replace(/\r\n/g, '\n')
+  .split(/\n\s*\n/)
+  .map(oneLine)
+  .filter(Boolean)
+  .flatMap((paragraph, index) => [...(index ? ['  >'] : []), `  > ${paragraph}`])
+
+const linkLines = ({ title, url, note, remark }) => [
   `- [${title.replace(/[[\]]/g, '')}](${url.replace(/\(/g, '%28').replace(/\)/g, '%29')})`,
-  ...(note ? [`  ${note.replace(/\s*\n\s*/g, ' ')}`] : []),
+  ...(note ? [`  ${oneLine(note)}`] : []),
+  ...remarkLines(remark),
 ]
 
 // Adds a link at the end of its folder

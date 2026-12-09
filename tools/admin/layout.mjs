@@ -11,7 +11,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { linkCount, parseLinks, readEntries, readWork } from '../content.mjs'
 import { ROOT, SITE, dotted } from '../site.mjs'
-import { NAV, indent } from '../templates.mjs'
+import { NAV, indent, listItem } from '../templates.mjs'
 import { escape } from '../text.mjs'
 import { linksText } from './links-file.mjs'
 
@@ -128,7 +128,7 @@ ${indent(actions.join('\n'), 4)}
   </nav>
 
   <ol class="list" role="list">
-${rows.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
+${rows.map(row => indent(listItem(row), 4)).join('\n')}
   </ol>
 </section>`
 }

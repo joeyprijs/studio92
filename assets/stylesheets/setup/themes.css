@@ -235,12 +235,12 @@
 ** ---------------------
 */
 :root:is([data-theme="gruvbox"], [data-theme="everforest"], [data-theme="rose-pine"]) {
-  & :is(.menu_item, .list_row, .tab, .bookmark):is([aria-current], :active) {
+  & :is(.menu_item, .list_row, .tab):is([aria-current], :active) {
     --co_mute: var(--co_body);
   }
 
   @media (hover: hover) {
-    & :is(.menu_item, .list_row, .tab, .bookmark):hover {
+    & :is(.menu_item, .list_row, .tab):hover {
       --co_mute: var(--co_body);
     }
   }

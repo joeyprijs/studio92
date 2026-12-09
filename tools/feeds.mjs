@@ -6,8 +6,8 @@
 **              the sitemap for search engines.
 ** ---------------------
 */
-import { LINK_SECTIONS, linkCount } from './content.mjs'
-import { inline } from './markdown.mjs'
+import { LINK_SECTIONS, everyLink, linkCount } from './content.mjs'
+import { inline, markdown } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import { NAV, entryArticle, sections } from './templates.mjs'
 import { escape, plain } from './text.mjs'
@@ -56,7 +56,7 @@ ${entries.slice(0, FEED_ENTRIES).map(entry => `  <entry>
 ** Description: Everything the search box can find, as one file: the
 **              sections, then the entries, the projects, the bookmarks
 **              and the music. An entry or a project is found by any word
-**              in its text.
+**              in its text, a link also by your remark on it.
 ** ---------------------
 */
 export function searchIndex({ about, colophon, entries, projects, links }) {
@@ -97,13 +97,15 @@ export function searchIndex({ about, colophon, entries, projects, links }) {
     text:  plain(project.html),
   }))
 
-  const kept = LINK_SECTIONS.flatMap(id => links[id].flatMap(folder => folder.links.map(link => ({
+  // A link is found by its title, its note, its host, its folder and your
+  // remark on it. The find leads to its page here, not away from the site.
+  const kept = LINK_SECTIONS.flatMap(id => everyLink(links[id]).map(link => ({
     title: link.title,
     sub:   plain(inline(link.note)),
-    url:   link.url,
+    url:   `/${id}/${link.slug}/`,
     kind:  label(id),
-    text:  `${link.host} ${folder.title}`,
-  }))))
+    text:  [link.host, link.folder.title, plain(markdown(link.remark, '/'))].filter(Boolean).join(' '),
+  })))
 
   return JSON.stringify([...parts, ...single, ...written, ...made, ...kept])
 }

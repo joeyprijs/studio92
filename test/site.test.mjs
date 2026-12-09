@@ -89,6 +89,7 @@ const site = {
       '- [A tool](https://www.tool.example/path/deeper)',
       '  A note',
       '  over two lines.',
+      '  > Why it is kept.',
       '- [Another](https://other.example)',
       '',
     )),
@@ -115,14 +116,16 @@ test('a link is shown by its host and first folder', () => {
   assert.equal(hostOf('https://omarchy.org'), 'omarchy.org')
 })
 
-test('bookmarks: folders, links, and notes over several lines', () => {
+test('bookmarks: folders, links, notes over several lines, and your own remark', () => {
   const [tools] = site.links.bookmarks
 
   assert.equal(tools.id, 'tools')
   assert.deepEqual(tools.links.map(link => link.title), ['A tool', 'Another'])
   assert.equal(tools.links[0].host, 'tool.example/path')
   assert.equal(tools.links[0].note, 'A note over two lines.')
-  assert.deepEqual([tools.links[0].from, tools.links[0].to], [2, 4])
+  assert.equal(tools.links[0].remark, 'Why it is kept.')
+  assert.deepEqual([tools.links[0].from, tools.links[0].to], [2, 5])
+  assert.deepEqual(tools.links.map(link => link.slug), ['a-tool', 'another'])
 })
 
 test('bookmarks: an address may have brackets of its own', () => {
@@ -283,6 +286,8 @@ test('every section, entry and project has a page, and there is a 404', () => {
     '/writing/middle/',
     '/writing/oldest/',
     '/bookmarks/',
+    '/bookmarks/a-tool/',
+    '/bookmarks/another/',
     '/work/',
     '/work/one/',
     '/feed/',
@@ -303,10 +308,18 @@ test('a link that leaves the site opens in a new tab, and no other does', () => 
     'the site\'s own full address stays in this tab',
   )
   assert.ok(links(html).includes('<a href="mailto:me@example.com">'))
-  assert.match(
-    page('/bookmarks/'),
-    /<a class="bookmark_title" href="https:\/\/www\.tool\.example\/path\/deeper" target="_blank">/,
-  )
+})
+
+test('a link has a page: its folder, what it is, your remark, and the way to it', () => {
+  const html   = page('/bookmarks/a-tool/')
+  const out    = /<a class="button external" href="https:\/\/www\.tool\.example\/path\/deeper" target="_blank">/
+  const marked = /<li class="list_label">Tools<\/li>\s*<li>\s*<a class="list_row" [^>]*aria-current="page">/
+
+  assert.match(html, /<p class="prose_meta">Tools<\/p>\s*<h1>A tool<\/h1>/)
+  assert.match(html, /<p class="prose_lede">A note over two lines\.<\/p>\s*<p>Why it is kept\.<\/p>/)
+  assert.match(html, out)
+  assert.match(html, marked)
+  assert.match(html, /<span class="list_kind">Next<\/span>\s*<span class="list_title">Another<\/span>/)
 })
 
 test('an entry page marks its row, and ends with the rows on either side', () => {
@@ -366,7 +379,7 @@ test('the colophon is there only when it is written', () => {
 test('there is music when some is kept, and it is laid out as the bookmarks are', () => {
   const music = parseLinks(text('## On repeat', '', '- [A song](https://music.example/a-song)'))
   const kept  = built({ links: { ...site.links, music } })
-  const song  = /<a class="bookmark_title" href="https:\/\/music\.example\/a-song" target="_blank">A song<\/a>/
+  const song  = /<h1>A song<\/h1>[\s\S]*<a class="button external" href="https:\/\/music\.example\/a-song"/
 
   assert.equal(page('/music/'), undefined)
   assert.doesNotMatch(page('/'), /href="\/music\/"/)
@@ -374,8 +387,8 @@ test('there is music when some is kept, and it is laid out as the bookmarks are'
 
   assert.match(kept['/'], /href="\/music\/" data-hotkey="3"[^>]*>Music <span class="menu_value">1<\/span>/)
   assert.match(kept['/'], /<kbd>1<\/kbd>–<kbd>5<\/kbd> Sections/)
-  assert.match(kept['/music/'], /class="app app--both"[\s\S]*<h1>Music<\/h1>/)
-  assert.match(kept['/music/'], song)
+  assert.match(kept['/music/'], /class="app app--list"[\s\S]*<li class="list_label">On repeat<\/li>/)
+  assert.match(kept['/music/a-song/'], song)
 })
 
 test('the menu counts what each section holds', () => {
@@ -384,10 +397,11 @@ test('the menu counts what each section holds', () => {
   assert.match(page('/'), /Work <span class="menu_value">1<\/span>/)
 })
 
-test('a small screen gets a list, an entry, or for the bookmarks both', () => {
+test('a small screen gets a list or an entry, in every section', () => {
   assert.match(page('/writing/'), /class="app app--list"/)
   assert.match(page('/writing/newest/'), /class="app app--entry"/)
-  assert.match(page('/bookmarks/'), /class="app app--both"/)
+  assert.match(page('/bookmarks/'), /class="app app--list"/)
+  assert.match(page('/bookmarks/another/'), /class="app app--entry"/)
 })
 
 test('the bar says the last part of the address, and the home page its domain', () => {
@@ -430,7 +444,7 @@ test('the feed holds the newest entries in full, with whole addresses and no new
 test('the sitemap lists pages, not the 404', () => {
   const xml = sitemap(Object.keys(built()).filter(path => path.endsWith('/')))
 
-  assert.equal(xml.match(/<loc>/g).length, 9)
+  assert.equal(xml.match(/<loc>/g).length, 11)
   assert.ok(xml.includes(`<loc>${SITE.url}/writing/oldest/</loc>`))
   assert.doesNotMatch(xml, /404/)
 })
@@ -442,7 +456,8 @@ test('the search file holds sections, entries, projects and bookmarks', () => {
 
   assert.deepEqual(items.map(item => item.kind), kinds)
   assert.equal(items.find(item => item.url === '/writing/oldest/').text, 'Plain.')
-  assert.equal(items.at(-2).url, 'https://www.tool.example/path/deeper')
+  assert.equal(items.at(-2).url, '/bookmarks/a-tool/')
+  assert.equal(items.at(-2).text, 'tool.example/path Tools Why it is kept.')
 })
 
 /*
@@ -539,13 +554,14 @@ test('the admin changes a bookmark in its own lines, and leaves the rest of the 
   const before = readFileSync(file('bookmarks.md'), 'utf8').trimEnd()
   const added  = { url: 'https://example.com/x', title: 'A test', new_folder: 'Tests', note: '' }
   const which  = { from: 'tests', index: '0', was: 'https://example.com/x' }
+  const later  = { title: 'Renamed', note: 'With a note', remark: 'And why' }
 
   await post('/admin/bookmarks/add', added)
-  await post('/admin/bookmarks/update', { ...which, ...added, title: 'Renamed', note: 'With a note' })
+  await post('/admin/bookmarks/update', { ...which, ...added, ...later })
 
   assert.equal(
     readFileSync(file('bookmarks.md'), 'utf8'),
-    `${before}\n\n## Tests\n\n- [Renamed](https://example.com/x)\n  With a note\n`,
+    `${before}\n\n## Tests\n\n- [Renamed](https://example.com/x)\n  With a note\n  > And why\n`,
   )
 })
 
