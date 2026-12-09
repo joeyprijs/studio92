@@ -137,7 +137,8 @@ The list shows every bookmark as a row, the newest first: its title, and the
 folder it is in. Bookmarks of one day keep the order of the file, and so do the
 ones without a day, which come last. With more than one folder, the bar over
 the list has a choice of folder where its count stands: pick one, and the list
-shows the bookmarks in it. Each has a page of its own, at an address made of its
+shows the bookmarks in it. A bookmark can have a picture, as a piece of music
+can: see [Music](#music-contentmusicmd). Each has a page of its own, at an address made of its
 title (`/bookmarks/practical-typography/`): the folder and the day, the title,
 the note, your remark as the text of the page, and a button that opens the link.
 A find in the search leads to that page too.
@@ -157,16 +158,17 @@ or anywhere else, and the button on its page opens it there:
 ```
 
 A piece of music can have a picture, the cover of a record or the still of a
-video. Its page does not show it large, since not every cover is a fine one: it
-stands small before the button, and its colours, blurred past recognition, light
-the top of the page. It is a file named after the link's address on
-the site, in `content/music/`: `content/music/massive-attack-teardrop.jpg` for
+video, and so can a bookmark: the picture its page offers for sharing. A link's
+page does not show it large, since not every picture is a fine one: it lies
+small in the button, and its colours, blurred past recognition, light the top of
+the page. It is a file named after the link's address on the site, in a folder
+named after its section: `content/music/massive-attack-teardrop.jpg` for
 `/music/massive-attack-teardrop/`. The admin fetches one when you add a link or
 change its address: from YouTube for a video, from Spotify for what it holds,
-and from any other page the picture it offers for sharing. It is fetched once
-and kept with your content, so the build asks nobody and a reader's browser is
-sent nowhere for it. The example has none: a cover is someone's work, and not
-ours to hand out.
+and from any other page the picture it offers for sharing. A page that offers
+none has none. It is fetched once and kept with your content, so the build asks
+nobody and a reader's browser is sent nowhere for it. The example has none: a
+picture is someone's work, and not ours to hand out.
 
 Without the file, or with no link in it, the site has no music: no row in the
 menu and no page.

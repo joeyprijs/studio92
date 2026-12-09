@@ -23,7 +23,8 @@ const WORDS = { bookmarks: ['bookmark', 'bookmarks'], music: ['link', 'links'] }
 // The lines under the fields for your own remark on a link, and for its day
 const REMARK = 'Why it is here: the text of its page. An empty line starts a new paragraph.'
 const ADDED  = 'The list has the newest first. Without a day, it comes after the ones that have one.'
-const COVER  = 'Its picture, a cover or the still of a video, is fetched from there when this is saved.'
+const COVER  = 'Its picture is fetched from there when this is saved: '
+  + 'a cover, a still, or the page’s share picture.'
 
 const title   = section => NAV.find(item => item.id === section).label
 const capital = word => `${word[0].toUpperCase()}${word.slice(1)}`
@@ -75,7 +76,7 @@ function linkPage(section, { folders, folder, link, values, said = '', status = 
   // address it had when the form was made
   const which = link ? { from: folder.id, index, was: values.was } : {}
 
-  // A link of the music has a picture, which the address field says
+  // A link can have a picture, which the address field says
   const pictured = COVERED.includes(section) ? COVER : ''
 
   // The folder it goes in: one there is, or a new one. With no folder yet,

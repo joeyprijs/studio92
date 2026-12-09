@@ -6,8 +6,10 @@
 **              and kept as a file next to the content. So the site shows
 **              a file of its own: the build asks nobody, and a reader's
 **              browser is not sent to YouTube or Spotify for a picture.
-**              The admin does this for the music. A small picture is
-**              asked for: a page shows it small, and as light.
+**              The admin does this for the music and for the bookmarks,
+**              where the picture is the one a page offers for sharing.
+**              Where there is a choice a small picture is asked for: a
+**              page shows it small, and as light.
 ** ---------------------
 */
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -16,7 +18,7 @@ import { COVER_KINDS } from '../content.mjs'
 import { CONTENT } from '../site.mjs'
 
 // The sections whose links get a picture
-export const COVERED = ['music']
+export const COVERED = ['music', 'bookmarks']
 
 const PATIENCE = 8000            // how long an address may take to answer, in ms
 const LARGEST  = 8 * 1024 * 1024 // a picture larger than this is left where it is
@@ -72,8 +74,8 @@ async function spotifyCovers(address) {
 async function sharedPicture(address) {
   const response = await answer(address)
   const html     = response.ok ? await response.text() : ''
-  const meta     = html.match(/<meta[^>]+property=["']og:image["'][^>]*>/i)?.[0] || ''
-  const found    = meta.match(/content=["']([^"']+)["']/i)?.[1]
+  const named    = /<meta[^>]+(?:property=["']og:image["']|name=["']twitter:image["'])[^>]*>/i
+  const found    = (html.match(named)?.[0] || '').match(/content=["']([^"']+)["']/i)?.[1]
 
   return found ? [new URL(found.replace(/&amp;/g, '&'), address).href] : []
 }
