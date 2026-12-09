@@ -434,7 +434,7 @@ test('a piece of music has a picture: where a video keeps one, and where it stan
   const still = 'https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg'
   const lines = ['## On repeat', '', '- [A song](https://music.example/a-song) 2026-05-05', '  > Why.']
   const music = parseLinks(text(...lines))
-  const small = /<p class="prose_open">\s*<img class="prose_chip" src="\/music\/a-song\.jpg" width="640"/
+  const small = /target="_blank"><img class="button_picture" src="\/music\/a-song\.jpg" width="640" height="640" alt="">music/
   const light = /<div class="prose_glow"><img src="\/music\/a-song\.jpg" width="640" height="640" alt=""><\/div>/
 
   assert.equal(youtubeStills('https://youtu.be/abcdefghijk?si=x')[0], still)

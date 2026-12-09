@@ -307,21 +307,21 @@ export function onward(...rows) {
 // The page of one link of the bookmarks or of the music: the folder it is
 // in and the day it was added, its title, what it is (the note), why it is
 // here (your remark, as the text of the page), and the way to it. A picture
-// that is kept for it stands small before the way to it, and lights the top
-// of the page with its colours (see .prose_glow). link: one of linksByDate().
+// that is kept for it lies small in the button, and lights the top of the
+// page with its colours (see .prose_glow). link: one of linksByDate().
 export function linkArticle(link) {
   const remark  = link.remark ? `\n\n${markdown(link.remark, '/')}` : ''
   const added   = link.date ? ` · <time datetime="${link.date}">${fullDay(link.date)}</time>` : ''
   const { src } = link.cover ?? {}
   const picture = src && `<img src="${src}" width="${link.cover.width}" height="${link.cover.height}" alt="">`
-  const small   = src ? `\n  ${picture.replace('<img ', '<img class="prose_chip" ')}` : ''
+  const small   = src ? picture.replace('<img ', '<img class="button_picture" ') : ''
   const glow    = src ? `\n\n<div class="prose_glow">${picture}</div>` : ''
 
   return `<p class="prose_meta">${escape(link.folder.title)}${added}</p>
 ${titled({ title: link.title, lede: inline(link.note) })}${remark}
 
-<p class="prose_open">${small}
-  <a class="button button--filled external" href="${escape(link.url)}">${escape(link.host)}</a>
+<p class="prose_open">
+  <a class="button button--filled external" href="${escape(link.url)}">${small}${escape(link.host)}</a>
 </p>${glow}`
 }
 

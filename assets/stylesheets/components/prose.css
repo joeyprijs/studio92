@@ -392,26 +392,13 @@
 **              a box has none, so the box is given that room: more above
 **              it, and as much under it as a last line of text has.
 ** ---------------------
-<p class="prose_open">
-  <img class="prose_chip" src="/music/kind-of-blue.jpg" width="300" height="300" alt="">
-  <a class="button button--filled external" href="https://rsms.me/inter/">rsms.me/inter</a>
-</p>
+<p class="prose_open"><a class="button button--filled external" href="https://rsms.me/inter/">rsms.me/inter</a></p>
 ** ---------------------
 */
 .prose_open {
   display: flex; /* the button is the paragraph: no line of text around it to add to its height */
-  align-items: center;
-  gap: var(--sp--100);
   margin-block-start: 2em;
   padding-block-end: 0.4em;
-
-  /* The picture of what it opens, as tall as the button and cut to a square */
-  & .prose_chip {
-    width: var(--sp--500);
-    height: var(--sp--500);
-    border-radius: var(--br--small);
-    object-fit: cover;
-  }
 
   /* A title has more room around its letters than a line of text has */
   h1 + & {

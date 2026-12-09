@@ -60,3 +60,24 @@
     background: color-mix(in srgb, var(--co_ink) 70%, var(--co_paper));
   }
 }
+
+/*
+** Button - Picture
+** Description: A small picture of what a button opens, in the button at
+**              its start: the cover of a record, the still of a video.
+**              It is cut to a square, and the button is as far around it
+**              on three sides.
+** ---------------------
+<a class="button button--filled" href="…"><img class="button_picture" src="/music/kind-of-blue.jpg" alt="">Kind of Blue</a>
+** ---------------------
+*/
+.button .button_picture {
+  width: var(--sp--400);
+  height: var(--sp--400);
+  /* From the button's edge, not from where its words start: the button's
+     frame and its own room are taken back */
+  margin-inline: calc(var(--sp--50) - var(--sp--200) - 1px) calc(var(--sp--100) + 2px);
+  border-radius: 2px;
+  box-shadow: none;
+  object-fit: cover;
+}
