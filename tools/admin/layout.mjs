@@ -115,12 +115,15 @@ ${indent(list, 6)}
 }
 
 // The second pane: a title, how much there is, what can be started (actions),
-// and the rows. The rows are the site's own, from templates.mjs.
-export function listPane({ title, total, actions, rows }) {
+// and the rows. The rows are the site's own, from templates.mjs, and so is
+// a choice that stands with the count (pick).
+export function listPane({ title, total, actions, rows, pick }) {
+  const count = [`<span class="pane_count">${total}</span>`, pick].filter(Boolean).join('\n')
+
   return `<section class="pane pane--list" aria-labelledby="list-title">
   <header class="pane_header">
     <h2 class="pane_title" id="list-title">${title}</h2>
-    <span class="pane_count">${total}</span>
+${indent(count, 4)}
   </header>
 
   <nav class="tabs" aria-label="New">

@@ -132,7 +132,9 @@ among them that starts with `>` is part of your own remark: why it is here. A
 ```
 
 The list shows every bookmark as a row, folder after folder: its title, and
-the folder it is in. Each has a page of its own, at an address made of its title
+the folder it is in. With more than one folder, the bar over the list has a
+choice of folder where its count stands: pick one, and the list shows the
+bookmarks in it. Each has a page of its own, at an address made of its title
 (`/bookmarks/practical-typography/`): the folder, the title, the note, your
 remark as the text of the page, and a button that opens the link. A find in the
 search leads to that page too.

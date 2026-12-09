@@ -10,7 +10,7 @@
 */
 import { writeFileSync } from 'node:fs'
 import { everyLink, linkCount, parseLinks } from '../content.mjs'
-import { NAV, linkRow } from '../templates.mjs'
+import { NAV, folderPick, linkRow } from '../templates.mjs'
 import { count, escape, hostOf, slugify } from '../text.mjs'
 import { area, deleteForm, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
@@ -58,6 +58,7 @@ function linksList(section, { folder, index } = {}) {
       `<a class="tab" href="/admin/${section}/file">The whole file</a>`,
     ],
     rows: everyLink(folders).map(row),
+    pick: folderPick(folders),
   })
 }
 

@@ -391,6 +391,17 @@ test('there is music when some is kept, and it is laid out as the bookmarks are'
   assert.match(kept['/music/a-song/'], song)
 })
 
+test('a list of links can be narrowed to one folder, when there is more than one', () => {
+  const tools  = ['## Tools', '', '- [A tool](https://tool.example)', '']
+  const type   = ['## Type', '', '- [A face](https://face.example)']
+  const kept   = built({ links: { ...site.links, bookmarks: parseLinks(text(...tools, ...type)) } })
+  const choice = /data-count="2">All 2<\/option>\s*<option value="tools" data-count="1">Tools 1<\/option>/
+
+  assert.doesNotMatch(page('/bookmarks/'), /data-list-pick/)
+  assert.match(kept['/bookmarks/'], choice)
+  assert.match(kept['/bookmarks/'], /<a class="list_row" href="\/bookmarks\/a-face\/" data-folder="type">/)
+})
+
 test('the menu counts what each section holds', () => {
   assert.match(page('/'), /Writing <span class="menu_value">3<\/span>/)
   assert.match(page('/'), /Bookmarks <span class="menu_value">2<\/span>/)

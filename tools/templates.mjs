@@ -7,7 +7,7 @@
 **              there are.
 ** ---------------------
 */
-import { everyLink } from './content.mjs'
+import { everyLink, linkCount } from './content.mjs'
 import { inline, markdown } from './markdown.mjs'
 import { DOMAIN, SITE } from './site.mjs'
 import { count, day, escape, fullDay, month } from './text.mjs'
@@ -121,18 +121,20 @@ const menuButton = `<button class="pane_menu" type="button" popovertarget="menu"
 // with script the list simply goes on.
 export const LIST_LIMIT = 30
 
-function listPane({ title, total, rows, all }) {
+// pick: a choice that stands in the bar with the count (see folderPick)
+function listPane({ title, total, rows, all, pick }) {
   const more = all && `<a class="list_row list_row--more" href="${all[0]}" data-list-more>
   <span class="list_title">${all[1]}</span>
 </a>`
 
   const shown = all ? [...rows.slice(0, LIST_LIMIT), more] : rows
+  const count = [`<span class="pane_count">${total}</span>`, pick].filter(Boolean).join('\n')
 
   return `<section class="pane pane--list" aria-labelledby="list-title">
   <header class="pane_header">
 ${indent(menuButton, 4)}
     <h2 class="pane_title" id="list-title">${title}</h2>
-    <span class="pane_count">${total}</span>
+${indent(count, 4)}
   </header>
 
   <ol class="list" role="list">
@@ -168,10 +170,32 @@ export function projectRow(project, { mark = '', href = `/work/${project.slug}/`
 // One row of the bookmarks or of the music: a link by its title, with the
 // folder it is in where an entry has its date. link: one of everyLink().
 export function linkRow(link, { mark = '', href }) {
-  return `<a class="list_row" href="${href}"${mark}>
+  return `<a class="list_row" href="${href}" data-folder="${link.folder.id}"${mark}>
   <span class="list_title">${escape(link.title)}</span>
   <span class="list_meta">${escape(link.folder.title)}</span>
 </a>`
+}
+
+// The choice of a folder, for the bar of a list of links: all of them, or one
+// folder, each with how many links it holds. It is there when there is more
+// than one folder to pick from. application.js puts it in the count's place,
+// and shows the rows of the folder that is picked.
+export function folderPick(folders) {
+  const filled = folders.filter(folder => folder.links.length)
+  const total  = linkCount(folders)
+  const option = (id, title, amount) => (
+    `<option value="${id}" data-count="${amount}">${escape(title)} ${amount}</option>`
+  )
+
+  if (filled.length < 2) return ''
+
+  return `<label class="pane_pick" hidden>
+  <span class="pane_picked" aria-hidden="true"><span>All</span> <span class="pane_count">${total}</span></span>
+  <select data-list-pick aria-label="Folder">
+    ${option('', 'All', total)}
+${filled.map(folder => `    ${option(folder.id, folder.title, folder.links.length)}`).join('\n')}
+  </select>
+</label>`
 }
 
 // whole: every row, however many. That is the page a list that is cut short leads to.
@@ -215,6 +239,7 @@ export function linksList({ id, label }, folders, currentSlug, exact, whole = fa
     total: count(links.length, 'link', 'links'),
     rows:  links.map(row),
     all:   cut ? [`/${id}/all/`, `All ${links.length} links`] : undefined,
+    pick:  folderPick(folders),
   })
 }
 

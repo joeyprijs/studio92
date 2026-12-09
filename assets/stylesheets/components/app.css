@@ -255,6 +255,79 @@ h1, h2, h3, h4 {
 }
 
 /*
+** Pick
+** Description: A choice in the bar of a list, where its count stands:
+**              which folder to show. What is seen are the words for what
+**              is picked, with how many that is. The browser's own menu
+**              lies over them, unseen, so a press on the words opens it
+**              and the keyboard works as on any menu.
+** ---------------------
+<label class="pane_pick">
+  <span class="pane_picked" aria-hidden="true"><span>Typography</span> <span class="pane_count">4</span></span>
+  <select aria-label="Folder">…</select>
+</label>
+** ---------------------
+*/
+.pane_pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp--100);
+  margin-inline-end: calc(var(--sp--100) * -1); /* its arrow ends where the count did */
+  padding: var(--sp--50) var(--sp--100);
+  border-radius: var(--br--small);
+  font-weight: var(--fw--medium);
+  line-height: var(--lh--ui); /* a label's own is tighter, and would cut letters under the line */
+  color: var(--co_body);
+
+  /* A small arrow, drawn as the one of a select in the admin is */
+  &::after {
+    content: "";
+    width: 0.4em;
+    height: 0.4em;
+    border: solid var(--co_mute);
+    border-width: 0 1.5px 1.5px 0;
+    translate: 0 -25%;
+    rotate: 45deg;
+  }
+
+  & select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* A long name ends in dots, so the bar stays one line */
+  & .pane_picked {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp--50);
+
+    & > :first-child {
+      max-width: 9em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--co_hover);
+      color: var(--co_ink);
+    }
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--co_accent);
+    outline-offset: 2px;
+  }
+}
+
+/*
 ** Crumbs
 ** Description: The last part of the page's address. What leads up to it
 **              is said beside it: by the brand and the list's title, or
@@ -303,7 +376,7 @@ h1, h2, h3, h4 {
       column-gap: var(--sp--100);
     }
 
-    & .pane_count {
+    & .pane_header > :is(.pane_count, .pane_pick) {
       margin-inline-start: auto;
     }
   }

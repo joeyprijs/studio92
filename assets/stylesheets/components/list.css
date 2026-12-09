@@ -16,7 +16,7 @@
 .list_row {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) fit-content(50%); /* what stands at the far end takes half at most */
   gap: var(--sp--50) var(--sp--200);
   padding: var(--row_inset);
   border-radius: var(--br--medium);
@@ -126,8 +126,12 @@
   text-transform: uppercase;
 }
 
+/* A long one, such as the name of a folder, ends in dots and leaves the title its half */
 .list_meta {
   grid-area: 1 / 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .list_title {

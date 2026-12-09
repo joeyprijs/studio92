@@ -292,11 +292,26 @@ document.addEventListener('keydown', event => {
 **              the row comes into view, when it is pressed, or at once
 **              when the row of the page you are on is not among the ones
 **              shown. So the list simply goes on as you scroll.
+**
+**              A list of links has a choice of folder in its bar, in the
+**              place of its count. Picking one leaves the rows of that
+**              folder in the list, and J and K walk those. The choice is
+**              kept while you go from link to link. It is let go when
+**              you open a link from another folder, which a find or the
+**              text of a page can lead to.
 ** ---------------------
 <section class="pane pane--list">
   <h2 class="pane_title">Writing</h2>
+  <span class="pane_count">240 entries</span>
+  <label class="pane_pick" hidden>
+    <span class="pane_picked"><span>All</span> <span class="pane_count">240</span></span>
+    <select data-list-pick>
+      <option value="" data-count="240">All 240</option>
+      <option value="tools" data-count="12">Tools 12</option>
+    </select>
+  </label>
   <ol class="list">
-    <li><a class="list_row" aria-current="page">…</a></li>
+    <li><a class="list_row" data-folder="tools" aria-current="page">…</a></li>
     <li><a class="list_row" href="/writing/all/" data-list-more>All 240 entries</a></li>
   </ol>
 </section>
@@ -319,6 +334,9 @@ if (list) {
     list.scrollTop = left
     list.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
   }
+
+  // Brings every row into the list. A list that is not cut short has them.
+  let whole = () => Promise.resolve()
 
   if (more) {
     let rest
@@ -354,9 +372,59 @@ if (list) {
 
     new IntersectionObserver(([row]) => { if (row.isIntersecting) load().catch(() => {}) }).observe(more)
 
+    whole = () => load().catch(() => {}) // without them, a folder is picked from the rows there are
+
     if (list.querySelector('[aria-current]')) settle()
     else load().then(settle, settle)
   } else {
     settle()
+  }
+
+  const pick = document.querySelector('[data-list-pick]')
+
+  if (pick) {
+    const kept          = `folder of ${place}`
+    const choice        = pick.closest('label')
+    const [name, count] = pick.previousElementSibling.children
+
+    let rows // every row of the list, from the first time one folder is shown
+
+    const show = () => {
+      const picked = pick.selectedOptions[0]
+      const inIt   = row => !pick.value || row.querySelector('a').dataset.folder === pick.value
+
+      rows ??= [...list.children]
+      list.replaceChildren(...rows.filter(inIt))
+
+      // An option says the name of a folder and how many it holds: here the two stand apart
+      count.textContent = picked.dataset.count
+      name.textContent  = picked.text.slice(0, -count.textContent.length).trim()
+    }
+
+    const keep = () => { try { sessionStorage.setItem(kept, pick.value) } catch {} }
+
+    let before = ''
+    try { before = sessionStorage.getItem(kept) ?? '' } catch {}
+
+    choice.hidden = false
+    choice.previousElementSibling.hidden = true // the count: the choice says it too
+
+    if (before && [...pick.options].some(option => option.value === before)) {
+      whole().then(() => {
+        const open = list.querySelector('[aria-current="page"]')
+
+        // A link from another folder is open: the choice is let go
+        if (open && open.dataset.folder !== before) return keep()
+
+        pick.value = before
+        show()
+        settle()
+      })
+    }
+
+    pick.addEventListener('change', () => {
+      keep()
+      whole().then(() => { show(); list.scrollTop = 0 })
+    })
   }
 }
