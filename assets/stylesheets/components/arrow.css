@@ -55,11 +55,12 @@
 */
 .external::after,
 .prose a[target="_blank"]:not([class]) {
-  --unit: 0.073em;                 /* a tenth of the mark */
-  --thin: calc(var(--unit) * 1.5); /* a line */
-  --long: calc(var(--unit) * 6.5); /* the side of a window */
-  --step: calc(var(--unit) * 3.5); /* how far the window behind stands out */
-  --foot: 0px;                     /* the mark over the foot of its box */
+  --unit: 0.073em;                            /* a tenth of the mark */
+  --line: 1.5;                                /* how many of those a line is thick */
+  --thin: calc(var(--unit) * var(--line));    /* a line */
+  --long: calc(var(--unit) * 6.5);            /* the side of a window */
+  --step: calc(var(--unit) * 3.5);            /* how far the window behind stands out */
+  --foot: 0px;                                /* the mark over the foot of its box */
   --bar:  linear-gradient(currentColor, currentColor);
 
   /* Each bar: where it starts from the right and from the foot, then how
@@ -89,7 +90,7 @@
 @supports (width: round(1px, 1px)) {
   .external::after,
   .prose a[target="_blank"]:not([class]) {
-    --thin: round(calc(var(--unit) * 1.5), var(--dot));
+    --thin: round(calc(var(--unit) * var(--line)), var(--dot));
     --long: round(calc(var(--unit) * 6.5), var(--dot));
     --step: round(calc(var(--unit) * 3.5), var(--dot));
   }
@@ -105,6 +106,7 @@
 
 .prose a[target="_blank"]:not([class]) {
   --foot: 0.22em; /* on the line of the letters: the link's own box reaches under it */
+  --line: 1.2;    /* thinner among words that are read: the stems of the letters there are thin */
 
   padding-inline-end: 0.98em;
 }
