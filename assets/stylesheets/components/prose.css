@@ -40,6 +40,13 @@
     letter-spacing: -0.022em;
   }
 
+  /* A title that opens a page gives back the room over its first line, so
+     its letters start where they would at a tighter line height: every
+     page starts at one height under its bar */
+  & > h1:first-child {
+    margin-block-start: -0.1em;
+  }
+
   & h2 {
     margin-block-start: 2em;
     font-size: var(--fs--lede);
@@ -67,7 +74,7 @@
      .prose_lede): one distance under the head of a page, whichever line
      the head ends on */
   & h1 + :not([class], h2, h3, h4) {
-    margin-block-start: 1.6em;
+    margin-block-start: 1.45em;
   }
 
   /*
@@ -274,7 +281,7 @@
   color: var(--co_mute);
 
   & + h1 {
-    margin-block-start: 0.7em;
+    margin-block-start: 0.6em;
   }
 }
 
@@ -284,7 +291,7 @@
 ** ---------------------
 */
 .prose_lede {
-  margin-block-start: 0.6em;
+  margin-block-start: 0.45em;
   font-size: var(--fs--lede);
   line-height: var(--lh--lede);
   color: var(--co_mute);
@@ -313,6 +320,11 @@
   display: flex; /* the button is the paragraph: no line of text around it to add to its height */
   margin-block-start: 2em;
   padding-block-end: 0.4em;
+
+  /* A title has more room around its letters than a line of text has */
+  h1 + & {
+    margin-block-start: 1.85em;
+  }
 }
 
 /*

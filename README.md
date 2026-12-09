@@ -282,8 +282,8 @@ stamped files for a year. Other hosts ignore both.
   | ui | 14 / 20 | The menu, the lists, small print |
   | text | 17 / 26 | Reading |
   | lede | 20 / 28 | The line under a title, a heading in a text |
-  | head | 24 / 30 | A title on a small screen |
-  | title | 30 / 36 | A title |
+  | head | 24 / 34 | A title on a small screen |
+  | title | 30 / 42 | A title |
 
 - **Faces:** Inter for everything, JetBrains Mono for dates, addresses and code.
   Both are in `assets/fonts`, so no page asks another site for anything.

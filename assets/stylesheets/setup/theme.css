@@ -32,9 +32,9 @@
   --fs--lede:  1.25rem;
   --lh--lede:  calc(28 / 20);
   --fs--head:  1.5rem;
-  --lh--head:  calc(30 / 24);
+  --lh--head:  calc(34 / 24);
   --fs--title: 1.875rem;
-  --lh--title: calc(36 / 30);
+  --lh--title: calc(42 / 30);
 
   /*
   ** Font families
