@@ -130,15 +130,12 @@
   }
 }
 
-/* The name of a group of links, such as the places elsewhere */
+/* The name of a group of links, such as the places elsewhere: a word in
+   the face and the size of the rows, and quieter than a row */
 .menu_label {
   margin-block-start: var(--sp--200);
   padding-inline: var(--sp--100);
-  font-family: var(--ff_code);
-  font-size: var(--fs--label);
-  line-height: var(--lh--label);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: var(--fw--medium);
   color: var(--co_mute);
 }
 
@@ -165,18 +162,11 @@
   padding-block-start: var(--sp--200);
 }
 
-/* Its rows are quiet */
-.menu_search,
-.menu_theme,
-.menu_foot {
-  color: var(--co_mute);
-}
-
 .menu_foot {
   margin-top: auto;
 }
 
-/* Two of them are buttons, made to look like the links beside them */
+/* Two of that group's rows are buttons, made to look like the links beside them */
 .menu_search,
 .menu_theme {
   width: 100%;

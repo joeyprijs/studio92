@@ -83,8 +83,10 @@
 /*
 ** Label
 ** Description: The name the rows under it share: a folder of bookmarks or
-**              of music. Set as the name of a group in the menu is, with
-**              its words on the edge of the rows' words.
+**              of music. Set as the name of a group in the menu is
+**              (.menu_label): a word in the face and the size of a row's
+**              title, and quieter than one. Its words are on the edge of
+**              the rows' words.
 ** ---------------------
 <ol class="list">
   <li class="list_label">Typography</li>
@@ -95,11 +97,7 @@
 .list_label {
   margin-block-start: var(--sp--200);
   padding: 0 var(--row_inset) var(--sp--50);
-  font-family: var(--ff_code);
-  font-size: var(--fs--label);
-  line-height: var(--lh--label);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: var(--fw--medium);
   color: var(--co_mute);
 
   /* The first one is as far under the rule above the list as a row is */
