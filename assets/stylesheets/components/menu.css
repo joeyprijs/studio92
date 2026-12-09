@@ -154,14 +154,8 @@
   color: var(--co_mute);
 }
 
-/* The last group sits at the foot of the menu. Its label takes the room
-   above it, and keeps the distance of a label where there is none to take.
-   The admin has no label there: its first link takes the room. */
-.menu_label--foot {
-  margin-block-start: auto;
-  padding-block-start: var(--sp--200);
-}
-
+/* The admin's last group has no label: its first link takes the room
+   above it, which puts the group at the foot of the menu */
 .menu_foot {
   margin-top: auto;
 }
@@ -254,5 +248,14 @@ button.menu_item {
 @media (width >= 64em) {
   .menu_item {
     min-height: var(--sp--400);
+  }
+
+  /* The last group sits at the foot of the menu. Its label takes the room
+     above it, and keeps the distance of a label where there is none to
+     take. Over the page the menu is one list, and the group follows the
+     others. */
+  .menu_label--foot {
+    margin-block-start: auto;
+    padding-block-start: var(--sp--200);
   }
 }
