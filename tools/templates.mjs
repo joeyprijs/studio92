@@ -277,13 +277,28 @@ export const titled = ({ title, lede }) => (
   `<h1>${escape(title)}</h1>${lede ? `\n<p class="prose_lede">${lede}</p>` : ''}`
 )
 
+// Where a day stands on the colour wheel, for the light behind a text (see
+// .prose_glow--season). The wheel is gone round once in a year, backwards:
+// the blue of 264 on the first of January, then green, gold and plum.
+function seasonHue(iso) {
+  const year    = Number(iso.slice(0, 4))
+  const newYear = Date.UTC(year, 0, 1)
+  const gone    = (Date.parse(`${iso}T00:00:00Z`) - newYear) / (Date.UTC(year + 1, 0, 1) - newYear)
+
+  return Math.round(624 - 360 * gone) % 360
+}
+
+// A text has no picture of its own to light its page, as a link has. It is
+// lit by the time of year it was written.
 export function entryArticle(entry) {
   const date = `<time datetime="${entry.date}">${fullDay(entry.date)}</time>`
 
   return `<p class="prose_meta">${date}${entry.draft ? ' · Draft' : ''}</p>
 ${titled(entry)}
 
-${entry.html}`
+${entry.html}
+
+<div class="prose_glow prose_glow--season" style="--hue: ${seasonHue(entry.date)}"></div>`
 }
 
 export const projectArticle = project => `<p class="prose_meta">Project${project.draft ? ' · Draft' : ''}</p>

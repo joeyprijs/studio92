@@ -30,10 +30,11 @@ export function feed(entries, links = {}) {
 
   // A reader shows the date and the title itself: leave them out of the text,
   // and make addresses whole. The picture of a link is small in its button,
-  // and light behind its page: a reader would show it large, so it stays out.
+  // and light behind its page: a reader would show it large, so it stays out,
+  // and so does the light of a text, which is an empty box without its page.
   // path: where the text is on the site.
   const body = ({ article, path }) => article
-    .replace(/\n*<div class="prose_glow">.*<\/div>/, '')
+    .replace(/\n*<div class="prose_glow[^>]*>.*<\/div>/, '')
     .replace(/<img class="button_picture"[^>]*>/, '')
     .replace(/^<p class="prose_meta">.*<\/p>\n/, '')
     .replace(/^<h1>(?!<a)[^\n]*<\/h1>\n?/, '')

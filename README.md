@@ -106,6 +106,10 @@ The file name gives the date and the address (`/writing/a-title/`). The header
 has a `title` and, if you like, a `lede`: the line under the title, which is
 also what the list shows under the title.
 
+The top of an entry's page is lit by the time of year it was written, the way a
+link's page is lit by its picture. The date sets the colour: blue in January,
+and from there round through green, gold and plum to blue again.
+
 - **Drafts:** start the file name with `_`. Drafts show in `./s92 dev` and are
   left out of `build`, `publish`, the feed and the search, and so are the
   pictures only a draft uses.

@@ -450,6 +450,15 @@ test('a piece of music has a picture: where a video keeps one, and where it stan
   assert.doesNotMatch(feed([], { music }), /a-song\.jpg/, 'a feed reader would show it large')
 })
 
+test('a text is lit by the time of year it was written, and the feed leaves the light out', () => {
+  const light = hue => new RegExp(`<div class="prose_glow prose_glow--season" style="--hue: ${hue}"></div>`)
+  const kept  = built({ entries: [entry('last', '2026-12-31', 'Plain.'), ...site.entries] })
+
+  assert.match(kept['/writing/oldest/'], light(264), 'a year starts in the blue')
+  assert.match(kept['/writing/last/'], light(265), 'and is back there on its last day')
+  assert.doesNotMatch(feed(site.entries), /prose_glow/, 'a feed reader has no page to light')
+})
+
 test('the menu counts what each section holds', () => {
   assert.match(page('/'), /Writing <span class="menu_value">3<\/span>/)
   assert.match(page('/'), /Bookmarks <span class="menu_value">2<\/span>/)

@@ -381,6 +381,31 @@
 }
 
 /*
+** Glow - Season
+** Description: A text has no cover, so it is lit by the time of year it
+**              was written. The build turns its day into a place on the
+**              colour wheel (--hue): blue in January, then round through
+**              green, gold and plum to blue again. The light runs from
+**              that colour to one an eighth of the wheel on, so it has
+**              a direction, as the light of a picture has.
+**              On a dark page the veil is thinner, so the colours are
+**              darker there. At its strongest, in every colour of the
+**              year, the grey of a date keeps 4.5 to 1 against it.
+** ---------------------
+<div class="prose_glow prose_glow--season" style="--hue: 292"></div>
+** ---------------------
+*/
+.prose_glow--season {
+  --next: calc(var(--hue) - 45);
+
+  background: linear-gradient(
+    100deg,
+    light-dark(oklch(0.62 0.2 var(--hue)), oklch(0.52 0.19 var(--hue))),
+    light-dark(oklch(0.74 0.16 var(--next)), oklch(0.57 0.16 var(--next)))
+  );
+}
+
+/*
 ** Open
 ** Description: The button that opens a link, on the link's page. It is a
 **              part of its own, and stands one distance under whatever
