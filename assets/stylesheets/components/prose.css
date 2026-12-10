@@ -381,21 +381,25 @@
 }
 
 /*
-** Glow - Season
-** Description: A text has no cover, so it is lit by the time of year it
-**              was written. The build turns its day into a place on the
-**              colour wheel (--hue): blue in January, then round through
-**              green, gold and plum to blue again. The light runs from
-**              that colour to one an eighth of the wheel on, so it has
-**              a direction, as the light of a picture has.
+** Glow - Colour
+** Description: A page with no picture is lit in a colour, given as a
+**              place on the colour wheel (--hue). A text in the colour
+**              of the time of year it was written: the build turns its
+**              day into that place, blue in January, then round through
+**              green, gold and plum to blue again. The home page in the
+**              colour of the day the site last changed. A project in
+**              the colour its file names.
+**              The light runs from that colour to one an eighth of the
+**              wheel on, so it has a direction, as the light of a
+**              picture has.
 **              On a dark page the veil is thinner, so the colours are
 **              darker there. At its strongest, in every colour of the
-**              year, the grey of a date keeps 4.5 to 1 against it.
+**              wheel, the grey of a date keeps 4.5 to 1 against it.
 ** ---------------------
-<div class="prose_glow prose_glow--season" style="--hue: 292"></div>
+<div class="prose_glow prose_glow--colour" style="--hue: 292"></div>
 ** ---------------------
 */
-.prose_glow--season {
+.prose_glow--colour {
   --next: calc(var(--hue) - 45);
 
   background: linear-gradient(

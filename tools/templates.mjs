@@ -277,10 +277,14 @@ export const titled = ({ title, lede }) => (
   `<h1>${escape(title)}</h1>${lede ? `\n<p class="prose_lede">${lede}</p>` : ''}`
 )
 
-// Where a day stands on the colour wheel, for the light behind a text (see
-// .prose_glow--season). The wheel is gone round once in a year, backwards:
-// the blue of 264 on the first of January, then green, gold and plum.
-function seasonHue(iso) {
+// The light behind the top of a page that has no picture to make it from,
+// in a colour given as a place on the colour wheel (see .prose_glow--colour)
+export const lit = hue => `\n\n<div class="prose_glow prose_glow--colour" style="--hue: ${hue}"></div>`
+
+// Where a day stands on that wheel. It is gone round once in a year,
+// backwards: the blue of 264 on the first of January, then green, gold and
+// plum.
+export function seasonHue(iso) {
   const year    = Number(iso.slice(0, 4))
   const newYear = Date.UTC(year, 0, 1)
   const gone    = (Date.parse(`${iso}T00:00:00Z`) - newYear) / (Date.UTC(year + 1, 0, 1) - newYear)
@@ -296,15 +300,14 @@ export function entryArticle(entry) {
   return `<p class="prose_meta">${date}${entry.draft ? ' · Draft' : ''}</p>
 ${titled(entry)}
 
-${entry.html}
-
-<div class="prose_glow prose_glow--season" style="--hue: ${seasonHue(entry.date)}"></div>`
+${entry.html}${lit(seasonHue(entry.date))}`
 }
 
+// A project is lit in the colour its file names, if it names one
 export const projectArticle = project => `<p class="prose_meta">Project${project.draft ? ' · Draft' : ''}</p>
 ${titled(project)}
 
-${project.html}`
+${project.html}${project.hue == null ? '' : lit(project.hue)}`
 
 // The rows on either side of this one, at the foot of its text: on a small
 // screen the list is not beside it. Each is a label, an address and a title.

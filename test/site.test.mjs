@@ -342,7 +342,9 @@ test('a section\'s own address shows its first item beside the list', () => {
 })
 
 test('the home page is the About text, with no rows of entries or work under it', () => {
-  assert.match(page('/'), /<h1>Hello<\/h1>\s*<p>About\.<\/p>\s*<\/article>/)
+  const text = /<h1>Hello<\/h1>\s*<p>About\.<\/p>\s*<div class="prose_glow[^>]*><\/div>\s*<\/article>/
+
+  assert.match(page('/'), text)
   assert.doesNotMatch(page('/'), /class="rows|class="list_row" href/)
 })
 
@@ -450,12 +452,19 @@ test('a piece of music has a picture: where a video keeps one, and where it stan
   assert.doesNotMatch(feed([], { music }), /a-song\.jpg/, 'a feed reader would show it large')
 })
 
-test('a text is lit by the time of year it was written, and the feed leaves the light out', () => {
-  const light = hue => new RegExp(`<div class="prose_glow prose_glow--season" style="--hue: ${hue}"></div>`)
-  const kept  = built({ entries: [entry('last', '2026-12-31', 'Plain.'), ...site.entries] })
+test('a page with no picture is lit in a colour: of its season, or the one a project names', () => {
+  const light = hue => new RegExp(`<div class="prose_glow prose_glow--colour" style="--hue: ${hue}"></div>`)
+  const named = { ...site.projects[0], slug: 'named', hue: 45 }
+  const kept  = built({
+    entries: [entry('last', '2026-12-31', 'Plain.'), ...site.entries],
+    projects: [...site.projects, named],
+  })
 
   assert.match(kept['/writing/oldest/'], light(264), 'a year starts in the blue')
   assert.match(kept['/writing/last/'], light(265), 'and is back there on its last day')
+  assert.match(kept['/'], light(204), 'the home page has the season of the last change')
+  assert.match(kept['/work/named/'], light(45))
+  assert.doesNotMatch(kept['/work/one/'], /prose_glow/, 'a project that names no colour stays plain')
   assert.doesNotMatch(feed(site.entries), /prose_glow/, 'a feed reader has no page to light')
 })
 

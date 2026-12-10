@@ -9,8 +9,8 @@ import { LINK_SECTIONS, linkCount, linksByDate } from './content.mjs'
 import { inline } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import {
-  LIST_LIMIT, entryArticle, linkArticle, linksList, nothingYet, onward, projectArticle, render,
-  sections, titled, workList, writingList,
+  LIST_LIMIT, entryArticle, linkArticle, linksList, lit, nothingYet, onward, projectArticle, render,
+  seasonHue, sections, titled, workList, writingList,
 } from './templates.mjs'
 import { count, fullDay, plain } from './text.mjs'
 
@@ -65,12 +65,13 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
   const shared = { elsewhere: about.elsewhere, counts, colophon: Boolean(colophon) }
   const page   = options => render({ ...options, shared })
 
-  // The home page: the About text, and nothing under it
+  // The home page: the About text, and nothing under it. It is lit as a
+  // text of the day the content last changed would be: by that day's season.
   out.push(['/', page({
     path: '/', view: 'home', section: 'about',
     title: SITE.name,
     description: about.description,
-    article: `${titled(about)}\n\n${about.html}`,
+    article: `${titled(about)}\n\n${about.html}${lit(seasonHue(changed))}`,
   })])
 
   out.push(['/writing/', page({

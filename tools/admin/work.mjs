@@ -38,6 +38,8 @@ function workList(current) {
 function workPage({ project, values, said = '', status = 200 }) {
   const file  = project ? project.file : ''
   const place = field('Place in the list', 'order', values.order, 'type="number" min="1" required')
+  const hue   = field('Hue', 'hue', values.hue, 'type="number" min="0" max="360"',
+    'The colour its page is lit in, a place on the colour wheel: 45 ember, 145 green, 250 blue, 285 violet')
 
   return page(status, layout({
     title: project ? project.title : 'New project',
@@ -53,7 +55,7 @@ function workPage({ project, values, said = '', status = 200 }) {
   ${field('Lede', 'lede', values.lede, '', 'One line on what it is')}
   ${editor('Text', 'body', values.body, { folder: 'work' })}
 
-  ${details(place, values, '/work/', 'project')}
+  ${details(place + hue, values, '/work/', 'project')}
 
   <p class="form_actions">
     <button class="button button--primary" type="submit">Save</button>
@@ -128,7 +130,7 @@ export function workSave(form) {
 
   // Start from the lines the file already has, so ones the form does not know are kept
   const head = project ? read('work', `${original}.md`).head : {}
-  for (const name of ['title', 'lede']) {
+  for (const name of ['title', 'lede', 'hue']) {
     if (trimmed(form, name)) head[name] = trimmed(form, name)
     else delete head[name]
   }

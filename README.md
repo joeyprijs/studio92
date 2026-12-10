@@ -108,7 +108,8 @@ also what the list shows under the title.
 
 The top of an entry's page is lit by the time of year it was written, the way a
 link's page is lit by its picture. The date sets the colour: blue in January,
-and from there round through green, gold and plum to blue again.
+and from there round through green, gold and plum to blue again. The home page
+is lit the same way, by the day the content last changed.
 
 - **Drafts:** start the file name with `_`. Drafts show in `./s92 dev` and are
   left out of `build`, `publish`, the feed and the search, and so are the
@@ -118,6 +119,11 @@ and from there round through green, gold and plum to blue again.
 
 Header: `title` and `lede`. The number sets the order, 2 before 10, and is left
 out of the address (`/work/a-project/`). A name that starts with `_` is a draft.
+
+A project can name a colour of its own with a `hue`: a place on the colour
+wheel, from 0 to 360, and the top of its page is lit in it. 45 is ember, 95
+gold, 145 green, 215 teal, 250 blue, 285 violet and 330 plum. Without the line
+the page stays plain.
 
 ### Bookmarks: `content/bookmarks.md`
 
