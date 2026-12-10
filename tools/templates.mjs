@@ -284,10 +284,10 @@ function contentPane({ path, back, article, articleClass, articleId, place }) {
   <nav class="pane_bar" aria-label="Breadcrumb">
 ${back ? `    <a class="pane_back" href="${back[0]}">${back[1]}</a>` : indent(menuButton, 4)}
     <p class="crumbs">${last ? `/${last}` : DOMAIN}</p>
+    <div class="ribbon"${place ? ` style="--hue: ${place.hue}; --month: ${place.month}"` : ''}></div>
   </nav>
 
   <div class="pane_body" id="content" tabindex="-1">
-    <div class="ribbon"${place ? ` style="--hue: ${place.hue}; --month: ${place.month}"` : ''}></div>
     <article class="${articleClass}"${articleId ? ` id="${articleId}"` : ''}>
 ${indent(article, 6)}
     </article>

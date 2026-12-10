@@ -13,15 +13,20 @@
 **              its file names. The build says which block that is
 **              (--month, from 0) and its colour (--hue). A page with no
 **              place in the year has the ribbon with no block lit.
+**              It hangs from the bar, under its rule, so it stays where
+**              the bar stays, and the page goes by under it: it has the
+**              paper for a ground, which hides what passes.
 ** ---------------------
-<div class="pane_body">
+<nav class="pane_bar">
+  …
   <div class="ribbon" style="--hue: 292; --month: 11"></div>
-  <article class="prose">…</article>
-</div>
+</nav>
 ** ---------------------
 */
-.pane_body:has(> .ribbon) {
+/* On a small screen the bar sticks, and is above the page already */
+.pane_bar:has(> .ribbon) {
   position: relative;
+  z-index: 2;
 }
 
 .ribbon {
@@ -32,8 +37,9 @@
   --part: calc((100% + var(--gap)) / 12);
 
   position: absolute;
-  inset: 0 0 auto;
+  inset: calc(100% + 1px) 0 auto; /* under the bar's rule */
   height: 0.375rem;
+  background: var(--co_paper);
   pointer-events: none;
 
   /* The year. Each hue is that of the middle of its month. */
