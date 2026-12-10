@@ -244,10 +244,38 @@ export function linksList({ id, label }, folders, currentSlug, exact, whole = fa
 }
 
 /*
-** Content pane
+** Ribbon
+** Description: The ribbon under a page's bar is the year in twelve blocks,
+**              and one of them is the page's own (see ribbon.css). A
+**              place says which: the block, counted from 0, and the hue
+**              it has there.
 ** ---------------------
 */
-function contentPane({ path, back, article, articleClass, articleId }) {
+// Where a day stands on the colour wheel. It is gone round once in a year,
+// backwards: the blue of 264 on the first of January, then green, gold and
+// plum.
+function seasonHue(iso) {
+  const year    = Number(iso.slice(0, 4))
+  const newYear = Date.UTC(year, 0, 1)
+  const gone    = (Date.parse(`${iso}T00:00:00Z`) - newYear) / (Date.UTC(year + 1, 0, 1) - newYear)
+
+  return Math.round(624 - 360 * gone) % 360
+}
+
+// The place of a day: the block of its month, in the day's own hue. No day, no place.
+export const placeOfDay = iso => iso ? { month: Number(iso.slice(5, 7)) - 1, hue: seasonHue(iso) } : null
+
+// The place of a colour: the block of the month that has it. hue: where it is on the wheel, or none.
+export const placeOfHue = hue => (
+  hue == null ? null : { month: Math.floor((((264 - hue) % 360) + 360) % 360 / 30), hue }
+)
+
+/*
+** Content pane
+** Description: place: where the page stands in the year, for its ribbon
+** ---------------------
+*/
+function contentPane({ path, back, article, articleClass, articleId, place }) {
   // The last part of the page's address. What leads up to it is said beside
   // it: by the brand and the list's title, or on a small screen by the link back.
   const last = path.split('/').filter(Boolean).pop()
@@ -259,6 +287,7 @@ ${back ? `    <a class="pane_back" href="${back[0]}">${back[1]}</a>` : indent(me
   </nav>
 
   <div class="pane_body" id="content" tabindex="-1">
+    <div class="ribbon"${place ? ` style="--hue: ${place.hue}; --month: ${place.month}"` : ''}></div>
     <article class="${articleClass}"${articleId ? ` id="${articleId}"` : ''}>
 ${indent(article, 6)}
     </article>
@@ -277,37 +306,19 @@ export const titled = ({ title, lede }) => (
   `<h1>${escape(title)}</h1>${lede ? `\n<p class="prose_lede">${lede}</p>` : ''}`
 )
 
-// The light behind the top of a page that has no picture to make it from,
-// in a colour given as a place on the colour wheel (see .prose_glow--colour)
-export const lit = hue => `\n\n<div class="prose_glow prose_glow--colour" style="--hue: ${hue}"></div>`
-
-// Where a day stands on that wheel. It is gone round once in a year,
-// backwards: the blue of 264 on the first of January, then green, gold and
-// plum.
-export function seasonHue(iso) {
-  const year    = Number(iso.slice(0, 4))
-  const newYear = Date.UTC(year, 0, 1)
-  const gone    = (Date.parse(`${iso}T00:00:00Z`) - newYear) / (Date.UTC(year + 1, 0, 1) - newYear)
-
-  return Math.round(624 - 360 * gone) % 360
-}
-
-// A text has no picture of its own to light its page, as a link has. It is
-// lit by the time of year it was written.
 export function entryArticle(entry) {
   const date = `<time datetime="${entry.date}">${fullDay(entry.date)}</time>`
 
   return `<p class="prose_meta">${date}${entry.draft ? ' · Draft' : ''}</p>
 ${titled(entry)}
 
-${entry.html}${lit(seasonHue(entry.date))}`
+${entry.html}`
 }
 
-// A project is lit in the colour its file names, if it names one
 export const projectArticle = project => `<p class="prose_meta">Project${project.draft ? ' · Draft' : ''}</p>
 ${titled(project)}
 
-${project.html}${project.hue == null ? '' : lit(project.hue)}`
+${project.html}`
 
 // The rows on either side of this one, at the foot of its text: on a small
 // screen the list is not beside it. Each is a label, an address and a title.
@@ -325,22 +336,20 @@ export function onward(...rows) {
 // The page of one link of the bookmarks or of the music: the folder it is
 // in and the day it was added, its title, what it is (the note), why it is
 // here (your remark, as the text of the page), and the way to it. A picture
-// that is kept for it lies small in the button, and lights the top of the
-// page with its colours (see .prose_glow). link: one of linksByDate().
+// that is kept for it lies small in the button. link: one of linksByDate().
 export function linkArticle(link) {
   const remark  = link.remark ? `\n\n${markdown(link.remark, '/')}` : ''
   const added   = link.date ? ` · <time datetime="${link.date}">${fullDay(link.date)}</time>` : ''
   const { src } = link.cover ?? {}
   const picture = src && `<img src="${src}" width="${link.cover.width}" height="${link.cover.height}" alt="">`
   const small   = src ? picture.replace('<img ', '<img class="button_picture" ') : ''
-  const glow    = src ? `\n\n<div class="prose_glow">${picture}</div>` : ''
 
   return `<p class="prose_meta">${escape(link.folder.title)}${added}</p>
 ${titled({ title: link.title, lede: inline(link.note) })}${remark}
 
 <p class="prose_open">
   <a class="button button--filled external" href="${escape(link.url)}">${small}${escape(link.host)}</a>
-</p>${glow}`
+</p>`
 }
 
 /*
@@ -404,10 +413,10 @@ const outgoing = html => html.replace(/<a\s[^>]*?href="(https?:\/\/[^"]*)"[^>]*>
 })
 
 export function render({
-  path, title, description, view, section, list, back, article, shared,
+  path, title, description, view, section, list, back, article, shared, place,
   articleClass = 'prose', articleId = '',
 }) {
-  const content = contentPane({ path, back, article, articleClass, articleId })
+  const content = contentPane({ path, back, article, articleClass, articleId, place })
   const panes   = [menu(section, path, shared), list, content].filter(Boolean).map(pane => indent(pane, 6))
 
   // What a chat or a social site shows when the page's address is pasted there

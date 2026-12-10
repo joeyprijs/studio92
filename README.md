@@ -106,10 +106,11 @@ The file name gives the date and the address (`/writing/a-title/`). The header
 has a `title` and, if you like, a `lede`: the line under the title, which is
 also what the list shows under the title.
 
-The top of an entry's page is lit by the time of year it was written, the way a
-link's page is lit by its picture. The date sets the colour: blue in January,
-and from there round through green, gold and plum to blue again. The home page
-is lit the same way, by the day the content last changed.
+Under the bar of every page lies a ribbon: the year in twelve blocks, each in
+the colour of its month. The colours go once round the wheel in a year: blue in
+January, then green, gold and plum. The blocks are held back, but for the one
+where the page stands: the month an entry was written or a link was added, and
+on the home page the month the content last changed.
 
 - **Drafts:** start the file name with `_`. Drafts show in `./s92 dev` and are
   left out of `build`, `publish`, the feed and the search, and so are the
@@ -121,9 +122,9 @@ Header: `title` and `lede`. The number sets the order, 2 before 10, and is left
 out of the address (`/work/a-project/`). A name that starts with `_` is a draft.
 
 A project can name a colour of its own with a `hue`: a place on the colour
-wheel, from 0 to 360, and the top of its page is lit in it. 45 is ember, 95
-gold, 145 green, 215 teal, 250 blue, 285 violet and 330 plum. Without the line
-the page stays plain.
+wheel, from 0 to 360. Its block of the ribbon is the one whose month has that
+colour, and is lit in it. 45 is ember, 95 gold, 145 green, 215 teal, 250 blue,
+285 violet and 330 plum. Without the line no block is lit.
 
 ### Bookmarks: `content/bookmarks.md`
 
@@ -170,8 +171,7 @@ or anywhere else, and the button on its page opens it there:
 A piece of music can have a picture, the cover of a record or the still of a
 video, and so can a bookmark: the picture its page offers for sharing. A link's
 page does not show it large, since not every picture is a fine one: it lies
-small in the button, and its colours, blurred past recognition, light the top of
-the page. It is a file named after the link's address on the site, in a folder
+small in the button. It is a file named after the link's address on the site, in a folder
 named after its section: `content/music/massive-attack-teardrop.jpg` for
 `/music/massive-attack-teardrop/`. The admin fetches one when you add a link or
 change its address: from YouTube for a video, from Spotify for what it holds,

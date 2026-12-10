@@ -35,6 +35,7 @@ Category: Components
 @import "components/menu.css" layer(components);
 @import "components/list.css" layer(components);
 @import "components/prose.css" layer(components);
+@import "components/ribbon.css" layer(components);
 @import "components/button.css" layer(components);
 @import "components/search.css" layer(components);
 @import "components/arrow.css" layer(components);

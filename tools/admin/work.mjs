@@ -39,7 +39,7 @@ function workPage({ project, values, said = '', status = 200 }) {
   const file  = project ? project.file : ''
   const place = field('Place in the list', 'order', values.order, 'type="number" min="1" required')
   const hue   = field('Hue', 'hue', values.hue, 'type="number" min="0" max="360"',
-    'The colour its page is lit in, a place on the colour wheel: 45 ember, 145 green, 250 blue, 285 violet')
+    'Its own colour, a place on the colour wheel: 45 ember, 145 green, 250 blue, 285 violet')
 
   return page(status, layout({
     title: project ? project.title : 'New project',

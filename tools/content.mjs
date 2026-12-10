@@ -125,8 +125,8 @@ export function readEntries({ drafts = false, warn = () => {} } = {}) {
 ** Work
 ** Description: content/work/01-a-project.md. The number sets the order
 **              and is left out of the address. A hue in the header is
-**              the colour the project's page is lit in: a place on the
-**              colour wheel, from 0 to 360.
+**              the project's own colour, as a place on the colour wheel
+**              from 0 to 360: its block of the ribbon is lit in it.
 ** ---------------------
 */
 export function readWork({ drafts = false, warn = () => {} } = {}) {
@@ -150,7 +150,7 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
     const hue  = head.hue && Number.isFinite(Number(head.hue)) ? Number(head.hue) : null
 
     if (!head.title) warn(`${where} has no title`)
-    if (head.hue && hue === null) warn(`${where} has a hue that is not a number, so its page is not lit`)
+    if (head.hue && hue === null) warn(`${where} has a hue that is not a number, so it is left out`)
 
     projects.push({
       slug, order: Number(number ?? Infinity), draft: Boolean(draft), file: name.slice(0, -3),

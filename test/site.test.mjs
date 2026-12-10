@@ -342,9 +342,7 @@ test('a section\'s own address shows its first item beside the list', () => {
 })
 
 test('the home page is the About text, with no rows of entries or work under it', () => {
-  const text = /<h1>Hello<\/h1>\s*<p>About\.<\/p>\s*<div class="prose_glow[^>]*><\/div>\s*<\/article>/
-
-  assert.match(page('/'), text)
+  assert.match(page('/'), /<h1>Hello<\/h1>\s*<p>About\.<\/p>\s*<\/article>/)
   assert.doesNotMatch(page('/'), /class="rows|class="list_row" href/)
 })
 
@@ -437,7 +435,6 @@ test('a piece of music has a picture: where a video keeps one, and where it stan
   const lines = ['## On repeat', '', '- [A song](https://music.example/a-song) 2026-05-05', '  > Why.']
   const music = parseLinks(text(...lines))
   const small = /target="_blank"><img class="button_picture" src="\/music\/a-song\.jpg" width="640" height="640" alt="">music/
-  const light = /<div class="prose_glow"><img src="\/music\/a-song\.jpg" width="640" height="640" alt=""><\/div>/
 
   assert.equal(youtubeStills('https://youtu.be/abcdefghijk?si=x')[0], still)
   assert.equal(youtubeStills('https://music.youtube.com/watch?v=abcdefghijk&list=y')[0], still)
@@ -448,24 +445,25 @@ test('a piece of music has a picture: where a video keeps one, and where it stan
   const page = built({ links: { ...site.links, music } })['/music/a-song/']
 
   assert.match(page, small)
-  assert.match(page, light)
   assert.doesNotMatch(feed([], { music }), /a-song\.jpg/, 'a feed reader would show it large')
 })
 
-test('a page with no picture is lit in a colour: of its season, or the one a project names', () => {
-  const light = hue => new RegExp(`<div class="prose_glow prose_glow--colour" style="--hue: ${hue}"></div>`)
-  const named = { ...site.projects[0], slug: 'named', hue: 45 }
-  const kept  = built({
+test('the ribbon of a page lights its place in the year: of a day, or of a project\'s own colour', () => {
+  const place  = (hue, month) => `style="--hue: ${hue}; --month: ${month}"`
+  const ribbon = (hue, month) => new RegExp(`<div class="ribbon" ${place(hue, month)}></div>`)
+  const unlit  = /<div class="ribbon"><\/div>/
+  const named  = { ...site.projects[0], slug: 'named', hue: 45 }
+  const kept   = built({
     entries: [entry('last', '2026-12-31', 'Plain.'), ...site.entries],
     projects: [...site.projects, named],
   })
 
-  assert.match(kept['/writing/oldest/'], light(264), 'a year starts in the blue')
-  assert.match(kept['/writing/last/'], light(265), 'and is back there on its last day')
-  assert.match(kept['/'], light(204), 'the home page has the season of the last change')
-  assert.match(kept['/work/named/'], light(45))
-  assert.doesNotMatch(kept['/work/one/'], /prose_glow/, 'a project that names no colour stays plain')
-  assert.doesNotMatch(feed(site.entries), /prose_glow/, 'a feed reader has no page to light')
+  assert.match(kept['/writing/oldest/'], ribbon(264, 0), 'a year starts in the blue')
+  assert.match(kept['/writing/last/'], ribbon(265, 11), 'and is back there in its last block')
+  assert.match(kept['/'], ribbon(204, 2), 'the home page stands where the content last changed')
+  assert.match(kept['/work/named/'], ribbon(45, 7))
+  assert.match(kept['/work/one/'], unlit, 'a project that names no colour has no place')
+  assert.match(kept['/bookmarks/a-tool/'], unlit, 'and neither has a link with no day')
 })
 
 test('the menu counts what each section holds', () => {

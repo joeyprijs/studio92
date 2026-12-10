@@ -1,0 +1,79 @@
+/*
+** ---------------------
+** Title: ribbon.css
+** Description: The ribbon under the bar of a page: the year, in twelve
+**              blocks from January to December. Each is in the colour
+**              of its month, and the colours go once round the wheel in
+**              a year: blue in January, green in spring, gold in summer,
+**              plum in autumn.
+**              They are held back, but for the one where the page
+**              stands in the year: the month a text was written or a
+**              link was added, the month the content last changed on
+**              the home page, and for a project the place of the colour
+**              its file names. The build says which block that is
+**              (--month, from 0) and its colour (--hue). A page with no
+**              place in the year has the ribbon with no block lit.
+** ---------------------
+<div class="pane_body">
+  <div class="ribbon" style="--hue: 292; --month: 11"></div>
+  <article class="prose">…</article>
+</div>
+** ---------------------
+*/
+.pane_body:has(> .ribbon) {
+  position: relative;
+}
+
+.ribbon {
+  /* How light and how strong the colours are. A block takes these and a hue of its own. */
+  --tone: light-dark(oklch(0.6 0.17 0), oklch(0.72 0.14 0));
+  --gap: 2px;
+  /* A block and the gap after it. The last block has none after it: it ends at the edge. */
+  --part: calc((100% + var(--gap)) / 12);
+
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0.375rem;
+  pointer-events: none;
+
+  /* The year. Each hue is that of the middle of its month. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      oklch(from var(--tone) l c 249) 0 calc(var(--part) * 1),
+      oklch(from var(--tone) l c 219) 0 calc(var(--part) * 2),
+      oklch(from var(--tone) l c 189) 0 calc(var(--part) * 3),
+      oklch(from var(--tone) l c 159) 0 calc(var(--part) * 4),
+      oklch(from var(--tone) l c 129) 0 calc(var(--part) * 5),
+      oklch(from var(--tone) l c 99) 0 calc(var(--part) * 6),
+      oklch(from var(--tone) l c 69) 0 calc(var(--part) * 7),
+      oklch(from var(--tone) l c 39) 0 calc(var(--part) * 8),
+      oklch(from var(--tone) l c 9) 0 calc(var(--part) * 9),
+      oklch(from var(--tone) l c 339) 0 calc(var(--part) * 10),
+      oklch(from var(--tone) l c 309) 0 calc(var(--part) * 11),
+      oklch(from var(--tone) l c 279) 0
+    );
+    /* Cut into blocks, and held back */
+    mask-image: repeating-linear-gradient(
+      to right, #000 0 calc(var(--part) - var(--gap)), transparent 0 var(--part)
+    );
+    opacity: 0.3;
+  }
+
+  /* The page's own block, at full strength */
+  &[style]::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--part) * var(--month));
+    width: calc(var(--part) - var(--gap));
+    background: oklch(from var(--tone) l c var(--hue));
+  }
+
+  @media print {
+    display: none;
+  }
+}
