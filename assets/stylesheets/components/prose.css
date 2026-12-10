@@ -324,6 +324,10 @@
 **              so it has no edge where it begins or where it ends. It is
 **              mostly gone where a lede stands: the small grey words of
 **              a page, and the links among them, keep their paper.
+**              A light this faint has few steps of brightness to go out
+**              in, and each would show as a ring. A fine noise is added
+**              to its shape, less than the eye sees, and the steps fall
+**              in a different place for every dot of the screen.
 ** ---------------------
 <div class="pane_body">
   <article class="prose">
@@ -338,22 +342,51 @@
   isolation: isolate; /* so the light lies behind the text, and before the paper */
 }
 
+/* The rule under the bar is drawn for the paper: over a light it is no
+   lighter than its ground, and is lost. Where a page is lit the rule is a
+   wash of the ink, and the page reaches up under it by its one pixel. So it
+   is a step lighter than what lies under it, along its whole length. */
+.pane--content:has(.prose_glow) {
+  & > .pane_bar {
+    z-index: 2;
+    border-bottom-color: light-dark(
+      color-mix(in srgb, var(--co_ink) 19%, transparent),
+      color-mix(in srgb, var(--co_ink) 10%, transparent)
+    );
+    background-clip: padding-box; /* its own ground, where it has one, is not under the rule */
+
+    /* On a small screen the bar sticks, and is above the page already */
+    @media (width >= 64em) {
+      position: relative;
+    }
+  }
+
+  & > .pane_body {
+    margin-block-start: -1px;
+    padding-block-start: 1px;
+  }
+}
+
 .prose_glow {
+  /* Half a cosine: 1 in the middle, 0 at the rim, and flat at both */
+  --fall:
+    #000, rgb(0 0 0 / 0.98) 10%, rgb(0 0 0 / 0.9) 20%, rgb(0 0 0 / 0.79) 30%, rgb(0 0 0 / 0.65) 40%,
+    rgb(0 0 0 / 0.5) 50%, rgb(0 0 0 / 0.35) 60%, rgb(0 0 0 / 0.21) 70%, rgb(0 0 0 / 0.1) 80%,
+    rgb(0 0 0 / 0.02) 90%, transparent;
+
   position: absolute;
   z-index: -1;
   inset: 0 0 auto;
-  height: 16rem;
+  height: 20rem;
   margin: 0;
   overflow: hidden;
-  /* The stops follow half a cosine: 1 at the middle of the top edge, 0 at
-     the rim, and flat at both. The rim is the foot of the box, and a
-     little past the sides of the pane. */
-  mask-image: radial-gradient(
-    ellipse 55% 100% at 50% 0,
-    #000, rgb(0 0 0 / 0.98) 10%, rgb(0 0 0 / 0.9) 20%, rgb(0 0 0 / 0.79) 30%, rgb(0 0 0 / 0.65) 40%,
-    rgb(0 0 0 / 0.5) 50%, rgb(0 0 0 / 0.35) 60%, rgb(0 0 0 / 0.21) 70%, rgb(0 0 0 / 0.1) 80%,
-    rgb(0 0 0 / 0.02) 90%, transparent
-  );
+  /* From the last: a wider dome lets the noise in, which is added to the
+     dome of the light */
+  mask-image:
+    radial-gradient(ellipse 55% 80% at 50% 0, var(--fall)),
+    url("../../images/grain.svg"),
+    radial-gradient(ellipse 70% 100% at 50% 0, var(--fall));
+  mask-composite: add, intersect;
   pointer-events: none;
 
   /* Larger than its frame, so the blur has no edge to fade at */
