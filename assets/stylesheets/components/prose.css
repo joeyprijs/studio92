@@ -317,8 +317,13 @@
 **              its contrast over the lightest and the darkest of them.
 **              It is light and never shade: the darkest of a picture is
 **              lifted to the dark of the paper, so on a dark page it can
-**              only add. It goes out slowly towards its foot and its
-**              sides, with no line where it ends.
+**              only add.
+**              It hangs from the top of the page as a dome: strongest in
+**              the middle of the top edge, and from there out in every
+**              direction along a curve that starts flat and ends flat,
+**              so it has no edge where it begins or where it ends. It is
+**              mostly gone where a lede stands: the small grey words of
+**              a page, and the links among them, keep their paper.
 ** ---------------------
 <div class="pane_body">
   <article class="prose">
@@ -337,18 +342,18 @@
   position: absolute;
   z-index: -1;
   inset: 0 0 auto;
-  height: 30rem;
+  height: 16rem;
   margin: 0;
   overflow: hidden;
-  /* Down: full, then out along a curve, which a straight fade ends with a
-     line. Sideways: out towards both edges of the pane. */
-  mask-image:
-    linear-gradient(
-      #000 20%, rgb(0 0 0 / 0.72) 40%, rgb(0 0 0 / 0.42) 56%,
-      rgb(0 0 0 / 0.2) 70%, rgb(0 0 0 / 0.07) 84%, transparent
-    ),
-    linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
-  mask-composite: intersect;
+  /* The stops follow half a cosine: 1 at the middle of the top edge, 0 at
+     the rim, and flat at both. The rim is the foot of the box, and a
+     little past the sides of the pane. */
+  mask-image: radial-gradient(
+    ellipse 55% 100% at 50% 0,
+    #000, rgb(0 0 0 / 0.98) 10%, rgb(0 0 0 / 0.9) 20%, rgb(0 0 0 / 0.79) 30%, rgb(0 0 0 / 0.65) 40%,
+    rgb(0 0 0 / 0.5) 50%, rgb(0 0 0 / 0.35) 60%, rgb(0 0 0 / 0.21) 70%, rgb(0 0 0 / 0.1) 80%,
+    rgb(0 0 0 / 0.02) 90%, transparent
+  );
   pointer-events: none;
 
   /* Larger than its frame, so the blur has no edge to fade at */
