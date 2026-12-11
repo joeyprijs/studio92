@@ -247,27 +247,18 @@ export function linksList({ id, label }, folders, currentSlug, exact, whole = fa
 ** Ribbon
 ** Description: The ribbon under a page's bar is the year in twelve blocks,
 **              and one of them is the page's own (see ribbon.css). A
-**              place says which: the block, counted from 0, and the hue
-**              it has there.
+**              place says which: the block, counted from 0.
 ** ---------------------
 */
-// Where a day stands on the colour wheel. It is gone round once in a year,
-// backwards: the blue of 264 on the first of January, then green, gold and
-// plum.
-function seasonHue(iso) {
-  const year    = Number(iso.slice(0, 4))
-  const newYear = Date.UTC(year, 0, 1)
-  const gone    = (Date.parse(`${iso}T00:00:00Z`) - newYear) / (Date.UTC(year + 1, 0, 1) - newYear)
+// The place of a day: the block of its month. No day, no place.
+export const placeOfDay = iso => iso ? Number(iso.slice(5, 7)) - 1 : null
 
-  return Math.round(624 - 360 * gone) % 360
-}
-
-// The place of a day: the block of its month, in the day's own hue. No day, no place.
-export const placeOfDay = iso => iso ? { month: Number(iso.slice(5, 7)) - 1, hue: seasonHue(iso) } : null
-
-// The place of a colour: the block of the month that has it. hue: where it is on the wheel, or none.
+// The place of a colour: the block of the month that has it. The months go
+// round the colour wheel once in a year, backwards: from the blue of 264 on
+// the first of January to green, gold and plum. hue: where the colour is on
+// the wheel, or none.
 export const placeOfHue = hue => (
-  hue == null ? null : { month: Math.floor((((264 - hue) % 360) + 360) % 360 / 30), hue }
+  hue == null ? null : Math.floor((((264 - hue) % 360) + 360) % 360 / 30)
 )
 
 /*
@@ -284,7 +275,7 @@ function contentPane({ path, back, article, articleClass, articleId, place }) {
   <nav class="pane_bar" aria-label="Breadcrumb">
 ${back ? `    <a class="pane_back" href="${back[0]}">${back[1]}</a>` : indent(menuButton, 4)}
     <p class="crumbs">${last ? `/${last}` : DOMAIN}</p>
-    <div class="ribbon"${place ? ` style="--hue: ${place.hue}; --month: ${place.month}"` : ''}></div>
+    <div class="ribbon"${place == null ? '' : ` style="--month: ${place}"`}></div>
   </nav>
 
   <div class="pane_body" id="content" tabindex="-1">

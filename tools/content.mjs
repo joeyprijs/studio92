@@ -126,7 +126,8 @@ export function readEntries({ drafts = false, warn = () => {} } = {}) {
 ** Description: content/work/01-a-project.md. The number sets the order
 **              and is left out of the address. A hue in the header is
 **              the project's own colour, as a place on the colour wheel
-**              from 0 to 360: its block of the ribbon is lit in it.
+**              from 0 to 360: the block of the ribbon that has it is the
+**              bright one on its page.
 ** ---------------------
 */
 export function readWork({ drafts = false, warn = () => {} } = {}) {

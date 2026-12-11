@@ -449,8 +449,7 @@ test('a piece of music has a picture: where a video keeps one, and where it stan
 })
 
 test('the ribbon of a page lights its place in the year: of a day, or of a project\'s own colour', () => {
-  const place  = (hue, month) => `style="--hue: ${hue}; --month: ${month}"`
-  const ribbon = (hue, month) => new RegExp(`<div class="ribbon" ${place(hue, month)}></div>`)
+  const ribbon = month => new RegExp(`<div class="ribbon" style="--month: ${month}"></div>`)
   const unlit  = /<div class="ribbon"><\/div>/
   const named  = { ...site.projects[0], slug: 'named', hue: 45 }
   const kept   = built({
@@ -458,10 +457,10 @@ test('the ribbon of a page lights its place in the year: of a day, or of a proje
     projects: [...site.projects, named],
   })
 
-  assert.match(kept['/writing/oldest/'], ribbon(264, 0), 'a year starts in the blue')
-  assert.match(kept['/writing/last/'], ribbon(265, 11), 'and is back there in its last block')
-  assert.match(kept['/'], ribbon(204, 2), 'the home page stands where the content last changed')
-  assert.match(kept['/work/named/'], ribbon(45, 7))
+  assert.match(kept['/writing/oldest/'], ribbon(0), 'a year starts in its first block')
+  assert.match(kept['/writing/last/'], ribbon(11), 'and ends in its last')
+  assert.match(kept['/'], ribbon(2), 'the home page stands where the content last changed')
+  assert.match(kept['/work/named/'], ribbon(7), 'ember is the colour of August')
   assert.match(kept['/work/one/'], unlit, 'a project that names no colour has no place')
   assert.match(kept['/bookmarks/a-tool/'], unlit, 'and neither has a link with no day')
 })

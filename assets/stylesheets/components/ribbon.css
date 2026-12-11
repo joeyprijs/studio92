@@ -6,20 +6,21 @@
 **              of its month, and the colours go once round the wheel in
 **              a year: blue in January, green in spring, gold in summer,
 **              plum in autumn.
-**              They are held back, but for the one where the page
-**              stands in the year: the month a text was written or a
+**              They sit near the paper, a tint on light paper and deep
+**              on dark, but for the one where the page stands in the
+**              year, which is bright: the month a text was written or a
 **              link was added, the month the content last changed on
-**              the home page, and for a project the place of the colour
-**              its file names. The build says which block that is
-**              (--month, from 0) and its colour (--hue). A page with no
-**              place in the year has the ribbon with no block lit.
+**              the home page, and for a project the month that has the
+**              colour its file names. The build says which block that
+**              is (--month, from 0). A page with no place in the year
+**              has the ribbon with no block bright.
 **              It hangs from the bar, under its rule, so it stays where
 **              the bar stays, and the page goes by under it: it has the
 **              paper for a ground, which hides what passes.
 ** ---------------------
 <nav class="pane_bar">
   …
-  <div class="ribbon" style="--hue: 292; --month: 11"></div>
+  <div class="ribbon" style="--month: 11"></div>
 </nav>
 ** ---------------------
 */
@@ -30,8 +31,6 @@
 }
 
 .ribbon {
-  /* How light and how strong the colours are. A block takes these and a hue of its own. */
-  --tone: light-dark(oklch(0.6 0.17 0), oklch(0.72 0.14 0));
   --gap: 2px;
   /* A block and the gap after it. The last block has none after it: it ends at the edge. */
   --part: calc((100% + var(--gap)) / 12);
@@ -42,41 +41,58 @@
   background: var(--co_paper);
   pointer-events: none;
 
-  /* The year. Each hue is that of the middle of its month. */
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to right,
-      oklch(from var(--tone) l c 249) 0 calc(var(--part) * 1),
-      oklch(from var(--tone) l c 219) 0 calc(var(--part) * 2),
-      oklch(from var(--tone) l c 189) 0 calc(var(--part) * 3),
-      oklch(from var(--tone) l c 159) 0 calc(var(--part) * 4),
-      oklch(from var(--tone) l c 129) 0 calc(var(--part) * 5),
-      oklch(from var(--tone) l c 99) 0 calc(var(--part) * 6),
-      oklch(from var(--tone) l c 69) 0 calc(var(--part) * 7),
-      oklch(from var(--tone) l c 39) 0 calc(var(--part) * 8),
-      oklch(from var(--tone) l c 9) 0 calc(var(--part) * 9),
-      oklch(from var(--tone) l c 339) 0 calc(var(--part) * 10),
-      oklch(from var(--tone) l c 309) 0 calc(var(--part) * 11),
-      oklch(from var(--tone) l c 279) 0
-    );
-    /* Cut into blocks, and held back */
-    mask-image: repeating-linear-gradient(
-      to right, #000 0 calc(var(--part) - var(--gap)), transparent 0 var(--part)
-    );
-    opacity: 0.3;
-  }
-
-  /* The page's own block, at full strength */
+  &::before,
   &[style]::after {
     content: "";
     position: absolute;
-    inset-block: 0;
-    left: calc(var(--part) * var(--month));
-    width: calc(var(--part) - var(--gap));
-    background: oklch(from var(--tone) l c var(--hue));
+    inset: 0;
+  }
+
+  /* The year at rest: each month in its own hue, for light paper and for dark. On dark a month
+     has four fifths of the strength its hue can have at that depth, so none is see-through. */
+  &::before {
+    background: linear-gradient(
+      to right,
+      light-dark(oklch(0.89 0.075 249), oklch(0.46 0.132 249)) 0 calc(var(--part) * 1),
+      light-dark(oklch(0.89 0.075 219), oklch(0.46 0.088 219)) 0 calc(var(--part) * 2),
+      light-dark(oklch(0.89 0.075 189), oklch(0.46 0.086 189)) 0 calc(var(--part) * 3),
+      light-dark(oklch(0.89 0.075 159), oklch(0.46 0.117 159)) 0 calc(var(--part) * 4),
+      light-dark(oklch(0.89 0.075 129), oklch(0.46 0.115 129)) 0 calc(var(--part) * 5),
+      light-dark(oklch(0.89 0.075 99), oklch(0.46 0.088 99)) 0 calc(var(--part) * 6),
+      light-dark(oklch(0.89 0.075 69), oklch(0.46 0.092 69)) 0 calc(var(--part) * 7),
+      light-dark(oklch(0.89 0.075 39), oklch(0.46 0.134 39)) 0 calc(var(--part) * 8),
+      light-dark(oklch(0.89 0.075 9), oklch(0.46 0.166 9)) 0 calc(var(--part) * 9),
+      light-dark(oklch(0.89 0.075 339), oklch(0.46 0.178 339)) 0 calc(var(--part) * 10),
+      light-dark(oklch(0.89 0.075 309), oklch(0.46 0.198 309)) 0 calc(var(--part) * 11),
+      light-dark(oklch(0.89 0.075 279), oklch(0.46 0.227 279)) 0
+    );
+    /* Cut into blocks */
+    mask-image: repeating-linear-gradient(
+      to right, #000 0 calc(var(--part) - var(--gap)), transparent 0 var(--part)
+    );
+  }
+
+  /* The page's own month. The same twelve hues, each as strong as a screen can show it at that
+     lightness, with all but the page's block cut away. */
+  &[style]::after {
+    background: linear-gradient(
+      to right,
+      light-dark(oklch(0.6 0.206 249), oklch(0.8 0.11 249)) 0 calc(var(--part) * 1),
+      light-dark(oklch(0.6 0.138 219), oklch(0.8 0.156 219)) 0 calc(var(--part) * 2),
+      light-dark(oklch(0.6 0.134 189), oklch(0.8 0.179 189)) 0 calc(var(--part) * 3),
+      light-dark(oklch(0.6 0.183 159), oklch(0.8 0.243 159)) 0 calc(var(--part) * 4),
+      light-dark(oklch(0.6 0.179 129), oklch(0.8 0.238 129)) 0 calc(var(--part) * 5),
+      light-dark(oklch(0.6 0.138 99), oklch(0.8 0.184 99)) 0 calc(var(--part) * 6),
+      light-dark(oklch(0.6 0.144 69), oklch(0.8 0.192 69)) 0 calc(var(--part) * 7),
+      light-dark(oklch(0.6 0.209 39), oklch(0.8 0.145 39)) 0 calc(var(--part) * 8),
+      light-dark(oklch(0.6 0.26 9), oklch(0.8 0.147 9)) 0 calc(var(--part) * 9),
+      light-dark(oklch(0.6 0.279 339), oklch(0.8 0.201 339)) 0 calc(var(--part) * 10),
+      light-dark(oklch(0.6 0.302 309), oklch(0.8 0.141 309)) 0 calc(var(--part) * 11),
+      light-dark(oklch(0.6 0.228 279), oklch(0.8 0.107 279)) 0
+    );
+    clip-path: inset(
+      0 calc(100% - var(--part) * (var(--month) + 1) + var(--gap)) 0 calc(var(--part) * var(--month))
+    );
   }
 
   @media print {
