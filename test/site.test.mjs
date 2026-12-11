@@ -472,10 +472,11 @@ test('an entry with a stylesheet of its own gets the whole window, and its rules
 
   assert.match(kept['/writing/own/'], /<div class="app app--entry app--stage">/)
   assert.match(kept['/writing/own/'], fenced, 'and nothing in it can end the fence')
+  assert.doesNotMatch(kept['/writing/own/'], /class="ribbon"/, 'no ribbon lies over it')
   assert.doesNotMatch(kept['/writing/newest/'], /app--stage|@scope/, 'another entry is set as always')
 
-  // Beside the list it shows its head and the way to its page, not its text
-  assert.match(kept['/writing/'], /href="\/writing\/own\/">Read it<\/a>/)
+  // It is never open beside the list: there the first entry in the house's style is
+  assert.match(kept['/writing/'], /<h1>About newest<\/h1>/)
   assert.doesNotMatch(kept['/writing/'], /Its text\.|app--stage|@scope/)
 })
 

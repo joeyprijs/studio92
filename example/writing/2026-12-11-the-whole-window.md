@@ -28,7 +28,7 @@ The text can bring markup of its own as well. Markdown lets HTML through as it i
 
 ## What stays
 
-The bar stays, with the way back to the list. So does the ribbon of the year, which goes grey here, so it does not argue with the colours under it. The address, the feed, the search and the keys are as they were. On a small screen nothing changes at all: there an entry always had the whole window.
+The bar stays, with the way back to the list. The ribbon of the year is not here: it would argue with the colours under it. The address, the feed, the search and the keys are as they were. On a small screen nothing changes at all: there an entry always had the whole window.
 
 ## What it is for
 

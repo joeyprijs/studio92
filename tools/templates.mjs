@@ -255,10 +255,11 @@ export const placeOfDay = iso => iso ? Number(iso.slice(5, 7)) - 1 : null
 
 /*
 ** Content pane
-** Description: place: where the page stands in the year, for its ribbon
+** Description: place: where the page stands in the year, for its ribbon.
+**              A page with a design of its own has no ribbon over it.
 ** ---------------------
 */
-function contentPane({ path, back, article, articleClass, articleId, place }) {
+function contentPane({ path, back, article, articleClass, articleId, place, ribbon = true }) {
   // The last part of the page's address. What leads up to it is said beside
   // it: by the brand and the list's title, or on a small screen by the link back.
   const last = path.split('/').filter(Boolean).pop()
@@ -266,8 +267,8 @@ function contentPane({ path, back, article, articleClass, articleId, place }) {
   return `<main class="pane pane--content">
   <nav class="pane_bar" aria-label="Breadcrumb">
 ${back ? `    <a class="pane_back" href="${back[0]}">${back[1]}</a>` : indent(menuButton, 4)}
-    <p class="crumbs">${last ? `/${last}` : DOMAIN}</p>
-    <div class="ribbon"${place == null ? '' : ` style="--month: ${place}"`}></div>
+    <p class="crumbs">${last ? `/${last}` : DOMAIN}</p>${ribbon ? `
+    <div class="ribbon"${place == null ? '' : ` style="--month: ${place}"`}></div>` : ''}
   </nav>
 
   <div class="pane_body" id="content" tabindex="-1">
@@ -283,6 +284,9 @@ ${indent(article, 6)}
 ** ---------------------
 */
 export const nothingYet = '<p>Nothing here yet.</p>'
+
+// Beside a list of texts that each have a design of their own: none of them is set here
+export const ownOnly = '<p>Each of these has a page of its own. Pick one from the list.</p>'
 
 // The title of a text, and under it the lede when there is one
 export const titled = ({ title, lede }) => (
@@ -308,15 +312,6 @@ ${titled(project)}
 
 ${project.html}`
 }
-
-// A text with a design of its own is not set beside a list: there it shows
-// its head, and the way to the page where it has the whole window. This
-// stands in for its text. href: that page.
-export const toOwnPage = href => `<p>It has a design of its own, and takes the whole window to show it.</p>
-
-<p class="prose_open">
-  <a class="button button--filled" href="${href}">Read it</a>
-</p>`
 
 // The rows on either side of this one, at the foot of its text: on a small
 // screen the list is not beside it. Each is a label, an address and a title.
@@ -413,13 +408,15 @@ const outgoing = html => html.replace(/<a\s[^>]*?href="(https?:\/\/[^"]*)"[^>]*>
 // style: the page's own design, a stylesheet for this page alone. With one
 // the page takes the stage: the menu and the list step aside (app.css), and
 // its rules are fenced to what is under the bar, so no rule of it can reach
-// the bar, the ribbon, the menu or the search box. :scope is that part of
-// the page. The house's styles are in layers, so any rule of the page wins.
+// the bar, the menu or the search box. :scope is that part of the page. The
+// house's styles are in layers, so any rule of the page wins.
 export function render({
   path, title, description, view, section, list, back, article, shared, place, style = '',
   articleClass = 'prose', articleId = '',
 }) {
-  const content = contentPane({ path, back, article, articleClass, articleId, place })
+  const content = contentPane({
+    path, back, article, articleClass, articleId, place, ribbon: !style,
+  })
   const panes   = [menu(section, path, shared), list, content].filter(Boolean).map(pane => indent(pane, 6))
   const own     = style && `\n    <style>@scope (.pane_body) {\n${style.replaceAll('</', '<\\/')}\n}</style>`
 
