@@ -475,9 +475,10 @@ test('an entry with a stylesheet of its own gets the whole window, and its rules
   assert.doesNotMatch(kept['/writing/own/'], /class="ribbon"/, 'no ribbon lies over it')
   assert.doesNotMatch(kept['/writing/newest/'], /app--stage|@scope/, 'another entry is set as always')
 
-  // It is never open beside the list: there the first entry in the house's style is
-  assert.match(kept['/writing/'], /<h1>About newest<\/h1>/)
-  assert.doesNotMatch(kept['/writing/'], /Its text\.|app--stage|@scope/)
+  // Beside the list it is open in its design too, in the pane: the list does not step aside there
+  assert.match(kept['/writing/'], fenced)
+  assert.match(kept['/writing/'], /<div class="app app--list">/)
+  assert.doesNotMatch(kept['/writing/'], /class="ribbon"/)
 })
 
 test('a project shows the day it was published, when its file names one', () => {

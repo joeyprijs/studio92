@@ -256,10 +256,12 @@ export const placeOfDay = iso => iso ? Number(iso.slice(5, 7)) - 1 : null
 /*
 ** Content pane
 ** Description: place: where the page stands in the year, for its ribbon.
-**              A page with a design of its own has no ribbon over it.
+**              own: the text has a design of its own. Then no ribbon lies
+**              over it, and what is under the bar can be measured by its
+**              stylesheet (app.css).
 ** ---------------------
 */
-function contentPane({ path, back, article, articleClass, articleId, place, ribbon = true }) {
+function contentPane({ path, back, article, articleClass, articleId, place, own = false }) {
   // The last part of the page's address. What leads up to it is said beside
   // it: by the brand and the list's title, or on a small screen by the link back.
   const last = path.split('/').filter(Boolean).pop()
@@ -267,11 +269,11 @@ function contentPane({ path, back, article, articleClass, articleId, place, ribb
   return `<main class="pane pane--content">
   <nav class="pane_bar" aria-label="Breadcrumb">
 ${back ? `    <a class="pane_back" href="${back[0]}">${back[1]}</a>` : indent(menuButton, 4)}
-    <p class="crumbs">${last ? `/${last}` : DOMAIN}</p>${ribbon ? `
-    <div class="ribbon"${place == null ? '' : ` style="--month: ${place}"`}></div>` : ''}
+    <p class="crumbs">${last ? `/${last}` : DOMAIN}</p>${own ? '' : `
+    <div class="ribbon"${place == null ? '' : ` style="--month: ${place}"`}></div>`}
   </nav>
 
-  <div class="pane_body" id="content" tabindex="-1">
+  <div class="pane_body${own ? ' pane_body--own' : ''}" id="content" tabindex="-1">
     <article class="${articleClass}"${articleId ? ` id="${articleId}"` : ''}>
 ${indent(article, 6)}
     </article>
@@ -284,9 +286,6 @@ ${indent(article, 6)}
 ** ---------------------
 */
 export const nothingYet = '<p>Nothing here yet.</p>'
-
-// Beside a list of texts that each have a design of their own: none of them is set here
-export const ownOnly = '<p>Each of these has a page of its own. Pick one from the list.</p>'
 
 // The title of a text, and under it the lede when there is one
 export const titled = ({ title, lede }) => (
@@ -405,17 +404,18 @@ const outgoing = html => html.replace(/<a\s[^>]*?href="(https?:\/\/[^"]*)"[^>]*>
   return own || tag.includes(' target=') ? tag : `${tag.slice(0, -1)} target="_blank">`
 })
 
-// style: the page's own design, a stylesheet for this page alone. With one
-// the page takes the stage: the menu and the list step aside (app.css), and
-// its rules are fenced to what is under the bar, so no rule of it can reach
-// the bar, the menu or the search box. :scope is that part of the page. The
-// house's styles are in layers, so any rule of the page wins.
+// style: the design of the text on this page, when it has one of its own: a
+// stylesheet for this page alone. Its rules are fenced to what is under the
+// bar, so none can reach the bar, the menu, the list or the search box.
+// :scope is that part of the page. The house's styles are in layers, so any
+// rule of the text wins. On the text's own page it takes the stage: the menu
+// and the list step aside (app.css). Beside a list it has the third pane.
 export function render({
   path, title, description, view, section, list, back, article, shared, place, style = '',
   articleClass = 'prose', articleId = '',
 }) {
   const content = contentPane({
-    path, back, article, articleClass, articleId, place, ribbon: !style,
+    path, back, article, articleClass, articleId, place, own: Boolean(style),
   })
   const panes   = [menu(section, path, shared), list, content].filter(Boolean).map(pane => indent(pane, 6))
   const own     = style && `\n    <style>@scope (.pane_body) {\n${style.replaceAll('</', '<\\/')}\n}</style>`
@@ -453,7 +453,7 @@ export function render({
   <body>
     <a class="skip" href="#content">Skip to content</a>
 
-    <div class="app app--${view}${style ? ' app--stage' : ''}">
+    <div class="app app--${view}${style && view === 'entry' ? ' app--stage' : ''}">
 ${outgoing(panes.join('\n\n'))}
     </div>
 

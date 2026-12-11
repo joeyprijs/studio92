@@ -10,7 +10,7 @@ import { inline } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import {
   LIST_LIMIT, entryArticle, linkArticle, linksList, nothingYet, onward, placeOfDay,
-  ownOnly, projectArticle, render, sections, titled, workList, writingList,
+  projectArticle, render, sections, titled, workList, writingList,
 } from './templates.mjs'
 import { count, fullDay, plain } from './text.mjs'
 
@@ -51,11 +51,6 @@ const missingPage = `<h1>Nothing at this address.</h1>
 **              changed: the day the content last changed, as 2026-12-04.
 ** ---------------------
 */
-// The text that is open beside a list on a wide screen: the first one in
-// the house's style. One with a design of its own is only ever shown on its
-// own page, in that design, so it is never open here and its row never marked.
-const firstBeside = items => items.find(item => !item.style)
-
 export function pages({ about, colophon, entries, projects, links, changed }) {
   const out = []
 
@@ -80,15 +75,14 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     place: placeOfDay(changed),
   })])
 
-  const entry = firstBeside(entries)
-
   out.push(['/writing/', page({
     path: '/writing/', view: 'list', section: 'writing',
     title: `Writing · ${SITE.name}`,
     description: SITE.descriptions.writing,
-    list: writingList(entries, entry?.slug, false),
-    article: entry ? entryArticle(entry) : entries.length ? ownOnly : nothingYet,
-    place: placeOfDay(entry?.date),
+    list: writingList(entries, entries[0]?.slug, false),
+    article: entries.length ? entryArticle(entries[0]) : nothingYet,
+    place: placeOfDay(entries[0]?.date),
+    style: entries[0]?.style,
   })])
 
   // Every entry in one list: where a list that is cut short leads
@@ -97,9 +91,10 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
       path: '/writing/all/', view: 'list', section: 'writing',
       title: `Every entry · ${SITE.name}`,
       description: SITE.descriptions.writing,
-      list: writingList(entries, entry?.slug, false, true),
-      article: entry ? entryArticle(entry) : ownOnly,
-      place: placeOfDay(entry?.date),
+      list: writingList(entries, entries[0].slug, false, true),
+      article: entryArticle(entries[0]),
+      place: placeOfDay(entries[0].date),
+      style: entries[0].style,
     })])
   }
 
@@ -171,15 +166,14 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     })
   }
 
-  const project = firstBeside(projects)
-
   out.push(['/work/', page({
     path: '/work/', view: 'list', section: 'work',
     title: `Work · ${SITE.name}`,
     description: SITE.descriptions.work,
-    list: workList(projects, project?.slug, false),
-    article: project ? projectArticle(project) : projects.length ? ownOnly : nothingYet,
-    place: placeOfDay(project?.date),
+    list: workList(projects, projects[0]?.slug, false),
+    article: projects.length ? projectArticle(projects[0]) : nothingYet,
+    place: placeOfDay(projects[0]?.date),
+    style: projects[0]?.style,
   })])
 
   // Every project in one list, as for the writing
@@ -188,9 +182,10 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
       path: '/work/all/', view: 'list', section: 'work',
       title: `Every project · ${SITE.name}`,
       description: SITE.descriptions.work,
-      list: workList(projects, project?.slug, false, true),
-      article: project ? projectArticle(project) : ownOnly,
-      place: placeOfDay(project?.date),
+      list: workList(projects, projects[0].slug, false, true),
+      article: projectArticle(projects[0]),
+      place: placeOfDay(projects[0].date),
+      style: projects[0].style,
     })])
   }
 
