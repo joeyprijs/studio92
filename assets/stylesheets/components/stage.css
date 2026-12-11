@@ -28,18 +28,6 @@
 </div>
 ** ---------------------
 */
-/* What is the text's own reaches the foot of the window, however short the text */
-.app--stage {
-  & .pane--content {
-    display: flex;
-    flex-direction: column;
-  }
-
-  & .pane_body {
-    flex: 1;
-  }
-}
-
 /* The button that opens the list looks like the link back, whose place it takes on a wide screen */
 .pane_back--list {
   padding: 0;
@@ -74,6 +62,20 @@
 @media (width < 64em) {
   .pane_back--list {
     display: none;
+  }
+
+  /* What is the text's own reaches the foot of the screen, however short
+     the text. Only where the text is shown: on the page of a list the
+     list is what a small screen has. */
+  .app--entry.app--stage {
+    & .pane--content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    & .pane_body {
+      flex: 1;
+    }
   }
 }
 
