@@ -465,6 +465,15 @@ test('the ribbon of a page lights its place in the year: of a day, or of a proje
   assert.match(kept['/bookmarks/a-tool/'], unlit, 'and neither has a link with no day')
 })
 
+test('a project shows the day it was published, when its file names one', () => {
+  const day   = /<p class="prose_meta">Project · <time datetime="2026-12-04">4 Dec 2026<\/time><\/p>/
+  const dated = { ...site.projects[0], slug: 'dated', date: '2026-12-04' }
+  const kept  = built({ projects: [...site.projects, dated] })
+
+  assert.match(kept['/work/dated/'], day)
+  assert.match(kept['/work/one/'], /<p class="prose_meta">Project<\/p>/)
+})
+
 test('the menu counts what each section holds', () => {
   assert.match(page('/'), /Writing <span class="menu_value">3<\/span>/)
   assert.match(page('/'), /Bookmarks <span class="menu_value">2<\/span>/)

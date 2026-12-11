@@ -122,6 +122,9 @@ page the month the content last changed.
 Header: `title` and `lede`. The number sets the order, 2 before 10, and is left
 out of the address (`/work/a-project/`). A name that starts with `_` is a draft.
 
+A `date` in the header (`2026-12-04`) is the day the project was published. It
+stands above its title. Without the line no day is shown.
+
 A project can name a colour of its own with a `hue`: a place on the colour
 wheel, from 0 to 360. The block of the ribbon whose month has that colour is
 the bright one on its page. 45 is ember, 95 gold, 145 green, 215 teal, 250

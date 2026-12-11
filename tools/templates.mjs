@@ -306,10 +306,16 @@ ${titled(entry)}
 ${entry.html}`
 }
 
-export const projectArticle = project => `<p class="prose_meta">Project${project.draft ? ' · Draft' : ''}</p>
+// The page of one project. The day it was published stands above its title, when its file names one.
+export function projectArticle(project) {
+  const { date } = project
+  const published = date ? ` · <time datetime="${date}">${fullDay(date)}</time>` : ''
+
+  return `<p class="prose_meta">Project${published}${project.draft ? ' · Draft' : ''}</p>
 ${titled(project)}
 
 ${project.html}`
+}
 
 // The rows on either side of this one, at the foot of its text: on a small
 // screen the list is not beside it. Each is a label, an address and a title.
