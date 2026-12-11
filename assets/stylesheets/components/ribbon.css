@@ -13,6 +13,9 @@
 **              home page the month the content last changed. The build
 **              says which block that is (--month, from 0). A page with
 **              no day has the ribbon with no block bright.
+**              Over a page with a design of its own (.app--stage) the
+**              ribbon keeps out of it: the year in grey, and the page's
+**              month in ink.
 **              It hangs from the bar, under its rule, so it stays where
 **              the bar stays, and the page goes by under it: it has the
 **              paper for a ground, which hides what passes.
@@ -92,6 +95,16 @@
     clip-path: inset(
       0 calc(100% - var(--part) * (var(--month) + 1) + var(--gap)) 0 calc(var(--part) * var(--month))
     );
+  }
+
+  .app--stage & {
+    &::before {
+      background: color-mix(in srgb, var(--co_ink) 16%, transparent);
+    }
+
+    &[style]::after {
+      background: var(--co_ink);
+    }
   }
 
   @media print {

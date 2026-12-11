@@ -114,6 +114,13 @@
   line-height: var(--lh--label);
 }
 
+/* A stylesheet: its lines are not broken, and a long one scrolls in its box */
+.field_input--sheet {
+  max-height: 24lh;
+  overflow: auto;
+  white-space: pre;
+}
+
 /*
 ** Markdown editor
 ** Description: House, 37signals' Markdown editor, dressed as one of the

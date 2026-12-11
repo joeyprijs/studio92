@@ -25,6 +25,8 @@ It runs [studio92.dev](https://studio92.dev).
   that say how large they are, notes under the text, and code marked up by
   kind. A link that leaves the site opens in a new tab and says so with a small
   mark: two windows.
+- **A design of its own** for an entry that wants one: give it a stylesheet and
+  its page gets the whole window, as the art-directed articles of 2008 did.
 - **Light and dark**, following the system, with a switch in the menu, and six
   themes after them: Flexoki, Gruvbox, Everforest, Rosé Pine, Catppuccin Mocha
   and Tokyo Night.
@@ -90,8 +92,12 @@ button or by dropping them on the text. What it saves is plain Markdown.
 Cmd+S saves the form you are in. The keys of the site work here too: 3 leads to
 the music, also before there is any, and 6 to the colophon.
 
-The admin only writes the Markdown files described below, so it and your editor
-can be used side by side. It runs on your machine alone, is never built into the
+The form of an entry or a project has a box for its stylesheet, for one with a
+design of its own. The admin keeps that file with its text: it moves when the
+text gets another name and goes when the text is deleted.
+
+The admin only writes the files described below, so it and your editor can be
+used side by side. It runs on your machine alone, is never built into the
 site, refuses a save that does not come from one of its own pages, and cannot be
 shown inside a page of another website.
 
@@ -113,6 +119,19 @@ light paper and deep on dark, but for the one where the page stands, which is
 bright: the month an entry was written, a link was added or a project was
 published, and on the home page the month the content last changed. A page
 with no day has no bright block.
+
+**A design of its own.** Put a stylesheet beside an entry, with the same name
+(`2026-12-04-a-title.css`), and its page gets the whole window: the menu and
+the list step aside, as they do on a small screen, and the bar keeps the way
+back. Its rules are fenced to what is under the bar (`@scope`), so no rule can
+reach the bar, the menu or another page, and `:scope` is the page itself: the
+place for its paper and its ink. Every rule of yours wins over the house's,
+and the house's colours (`--co_paper`, `--co_ink` and the like) can be set
+there, so links, rules and code follow. The ribbon goes grey on such a page.
+Beside the list the entry shows its title and a button to its page. What a
+scope cannot hold, `@font-face` and `@keyframes`, is not there yet, nor is a
+picture named in the stylesheet. `example/writing/2026-12-11-the-whole-window`
+is one. A project in `work/` can have a stylesheet the same way.
 
 - **Drafts:** start the file name with `_`. Drafts show in `./s92 dev` and are
   left out of `build`, `publish`, the feed and the search, and so are the

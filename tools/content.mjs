@@ -6,7 +6,7 @@
 **              Also writes a file back, for the admin.
 ** ---------------------
 */
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { inline, markdown, pictureSize } from './markdown.mjs'
 import { CONTENT, dotted } from './site.mjs'
@@ -54,6 +54,24 @@ export function write(path, head, body) {
   writeFileSync(file, `${header}${text}\n`)
 }
 
+// A text can have a design of its own: a stylesheet beside it, with its name.
+// 2026-12-04-a-title.css goes with 2026-12-04-a-title.md. None reads as empty.
+export function readStyle(folder, stem) {
+  const file = join(CONTENT, folder, `${stem}.css`)
+
+  return existsSync(file) ? readFileSync(file, 'utf8').replace(/\r\n/g, '\n').trim() : ''
+}
+
+// The other way round, for the admin. The stylesheet goes where its text
+// goes (was: the name the text had), and is gone when there is nothing in it.
+export function writeStyle(folder, stem, css, was = stem) {
+  const file = name => join(CONTENT, folder, `${name}.css`)
+  const text = css.replace(/\r\n/g, '\n').trim()
+
+  if (was !== stem || !text) rmSync(file(was), { force: true })
+  if (text) writeFileSync(file(stem), `${text}\n`)
+}
+
 // The day the content last changed: that of its newest file. A draft counts
 // only where drafts are shown, so a draft never changes the published site.
 export function lastChange({ drafts = false } = {}) {
@@ -71,7 +89,9 @@ export function lastChange({ drafts = false } = {}) {
 ** Description: content/writing/2026-12-04-a-title.md. The name gives the
 **              date and the address, the header a title and a lede. The
 **              text is Markdown: a quote, a link or a picture goes in it.
-**              A name that starts with _ is a draft.
+**              A name that starts with _ is a draft. A stylesheet of the
+**              same name beside it is the entry's own design: its page
+**              gets the whole window (see render() in templates.mjs).
 ** ---------------------
 */
 export function readEntries({ drafts = false, warn = () => {} } = {}) {
@@ -115,6 +135,7 @@ export function readEntries({ drafts = false, warn = () => {} } = {}) {
     entries.push({
       slug, date, draft: Boolean(draft), file: name.slice(0, -3),
       title: head.title || 'Untitled', lede, sub: plain(lede), html: markdown(body, '/writing/'),
+      style: readStyle('writing', name.slice(0, -3)),
     })
   }
 
@@ -127,6 +148,7 @@ export function readEntries({ drafts = false, warn = () => {} } = {}) {
 **              and is left out of the address. A date in the header is
 **              the day it was published: it stands above its title, and
 **              its month is the bright block of the ribbon on its page.
+**              A project can have a design of its own, as an entry can.
 ** ---------------------
 */
 export function readWork({ drafts = false, warn = () => {} } = {}) {
@@ -155,6 +177,7 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
     projects.push({
       slug, order: Number(number ?? Infinity), draft: Boolean(draft), file: name.slice(0, -3),
       title: head.title || slug, lede, sub: plain(lede), html: markdown(body, '/work/'), date,
+      style: readStyle('work', name.slice(0, -3)),
     })
   }
 

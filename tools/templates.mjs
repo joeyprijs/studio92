@@ -309,6 +309,15 @@ ${titled(project)}
 ${project.html}`
 }
 
+// A text with a design of its own is not set beside a list: there it shows
+// its head, and the way to the page where it has the whole window. This
+// stands in for its text. href: that page.
+export const toOwnPage = href => `<p>It has a design of its own, and takes the whole window to show it.</p>
+
+<p class="prose_open">
+  <a class="button button--filled" href="${href}">Read it</a>
+</p>`
+
 // The rows on either side of this one, at the foot of its text: on a small
 // screen the list is not beside it. Each is a label, an address and a title.
 export function onward(...rows) {
@@ -401,12 +410,18 @@ const outgoing = html => html.replace(/<a\s[^>]*?href="(https?:\/\/[^"]*)"[^>]*>
   return own || tag.includes(' target=') ? tag : `${tag.slice(0, -1)} target="_blank">`
 })
 
+// style: the page's own design, a stylesheet for this page alone. With one
+// the page takes the stage: the menu and the list step aside (app.css), and
+// its rules are fenced to what is under the bar, so no rule of it can reach
+// the bar, the ribbon, the menu or the search box. :scope is that part of
+// the page. The house's styles are in layers, so any rule of the page wins.
 export function render({
-  path, title, description, view, section, list, back, article, shared, place,
+  path, title, description, view, section, list, back, article, shared, place, style = '',
   articleClass = 'prose', articleId = '',
 }) {
   const content = contentPane({ path, back, article, articleClass, articleId, place })
   const panes   = [menu(section, path, shared), list, content].filter(Boolean).map(pane => indent(pane, 6))
+  const own     = style && `\n    <style>@scope (.pane_body) {\n${style.replaceAll('</', '<\\/')}\n}</style>`
 
   // What a chat or a social site shows when the page's address is pasted there
   const suffix = ` · ${SITE.name}`
@@ -429,7 +444,7 @@ export function render({
 
     <script src="/assets/javascript/theme.js"></script>
     <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/assets/stylesheets/application.css">
+    <link rel="stylesheet" href="/assets/stylesheets/application.css">${own}
     <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
     <link rel="alternate" href="/feed.xml" type="application/atom+xml" title="${SITE.name}">
@@ -441,7 +456,7 @@ export function render({
   <body>
     <a class="skip" href="#content">Skip to content</a>
 
-    <div class="app app--${view}">
+    <div class="app app--${view}${style ? ' app--stage' : ''}">
 ${outgoing(panes.join('\n\n'))}
     </div>
 

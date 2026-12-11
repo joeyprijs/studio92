@@ -7,11 +7,11 @@
 */
 import { renameSync } from 'node:fs'
 import { join } from 'node:path'
-import { read, readEntries, write } from '../content.mjs'
+import { read, readEntries, write, writeStyle } from '../content.mjs'
 import { CONTENT } from '../site.mjs'
 import { entryRow } from '../templates.mjs'
 import { count, escape, fullDay, isDay, slugify, today } from '../text.mjs'
-import { deleteForm, details, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
+import { deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
 
 // The site's own rows. Here a row leads to the entry's form.
@@ -51,6 +51,7 @@ function entryPage({ entry, values, said = '', status = 200 }) {
   ${field('Title', 'title', values.title, entry ? 'required' : 'required autofocus')}
   ${field('Lede', 'lede', values.lede, '', 'The line under the title')}
   ${editor('Text', 'body', values.body)}
+  ${stylesheet(values.style)}
 
   ${details(date, values, '/writing/', 'entry')}
 
@@ -84,7 +85,7 @@ export function entryForm(url, first = '') {
 
     return entryPage({
       entry,
-      values: { ...head, body, date: entry.date, slug: entry.slug, draft: entry.draft },
+      values: { ...head, body, date: entry.date, slug: entry.slug, draft: entry.draft, style: entry.style },
       said: url.searchParams.has('saved') ? saved(entry.draft, `/writing/${entry.slug}/`) : gone,
     })
   }
@@ -141,6 +142,7 @@ export function entrySave(form) {
   // capitals apart, where two names can be one file.
   if (entry && original !== stem) renameSync(join(folder, `${original}.md`), join(folder, `${stem}.md`))
   write(['writing', `${stem}.md`], head, body)
+  writeStyle('writing', stem, form.get('style') || '', entry ? original : stem)
 
   return redirect(`/admin/writing/edit?file=${encodeURIComponent(stem)}&saved`)
 }

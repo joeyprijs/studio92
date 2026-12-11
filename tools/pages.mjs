@@ -10,7 +10,7 @@ import { inline } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import {
   LIST_LIMIT, entryArticle, linkArticle, linksList, nothingYet, onward, placeOfDay,
-  projectArticle, render, sections, titled, workList, writingList,
+  projectArticle, render, sections, titled, toOwnPage, workList, writingList,
 } from './templates.mjs'
 import { count, fullDay, plain } from './text.mjs'
 
@@ -51,6 +51,12 @@ const missingPage = `<h1>Nothing at this address.</h1>
 **              changed: the day the content last changed, as 2026-12-04.
 ** ---------------------
 */
+// The text that is open beside a list. One with a design of its own shows
+// only its head there: its text and its stylesheet are for its own page.
+const beside = (item, section) => (
+  item.style ? { ...item, html: toOwnPage(`/${section}/${item.slug}/`) } : item
+)
+
 export function pages({ about, colophon, entries, projects, links, changed }) {
   const out = []
 
@@ -80,7 +86,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     title: `Writing · ${SITE.name}`,
     description: SITE.descriptions.writing,
     list: writingList(entries, entries[0]?.slug, false),
-    article: entries.length ? entryArticle(entries[0]) : nothingYet,
+    article: entries.length ? entryArticle(beside(entries[0], 'writing')) : nothingYet,
     place: placeOfDay(entries[0]?.date),
   })])
 
@@ -91,7 +97,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
       title: `Every entry · ${SITE.name}`,
       description: SITE.descriptions.writing,
       list: writingList(entries, entries[0].slug, false, true),
-      article: entryArticle(entries[0]),
+      article: entryArticle(beside(entries[0], 'writing')),
       place: placeOfDay(entries[0].date),
     })])
   }
@@ -112,6 +118,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
       back: ['/writing/', 'Writing'],
       article: entryArticle(entry) + links,
       place: placeOfDay(entry.date),
+      style: entry.style,
     })])
   })
 
@@ -168,7 +175,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     title: `Work · ${SITE.name}`,
     description: SITE.descriptions.work,
     list: workList(projects, projects[0]?.slug, false),
-    article: projects.length ? projectArticle(projects[0]) : nothingYet,
+    article: projects.length ? projectArticle(beside(projects[0], 'work')) : nothingYet,
     place: placeOfDay(projects[0]?.date),
   })])
 
@@ -179,7 +186,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
       title: `Every project · ${SITE.name}`,
       description: SITE.descriptions.work,
       list: workList(projects, projects[0].slug, false, true),
-      article: projectArticle(projects[0]),
+      article: projectArticle(beside(projects[0], 'work')),
       place: placeOfDay(projects[0].date),
     })])
   }
@@ -200,6 +207,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
       back: ['/work/', 'Work'],
       article: projectArticle(project) + links,
       place: placeOfDay(project.date),
+      style: project.style,
     })])
   })
 

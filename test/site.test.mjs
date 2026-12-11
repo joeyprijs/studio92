@@ -465,6 +465,20 @@ test('the ribbon of a page lights the month of its day, whatever kind of page it
   assert.match(kept['/bookmarks/a-tool/'], unlit, 'and neither has a link with no day')
 })
 
+test('an entry with a stylesheet of its own gets the whole window, and its rules stay under the bar', () => {
+  const fenced = /<style>@scope \(\.pane_body\) \{\nh1 \{ color: red \} \/\* <\\\/style> \*\/\n\}<\/style>/
+  const own    = { ...entry('own', '2026-04-04', 'Its text.'), style: 'h1 { color: red } /* </style> */' }
+  const kept   = built({ entries: [own, ...site.entries] })
+
+  assert.match(kept['/writing/own/'], /<div class="app app--entry app--stage">/)
+  assert.match(kept['/writing/own/'], fenced, 'and nothing in it can end the fence')
+  assert.doesNotMatch(kept['/writing/newest/'], /app--stage|@scope/, 'another entry is set as always')
+
+  // Beside the list it shows its head and the way to its page, not its text
+  assert.match(kept['/writing/'], /href="\/writing\/own\/">Read it<\/a>/)
+  assert.doesNotMatch(kept['/writing/'], /Its text\.|app--stage|@scope/)
+})
+
 test('a project shows the day it was published, when its file names one', () => {
   const day   = /<p class="prose_meta">Project · <time datetime="2026-12-04">4 Dec 2026<\/time><\/p>/
   const dated = { ...site.projects[0], slug: 'dated', date: '2026-12-04' }
@@ -614,7 +628,7 @@ function post(path, fields, token = TOKEN) {
 const file = (...path) => join(COPY, 'content', ...path)
 
 test('the admin saves an entry, moves its file with its name, and deletes it only when sure', async () => {
-  const entry = { title: 'A test', lede: '', body: 'Text.', date: '2026-05-05', slug: '' }
+  const entry = { title: 'A test', lede: '', body: 'Text.', date: '2026-05-05', slug: '', style: 'h1 {}' }
 
   assert.equal((await post('/admin/writing/save', entry, 'not the token')).status, 403)
   assert.ok(!existsSync(file('writing', '2026-05-05-a-test.md')), 'refused without the token')
@@ -624,21 +638,21 @@ test('the admin saves an entry, moves its file with its name, and deletes it onl
     readFileSync(file('writing', '2026-05-05-a-test.md'), 'utf8'),
     '---\ntitle: A test\n---\n\nText.\n',
   )
+  assert.equal(readFileSync(file('writing', '2026-05-05-a-test.css'), 'utf8'), 'h1 {}\n')
 
   // Made a draft and moved a day: the same entry under another name
   const moved = { ...entry, original: '2026-05-05-a-test', slug: 'a-test', date: '2026-05-06', draft: 'on' }
 
+  const named = () => readdirSync(file('writing')).filter(name => name.includes('a-test')).sort()
+
   await post('/admin/writing/save', moved)
-  assert.deepEqual(
-    readdirSync(file('writing')).filter(name => name.includes('a-test')),
-    ['_2026-05-06-a-test.md'],
-  )
+  assert.deepEqual(named(), ['_2026-05-06-a-test.css', '_2026-05-06-a-test.md'], 'with its stylesheet')
 
   await post('/admin/writing/delete', { file: '_2026-05-06-a-test' })
   assert.ok(existsSync(file('writing', '_2026-05-06-a-test.md')), 'not without the box ticked')
 
   await post('/admin/writing/delete', { file: '_2026-05-06-a-test', sure: 'on' })
-  assert.ok(!existsSync(file('writing', '_2026-05-06-a-test.md')))
+  assert.deepEqual(named(), [])
 })
 
 test('the admin changes a bookmark in its own lines, and leaves the rest of the file alone', async () => {

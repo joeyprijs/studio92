@@ -1,0 +1,166 @@
+/*
+** The whole window
+** A blueprint: blue paper, a fine grid, white lines, and a plan of the
+** panes. Every rule here is fenced to this entry's page. :scope is that
+** page: what is under its bar.
+*/
+:scope {
+  --paper: oklch(0.43 0.2 264);
+  --ink: #f4f6ff;
+  --grid: color-mix(in srgb, var(--ink) 12%, transparent);
+
+  /* The house's own colours, set to ours: the links, the rules, the code
+     and the rows at the foot follow without a rule of their own */
+  --co_paper: var(--paper);
+  --co_ink: var(--ink);
+  --co_body: var(--ink);
+  --co_mute: color-mix(in srgb, var(--ink) 76%, transparent);
+  --co_line: color-mix(in srgb, var(--ink) 30%, transparent);
+  --co_accent: #ffdf5a;
+  --co_code: color-mix(in srgb, #000 22%, var(--paper));
+  --co_hover: color-mix(in srgb, var(--ink) 8%, transparent);
+
+  background:
+    linear-gradient(var(--grid) 1px, transparent 0) 0 -1px / 100% 2rem local,
+    linear-gradient(to right, var(--grid) 1px, transparent 0) -1px 0 / 2rem 100% local,
+    var(--paper);
+  color-scheme: dark;
+}
+
+/*
+** The head: a date in capitals, a title as large as the window lets it
+** be, and a light lede
+*/
+.prose {
+  max-width: 80rem;
+  padding-inline: clamp(1.5rem, 5vw, 4rem);
+}
+
+.prose_meta {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin-block: 0.3em 0;
+  font-size: clamp(3.25rem, 13vw, 13.5rem);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.prose_lede {
+  margin-block-start: 1.5em;
+  font-size: 1.5rem;
+  font-weight: 300;
+  line-height: 1.33;
+  color: var(--ink);
+}
+
+/*
+** The text: a heading is a label over a rule, and code is drawn, not filled
+*/
+h2 {
+  margin-block-start: 3.5rem;
+  padding-block-start: 0.9rem;
+  border-top: 1px solid var(--ink);
+  font-family: var(--ff_code);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+pre {
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: none;
+}
+
+/*
+** The plan: two windows, each with its bar. One holds three panes, the
+** other holds this entry. They stand side by side where there is room.
+*/
+.plan {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+  max-width: 40rem;
+  margin-inline: 0;
+}
+
+.plan_window {
+  display: grid;
+  grid-template-columns: 24fr 28fr 48fr;
+  height: 8.5rem;
+  border: 1px solid var(--ink);
+  border-top-width: 0.5rem;
+
+  & > span {
+    overflow: hidden;
+    padding: 0.5rem 0.6rem;
+    border-left: 1px solid var(--ink);
+    font: 500 0.6875rem / 1.4 var(--ff_code);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  & > span:first-child {
+    border-left: 0;
+  }
+
+  & > span:last-child {
+    background: color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+}
+
+.plan_window--stage {
+  grid-template-columns: 1fr;
+}
+
+.plan figcaption {
+  grid-column: 1 / -1;
+  font: 0.8125rem / 1.5 var(--ff_code);
+  color: var(--co_mute);
+}
+
+/*
+** Narrow: one column, and the text keeps its measure
+*/
+@media (width < 80em) {
+  .prose > :not(h1, h2, .plan, .rows) {
+    max-width: 33rem;
+  }
+}
+
+/*
+** Wide: twelve columns. The text has the left half, the plan stands to
+** its right, and the title and the headings run the whole width.
+*/
+@media (width >= 80em) {
+  .prose {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  .prose > * {
+    grid-column: 1 / span 6;
+  }
+
+  .prose > :is(h1, h2, .rows) {
+    grid-column: 1 / -1;
+  }
+
+  .prose > .prose_lede {
+    grid-column: 1 / span 7;
+  }
+
+  .prose > .plan {
+    grid-column: 8 / -1;
+    grid-row: 4 / span 2;
+  }
+}

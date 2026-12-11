@@ -502,6 +502,43 @@ h1, h2, h3, h4 {
 }
 
 /*
+** The stage
+** Description: A page with a design of its own gets the whole window. The
+**              menu and the list step aside, as they do on a small
+**              screen, and its bar keeps the way back to the list. What
+**              is under the bar is the page's own: its stylesheet is
+**              fenced to it (see render() in templates.mjs).
+** ---------------------
+<div class="app app--entry app--stage">…</div>
+** ---------------------
+*/
+/* What is the page's own reaches the foot of the window, however short its text */
+.app--stage {
+  & .pane--content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  & .pane_body {
+    flex: 1;
+  }
+}
+
+@media (width >= 64em) {
+  .app.app--stage {
+    grid-template-columns: minmax(0, 1fr);
+
+    & > :is(.pane--menu, .pane--list) {
+      display: none;
+    }
+
+    & .pane_back {
+      display: inline-flex;
+    }
+  }
+}
+
+/*
 ** Paper
 ** Description: Paper has no window to fill, so the panes print whole
 ** ---------------------

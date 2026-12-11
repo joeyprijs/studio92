@@ -70,6 +70,7 @@ function remove(section, form) {
   }
 
   rmSync(join(CONTENT, section, `${file}.md`))
+  rmSync(join(CONTENT, section, `${file}.css`), { force: true }) // its own design goes with it
   return redirect(`/admin/${section}/?deleted`)
 }
 

@@ -35,6 +35,13 @@ export const area = (label, name, value = '', extra = '', help = '', modifier = 
 ${escape(value ?? '')}</textarea>${hint(help)}
 </label>`
 
+// The stylesheet of a text with a design of its own (see render() in templates.mjs)
+export const stylesheet = value => area(
+  'Stylesheet', 'style', value, 'rows="4" wrap="off" spellcheck="false"',
+  'CSS for this page alone. With any, the page takes the whole window, and :scope is what is under its bar.',
+  'field_input--code field_input--sheet',
+)
+
 // A text written in Markdown. It is a plain text box, which admin.js turns
 // into House, the Markdown editor. If that script cannot load, the text box
 // still works. A short text gets the compact editor: bold, italic and link.

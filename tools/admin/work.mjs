@@ -7,11 +7,11 @@
 */
 import { renameSync } from 'node:fs'
 import { join } from 'node:path'
-import { read, readWork, write } from '../content.mjs'
+import { read, readWork, write, writeStyle } from '../content.mjs'
 import { CONTENT } from '../site.mjs'
 import { projectRow } from '../templates.mjs'
 import { count, escape, slugify, today } from '../text.mjs'
-import { deleteForm, details, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
+import { deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
 
 // The number a file's name starts with: its place in the list
@@ -54,6 +54,7 @@ function workPage({ project, values, said = '', status = 200 }) {
   ${field('Title', 'title', values.title, project ? 'required' : 'required autofocus')}
   ${field('Lede', 'lede', values.lede, '', 'One line on what it is')}
   ${editor('Text', 'body', values.body, { folder: 'work' })}
+  ${stylesheet(values.style)}
 
   ${details(place + date, values, '/work/', 'project')}
 
@@ -91,7 +92,10 @@ export function workForm(url, first = '') {
 
   return workPage({
     project,
-    values: { ...head, body, order: workOrder(file) || next, slug: project.slug, draft: project.draft },
+    values: {
+      ...head, body, order: workOrder(file) || next, slug: project.slug, draft: project.draft,
+      style: project.style,
+    },
     said: url.searchParams.has('saved') ? saved(project.draft, `/work/${project.slug}/`) : gone,
   })
 }
@@ -138,6 +142,7 @@ export function workSave(form) {
   // A new name moves the file first, and then it is written: see entrySave
   if (project && original !== stem) renameSync(join(folder, `${original}.md`), join(folder, `${stem}.md`))
   write(['work', `${stem}.md`], head, form.get('body') || '')
+  writeStyle('work', stem, form.get('style') || '', project ? original : stem)
 
   return redirect(`/admin/work/edit?file=${encodeURIComponent(stem)}&saved`)
 }
