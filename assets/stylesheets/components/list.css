@@ -206,7 +206,7 @@
 ** ---------------------
 */
 @media (width >= 64em) {
-  /* The list is beside the text, but for a page that has the whole window (see app.css) */
+  /* The list is beside the text, but for a text that has the whole window (see stage.css) */
   .app:not(.app--stage) .prose .rows--onward {
     display: none;
   }

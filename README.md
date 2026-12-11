@@ -121,17 +121,16 @@ published, and on the home page the month the content last changed. A page
 with no day has no bright block.
 
 **A design of its own.** Put a stylesheet beside an entry, with the same name
-(`2026-12-04-a-title.css`), and its page gets the whole window: the menu and
-the list step aside, as they do on a small screen, and the bar keeps the way
-back. Its rules are fenced to what is under the bar (`@scope`), so no rule can
-reach the bar, the menu or another page, and `:scope` is the page itself: the
-place for its paper and its ink. Every rule of yours wins over the house's,
-and the house's colours (`--co_paper`, `--co_ink` and the like) can be set
-there, so links, rules and code follow. The text can bring markup of its own
-for it, as HTML. No ribbon lies over such an entry. When it is the newest it
-is also the one open beside the list, in its design, in the third pane: so
-measure by its page and not by the window (`cqi` and `@container`, where you
-would write `vw` and `@media`). What a scope cannot hold, `@font-face` and
+(`2026-12-04-a-title.css`), and it always has the whole window: on its own
+page, and on the page of the writing when it is the newest. The menu and the
+list step aside. On a wide screen the bar opens the list as a small sidebar
+over the page, and the list opens the menu, as on a small screen. Its rules are
+fenced to what is under the bar (`@scope`), so no rule can reach the bar, the
+menu or another page, and `:scope` is the page itself: the place for its paper
+and its ink. Every rule of yours wins over the house's, and the house's colours
+(`--co_paper`, `--co_ink` and the like) can be set there, so links, rules and
+code follow. The text can bring markup of its own for it, as HTML. No ribbon
+lies over such an entry. What a scope cannot hold, `@font-face` and
 `@keyframes`, is not there yet, nor is a picture named in the stylesheet.
 `example/writing/2026-12-11-the-whole-window` is one. A project in `work/` can
 have a stylesheet the same way.

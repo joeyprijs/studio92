@@ -2,8 +2,7 @@
 ** The whole window
 ** A blueprint: blue paper, a fine grid, white lines, and a plan of the
 ** panes. Every rule here is fenced to this entry. :scope is its page: what
-** is under the bar. Sizes are measured by that page (cqi, @container), not
-** by the window, so the design fits the pane beside the list as well.
+** is under the bar.
 */
 :scope {
   --paper: oklch(0.43 0.2 264);
@@ -29,12 +28,12 @@
 }
 
 /*
-** The head: a date in capitals, a title as large as the page lets it be,
-** and a light lede
+** The head: a date in capitals, a title as large as the window lets it
+** be, and a light lede
 */
 .prose {
   max-width: 80rem;
-  padding-inline: clamp(1.5rem, 5cqi, 4rem);
+  padding-inline: clamp(1.5rem, 5vw, 4rem);
 }
 
 .prose_meta {
@@ -44,7 +43,7 @@
 
 h1 {
   margin-block: 0.3em 0;
-  font-size: clamp(3.25rem, 13cqi, 13.5rem);
+  font-size: clamp(3.25rem, 13vw, 13.5rem);
   font-weight: 800;
   line-height: 0.88;
   letter-spacing: -0.05em;
@@ -130,7 +129,7 @@ pre {
 /*
 ** Narrow: one column, and the text keeps its measure
 */
-@container (width < 80rem) {
+@media (width < 80em) {
   .prose > :not(h1, h2, .plan, .rows) {
     max-width: 33rem;
   }
@@ -140,7 +139,7 @@ pre {
 ** Wide: twelve columns. The text has the left half, the plan stands to
 ** its right, and the title and the headings run the whole width.
 */
-@container (width >= 80rem) {
+@media (width >= 80em) {
   .prose {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));

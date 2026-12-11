@@ -24,13 +24,11 @@ Next to the file of an entry goes a stylesheet with the same name:
 
 That is all. An entry with a stylesheet takes the stage, and one without is set like all the others. Its rules reach what is under the bar and nothing else, so a piece can be as loud as it likes and never break the way back. In the stylesheet `:scope` is the page itself: the place for its paper and its ink.
 
-A design measures its own page, not the window, because it has two homes. Open the writing and the newest entry stands beside the list: if that is this one, it is there in blue, in the third pane. Follow its row and it has the whole window.
-
 The text can bring markup of its own as well. Markdown lets HTML through as it is, so the plan above is a `figure` written by hand in the text, and the stylesheet draws it.
 
 ## What stays
 
-The bar stays, with the way back to the list. The ribbon of the year is not here: it would argue with the colours under it. The address, the feed, the search and the keys are as they were. On a small screen nothing changes at all: there an entry always had the whole window.
+The bar stays. Its first word opens the list as a small sidebar over the page, and the list opens the menu, the way they do on a small screen. The ribbon of the year is not here: it would argue with the colours under it. The address, the feed, the search and the keys are as they were. On a small screen nothing changes at all: there an entry always had the whole window.
 
 ## What it is for
 

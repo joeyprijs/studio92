@@ -502,53 +502,6 @@ h1, h2, h3, h4 {
 }
 
 /*
-** A design of its own
-** Description: A text can bring a stylesheet. What is under the bar is
-**              then its own: the stylesheet is fenced to it (see render()
-**              in templates.mjs), and can measure it (cqi, @container),
-**              so one design fits the pane beside a list, a small screen
-**              and the whole window.
-**              On its own page such a text gets that whole window: the
-**              stage. The menu and the list step aside, as they do on a
-**              small screen, and the bar keeps the way back to the list.
-** ---------------------
-<div class="app app--entry app--stage">
-  …
-  <div class="pane_body pane_body--own">…</div>
-</div>
-** ---------------------
-*/
-.pane_body--own {
-  container-type: inline-size;
-}
-
-/* What is the page's own reaches the foot of the window, however short its text */
-.app--stage {
-  & .pane--content {
-    display: flex;
-    flex-direction: column;
-  }
-
-  & .pane_body {
-    flex: 1;
-  }
-}
-
-@media (width >= 64em) {
-  .app.app--stage {
-    grid-template-columns: minmax(0, 1fr);
-
-    & > :is(.pane--menu, .pane--list) {
-      display: none;
-    }
-
-    & .pane_back {
-      display: inline-flex;
-    }
-  }
-}
-
-/*
 ** Paper
 ** Description: Paper has no window to fill, so the panes print whole
 ** ---------------------

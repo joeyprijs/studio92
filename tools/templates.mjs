@@ -256,24 +256,26 @@ export const placeOfDay = iso => iso ? Number(iso.slice(5, 7)) - 1 : null
 /*
 ** Content pane
 ** Description: place: where the page stands in the year, for its ribbon.
-**              own: the text has a design of its own. Then no ribbon lies
-**              over it, and what is under the bar can be measured by its
-**              stylesheet (app.css).
+**              stage: the text has a design of its own and the whole
+**              window (stage.css). Then no ribbon lies over it, and its
+**              bar has a button that opens the list over the page. The
+**              button says what the list is called.
 ** ---------------------
 */
-function contentPane({ path, back, article, articleClass, articleId, place, own = false }) {
+function contentPane({ path, back, article, articleClass, articleId, place, stage = '' }) {
   // The last part of the page's address. What leads up to it is said beside
   // it: by the brand and the list's title, or on a small screen by the link back.
   const last = path.split('/').filter(Boolean).pop()
 
   return `<main class="pane pane--content">
   <nav class="pane_bar" aria-label="Breadcrumb">
-${back ? `    <a class="pane_back" href="${back[0]}">${back[1]}</a>` : indent(menuButton, 4)}
-    <p class="crumbs">${last ? `/${last}` : DOMAIN}</p>${own ? '' : `
+${back ? `    <a class="pane_back" href="${back[0]}">${back[1]}</a>` : indent(menuButton, 4)}${stage && `
+    <button class="pane_back pane_back--list" type="button" popovertarget="list">${stage}</button>`}
+    <p class="crumbs">${last ? `/${last}` : DOMAIN}</p>${stage ? '' : `
     <div class="ribbon"${place == null ? '' : ` style="--month: ${place}"`}></div>`}
   </nav>
 
-  <div class="pane_body${own ? ' pane_body--own' : ''}" id="content" tabindex="-1">
+  <div class="pane_body" id="content" tabindex="-1">
     <article class="${articleClass}"${articleId ? ` id="${articleId}"` : ''}>
 ${indent(article, 6)}
     </article>
@@ -408,16 +410,17 @@ const outgoing = html => html.replace(/<a\s[^>]*?href="(https?:\/\/[^"]*)"[^>]*>
 // stylesheet for this page alone. Its rules are fenced to what is under the
 // bar, so none can reach the bar, the menu, the list or the search box.
 // :scope is that part of the page. The house's styles are in layers, so any
-// rule of the text wins. On the text's own page it takes the stage: the menu
-// and the list step aside (app.css). Beside a list it has the third pane.
+// rule of the text wins. Such a text always has the stage: the menu and the
+// list step aside, and the list becomes a popover the bar opens (stage.css).
 export function render({
   path, title, description, view, section, list, back, article, shared, place, style = '',
   articleClass = 'prose', articleId = '',
 }) {
-  const content = contentPane({
-    path, back, article, articleClass, articleId, place, own: Boolean(style),
-  })
-  const panes   = [menu(section, path, shared), list, content].filter(Boolean).map(pane => indent(pane, 6))
+  const named   = sections(shared.counts).find(item => item.id === section)?.label
+  const stage   = style ? named : ''
+  const content = contentPane({ path, back, article, articleClass, articleId, place, stage })
+  const drawer  = stage ? list.replace('class="pane pane--list"', '$& id="list" popover') : list
+  const panes   = [menu(section, path, shared), drawer, content].filter(Boolean).map(pane => indent(pane, 6))
   const own     = style && `\n    <style>@scope (.pane_body) {\n${style.replaceAll('</', '<\\/')}\n}</style>`
 
   // What a chat or a social site shows when the page's address is pasted there
@@ -453,7 +456,7 @@ export function render({
   <body>
     <a class="skip" href="#content">Skip to content</a>
 
-    <div class="app app--${view}${style && view === 'entry' ? ' app--stage' : ''}">
+    <div class="app app--${view}${stage ? ' app--stage' : ''}">
 ${outgoing(panes.join('\n\n'))}
     </div>
 

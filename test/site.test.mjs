@@ -465,20 +465,23 @@ test('the ribbon of a page lights the month of its day, whatever kind of page it
   assert.match(kept['/bookmarks/a-tool/'], unlit, 'and neither has a link with no day')
 })
 
-test('an entry with a stylesheet of its own gets the whole window, and its rules stay under the bar', () => {
+test('an entry with a stylesheet of its own has the whole window, and its rules stay under the bar', () => {
   const fenced = /<style>@scope \(\.pane_body\) \{\nh1 \{ color: red \} \/\* <\\\/style> \*\/\n\}<\/style>/
   const own    = { ...entry('own', '2026-04-04', 'Its text.'), style: 'h1 { color: red } /* </style> */' }
   const kept   = built({ entries: [own, ...site.entries] })
 
+  const opener = /<button class="pane_back pane_back--list" type="button" popovertarget="list">Writing<\/button>/
+
   assert.match(kept['/writing/own/'], /<div class="app app--entry app--stage">/)
   assert.match(kept['/writing/own/'], fenced, 'and nothing in it can end the fence')
+  assert.match(kept['/writing/own/'], /<section class="pane pane--list" id="list" popover /)
+  assert.match(kept['/writing/own/'], opener, 'the bar opens the list over it')
   assert.doesNotMatch(kept['/writing/own/'], /class="ribbon"/, 'no ribbon lies over it')
-  assert.doesNotMatch(kept['/writing/newest/'], /app--stage|@scope/, 'another entry is set as always')
+  assert.doesNotMatch(kept['/writing/newest/'], /app--stage|@scope|id="list"/, 'others are as always')
 
-  // Beside the list it is open in its design too, in the pane: the list does not step aside there
+  // As the newest entry it is what the writing opens on, and has the whole window there too
+  assert.match(kept['/writing/'], /<div class="app app--list app--stage">/)
   assert.match(kept['/writing/'], fenced)
-  assert.match(kept['/writing/'], /<div class="app app--list">/)
-  assert.doesNotMatch(kept['/writing/'], /class="ribbon"/)
 })
 
 test('a project shows the day it was published, when its file names one', () => {
