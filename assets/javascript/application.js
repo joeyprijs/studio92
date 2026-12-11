@@ -116,7 +116,7 @@ if (search) {
   }
 
   const open = async () => {
-    document.querySelector('.menu:popover-open')?.hidePopover()
+    putBack()
     search.showModal()
     field.select()
     failed.hidden = true
@@ -168,19 +168,22 @@ if (search) {
 }
 
 /*
-** Menu
-** Description: On small screens the menu is a popover. If it is open when
-**              the window becomes wide enough for the menu to have its own
-**              pane, it is closed, so it goes back into its place.
+** Over the page
+** Description: A pane that lies over the page is a popover: the menu on a
+**              small screen, and the list and the menu beside a text that
+**              has the whole window. If one is open when the window
+**              crosses the width at which the panes change places, it is
+**              closed, so it goes back to where it belongs.
 ** ---------------------
-<nav class="menu" id="menu" popover>
+<nav class="pane pane--menu menu" id="menu" popover>
+<section class="pane pane--list" id="list" popover>
 ** ---------------------
 */
-const menu = document.querySelector('.menu[popover]')
+function putBack() {
+  for (const pane of document.querySelectorAll('.pane:popover-open')) pane.hidePopover()
+}
 
-matchMedia('(width >= 64em)').addEventListener('change', event => {
-  if (event.matches && menu?.matches(':popover-open')) menu.hidePopover()
-})
+matchMedia('(width >= 64em)').addEventListener('change', putBack)
 
 /*
 ** Back
@@ -330,13 +333,19 @@ if (list) {
 
   try {
     left = sessionStorage.getItem(place)
-    addEventListener('pagehide', () => sessionStorage.setItem(place, list.scrollTop))
+    // A list that is not shown has no place to keep
+    addEventListener('pagehide', () => {
+      if (list.offsetHeight) sessionStorage.setItem(place, list.scrollTop)
+    })
   } catch {}
 
   const settle = () => {
     list.scrollTop = left
     list.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
   }
+
+  // Beside a text with the whole window the list waits until it is asked for, and finds its place then
+  list.parentElement.addEventListener('toggle', event => { if (event.newState === 'open') settle() })
 
   // Brings every row into the list. A list that is not cut short has them.
   let whole = () => Promise.resolve()

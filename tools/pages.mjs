@@ -9,7 +9,7 @@ import { LINK_SECTIONS, linkCount, linksByDate } from './content.mjs'
 import { inline } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import {
-  LIST_LIMIT, entryArticle, linkArticle, linksList, nothingYet, onward, placeOfDay,
+  LIST_LIMIT, entryArticle, linkArticle, linksList, nothingYet, onward,
   projectArticle, render, sections, titled, workList, writingList,
 } from './templates.mjs'
 import { count, fullDay, plain } from './text.mjs'
@@ -65,6 +65,26 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
   const shared = { elsewhere: about.elsewhere, counts, colophon: Boolean(colophon) }
   const page   = options => render({ ...options, shared })
 
+  // What stands in the third pane: one text of a list, as its own page has
+  // it and as the page of its list has it. With it go the rows that lead on
+  // from it, its day (for the ribbon) and its own design, if it has one.
+  // base: where the list is. labels: what the rows before and after are called.
+  const open = (items, index, article, base, labels) => {
+    const item = items[index]
+    const row  = (label, other) => other && [label, `${base}${other.slug}/`, other.title]
+
+    if (!item) return { article: nothingYet }
+
+    return {
+      article: article(item) + onward(row(labels[0], items[index - 1]), row(labels[1], items[index + 1])),
+      day:     item.date,
+      style:   item.style,
+    }
+  }
+
+  const entryAt   = index => open(entries, index, entryArticle, '/writing/', ['Newer', 'Older'])
+  const projectAt = index => open(projects, index, projectArticle, '/work/', ['Previous', 'Next'])
+
   // The home page: the About text, and nothing under it. Its place in the
   // year is the day the content last changed.
   out.push(['/', page({
@@ -72,7 +92,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     title: SITE.name,
     description: about.description,
     article: `${titled(about)}\n\n${about.html}`,
-    place: placeOfDay(changed),
+    day: changed,
   })])
 
   out.push(['/writing/', page({
@@ -80,9 +100,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     title: `Writing · ${SITE.name}`,
     description: SITE.descriptions.writing,
     list: writingList(entries, entries[0]?.slug, false),
-    article: entries.length ? entryArticle(entries[0]) : nothingYet,
-    place: placeOfDay(entries[0]?.date),
-    style: entries[0]?.style,
+    ...entryAt(0),
   })])
 
   // Every entry in one list: where a list that is cut short leads
@@ -92,29 +110,18 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
       title: `Every entry · ${SITE.name}`,
       description: SITE.descriptions.writing,
       list: writingList(entries, entries[0].slug, false, true),
-      article: entryArticle(entries[0]),
-      place: placeOfDay(entries[0].date),
-      style: entries[0].style,
+      ...entryAt(0),
     })])
   }
 
   entries.forEach((entry, index) => {
-    const newer = entries[index - 1]
-    const older = entries[index + 1]
-    const links = onward(
-      newer && ['Newer', `/writing/${newer.slug}/`, newer.title],
-      older && ['Older', `/writing/${older.slug}/`, older.title],
-    )
-
     out.push([`/writing/${entry.slug}/`, page({
       path: `/writing/${entry.slug}/`, view: 'entry', section: 'writing',
       title: `${entry.title} · ${SITE.name}`,
       description: entry.sub || entry.title,
       list: writingList(entries, entry.slug, true),
       back: ['/writing/', 'Writing'],
-      article: entryArticle(entry) + links,
-      place: placeOfDay(entry.date),
-      style: entry.style,
+      ...entryAt(index),
     })])
   })
 
@@ -124,14 +131,14 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     const { id, href, label } = section
     const folders = links[id]
     const all     = linksByDate(folders)
+    const linkAt  = index => open(all, index, linkArticle, href, ['Previous', 'Next'])
 
     out.push([href, page({
       path: href, view: 'list', section: id,
       title: `${label} · ${SITE.name}`,
       description: SITE.descriptions[id],
       list: linksList(section, folders, all[0]?.slug, false),
-      article: all.length ? linkArticle(all[0]) : nothingYet,
-      place: placeOfDay(all[0]?.date),
+      ...linkAt(0),
     })])
 
     // Every link in one list, as for the writing
@@ -141,27 +148,18 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
         title: `Every link · ${label} · ${SITE.name}`,
         description: SITE.descriptions[id],
         list: linksList(section, folders, all[0].slug, false, true),
-        article: linkArticle(all[0]),
-        place: placeOfDay(all[0].date),
+        ...linkAt(0),
       })])
     }
 
     all.forEach((link, index) => {
-      const previous = all[index - 1]
-      const next     = all[index + 1]
-      const beside   = onward(
-        previous && ['Previous', `${href}${previous.slug}/`, previous.title],
-        next && ['Next', `${href}${next.slug}/`, next.title],
-      )
-
       out.push([`${href}${link.slug}/`, page({
         path: `${href}${link.slug}/`, view: 'entry', section: id,
         title: `${link.title} · ${SITE.name}`,
         description: plain(inline(link.note)) || link.title,
         list: linksList(section, folders, link.slug, true),
         back: [href, label],
-        article: linkArticle(link) + beside,
-        place: placeOfDay(link.date),
+        ...linkAt(index),
       })])
     })
   }
@@ -171,9 +169,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     title: `Work · ${SITE.name}`,
     description: SITE.descriptions.work,
     list: workList(projects, projects[0]?.slug, false),
-    article: projects.length ? projectArticle(projects[0]) : nothingYet,
-    place: placeOfDay(projects[0]?.date),
-    style: projects[0]?.style,
+    ...projectAt(0),
   })])
 
   // Every project in one list, as for the writing
@@ -183,29 +179,18 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
       title: `Every project · ${SITE.name}`,
       description: SITE.descriptions.work,
       list: workList(projects, projects[0].slug, false, true),
-      article: projectArticle(projects[0]),
-      place: placeOfDay(projects[0].date),
-      style: projects[0].style,
+      ...projectAt(0),
     })])
   }
 
   projects.forEach((project, index) => {
-    const previous = projects[index - 1]
-    const next     = projects[index + 1]
-    const links    = onward(
-      previous && ['Previous', `/work/${previous.slug}/`, previous.title],
-      next && ['Next', `/work/${next.slug}/`, next.title],
-    )
-
     out.push([`/work/${project.slug}/`, page({
       path: `/work/${project.slug}/`, view: 'entry', section: 'work',
       title: `${project.title} · ${SITE.name}`,
       description: project.sub || project.title,
       list: workList(projects, project.slug, true),
       back: ['/work/', 'Work'],
-      article: projectArticle(project) + links,
-      place: placeOfDay(project.date),
-      style: project.style,
+      ...projectAt(index),
     })])
   })
 
@@ -226,7 +211,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
       title: `${colophon.title} · ${SITE.name}`,
       description: colophon.description,
       article: `${titled(colophon)}\n\n${colophon.html}\n\n<p class="prose_note">${built}<br>${when}</p>`,
-      place: placeOfDay(changed),
+      day: changed,
     })])
   }
 

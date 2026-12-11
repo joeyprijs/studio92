@@ -474,10 +474,9 @@ test('an entry with a stylesheet of its own has the whole window, and its rules 
 
   assert.match(kept['/writing/own/'], /<div class="app app--entry app--stage">/)
   assert.match(kept['/writing/own/'], fenced, 'and nothing in it can end the fence')
-  assert.match(kept['/writing/own/'], /<section class="pane pane--list" id="list" popover /)
   assert.match(kept['/writing/own/'], opener, 'the bar opens the list over it')
   assert.doesNotMatch(kept['/writing/own/'], /class="ribbon"/, 'no ribbon lies over it')
-  assert.doesNotMatch(kept['/writing/newest/'], /app--stage|@scope|id="list"/, 'others are as always')
+  assert.doesNotMatch(kept['/writing/newest/'], /app--stage|@scope|pane_back--list/, 'others are as always')
 
   // As the newest entry it is what the writing opens on, and has the whole window there too
   assert.match(kept['/writing/'], /<div class="app app--list app--stage">/)

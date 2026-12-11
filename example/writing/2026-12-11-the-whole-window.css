@@ -5,25 +5,24 @@
 ** is under the bar.
 */
 :scope {
-  --paper: oklch(0.43 0.2 264);
-  --ink: #f4f6ff;
-  --grid: color-mix(in srgb, var(--ink) 12%, transparent);
-
   /* The house's own colours, set to ours: the links, the rules, the code
      and the rows at the foot follow without a rule of their own */
-  --co_paper: var(--paper);
-  --co_ink: var(--ink);
-  --co_body: var(--ink);
-  --co_mute: color-mix(in srgb, var(--ink) 76%, transparent);
-  --co_line: color-mix(in srgb, var(--ink) 30%, transparent);
+  --co_paper: oklch(0.43 0.2 264);
+  --co_ink: #f4f6ff;
+  --co_body: var(--co_ink);
+  --co_mute: color-mix(in srgb, var(--co_ink) 76%, transparent);
+  --co_line: color-mix(in srgb, var(--co_ink) 30%, transparent);
   --co_accent: #ffdf5a;
-  --co_code: color-mix(in srgb, #000 22%, var(--paper));
-  --co_hover: color-mix(in srgb, var(--ink) 8%, transparent);
+  --co_code: color-mix(in srgb, #000 22%, var(--co_paper));
+  --co_hover: color-mix(in srgb, var(--co_ink) 8%, transparent);
+
+  /* And one of our own: the lines of the grid */
+  --grid: color-mix(in srgb, var(--co_ink) 12%, transparent);
 
   background:
     linear-gradient(var(--grid) 1px, transparent 0) 0 -1px / 100% 2rem local,
     linear-gradient(to right, var(--grid) 1px, transparent 0) -1px 0 / 2rem 100% local,
-    var(--paper);
+    var(--co_paper);
   color-scheme: dark;
 }
 
@@ -55,7 +54,7 @@ h1 {
   font-size: 1.5rem;
   font-weight: 300;
   line-height: 1.33;
-  color: var(--ink);
+  color: var(--co_ink);
 }
 
 /*
@@ -64,7 +63,7 @@ h1 {
 h2 {
   margin-block-start: 3.5rem;
   padding-block-start: 0.9rem;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--co_ink);
   font-family: var(--ff_code);
   font-size: 0.8125rem;
   font-weight: 500;
@@ -74,7 +73,7 @@ h2 {
 }
 
 pre {
-  border: 1px solid var(--ink);
+  border: 1px solid var(--co_ink);
   border-radius: 0;
   background: none;
 }
@@ -95,13 +94,13 @@ pre {
   display: grid;
   grid-template-columns: 24fr 28fr 48fr;
   height: 8.5rem;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--co_ink);
   border-top-width: 0.5rem;
 
   & > span {
     overflow: hidden;
     padding: 0.5rem 0.6rem;
-    border-left: 1px solid var(--ink);
+    border-left: 1px solid var(--co_ink);
     font: 500 0.6875rem / 1.4 var(--ff_code);
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -112,7 +111,7 @@ pre {
   }
 
   & > span:last-child {
-    background: color-mix(in srgb, var(--ink) 12%, transparent);
+    background: var(--grid);
   }
 }
 

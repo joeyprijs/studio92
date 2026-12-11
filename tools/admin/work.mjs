@@ -5,10 +5,7 @@
 **              one project, and what a save does to its file.
 ** ---------------------
 */
-import { renameSync } from 'node:fs'
-import { join } from 'node:path'
-import { read, readWork, write, writeStyle } from '../content.mjs'
-import { CONTENT } from '../site.mjs'
+import { read, readWork, saveText } from '../content.mjs'
 import { projectRow } from '../templates.mjs'
 import { count, escape, slugify, today } from '../text.mjs'
 import { deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed } from './form.mjs'
@@ -101,7 +98,6 @@ export function workForm(url, first = '') {
 }
 
 export function workSave(form) {
-  const folder   = join(CONTENT, 'work')
   const projects = readWork({ drafts: true })
   const original = form.get('original') || ''
   const project  = projects.find(candidate => candidate.file === original)
@@ -139,10 +135,8 @@ export function workSave(form) {
     else delete head[name]
   }
 
-  // A new name moves the file first, and then it is written: see entrySave
-  if (project && original !== stem) renameSync(join(folder, `${original}.md`), join(folder, `${stem}.md`))
-  write(['work', `${stem}.md`], head, form.get('body') || '')
-  writeStyle('work', stem, form.get('style') || '', project ? original : stem)
+  const text = { head, body: form.get('body') || '', style: form.get('style') || '' }
+  saveText('work', stem, text, original || stem)
 
   return redirect(`/admin/work/edit?file=${encodeURIComponent(stem)}&saved`)
 }

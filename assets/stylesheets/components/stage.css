@@ -6,12 +6,11 @@
 **              templates.mjs). Such a text is always shown alone, with
 **              the whole window: the stage. On a small screen every text
 **              is shown that way. On a wide one the menu and the list
-**              step aside for it, and each comes back as a small sidebar
-**              over the page when asked for, the way the menu does on a
-**              small screen: the bar opens the list, and the list opens
-**              the menu. Both are popovers, so they open, and close on a
-**              click beside them or on Escape, without script. A browser
-**              without popovers keeps the link back to the list.
+**              step aside for it, and each comes back as a sidebar over
+**              the page when asked for: the bar opens the list, and the
+**              list opens the menu in its place, as on a small screen.
+**              A browser without popovers shows such a text beside its
+**              list, like any other.
 ** ---------------------
 <div class="app app--entry app--stage">
   <nav class="pane pane--menu menu" id="menu" popover>…</nav>
@@ -30,175 +29,58 @@
 */
 /* The button that opens the list looks like the link back, whose place it takes on a wide screen */
 .pane_back--list {
+  display: none;
   padding: 0;
   border: 0;
   background: none;
-  font: inherit;
-  font-weight: var(--fw--medium);
   cursor: pointer;
 }
 
-/* Where the list is a pane or a page it is an ordinary box: these undo what
-   a popover gets by default. They have no weight, so the rules of a pane
-   still say whether it shows and how. */
-:where(.pane--list[popover]) {
-  position: static;
-  inset: auto;
-  display: block;
-  width: auto;
-  height: auto;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-  color: inherit;
-}
-
-/*
-** One at a time
-** Description: On a small screen the list is a page, and the link back
-**              leads to it
-** ---------------------
-*/
-@media (width < 64em) {
-  .pane_back--list {
-    display: none;
-  }
-
-  /* What is the text's own reaches the foot of the screen, however short
-     the text. Only where the text is shown: on the page of a list the
-     list is what a small screen has. */
-  .app--entry.app--stage {
-    & .pane--content {
-      display: flex;
-      flex-direction: column;
-    }
-
-    & .pane_body {
-      flex: 1;
-    }
-  }
-}
-
-/*
-** The whole window
-** ---------------------
-*/
 @media (width >= 64em) {
-  .app.app--stage {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .app--stage > :is(.menu, .pane--list) {
-    display: none;
-  }
-
-  .app--stage .pane_back:not(.pane_back--list) {
-    display: inline-flex;
-  }
-
   @supports selector(:popover-open) {
-    /* The list comes to the text, so nothing leads away to it */
-    .app--stage .pane_back:not(.pane_back--list) {
-      display: none;
+    .app.app--stage {
+      grid-template-columns: minmax(0, 1fr);
     }
 
+    /* Where the two wait, as the menu does on a small screen (menu.css). No
+       more weight than a class has, so what app.css says of an open pane holds. */
+    :where(.app--stage) > :is(.menu, .pane--list) {
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: 20rem;
+      translate: -100% 0;
+      transition: translate 0.2s ease-out, overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+
+      &:not(:popover-open) {
+        display: none;
+      }
+    }
+
+    /* The menu comes over the list, in the same place and as wide: one
+       sidebar to the eye. The page behind it is dim already. */
+    .app--stage > .menu:popover-open::backdrop {
+      background: transparent;
+    }
+
+    /* The list comes to the text, and the menu to the list */
     .app--stage :is(.pane_back--list, .pane--list .pane_menu) {
       display: inline-flex;
     }
 
-    .app--stage .menu_close {
-      display: block;
-    }
-
     /* Over the page each is laid out as on a small screen: the list's title
        beside its button, and the menu one list, its last group after the others */
-    .app--stage .pane--list > .pane_header {
+    .app--stage .pane_header {
       justify-content: flex-start;
       column-gap: var(--sp--100);
+    }
 
-      & > :is(.pane_count, .pane_pick) {
-        margin-inline-start: auto;
-      }
+    .app--stage .pane_count {
+      margin-inline-start: auto;
     }
 
     .app--stage .menu_label--foot {
       margin-block-start: var(--sp--200);
       padding-block-start: 0;
-    }
-
-    /* A sidebar over the page. The list and the menu are one sidebar to the
-       eye: the same place and the same width. */
-    .app--stage > :is(.menu, .pane--list)[popover] {
-      position: fixed;
-      inset: 0 auto 0 0;
-      width: 20rem;
-      box-shadow: 1px 0 var(--co_line); /* the edge it shows to the page under it */
-
-      &:popover-open {
-        display: flex;
-      }
-    }
-
-    /* The list waits off screen and slides in, and the page behind it goes dim */
-    .app--stage > .pane--list[popover] {
-      translate: -100% 0;
-      transition: translate 0.2s ease-out, overlay 0.2s allow-discrete, display 0.2s allow-discrete;
-
-      &:popover-open {
-        translate: 0 0;
-
-        @starting-style {
-          translate: -100% 0;
-        }
-      }
-
-      &::backdrop {
-        background: transparent;
-        transition: background 0.2s ease-out, overlay 0.2s allow-discrete, display 0.2s allow-discrete;
-      }
-
-      &:popover-open::backdrop {
-        background: rgb(0 0 0 / 0.4);
-
-        @starting-style {
-          background: transparent;
-        }
-      }
-    }
-
-    /* The menu takes the list's place in that sidebar: it comes up over the
-       list where it lies, and dims nothing more */
-    .app--stage > .menu[popover] {
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      opacity: 0;
-      transition: opacity 0.15s ease-out, overlay 0.15s allow-discrete, display 0.15s allow-discrete;
-
-      &:popover-open {
-        opacity: 1;
-
-        @starting-style {
-          opacity: 0;
-        }
-      }
-
-      &::backdrop {
-        background: transparent;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .app--stage > :is(.menu, .pane--list)[popover],
-      .app--stage > .pane--list[popover]::backdrop {
-        transition: none;
-      }
-    }
-
-    /* While a sidebar lies over the page, a click beside it only closes it:
-       it does not also follow the link it lands on */
-    .app--stage:has(> .pane--list:popover-open) > .pane--content,
-    .app--stage:has(> .menu:popover-open) > :not(.menu) {
-      pointer-events: none;
     }
   }
 }

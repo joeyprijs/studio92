@@ -193,9 +193,9 @@ or anywhere else, and the button on its page opens it there:
 A piece of music can have a picture, the cover of a record or the still of a
 video, and so can a bookmark: the picture its page offers for sharing. A link's
 page does not show it large, since not every picture is a fine one: it lies
-small in the button. It is a file named after the link's address on the site, in a folder
-named after its section: `content/music/massive-attack-teardrop.jpg` for
-`/music/massive-attack-teardrop/`. The admin fetches one when you add a link or
+small in the button. It is a file named after the link's address on the site,
+in a folder named after its section: `content/music/massive-attack-teardrop.jpg`
+for `/music/massive-attack-teardrop/`. The admin fetches one when you add a link or
 change its address: from YouTube for a video, from Spotify for what it holds,
 and from any other page the picture it offers for sharing. A page that offers
 none has none. It is fetched once and kept with your content, so the build asks
@@ -353,8 +353,9 @@ stamped files for a year. Other hosts ignore both.
 
 The stylesheets are plain CSS in layers: Grillplate's reset and variables, then
 the theme, then one file for each component (`app`, `menu`, `list`, `prose`,
-`button`, `search`), and the themes last, so a theme can change anything. Under 64em wide there is one pane at a time; from 64em
-the panes sit side by side.
+`ribbon`, `stage`, `button`, `search`, `arrow`), and the themes last, so a
+theme can change anything. Under 64em wide there is one pane at a time; from
+64em the panes sit side by side.
 
 ## How it is put together
 
@@ -383,9 +384,10 @@ saved theme, and which way a change of page goes) and `application.js` after
 it (the search, the keys, the list's place, the title in the bar).
 
 The pages lean on things browsers have only had for a few years: popovers for
-the menu, `<dialog>` for the search, cross-fades between pages, `light-dark()`
-colours, nested CSS. A browser without one of them gets the plainer behaviour:
-a menu that is simply there, pages that change without a fade.
+the menu and the list, `<dialog>` for the search, cross-fades between pages,
+`light-dark()` colours, nested CSS. A browser without one of them gets the
+plainer behaviour: a menu that is simply there, a text with a design of its
+own beside its list like any other, pages that change without a fade.
 
 ## Where things are
 

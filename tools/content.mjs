@@ -6,7 +6,9 @@
 **              Also writes a file back, for the admin.
 ** ---------------------
 */
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync,
+} from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { inline, markdown, pictureSize } from './markdown.mjs'
 import { CONTENT, dotted } from './site.mjs'
@@ -56,20 +58,27 @@ export function write(path, head, body) {
 
 // A text can have a design of its own: a stylesheet beside it, with its name.
 // 2026-12-04-a-title.css goes with 2026-12-04-a-title.md. None reads as empty.
-export function readStyle(folder, stem) {
-  const file = join(CONTENT, folder, `${stem}.css`)
+export const readStyle = (folder, stem) => read(folder, `${stem}.css`).body
 
-  return existsSync(file) ? readFileSync(file, 'utf8').replace(/\r\n/g, '\n').trim() : ''
+// A text and its stylesheet are kept as one: the admin saves, moves and
+// removes them together. stem: the name of the two files. was: the name
+// they had, when the text is given another.
+export function saveText(folder, stem, { head, body, style }, was = stem) {
+  const file = (name, kind) => join(CONTENT, folder, `${name}.${kind}`)
+
+  // A new name moves the file first, and then it is written. Writing the new
+  // one and removing the old would remove both on a disk that does not tell
+  // capitals apart, where two names can be one file.
+  if (was !== stem) renameSync(file(was, 'md'), file(stem, 'md'))
+  write([folder, `${stem}.md`], head, body)
+
+  // The stylesheet is gone when there is nothing in it
+  rmSync(file(was, 'css'), { force: true })
+  if (style.trim()) write([folder, `${stem}.css`], {}, style)
 }
 
-// The other way round, for the admin. The stylesheet goes where its text
-// goes (was: the name the text had), and is gone when there is nothing in it.
-export function writeStyle(folder, stem, css, was = stem) {
-  const file = name => join(CONTENT, folder, `${name}.css`)
-  const text = css.replace(/\r\n/g, '\n').trim()
-
-  if (was !== stem || !text) rmSync(file(was), { force: true })
-  if (text) writeFileSync(file(stem), `${text}\n`)
+export function removeText(folder, stem) {
+  for (const kind of ['md', 'css']) rmSync(join(CONTENT, folder, `${stem}.${kind}`), { force: true })
 }
 
 // The day the content last changed: that of its newest file. A draft counts

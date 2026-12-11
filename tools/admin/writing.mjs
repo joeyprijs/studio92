@@ -5,10 +5,7 @@
 **              one entry, and what a save does to its file.
 ** ---------------------
 */
-import { renameSync } from 'node:fs'
-import { join } from 'node:path'
-import { read, readEntries, write, writeStyle } from '../content.mjs'
-import { CONTENT } from '../site.mjs'
+import { read, readEntries, saveText } from '../content.mjs'
 import { entryRow } from '../templates.mjs'
 import { count, escape, fullDay, isDay, slugify, today } from '../text.mjs'
 import { deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed } from './form.mjs'
@@ -98,7 +95,6 @@ export function entryForm(url, first = '') {
 }
 
 export function entrySave(form) {
-  const folder   = join(CONTENT, 'writing')
   const entries  = readEntries({ drafts: true })
   const original = form.get('original') || ''
   const entry    = entries.find(candidate => candidate.file === original)
@@ -137,12 +133,7 @@ export function entrySave(form) {
     else delete head[name]
   }
 
-  // A new name moves the file first, and then it is written. Writing the new
-  // one and removing the old would remove both on a disk that does not tell
-  // capitals apart, where two names can be one file.
-  if (entry && original !== stem) renameSync(join(folder, `${original}.md`), join(folder, `${stem}.md`))
-  write(['writing', `${stem}.md`], head, body)
-  writeStyle('writing', stem, form.get('style') || '', entry ? original : stem)
+  saveText('writing', stem, { head, body, style: form.get('style') || '' }, original || stem)
 
   return redirect(`/admin/writing/edit?file=${encodeURIComponent(stem)}&saved`)
 }

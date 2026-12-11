@@ -73,6 +73,7 @@ export const isDay = iso => {
   return /^\d{4}-\d{2}-\d{2}$/.test(iso) && real
 }
 
-export const month   = iso => MONTHS[Number(iso.slice(5, 7)) - 1]     // Dec
-export const day     = iso => `${Number(iso.slice(8))} ${month(iso)}` // 4 Dec
-export const fullDay = iso => `${day(iso)} ${iso.slice(0, 4)}`        // 4 Dec 2026
+export const monthIndex = iso => Number(iso.slice(5, 7)) - 1             // 11: counted from 0
+export const month      = iso => MONTHS[monthIndex(iso)]                 // Dec
+export const day        = iso => `${Number(iso.slice(8))} ${month(iso)}` // 4 Dec
+export const fullDay    = iso => `${day(iso)} ${iso.slice(0, 4)}`        // 4 Dec 2026

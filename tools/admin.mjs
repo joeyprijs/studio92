@@ -8,10 +8,10 @@
 **              for. The pages themselves are in admin/, one file a section.
 ** ---------------------
 */
-import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { LINK_SECTIONS, files, readEntries, readWork } from './content.mjs'
-import { CONTENT, ROOT } from './site.mjs'
+import { LINK_SECTIONS, files, readEntries, readWork, removeText } from './content.mjs'
+import { ROOT } from './site.mjs'
 import { notice } from './admin/form.mjs'
 import { PLAIN, SECTIONS, TOKEN, layout, page, redirect } from './admin/layout.mjs'
 import { linkAdd, linkChange, linkEditor, linkForm, linksSave, linksWhole } from './admin/links.mjs'
@@ -69,8 +69,7 @@ function remove(section, form) {
     }))
   }
 
-  rmSync(join(CONTENT, section, `${file}.md`))
-  rmSync(join(CONTENT, section, `${file}.css`), { force: true }) // its own design goes with it
+  removeText(section, file)
   return redirect(`/admin/${section}/?deleted`)
 }
 

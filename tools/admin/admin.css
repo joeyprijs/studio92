@@ -114,11 +114,9 @@
   line-height: var(--lh--label);
 }
 
-/* A stylesheet: its lines are not broken, and a long one scrolls in its box */
+/* A long stylesheet scrolls in its box */
 .field_input--sheet {
   max-height: 24lh;
-  overflow: auto;
-  white-space: pre;
 }
 
 /*

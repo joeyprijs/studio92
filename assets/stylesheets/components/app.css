@@ -91,13 +91,32 @@ h1, h2, h3, h4 {
      window has over 64em. */
   --room: clamp(var(--sp--500), calc(var(--sp--500) + (100vw - 64rem) / 36), var(--sp--700));
 
+  /* The menu and the list are popovers, for when they lie over the page (see
+     Over the page). In its place a pane is an ordinary box: these undo the
+     place, the size, the frame and the colour a popover gets by default. */
+  position: static;
+  inset: auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  color: inherit;
+
   min-width: 0;
-  border: 0; /* the menu is a popover, and a popover brings a frame of its own */
   background: var(--co_pane);
 }
 
+/* A pane is its first row and, under it, what fills the rest of it */
 .pane--list,
 .pane--content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.pane_body {
   flex: 1;
 }
 
@@ -475,12 +494,6 @@ h1, h2, h3, h4 {
     border-inline-end: 1px solid var(--co_line);
   }
 
-  .pane--list,
-  .pane--content {
-    display: flex;
-    flex-direction: column;
-  }
-
   .pane--list > .list,
   .pane_body {
     flex: 1;
@@ -498,6 +511,52 @@ h1, h2, h3, h4 {
   .pane_menu,
   .pane_back {
     display: none;
+  }
+}
+
+/*
+** Over the page
+** Description: A pane with no place of its own beside the others waits off
+**              screen, and slides in over the page when its button is
+**              pressed: the menu on a small screen (menu.css), and both
+**              the menu and the list beside a text that has the whole
+**              window (stage.css). Each of the two says where its pane
+**              waits. What a pane is like while it lies over the page is
+**              the same for all, and is said here. It is a popover, so it
+**              opens, and closes on a tap beside it or on Escape, without
+**              script.
+** ---------------------
+*/
+.pane:popover-open {
+  translate: 0 0;
+
+  @starting-style {
+    translate: -100% 0;
+  }
+}
+
+.pane::backdrop {
+  background: transparent;
+  transition: background 0.2s ease-out, overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+}
+
+.pane:popover-open::backdrop {
+  background: rgb(0 0 0 / 0.4);
+
+  @starting-style {
+    background: transparent;
+  }
+}
+
+/* A tap beside it only closes it: it does not also follow the link it lands on */
+.app:has(> .pane:popover-open) > :not(:popover-open) {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pane[popover],
+  .pane[popover]::backdrop {
+    transition: none;
   }
 }
 

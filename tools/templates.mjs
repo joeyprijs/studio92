@@ -10,7 +10,7 @@
 import { linkCount, linksByDate } from './content.mjs'
 import { inline, markdown } from './markdown.mjs'
 import { DOMAIN, SITE } from './site.mjs'
-import { count, day, escape, fullDay, month } from './text.mjs'
+import { count, day, escape, fullDay, month, monthIndex } from './text.mjs'
 
 // In the order of the menu. What grows fastest comes first: the links.
 export const NAV = [
@@ -130,7 +130,7 @@ function listPane({ title, total, rows, all, pick }) {
   const shown = all ? [...rows.slice(0, LIST_LIMIT), more] : rows
   const count = [`<span class="pane_count">${total}</span>`, pick].filter(Boolean).join('\n')
 
-  return `<section class="pane pane--list" aria-labelledby="list-title">
+  return `<section class="pane pane--list" id="list" popover aria-labelledby="list-title">
   <header class="pane_header">
 ${indent(menuButton, 4)}
     <h2 class="pane_title" id="list-title">${title}</h2>
@@ -244,39 +244,39 @@ export function linksList({ id, label }, folders, currentSlug, exact, whole = fa
 }
 
 /*
-** Ribbon
-** Description: The ribbon under a page's bar is the year in twelve blocks,
-**              and one of them is the page's own (see ribbon.css). A
-**              place says which: the block, counted from 0.
-** ---------------------
-*/
-// The place of a day: the block of its month. No day, no place.
-export const placeOfDay = iso => iso ? Number(iso.slice(5, 7)) - 1 : null
-
-/*
 ** Content pane
-** Description: place: where the page stands in the year, for its ribbon.
-**              stage: the text has a design of its own and the whole
-**              window (stage.css). Then no ribbon lies over it, and its
-**              bar has a button that opens the list over the page. The
-**              button says what the list is called.
+** Description: day: the page's day. Under the bar lies a ribbon, the year
+**              in twelve blocks (see ribbon.css), and the month of that
+**              day is its bright one. No day, no bright block.
+**              listName: what the list is called, for a text that has
+**              the whole window (see stage.css). No ribbon lies over
+**              such a text, and its bar has a button that opens the list.
 ** ---------------------
 */
-function contentPane({ path, back, article, articleClass, articleId, place, stage = '' }) {
+function contentPane({ path, back, article, day, listName }) {
   // The last part of the page's address. What leads up to it is said beside
   // it: by the brand and the list's title, or on a small screen by the link back.
   const last = path.split('/').filter(Boolean).pop()
 
+  const opener = listName
+    && `<button class="pane_back pane_back--list" type="button" popovertarget="list">${listName}</button>`
+  const ribbon = !listName
+    && `<div class="ribbon"${day ? ` style="--month: ${monthIndex(day)}"` : ''}></div>`
+
+  const bar = [
+    back ? `<a class="pane_back" href="${back[0]}">${back[1]}</a>` : menuButton,
+    opener,
+    `<p class="crumbs">${last ? `/${last}` : DOMAIN}</p>`,
+    ribbon,
+  ]
+
   return `<main class="pane pane--content">
   <nav class="pane_bar" aria-label="Breadcrumb">
-${back ? `    <a class="pane_back" href="${back[0]}">${back[1]}</a>` : indent(menuButton, 4)}${stage && `
-    <button class="pane_back pane_back--list" type="button" popovertarget="list">${stage}</button>`}
-    <p class="crumbs">${last ? `/${last}` : DOMAIN}</p>${stage ? '' : `
-    <div class="ribbon"${place == null ? '' : ` style="--month: ${place}"`}></div>`}
+${indent(bar.filter(Boolean).join('\n'), 4)}
   </nav>
 
   <div class="pane_body" id="content" tabindex="-1">
-    <article class="${articleClass}"${articleId ? ` id="${articleId}"` : ''}>
+    <article class="prose">
 ${indent(article, 6)}
     </article>
   </div>
@@ -294,10 +294,13 @@ export const titled = ({ title, lede }) => (
   `<h1>${escape(title)}</h1>${lede ? `\n<p class="prose_lede">${lede}</p>` : ''}`
 )
 
-export function entryArticle(entry) {
-  const date = `<time datetime="${entry.date}">${fullDay(entry.date)}</time>`
+// A day, as a reader sees it and as a program reads it
+const dated = iso => `<time datetime="${iso}">${fullDay(iso)}</time>`
 
-  return `<p class="prose_meta">${date}${entry.draft ? ' · Draft' : ''}</p>
+export function entryArticle(entry) {
+  const draft = entry.draft ? ' · Draft' : ''
+
+  return `<p class="prose_meta">${dated(entry.date)}${draft}</p>
 ${titled(entry)}
 
 ${entry.html}`
@@ -305,8 +308,7 @@ ${entry.html}`
 
 // The page of one project. The day it was published stands above its title, when its file names one.
 export function projectArticle(project) {
-  const { date } = project
-  const published = date ? ` · <time datetime="${date}">${fullDay(date)}</time>` : ''
+  const published = project.date ? ` · ${dated(project.date)}` : ''
 
   return `<p class="prose_meta">Project${published}${project.draft ? ' · Draft' : ''}</p>
 ${titled(project)}
@@ -332,11 +334,13 @@ export function onward(...rows) {
 // here (your remark, as the text of the page), and the way to it. A picture
 // that is kept for it lies small in the button. link: one of linksByDate().
 export function linkArticle(link) {
-  const remark  = link.remark ? `\n\n${markdown(link.remark, '/')}` : ''
-  const added   = link.date ? ` · <time datetime="${link.date}">${fullDay(link.date)}</time>` : ''
-  const { src } = link.cover ?? {}
-  const picture = src && `<img src="${src}" width="${link.cover.width}" height="${link.cover.height}" alt="">`
-  const small   = src ? picture.replace('<img ', '<img class="button_picture" ') : ''
+  const remark = link.remark ? `\n\n${markdown(link.remark, '/')}` : ''
+  const added  = link.date ? ` · ${dated(link.date)}` : ''
+
+  const { src, width, height } = link.cover ?? {}
+  const small = src
+    ? `<img class="button_picture" src="${src}" width="${width}" height="${height}" alt="">`
+    : ''
 
   return `<p class="prose_meta">${escape(link.folder.title)}${added}</p>
 ${titled({ title: link.title, lede: inline(link.note) })}${remark}
@@ -410,18 +414,15 @@ const outgoing = html => html.replace(/<a\s[^>]*?href="(https?:\/\/[^"]*)"[^>]*>
 // stylesheet for this page alone. Its rules are fenced to what is under the
 // bar, so none can reach the bar, the menu, the list or the search box.
 // :scope is that part of the page. The house's styles are in layers, so any
-// rule of the text wins. Such a text always has the stage: the menu and the
-// list step aside, and the list becomes a popover the bar opens (stage.css).
+// rule of the text wins. Such a text always has the stage: the whole window,
+// with the menu and the list beside it only when asked for (stage.css).
 export function render({
-  path, title, description, view, section, list, back, article, shared, place, style = '',
-  articleClass = 'prose', articleId = '',
+  path, title, description, view, section, list, back, article, shared, day, style = '',
 }) {
-  const named   = sections(shared.counts).find(item => item.id === section)?.label
-  const stage   = style ? named : ''
-  const content = contentPane({ path, back, article, articleClass, articleId, place, stage })
-  const drawer  = stage ? list.replace('class="pane pane--list"', '$& id="list" popover') : list
-  const panes   = [menu(section, path, shared), drawer, content].filter(Boolean).map(pane => indent(pane, 6))
-  const own     = style && `\n    <style>@scope (.pane_body) {\n${style.replaceAll('</', '<\\/')}\n}</style>`
+  const listName = style && NAV.find(item => item.id === section).label
+  const content  = contentPane({ path, back, article, day, listName })
+  const panes    = [menu(section, path, shared), list, content].filter(Boolean).map(pane => indent(pane, 6))
+  const own      = style && `\n    <style>@scope (.pane_body) {\n${style.replaceAll('</', '<\\/')}\n}</style>`
 
   // What a chat or a social site shows when the page's address is pasted there
   const suffix = ` · ${SITE.name}`
@@ -456,7 +457,7 @@ export function render({
   <body>
     <a class="skip" href="#content">Skip to content</a>
 
-    <div class="app app--${view}${stage ? ' app--stage' : ''}">
+    <div class="app app--${view}${style ? ' app--stage' : ''}">
 ${outgoing(panes.join('\n\n'))}
     </div>
 
