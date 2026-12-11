@@ -8,12 +8,11 @@
 **              plum in autumn.
 **              They sit near the paper, a tint on light paper and deep
 **              on dark, but for the one where the page stands in the
-**              year, which is bright: the month a text was written or a
-**              link was added, the month the content last changed on
-**              the home page, and for a project the month that has the
-**              colour its file names. The build says which block that
-**              is (--month, from 0). A page with no place in the year
-**              has the ribbon with no block bright.
+**              year, which is bright: the month a text was written, a
+**              link was added or a project was published, and on the
+**              home page the month the content last changed. The build
+**              says which block that is (--month, from 0). A page with
+**              no day has the ribbon with no block bright.
 **              It hangs from the bar, under its rule, so it stays where
 **              the bar stays, and the page goes by under it: it has the
 **              paper for a ground, which hides what passes.

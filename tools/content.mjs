@@ -124,11 +124,9 @@ export function readEntries({ drafts = false, warn = () => {} } = {}) {
 /*
 ** Work
 ** Description: content/work/01-a-project.md. The number sets the order
-**              and is left out of the address. A hue in the header is
-**              the project's own colour, as a place on the colour wheel
-**              from 0 to 360: the block of the ribbon that has it is the
-**              bright one on its page. A date there is the day it was
-**              published, and stands above its title.
+**              and is left out of the address. A date in the header is
+**              the day it was published: it stands above its title, and
+**              its month is the bright block of the ribbon on its page.
 ** ---------------------
 */
 export function readWork({ drafts = false, warn = () => {} } = {}) {
@@ -149,16 +147,14 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
 
     const { head, body } = read('work', name)
     const lede = inline(head.lede)
-    const hue  = head.hue && Number.isFinite(Number(head.hue)) ? Number(head.hue) : null
     const date = isDay(head.date ?? '') ? head.date : ''
 
     if (!head.title) warn(`${where} has no title`)
-    if (head.hue && hue === null) warn(`${where} has a hue that is not a number, so it is left out`)
     if (head.date && !date) warn(`${where} has a date that is not a day of the calendar, so it is left out`)
 
     projects.push({
       slug, order: Number(number ?? Infinity), draft: Boolean(draft), file: name.slice(0, -3),
-      title: head.title || slug, lede, sub: plain(lede), html: markdown(body, '/work/'), hue, date,
+      title: head.title || slug, lede, sub: plain(lede), html: markdown(body, '/work/'), date,
     })
   }
 

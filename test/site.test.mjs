@@ -448,20 +448,20 @@ test('a piece of music has a picture: where a video keeps one, and where it stan
   assert.doesNotMatch(feed([], { music }), /a-song\.jpg/, 'a feed reader would show it large')
 })
 
-test('the ribbon of a page lights its place in the year: of a day, or of a project\'s own colour', () => {
+test('the ribbon of a page lights the month of its day, whatever kind of page it is', () => {
   const ribbon = month => new RegExp(`<div class="ribbon" style="--month: ${month}"></div>`)
   const unlit  = /<div class="ribbon"><\/div>/
-  const named  = { ...site.projects[0], slug: 'named', hue: 45 }
+  const dated  = { ...site.projects[0], slug: 'dated', date: '2026-08-15' }
   const kept   = built({
     entries: [entry('last', '2026-12-31', 'Plain.'), ...site.entries],
-    projects: [...site.projects, named],
+    projects: [...site.projects, dated],
   })
 
   assert.match(kept['/writing/oldest/'], ribbon(0), 'a year starts in its first block')
   assert.match(kept['/writing/last/'], ribbon(11), 'and ends in its last')
   assert.match(kept['/'], ribbon(2), 'the home page stands where the content last changed')
-  assert.match(kept['/work/named/'], ribbon(7), 'ember is the colour of August')
-  assert.match(kept['/work/one/'], unlit, 'a project that names no colour has no place')
+  assert.match(kept['/work/dated/'], ribbon(7), 'a project stands where it was published')
+  assert.match(kept['/work/one/'], unlit, 'a project with no day has no place')
   assert.match(kept['/bookmarks/a-tool/'], unlit, 'and neither has a link with no day')
 })
 

@@ -253,14 +253,6 @@ export function linksList({ id, label }, folders, currentSlug, exact, whole = fa
 // The place of a day: the block of its month. No day, no place.
 export const placeOfDay = iso => iso ? Number(iso.slice(5, 7)) - 1 : null
 
-// The place of a colour: the block of the month that has it. The months go
-// round the colour wheel once in a year, backwards: from the blue of 264 on
-// the first of January to green, gold and plum. hue: where the colour is on
-// the wheel, or none.
-export const placeOfHue = hue => (
-  hue == null ? null : Math.floor((((264 - hue) % 360) + 360) % 360 / 30)
-)
-
 /*
 ** Content pane
 ** Description: place: where the page stands in the year, for its ribbon

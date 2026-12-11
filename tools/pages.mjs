@@ -9,7 +9,7 @@ import { LINK_SECTIONS, linkCount, linksByDate } from './content.mjs'
 import { inline } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import {
-  LIST_LIMIT, entryArticle, linkArticle, linksList, nothingYet, onward, placeOfDay, placeOfHue,
+  LIST_LIMIT, entryArticle, linkArticle, linksList, nothingYet, onward, placeOfDay,
   projectArticle, render, sections, titled, workList, writingList,
 } from './templates.mjs'
 import { count, fullDay, plain } from './text.mjs'
@@ -169,7 +169,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     description: SITE.descriptions.work,
     list: workList(projects, projects[0]?.slug, false),
     article: projects.length ? projectArticle(projects[0]) : nothingYet,
-    place: placeOfHue(projects[0]?.hue),
+    place: placeOfDay(projects[0]?.date),
   })])
 
   // Every project in one list, as for the writing
@@ -180,7 +180,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
       description: SITE.descriptions.work,
       list: workList(projects, projects[0].slug, false, true),
       article: projectArticle(projects[0]),
-      place: placeOfHue(projects[0].hue),
+      place: placeOfDay(projects[0].date),
     })])
   }
 
@@ -199,7 +199,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
       list: workList(projects, project.slug, true),
       back: ['/work/', 'Work'],
       article: projectArticle(project) + links,
-      place: placeOfHue(project.hue),
+      place: placeOfDay(project.date),
     })])
   })
 

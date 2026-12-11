@@ -110,8 +110,9 @@ Under the bar of every page lies a ribbon: the year in twelve blocks, each in
 the colour of its month. The colours go once round the wheel in a year: blue in
 January, then green, gold and plum. The blocks sit near the paper, a tint on
 light paper and deep on dark, but for the one where the page stands, which is
-bright: the month an entry was written or a link was added, and on the home
-page the month the content last changed.
+bright: the month an entry was written, a link was added or a project was
+published, and on the home page the month the content last changed. A page
+with no day has no bright block.
 
 - **Drafts:** start the file name with `_`. Drafts show in `./s92 dev` and are
   left out of `build`, `publish`, the feed and the search, and so are the
@@ -123,12 +124,8 @@ Header: `title` and `lede`. The number sets the order, 2 before 10, and is left
 out of the address (`/work/a-project/`). A name that starts with `_` is a draft.
 
 A `date` in the header (`2026-12-04`) is the day the project was published. It
-stands above its title. Without the line no day is shown.
-
-A project can name a colour of its own with a `hue`: a place on the colour
-wheel, from 0 to 360. The block of the ribbon whose month has that colour is
-the bright one on its page. 45 is ember, 95 gold, 145 green, 215 teal, 250
-blue, 285 violet and 330 plum. Without the line no block is bright.
+stands above its title, and its month is the bright block of the ribbon.
+Without the line neither is shown.
 
 ### Bookmarks: `content/bookmarks.md`
 
