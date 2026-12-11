@@ -62,6 +62,15 @@ A picture sits next to the text's file and is named in the text. The build reads
 
 ![The site in a wide window: the menu, the list of entries and an entry, side by side](three-panes.png)
 
+## HTML
+
+What Markdown cannot say can be written as HTML, right in the text: Markdown lets it through as it is. A caption is one such thing. This one stands under a line of code:
+
+<figure>
+  <pre><code>./s92 dev</code></pre>
+  <figcaption>The command that starts the preview.</figcaption>
+</figure>
+
 ## Notes
 
 A sentence can point at a note.[^where] Notes are numbered in the order the text points at them, whatever you call them,[^names] and each has a way back to its number.

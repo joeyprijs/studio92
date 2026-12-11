@@ -127,7 +127,8 @@ back. Its rules are fenced to what is under the bar (`@scope`), so no rule can
 reach the bar, the menu or another page, and `:scope` is the page itself: the
 place for its paper and its ink. Every rule of yours wins over the house's,
 and the house's colours (`--co_paper`, `--co_ink` and the like) can be set
-there, so links, rules and code follow. The ribbon goes grey on such a page.
+there, so links, rules and code follow. The text can bring markup of its own
+for it, as HTML. The ribbon goes grey on such a page.
 Beside the list the entry shows its title and a button to its page. What a
 scope cannot hold, `@font-face` and `@keyframes`, is not there yet, nor is a
 picture named in the stylesheet. `example/writing/2026-12-11-the-whole-window`

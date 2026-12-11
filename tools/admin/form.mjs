@@ -9,7 +9,7 @@ import { DOMAIN } from '../site.mjs'
 import { escape } from '../text.mjs'
 import { TOKEN } from './layout.mjs'
 
-const MARKDOWN = 'Markdown: **bold**, *italic*, [a link](address), ## a heading, - a list'
+const MARKDOWN = 'Markdown: **bold**, *italic*, [a link](address), ## a heading, - a list. HTML works too.'
 const COMPACT = 'Markdown: **bold**, *italic*, [a link](address)'
 
 /*

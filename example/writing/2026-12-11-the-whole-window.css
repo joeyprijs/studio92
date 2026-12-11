@@ -91,7 +91,7 @@ pre {
   margin-inline: 0;
 }
 
-.plan_window {
+.window {
   display: grid;
   grid-template-columns: 24fr 28fr 48fr;
   height: 8.5rem;
@@ -116,7 +116,7 @@ pre {
   }
 }
 
-.plan_window--stage {
+.window--whole {
   grid-template-columns: 1fr;
 }
 
