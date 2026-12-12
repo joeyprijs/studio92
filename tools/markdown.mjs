@@ -119,6 +119,9 @@ export function pictureSize(file) {
 ** Markdown
 ** ---------------------
 */
+// How wide the text is at most, in pixels: 33em of 17px (prose.css)
+const COLUMN = 561
+
 // Markdown to HTML. A picture named by its file alone is looked for next to the text.
 // A picture named by file gets its folder in front. Every picture is fetched
 // only when it comes near the screen: a list page on a phone carries its
@@ -155,6 +158,13 @@ export function markdown(text, base) {
       try { size = pictureSize(join(CONTENT, decodeURI(path))) } catch {}
 
       return size ? `${picture} width="${size[0]}" height="${size[1]}"` : picture
+    })
+    // A picture larger than the text can show it leads to its own file, at its own
+    // size: application.js opens it over the page. One that is a link already stays one.
+    .replace(/(?<!<a [^>]*>)<img [^>]*\swidth="(\d+)"[^>]*>/g, (picture, width) => {
+      const src = picture.match(/\ssrc="([^"]+)"/)[1]
+
+      return Number(width) > COLUMN ? `<a class="zoom" href="${src}">${picture}</a>` : picture
     })
     .replace(/<h([2-4])>(.*?)<\/h\1>/g, (heading, level, words) => {
       const id    = slugify(plain(words))

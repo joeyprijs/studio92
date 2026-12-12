@@ -244,14 +244,17 @@ lists, quotes, tables, links, pictures, code. A few things are done for you:
 - **Code:** a block of code that names its language, as in ` ```js `, gets its
   words marked by kind in the build: comments, keywords, strings. The page
   carries the result and no script. It knows 36 languages, among them
-  JavaScript, CSS, HTML, Swift, Ruby, Python, JSON and the shell.
+  JavaScript, CSS, HTML, Swift, Ruby, Python, JSON and the shell. With
+  script, every block has a button that copies it.
 - **Notes:** `[^1]` in the text points at a note, and a line further down that
   starts with `[^1]: ` holds it. Notes are numbered in the order the text points
   at them and listed under the text, each with a link back to its number.
 - **Pictures:** put them next to the text's file and name them by file inside
   the text: `![The harbour](harbour.jpg)`. The build reads how large a PNG,
   JPEG, GIF or WebP is, so the page keeps room for it while it loads, and every
-  picture is fetched only when it comes near the screen.
+  picture is fetched only when it comes near the screen. A picture wider than
+  the text opens at its own size: over the page with script, as its file
+  without.
 - **HTML:** anything Markdown cannot say can be written as HTML in the text.
 
 The example's writing has an entry that uses each of these once.

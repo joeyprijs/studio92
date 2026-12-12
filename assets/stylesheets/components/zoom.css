@@ -1,0 +1,61 @@
+/*
+** ---------------------
+** Title: zoom.css
+** Description: A picture in a text that is larger than the text shows it
+**              is a link to its file. With script it opens over the page
+**              (application.js), as large as the window lets it be, with
+**              what it shows under it.
+** ---------------------
+<a class="zoom" href="/writing/three-panes.png"><img alt="…"></a>
+
+<dialog class="zoom_view">
+  <img>
+  <p class="zoom_words">…</p>
+</dialog>
+** ---------------------
+*/
+.zoom {
+  display: block;
+  cursor: zoom-in;
+}
+
+.zoom_view {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: var(--pane_inset);
+  border: 0;
+  background: none;
+  color: #fff; /* on the dark over the page, in every theme */
+  cursor: zoom-out;
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp--200);
+  }
+
+  /* The page steps further back than for the search: the picture is all there is */
+  &::backdrop {
+    background: rgb(0 0 0 / 0.85);
+  }
+
+  & img {
+    min-height: 0;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: var(--br--medium);
+  }
+}
+
+.zoom_words {
+  flex: none;
+  max-width: 40rem;
+  font-size: var(--fs--ui);
+  line-height: var(--lh--ui);
+  text-align: center;
+  color: rgb(255 255 255 / 0.75);
+}

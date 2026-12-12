@@ -182,6 +182,35 @@
     background: var(--co_code);
   }
 
+  /* With script a block of code lies in a box with its copy button (application.js) */
+  & .code {
+    position: relative;
+
+    & > pre {
+      margin-block: 0;
+    }
+  }
+
+  /* In its top corner, on the block's own ground, so code that runs under it is hidden */
+  & .code_copy {
+    position: absolute;
+    inset: var(--sp--100) var(--sp--100) auto auto;
+    display: grid;
+    place-items: center;
+    padding: var(--sp--50);
+    border: 1px solid var(--co_line);
+    border-radius: var(--br--small);
+    background: var(--co_code);
+    color: var(--co_mute);
+    cursor: pointer;
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--co_ink);
+      }
+    }
+  }
+
   /* In small print a word of code is a step smaller too */
   & :is(.notes, table, figcaption) code {
     font-size: var(--fs--label);

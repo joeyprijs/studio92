@@ -269,6 +269,102 @@ if (bar && heading) {
 }
 
 /*
+** Copy
+** Description: A block of code in a text gets a button that copies it: two
+**              sheets, and a tick for a moment once it is done. The block
+**              is put in a box with the button, so the button stays in its
+**              corner while a long line scrolls under it.
+** ---------------------
+<div class="code">
+  <pre><code>…</code></pre>
+  <button class="code_copy" type="button" aria-label="Copy the code" title="Copy"><svg>…</svg></button>
+</div>
+** ---------------------
+*/
+const icon = path => '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">'
+  + `<path d="${path}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`
+
+const sheets = icon('M5.75 5.75h7.5v7.5h-7.5zM10.25 5.75v-3h-7.5v7.5h3')
+const tick   = icon('M3 8.5l3.25 3.25L13 5')
+
+if (navigator.clipboard) {
+  for (const pre of document.querySelectorAll('.prose pre')) {
+    const box    = document.createElement('div')
+    const button = document.createElement('button')
+    const say    = (label, picture) => {
+      button.setAttribute('aria-label', label)
+      button.innerHTML = picture
+    }
+
+    box.className    = 'code'
+    button.className = 'code_copy'
+    button.type      = 'button'
+    button.title     = 'Copy'
+    say('Copy the code', sheets)
+
+    pre.replaceWith(box)
+    box.append(pre, button)
+
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.textContent.trimEnd())
+        say('Copied', tick)
+      } catch {
+        say('Not copied', sheets)
+      }
+
+      setTimeout(() => say('Copy the code', sheets), 1500)
+    })
+  }
+}
+
+/*
+** Zoom
+** Description: A picture that is larger than the text shows it is a link to
+**              its file (markdown.mjs). Here it opens over the page instead,
+**              as large as the window lets it be, with what it shows under
+**              it. A click anywhere or Escape closes it.
+** ---------------------
+<a class="zoom" href="/writing/three-panes.png"><img alt="…"></a>
+
+<dialog class="zoom_view">
+  <img>
+  <p class="zoom_words">…</p>
+</dialog>
+** ---------------------
+*/
+const zooms = document.querySelectorAll('a.zoom')
+
+if (zooms.length) {
+  const view    = document.createElement('dialog')
+  const picture = document.createElement('img')
+  const words   = document.createElement('p')
+
+  view.className  = 'zoom_view'
+  words.className = 'zoom_words'
+  view.append(picture, words)
+  document.body.append(view)
+
+  view.addEventListener('click', () => view.close())
+
+  for (const zoom of zooms) {
+    zoom.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return
+
+      const shown = zoom.querySelector('img')
+      const told  = zoom.closest('figure')?.querySelector('figcaption')?.textContent || shown.alt
+
+      event.preventDefault()
+      picture.src       = zoom.href
+      picture.alt       = shown.alt
+      words.textContent = told
+      words.hidden      = !told
+      view.showModal()
+    })
+  }
+}
+
+/*
 ** Scroll keys
 ** Description: On a wide screen the content pane's body scrolls, not the
 **              page. A scroll key pressed while nothing has focus goes to it.

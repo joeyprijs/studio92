@@ -289,6 +289,15 @@ test('a picture named by its file is looked for next to the text', () => {
   )
 })
 
+test('a picture larger than the text leads to its own file, once', () => {
+  const zoom = '<a class="zoom" href="/writing/three-panes.png"><img'
+
+  assert.ok(markdown('![Wide](three-panes.png)', '/writing/').includes(zoom))
+  assert.ok(!markdown('<img src="/small.png" width="300" alt="">', '/').includes('class="zoom"'))
+  assert.ok(!markdown('[![Wide](three-panes.png)](/work/)', '/writing/').includes('class="zoom"'),
+    'a picture that is a link already stays that link')
+})
+
 /*
 ** Pages
 ** ---------------------
