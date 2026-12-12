@@ -135,7 +135,7 @@
 
 /* A section that is a kind of the one above it stands a step in (NAV in templates.mjs) */
 .menu_item--under {
-  padding-inline-start: var(--sp--300);
+  padding-inline-start: var(--sp--200);
 }
 
 /* What a row has to say at its far end: a count, or the theme in use */

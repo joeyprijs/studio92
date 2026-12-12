@@ -55,10 +55,10 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
   const out = []
 
   // Every page carries the same menu: how much each section holds, the places
-  // elsewhere, and the colophon if there is one
+  // elsewhere, and the colophon if there is one. The favorites have no count of
+  // their own: theirs is the links' and the music's, which stand right under them.
   const counts = {
     writing:   entries.length,
-    favorites: linkCount(links.links) + linkCount(links.music),
     links:     linkCount(links.links),
     work:      projects.length,
     music:     linkCount(links.music),
