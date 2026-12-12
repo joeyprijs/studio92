@@ -7,7 +7,7 @@
 **              there are.
 ** ---------------------
 */
-import { linkCount, linksByDate } from './content.mjs'
+import { kindHref, linkCount, linksByDate } from './content.mjs'
 import { inline, markdown } from './markdown.mjs'
 import { DOMAIN, SITE } from './site.mjs'
 import { count, curly, day, escape, fullDay, month, monthIndex, span } from './text.mjs'
@@ -16,7 +16,7 @@ import { count, curly, day, escape, fullDay, month, monthIndex, span } from './t
 // Their kinds, the links, the music and any you add in site.json, stand a
 // step in under them (under). The favorites themselves are every kind in one list.
 const KINDS = Object.entries(SITE.favorites ?? {}).map(([id, label]) => (
-  { id, href: `/${id}/`, label, under: 'favorites' }
+  { id, href: kindHref(id), label, under: 'favorites' }
 ))
 
 export const NAV = [
@@ -245,7 +245,7 @@ export function linksList({ id, label }, folders, currentSlug, exact, whole = fa
   const cut   = !whole && links.length > LIST_LIMIT
   const row   = link => linkRow(link, {
     mark: current(link.slug === currentSlug, exact),
-    href: `/${id}/${link.slug}/`,
+    href: `${kindHref(id)}${link.slug}/`,
   })
 
   return listPane({
@@ -415,7 +415,7 @@ export function lately({ entries, projects, links }) {
   const shown = order.map(id => NAV.find(item => item.id === id)).filter(({ id }) => items[id])
   if (!shown.length) return ''
 
-  const link  = ({ id }) => `<a href="/${id}/${items[id].slug}/">${escape(items[id].title)}</a>`
+  const link  = ({ id, href }) => `<a href="${href}${items[id].slug}/">${escape(items[id].title)}</a>`
   const parts = shown.map(section => told(section)(link(section)))
   const said  = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0]
   const days  = shown.map(({ id }) => items[id].date).sort()

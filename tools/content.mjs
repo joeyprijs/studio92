@@ -197,8 +197,8 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
 /*
 ** Favorites
 ** Description: The kinds of favorites, the links and the music and any
-**              you add, are kept the same way, each in one file: its
-**              name, as content/links.md and content/music.md. Which
+**              you add, are kept the same way, each in one file in
+**              content/favorites/: its name, as links.md and music.md. Which
 **              kinds there are, in what order, is said in site.json
 **              under "favorites": a name for each. A "## Heading"
 **              starts a folder. A "- [Title](address)" line is a link,
@@ -210,15 +210,19 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
 **              2026-12-04. The lists show the newest link first.
 **              A link can have a picture, the cover of a record or the
 **              still of a video: a file named after the link's address,
-**              in the folder named after its section. The admin fetches
+**              in the folder named after its kind. The admin fetches
 **              one when a link is saved.
 **              Every link has a page of its own, at an address made of
-**              its title.
+**              its title, under its kind: /favorites/music/teardrop/.
 ** ---------------------
 */
 // The sections that are links in folders: the kinds of favorites. Each has
 // the file that carries its name.
 export const LINK_SECTIONS = Object.keys(SITE.favorites ?? {})
+
+// Where a kind is, on the site and in content/: /favorites/music/ and content/favorites/music.md
+export const kindHref   = id => `/favorites/${id}/`
+export const kindFolder = id => join(CONTENT, 'favorites', id)
 
 // Works on any text, so the admin can find a link's lines in the file.
 // file: the name of the file the text is from, for what is said about it.
@@ -284,20 +288,20 @@ export function parseLinks(text, warn = () => {}, file = 'links.md') {
   return folders
 }
 
-// The picture kept for a link, if there is one: content/music/kind-of-blue.jpg
-// for the link at /music/kind-of-blue/. Where it is on the site, and how large.
+// The picture kept for a link, if there is one: content/favorites/music/kind-of-blue.jpg
+// for the link at /favorites/music/kind-of-blue/. Where it is on the site, and how large.
 export const COVER_KINDS = ['jpg', 'png', 'webp']
 
 export function coverOf(section, slug) {
-  const kind = COVER_KINDS.find(each => existsSync(join(CONTENT, section, `${slug}.${each}`)))
-  const size = kind && pictureSize(join(CONTENT, section, `${slug}.${kind}`))
+  const kind = COVER_KINDS.find(each => existsSync(join(kindFolder(section), `${slug}.${each}`)))
+  const size = kind && pictureSize(join(kindFolder(section), `${slug}.${kind}`))
 
-  return size && { src: `/${section}/${slug}.${kind}`, width: size[0], height: size[1] }
+  return size && { src: `${kindHref(section)}${slug}.${kind}`, width: size[0], height: size[1] }
 }
 
 export function readLinks(section, { warn } = {}) {
   const file    = `${section}.md`
-  const folders = parseLinks(read(file).body, warn, file)
+  const folders = parseLinks(read('favorites', file).body, warn, file)
 
   for (const folder of folders) {
     for (const link of folder.links) link.cover = coverOf(section, link.slug)

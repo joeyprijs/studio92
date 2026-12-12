@@ -5,16 +5,17 @@
 **              and any you add, such as books or films. Which kinds there
 **              are, in what order and by what name, is said in
 **              content/site.json under "favorites"; each kind's links are
-**              in the file named after it (links.mjs). A kind is added
+**              in the file named after it, in content/favorites/
+**              (links.mjs). A kind is added
 **              with a name, which also makes its address, renamed by its
 **              name alone, and deleted only once it holds no links.
 **              The preview starts again when site.json changes (dev.mjs),
 **              so a kind that was added is there in the menu straight away.
 ** ---------------------
 */
-import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { linkCount, parseLinks } from '../content.mjs'
+import { kindFolder, kindHref, linkCount, parseLinks } from '../content.mjs'
 import { CONTENT, SITE } from '../site.mjs'
 import { NAV } from '../templates.mjs'
 import { count, escape, slugify } from '../text.mjs'
@@ -24,10 +25,11 @@ import { linksFile, linksText } from './links-file.mjs'
 
 const SETTINGS = join(CONTENT, 'site.json')
 
-// Addresses a kind cannot have: the other sections', and what the site keeps there itself
-const TAKEN = ['about', 'favorites', 'writing', 'work', 'colophon', 'home', 'admin', 'assets', 'feed', 'all']
+// Addresses a kind cannot have: the other sections' in the admin, and the list of every favorite
+const TAKEN = ['colophon', 'all']
 
-const ADDRESS = 'Its address is made of it, as /books/ for Books, and stays when you rename it later.'
+const ADDRESS = 'Its address is made of it, as /favorites/books/ for Books, '
+  + 'and stays when you rename it later.'
 
 // Your site.json as it is, with the kinds as they are now
 function settings() {
@@ -83,7 +85,8 @@ export function favoritesPage(url, { kind = url.searchParams.get('kind'), said =
   ${hidden(id ? { kind: id } : {})}
   <p class="form_kind">Kind of favorites${fresh ? ' · new' : ''}</p>
 
-  ${field('Name', 'name', label, 'required autofocus placeholder="Books"', fresh ? ADDRESS : `At /${id}/`)}
+  ${field('Name', 'name', label, 'required autofocus placeholder="Books"',
+    fresh ? ADDRESS : `At ${kindHref(id)}`)}
   ${field('Description', 'description', descriptions[id], '', 'Shown by search engines, not on the page')}
 
   <p class="form_actions">
@@ -133,7 +136,9 @@ export function favoritesSave(url, form) {
   if (!kind && !id) return back('That name makes no address. Use some letters or numbers.')
 
   const taken = TAKEN.includes(id) || NAV.some(item => item.id === id)
-  if (!kind && (taken || values.favorites[id])) return back(`The address /${id}/ is taken. Try another name.`)
+  if (!kind && (taken || values.favorites[id])) {
+    return back(`The address ${kindHref(id)} is taken. Try another name.`)
+  }
 
   values.favorites[id] = name
 
@@ -141,6 +146,7 @@ export function favoritesSave(url, form) {
   else delete values.descriptions[id]
 
   store(values)
+  mkdirSync(join(CONTENT, 'favorites'), { recursive: true })
   if (!existsSync(linksFile(id))) writeFileSync(linksFile(id), '')
 
   return restarting(kind ? `/admin/favorites/edit?kind=${id}` : `/admin/${id}/`, `Saved ${name}.`)
@@ -160,7 +166,7 @@ export function favoritesDelete(url, form) {
 
   rmSync(linksFile(kind), { force: true })
 
-  const pictures = join(CONTENT, kind)
+  const pictures = kindFolder(kind)
   if (existsSync(pictures) && !readdirSync(pictures).length) rmSync(pictures, { recursive: true })
 
   return restarting('/admin/favorites/', `Deleted ${name}.`)

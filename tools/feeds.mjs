@@ -6,7 +6,7 @@
 **              the sitemap for search engines.
 ** ---------------------
 */
-import { LINK_SECTIONS, everyLink, linkCount } from './content.mjs'
+import { LINK_SECTIONS, everyLink, kindHref, linkCount } from './content.mjs'
 import { inline, markdown } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import { NAV, entryArticle, linkArticle, sections } from './templates.mjs'
@@ -48,7 +48,7 @@ export function feed(entries, links = {}) {
   const dated = id => everyLink(links[id] ?? []).filter(link => link.date)
   const kept  = LINK_SECTIONS.flatMap(id => dated(id).map(link => ({
     date: link.date, title: link.title, kind: label(id),
-    path: `/${id}/${link.slug}/`, article: linkArticle(link),
+    path: `${kindHref(id)}${link.slug}/`, article: linkArticle(link),
   })))
 
   // The newest first. On one day an entry comes before a link.
@@ -126,7 +126,7 @@ export function searchIndex({ about, colophon, entries, projects, links }) {
   const kept = LINK_SECTIONS.flatMap(id => everyLink(links[id]).map(link => ({
     title: link.title,
     sub:   plain(inline(link.note)),
-    url:   `/${id}/${link.slug}/`,
+    url:   `${kindHref(id)}${link.slug}/`,
     kind:  label(id),
     text:  [link.host, link.folder.title, plain(markdown(link.remark, '/'))].filter(Boolean).join(' '),
   })))

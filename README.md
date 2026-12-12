@@ -150,7 +150,7 @@ A `date` in the header (`2026-12-04`) is the day the project was published. It
 stands above its title, and its month is the bright block of the ribbon.
 Without the line neither is shown.
 
-### Links: `content/links.md`
+### Links: `content/favorites/links.md`
 
 One file. A `## Heading` starts a folder. A link is a list item: `- [Title](address)`.
 The day you added it may stand right after the link, as `2026-11-21`: the admin
@@ -173,12 +173,12 @@ folder it is in. Links of one day keep the order of the file, and so do the
 ones without a day, which come last. With more than one folder, the bar over
 the list has a choice of folder where its count stands: pick one, and the list
 shows the links in it. A link can have a picture, as a piece of music
-can: see [Music](#music-contentmusicmd). Each has a page of its own, at an address made of its
-title (`/links/practical-typography/`): the folder and the day, the title,
+can: see [Music](#music-contentfavoritesmusicmd). Each has a page of its own, at an address made of
+its title (`/favorites/links/practical-typography/`): the folder and the day, the title,
 the note, your remark as the text of the page, and a button that opens the link.
 A find in the search leads to that page too.
 
-### Music: `content/music.md`
+### Music: `content/favorites/music.md`
 
 Music to pass on, kept and shown exactly as the links are: folders, and
 under each the links, with a note and a remark of your own if you like. A link
@@ -196,8 +196,8 @@ A piece of music can have a picture, the cover of a record or the still of a
 video, and so can a link: the picture its page offers for sharing. A link's
 page does not show it large, since not every picture is a fine one: it lies
 small in the button. It is a file named after the link's address on the site,
-in a folder named after its section: `content/music/massive-attack-teardrop.jpg`
-for `/music/massive-attack-teardrop/`. The admin fetches one when you add a link or
+in a folder named after its kind: `content/favorites/music/massive-attack-teardrop.jpg`
+for `/favorites/music/massive-attack-teardrop/`. The admin fetches one when you add a link or
 change its address: from YouTube for a video, from Spotify for what it holds,
 and from any other page the picture it offers for sharing. A page that offers
 none has none. It is fetched once and kept with your content, so the build asks
@@ -211,7 +211,7 @@ menu and no page.
 
 Every kind together, at `/favorites/`: one list, the newest first, each row
 saying which kind it is. It has no file of its own, and a favorite's page stays
-in its own section: a row leads there.
+in its own kind: a row leads there.
 
 The kinds are named in `content/site.json`, in the order the menu shows them:
 
@@ -223,8 +223,8 @@ The kinds are named in `content/site.json`, in the order the menu shows them:
 }
 ```
 
-Each is kept as the links are, in the file named after it (`content/books.md`),
-at the address named after it (`/books/`), with its pictures in its own folder.
+Each is kept as the links are, in the file named after it (`content/favorites/books.md`),
+at the address named after it (`/favorites/books/`), with its pictures in its own folder.
 The admin's Favorites page adds a kind by its name, renames one, and deletes
 one once it holds nothing. The links and the music are told apart from the rest
 only on the home page, where each kind has its own verb: a kind you add is

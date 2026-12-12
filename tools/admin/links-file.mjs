@@ -1,20 +1,20 @@
 /*
 ** ---------------------
 ** Title: links-file.mjs
-** Description: content/links.md, or content/music.md, as lines of
-**              text. Every change touches only the lines of the link it
-**              is about, so the rest of the file stays as you wrote it.
+** Description: The file of a kind of favorites, as
+**              content/favorites/links.md, as lines of text. Every change
+**              touches only the lines of the link it is about, so the
+**              rest of the file stays as you wrote it.
 ** ---------------------
 */
 import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { CONTENT } from '../site.mjs'
+import { kindFolder } from '../content.mjs'
 import { slugify } from '../text.mjs'
 
 const HEADING = /^##\s+/ // a line that starts a folder
 
-// section: links or music. Its file carries its name.
-export const linksFile = section => join(CONTENT, `${section}.md`)
+// section: a kind of favorites, as links or music. Its file carries its name.
+export const linksFile = section => `${kindFolder(section)}.md`
 
 export function linksText(section) {
   const file = linksFile(section)

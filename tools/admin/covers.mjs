@@ -14,15 +14,14 @@
 */
 import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { COVER_KINDS } from '../content.mjs'
-import { CONTENT } from '../site.mjs'
+import { COVER_KINDS, kindFolder } from '../content.mjs'
 
 const PATIENCE = 8000            // how long an address may take to answer, in ms
 const LARGEST  = 8 * 1024 * 1024 // a picture larger than this is left where it is
 
 const KINDS = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 
-const fileOf = (section, slug, kind) => join(CONTENT, section, `${slug}.${kind}`)
+const fileOf = (section, slug, kind) => join(kindFolder(section), `${slug}.${kind}`)
 
 /*
 ** Where a picture is
@@ -95,7 +94,7 @@ export async function fetchCover(section, slug, address) {
       if (!found) continue
 
       removeCover(section, slug)
-      mkdirSync(join(CONTENT, section), { recursive: true })
+      mkdirSync(kindFolder(section), { recursive: true })
       writeFileSync(fileOf(section, slug, found.kind), found.bytes)
 
       return {}

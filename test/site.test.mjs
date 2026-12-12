@@ -312,9 +312,9 @@ test('every section, entry and project has a page, and there is a 404', () => {
     '/writing/middle/',
     '/writing/oldest/',
     '/favorites/',
-    '/links/',
-    '/links/a-tool/',
-    '/links/another/',
+    '/favorites/links/',
+    '/favorites/links/a-tool/',
+    '/favorites/links/another/',
     '/work/',
     '/work/one/',
     '/feed/',
@@ -338,7 +338,7 @@ test('a link that leaves the site opens in a new tab, and no other does', () => 
 })
 
 test('a link has a page: its folder, what it is, your remark, and the way to it', () => {
-  const html   = page('/links/a-tool/')
+  const html   = page('/favorites/links/a-tool/')
   const out    = /<a class="button button--filled external" href="https:\/\/www\.tool\.example\/path\/deeper" target="_blank">/
   const marked = /aria-current="page">\s*<span class="list_title">A tool<\/span>\s*<span class="list_meta">Tools<\/span>/
 
@@ -416,19 +416,21 @@ test('there is music when some is kept, and it is laid out as the links are', ()
   const kept  = built({ links: { ...site.links, music } })
   const song  = /<h1>A song<\/h1>[\s\S]*<a class="button button--filled external" href="https:\/\/music\.example\/a-song"/
 
-  assert.equal(page('/music/'), undefined)
-  assert.doesNotMatch(page('/'), /href="\/music\/"/)
-  assert.match(kept['/'], /menu_item--under" href="\/music\/">Music <span class="menu_value">1</)
+  assert.equal(page('/favorites/music/'), undefined)
+  assert.doesNotMatch(page('/'), /href="\/favorites\/music\/"/)
+  assert.match(kept['/'], /menu_item--under" href="\/favorites\/music\/">Music <span class="menu_value">1</)
   assert.match(kept['/'], /<kbd>1<\/kbd>–<kbd>4<\/kbd> Sections/, 'a number key for each of the four first')
-  assert.match(kept['/music/'], /class="app app--list"[\s\S]*<span class="list_meta">On repeat<\/span>/)
-  assert.match(kept['/music/a-song/'], song)
+  const list  = /class="app app--list"[\s\S]*<span class="list_meta">On repeat<\/span>/
+
+  assert.match(kept['/favorites/music/'], list)
+  assert.match(kept['/favorites/music/a-song/'], song)
 
   // The favorites hold both, and a row leads to its page in its own section
   const row = (href, kind) => new RegExp(`href="${href}"[^>]*>[^<]*<span class="list_title">[^<]*</span>\\s*`
     + `<span class="list_meta">${kind}</span>`)
 
-  assert.match(kept['/favorites/'], row('/links/a-tool/', 'Links'))
-  assert.match(kept['/favorites/'], row('/music/a-song/', 'Music'))
+  assert.match(kept['/favorites/'], row('/favorites/links/a-tool/', 'Links'))
+  assert.match(kept['/favorites/'], row('/favorites/music/a-song/', 'Music'))
 })
 
 test('a list of links can be narrowed to one folder, when there is more than one', () => {
@@ -437,9 +439,9 @@ test('a list of links can be narrowed to one folder, when there is more than one
   const kept   = built({ links: { ...site.links, links: parseLinks(text(...tools, ...type)) } })
   const choice = /data-count="2">All 2<\/option>\s*<option value="tools" data-count="1">Tools 1<\/option>/
 
-  assert.doesNotMatch(page('/links/'), /data-list-pick/)
-  assert.match(kept['/links/'], choice)
-  assert.match(kept['/links/'], /<a class="list_row" href="\/links\/a-face\/" data-folder="type">/)
+  assert.doesNotMatch(page('/favorites/links/'), /data-list-pick/)
+  assert.match(kept['/favorites/links/'], choice)
+  assert.match(kept['/favorites/links/'], /href="\/favorites\/links\/a-face\/" data-folder="type">/)
 })
 
 test('links are listed by the day they were added, the newest first', () => {
@@ -458,13 +460,13 @@ test('links are listed by the day they were added, the newest first', () => {
 
   const kept  = built({ links: { ...site.links, links: folders } })
   const row   = /data-folder="\w+"[^>]*>\s*<span class="list_title">([^<]+)</g
-  const rows  = [...kept['/links/'].matchAll(row)].map(match => match[1])
+  const rows  = [...kept['/favorites/links/'].matchAll(row)].map(match => match[1])
   const again = parseLinks(addLink('', { folder: 'Tools', ...folders[1].links[0] }))
 
   assert.deepEqual(rows, ['New', 'Old', 'No day', 'Wrong'])
   assert.equal(warnings.length, 1)
-  assert.match(kept['/links/'], /<h1>New<\/h1>\s*<p class="prose_lede">A note\.<\/p>/)
-  assert.match(kept['/links/new/'], /Type · <time datetime="2026-03-04">4 Mar 2026<\/time><\/p>/)
+  assert.match(kept['/favorites/links/'], /<h1>New<\/h1>\s*<p class="prose_lede">A note\.<\/p>/)
+  assert.match(kept['/favorites/links/new/'], /Type · <time datetime="2026-03-04">4 Mar 2026<\/time><\/p>/)
   assert.equal(again[0].links[0].date, '2026-03-04')
 })
 
@@ -472,15 +474,15 @@ test('a piece of music has a picture: where a video keeps one, and where it stan
   const still = 'https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg'
   const lines = ['## On repeat', '', '- [A song](https://music.example/a-song) 2026-05-05', '  > Why.']
   const music = parseLinks(text(...lines))
-  const small = /target="_blank"><img class="button_picture" src="\/music\/a-song\.jpg" width="640" height="640" alt="">music/
+  const small = /target="_blank"><img class="button_picture" src="\/favorites\/music\/a-song\.jpg" width="640" height="640" alt="">music/
 
   assert.equal(youtubeStills('https://youtu.be/abcdefghijk?si=x')[0], still)
   assert.equal(youtubeStills('https://music.youtube.com/watch?v=abcdefghijk&list=y')[0], still)
   assert.deepEqual(youtubeStills('https://open.spotify.com/album/abcdefghijk'), [])
 
-  music[0].links[0].cover = { src: '/music/a-song.jpg', width: 640, height: 640 }
+  music[0].links[0].cover = { src: '/favorites/music/a-song.jpg', width: 640, height: 640 }
 
-  const page = built({ links: { ...site.links, music } })['/music/a-song/']
+  const page = built({ links: { ...site.links, music } })['/favorites/music/a-song/']
 
   assert.match(page, small)
   assert.doesNotMatch(feed([], { music }), /a-song\.jpg/, 'a feed reader would show it large')
@@ -500,7 +502,7 @@ test('the ribbon of a page lights the month of its day, whatever kind of page it
   assert.match(kept['/'], ribbon(2), 'the home page stands where the content last changed')
   assert.match(kept['/work/dated/'], ribbon(7), 'a project stands where it was published')
   assert.match(kept['/work/one/'], unlit, 'a project with no day has no place')
-  assert.match(kept['/links/a-tool/'], unlit, 'and neither has a link with no day')
+  assert.match(kept['/favorites/links/a-tool/'], unlit, 'and neither has a link with no day')
 })
 
 test('an entry with a stylesheet of its own has the whole window, and its rules stay under the bar', () => {
@@ -539,8 +541,8 @@ test('the menu counts what each section holds', () => {
 test('a small screen gets a list or an entry, in every section', () => {
   assert.match(page('/writing/'), /class="app app--list"/)
   assert.match(page('/writing/newest/'), /class="app app--entry"/)
-  assert.match(page('/links/'), /class="app app--list"/)
-  assert.match(page('/links/another/'), /class="app app--entry"/)
+  assert.match(page('/favorites/links/'), /class="app app--list"/)
+  assert.match(page('/favorites/links/another/'), /class="app app--entry"/)
 })
 
 test('the bar says the last part of the address, and the home page its domain', () => {
@@ -603,7 +605,7 @@ test('the search file holds sections, entries, projects and links', () => {
 
   assert.deepEqual(items.map(item => item.kind), kinds)
   assert.equal(items.find(item => item.url === '/writing/oldest/').text, 'Plain.')
-  assert.equal(items.at(-2).url, '/links/a-tool/')
+  assert.equal(items.at(-2).url, '/favorites/links/a-tool/')
   assert.equal(items.at(-2).text, 'tool.example/path Tools Why it is kept.')
 })
 
@@ -698,7 +700,7 @@ test('the admin saves an entry, moves its file with its name, and deletes it onl
 })
 
 test('the admin changes a link in its own lines, and leaves the rest of the file alone', async () => {
-  const before = readFileSync(file('links.md'), 'utf8').trimEnd()
+  const before = readFileSync(file('favorites', 'links.md'), 'utf8').trimEnd()
   const added  = { url: 'https://example.com/x', title: 'A test', new_folder: 'Tests', note: '' }
   const which  = { from: 'tests', index: '0', was: 'https://example.com/x' }
   const later  = { title: 'Renamed', note: 'With a note', remark: 'And why' }
@@ -707,7 +709,7 @@ test('the admin changes a link in its own lines, and leaves the rest of the file
   await post('/admin/links/update', { ...which, ...added, ...later })
 
   assert.equal(
-    readFileSync(file('links.md'), 'utf8'),
+    readFileSync(file('favorites', 'links.md'), 'utf8'),
     `${before}\n\n## Tests\n\n- [Renamed](https://example.com/x)\n  With a note\n  > And why\n`,
   )
 })
@@ -718,18 +720,18 @@ test('the admin adds a kind of favorites, and deletes it only when it is empty',
 
   await post('/admin/favorites/save', { name: 'Books' })
   assert.equal(kinds().books, 'Books')
-  assert.ok(existsSync(file('books.md')), 'with a file of its own')
+  assert.ok(existsSync(file('favorites', 'books.md')), 'with a file of its own')
   const taken = await post('/admin/favorites/save', { name: 'Writing' })
   assert.equal(taken.status, 400, 'not at an address that is taken')
 
-  writeFileSync(file('books.md'), '## Read\n\n- [A book](https://example.com/a-book)\n')
+  writeFileSync(file('favorites', 'books.md'), '## Read\n\n- [A book](https://example.com/a-book)\n')
   await remove()
   assert.equal(kinds().books, 'Books', 'not while it holds a link')
 
-  writeFileSync(file('books.md'), '')
+  writeFileSync(file('favorites', 'books.md'), '')
   await remove()
   assert.equal(kinds().books, undefined)
-  assert.ok(!existsSync(file('books.md')))
+  assert.ok(!existsSync(file('favorites', 'books.md')))
 })
 
 /*

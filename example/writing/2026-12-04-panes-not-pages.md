@@ -13,7 +13,7 @@ The app look is only a layout. Underneath, everything behaves like the web: ever
 
 ```
 studio92.dev/writing/panes-not-pages
-studio92.dev/links/#typography
+studio92.dev/favorites/links/#typography
 studio92.dev/work/first-project
 ```
 

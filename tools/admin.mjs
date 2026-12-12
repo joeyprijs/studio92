@@ -34,7 +34,8 @@ const FILES = {
 
 // Where the Edit button on a previewed page leads: the form of that page
 function editorFor(path) {
-  const [section, slug] = path.split('/').filter(Boolean)
+  const parts           = path.split('/').filter(Boolean)
+  const [section, slug] = LINK_SECTIONS.includes(parts[1]) ? parts.slice(1) : parts
 
   if (section === 'writing' && slug) {
     const entry = readEntries({ drafts: true }).find(candidate => candidate.slug === slug)

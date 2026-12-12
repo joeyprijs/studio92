@@ -40,7 +40,7 @@ page to read.</p>`
 const missingPage = `<h1>Nothing at this address.</h1>
 <p class="prose_lede">The page may have moved, or the link that brought you here was wrong.</p>
 
-<p>Try the <a href="/writing/">writing</a>, the <a href="/links/">links</a> or the \
+<p>Try the <a href="/writing/">writing</a>, the <a href="/favorites/">favorites</a> or the \
 <a href="/work/">work</a>, or start again at the <a href="/">home page</a>.</p>`
 
 /*
@@ -133,8 +133,8 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
   // the list, as a section does its first.
   const kinds     = sections(counts).filter(item => LINK_SECTIONS.includes(item.id))
   const favorites = kinds
-    .flatMap(({ id, label }) => linksByDate(links[id]).map(link => (
-      { ...link, kind: label, href: `/${id}/${link.slug}/` }
+    .flatMap(({ id, href, label }) => linksByDate(links[id]).map(link => (
+      { ...link, kind: label, href: `${href}${link.slug}/` }
     )))
     .sort((a, b) => b.date.localeCompare(a.date))
 

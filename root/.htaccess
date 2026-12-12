@@ -13,3 +13,6 @@ RewriteRule ^notebook(/.*)?$ /writing$1 [R=301,L]
 
 # And the favorites were the bookmarks
 RewriteRule ^bookmarks(/.*)?$ /favorites$1 [R=301,L]
+
+# The links and the music were sections of their own, before they were kinds of favorites
+RewriteRule ^(links|music)(/.*)?$ /favorites/$1$2 [R=301,L]
