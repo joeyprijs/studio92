@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import hljs from 'highlight.js/lib/common'
 import { marked } from 'marked'
 import { CONTENT } from './site.mjs'
-import { escape, plain, slugify } from './text.mjs'
+import { curly, escape, plain, slugify } from './text.mjs'
 
 /*
 ** Code
@@ -146,7 +146,7 @@ export function markdown(text, base) {
 
   notes = null
 
-  return html
+  return curly(html)
     .replace(/(<img[^>]*\ssrc=")(?![a-z]+:|\/)/g, `$1${base}`)
     .replace(/<img (?![^>]*\sloading=)/g, '<img loading="lazy" ')
     .replace(/<img (?![^>]*\swidth=)[^>]*?\ssrc="\/([^"]+)"/g, (picture, path) => {
@@ -165,4 +165,4 @@ export function markdown(text, base) {
 }
 
 // One line of Markdown, as in a lede or the note of a bookmark: no paragraph around it
-export const inline = text => marked.parseInline(text || '')
+export const inline = text => curly(marked.parseInline(text || ''))

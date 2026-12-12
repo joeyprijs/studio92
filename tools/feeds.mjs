@@ -10,7 +10,7 @@ import { LINK_SECTIONS, everyLink, linkCount } from './content.mjs'
 import { inline, markdown } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import { NAV, entryArticle, linkArticle, sections } from './templates.mjs'
-import { escape, plain } from './text.mjs'
+import { curly, escape, plain } from './text.mjs'
 
 /*
 ** Feed
@@ -63,7 +63,7 @@ export function feed(entries, links = {}) {
   <updated>${stamp(items[0]?.date || '1970-01-01')}</updated>
   <author><name>${SITE.name}</name></author>
 ${items.map(item => `  <entry>
-    <title>${escape(item.title)}</title>
+    <title>${curly(escape(item.title))}</title>
     <link href="${SITE.url}${item.path}"/>
     <id>${SITE.url}${item.path}</id>
     <updated>${stamp(item.date)}</updated>
@@ -130,7 +130,10 @@ export function searchIndex({ about, colophon, entries, projects, links }) {
     text:  [link.host, link.folder.title, plain(markdown(link.remark, '/'))].filter(Boolean).join(' '),
   })))
 
-  return JSON.stringify([...parts, ...single, ...written, ...made, ...kept])
+  // What a row shows is set as on the page
+  const finds = [...parts, ...single, ...written, ...made, ...kept]
+
+  return JSON.stringify(finds.map(find => ({ ...find, title: curly(find.title), sub: curly(find.sub) })))
 }
 
 /*

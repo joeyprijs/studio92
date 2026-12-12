@@ -235,6 +235,9 @@ lists, quotes, tables, links, pictures, code. A few things are done for you:
 - **Links:** a link to another site opens in a new tab and gets a small mark,
   two windows, wherever it is: in a text, in the bookmarks or in the menu. Links within the
   site stay in the same tab.
+- **Quotes:** type `'` and `"`, and the page sets them as ‘ ’ and “ ”: an
+  apostrophe as ’. Code keeps them as typed. A word that starts with an
+  apostrophe, as in ’90s, needs the ’ typed.
 - **Headings:** a heading gets an id made of its words, so `#a-heading` after
   the page's address opens the page there. A second heading with the same
   words gets a number.

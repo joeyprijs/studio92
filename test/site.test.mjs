@@ -47,7 +47,7 @@ const { markdown }                   = await tool('markdown.mjs')
 const { pages }                      = await tool('pages.mjs')
 const { plan }                       = await tool('publish.mjs')
 const { SITE }                       = await tool('site.mjs')
-const { hostOf, slugify }            = await tool('text.mjs')
+const { curly, hostOf, slugify }     = await tool('text.mjs')
 
 /*
 ** A made-up site
@@ -111,6 +111,19 @@ test('an address is made of plain words', () => {
   assert.equal(slugify('Héllo, Wörld & more!'), 'hello-world-more')
   assert.equal(slugify('Panes - not pages'), 'panes-not-pages')
   assert.equal(slugify('-- Edges_ '), 'edges')
+})
+
+test('quotes are set curly in the text, and left as typed in tags and code', () => {
+  const html = curly(markdown(text(
+    '"It\'s here," Joey\'s note says, \'quietly\'.',
+    '',
+    'Code stays: `it\'s "so"`. <a title="it\'s">a link</a>',
+  ), '/'))
+
+  assert.match(html, /<p>“It’s here,” Joey’s note says, ‘quietly’\.<\/p>/)
+  assert.match(html, /<code>it&#39;s &quot;so&quot;<\/code>/)
+  assert.match(html, /<a title="it's">/)
+  assert.equal(curly(curly('it\'s')), 'it’s', 'and a second time changes nothing')
 })
 
 test('a link is shown by its host and first folder', () => {

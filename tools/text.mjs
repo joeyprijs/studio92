@@ -37,6 +37,48 @@ export const plain = html => html
   .replace(/\s+/g, ' ')
   .trim()
 
+/*
+** Quotes
+** Description: The quotes a keyboard types, ' and ", as they are set: ‘ ’
+**              and “ ”. A quote opens at the start of a word, and closes
+**              anywhere else, which makes the apostrophe in "it's" a ’.
+**              Only in the text of a piece of HTML: never in a tag, and
+**              never in code, a script or a style, which mean what they say.
+** ---------------------
+*/
+const AS_TYPED = new Set(['code', 'kbd', 'pre', 'samp', 'script', 'style', 'textarea'])
+const OPENS    = /[\s([{–—/‘“-]/ // what stands before a quote that opens
+
+export function curly(html) {
+  let before = '' // the last sign of text so far: whether a quote opens may hang on it
+  let typed  = '' // the tag whose text is left as it is, while in it
+
+  const set = (text, at, open, close) => {
+    const sign = text.slice(0, at).replace(/&[a-z]+;$/, ' ').at(-1) ?? before
+
+    return !sign || OPENS.test(sign) ? open : close
+  }
+
+  return html.replace(/(<[^>]*>)|([^<]+)/g, (all, tag, text) => {
+    if (tag) {
+      const [, closing, name = ''] = tag.match(/^<(\/?)([a-z0-9]+)/i) ?? []
+
+      if (!typed && !closing && AS_TYPED.has(name.toLowerCase())) typed = name.toLowerCase()
+      else if (closing && name.toLowerCase() === typed) typed = ''
+
+      return tag
+    }
+
+    const done = typed ? text : text.replace(/&#39;|'|&quot;|"/g, (mark, at) => (
+      mark === "'" || mark === '&#39;' ? set(text, at, '‘', '’') : set(text, at, '“', '”')
+    ))
+
+    before = done.at(-1)
+
+    return done
+  })
+}
+
 // The address shown for a link: its host, plus the first folder if it has one
 export const hostOf = url => {
   const { hostname, pathname } = new URL(url)

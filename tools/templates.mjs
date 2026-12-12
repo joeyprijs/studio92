@@ -10,7 +10,7 @@
 import { linkCount, linksByDate } from './content.mjs'
 import { inline, markdown } from './markdown.mjs'
 import { DOMAIN, SITE } from './site.mjs'
-import { count, day, escape, fullDay, month, monthIndex, span } from './text.mjs'
+import { count, curly, day, escape, fullDay, month, monthIndex, span } from './text.mjs'
 
 // In the order of the menu. What grows fastest comes first: the links.
 export const NAV = [
@@ -471,7 +471,7 @@ export function render({
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>${escape(title)}</title>
+    <title>${curly(escape(title))}</title>
     <meta name="description" content="${escape(description)}">
     <meta name="color-scheme" content="light dark">
 
@@ -495,7 +495,7 @@ export function render({
     <a class="skip" href="#content">Skip to content</a>
 
     <div class="app app--${view}${style ? ' app--stage' : ''}">
-${outgoing(panes.join('\n\n'))}
+${outgoing(curly(panes.join('\n\n')))}
     </div>
 
 ${indent(searchBox(sections(shared.counts).length), 4)}

@@ -76,11 +76,14 @@ if (search) {
 
   let items
 
+  // Words in small letters, with a curly quote and the one a keyboard types taken as one
+  const plainly = text => text.toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+
   const find = () => {
     if (!items) return // typed before the file was here: it is asked again when it is
 
-    const words = field.value.toLowerCase().split(/\s+/).filter(Boolean)
-    const named = item => words.every(word => item.title.toLowerCase().includes(word))
+    const words = plainly(field.value).split(/\s+/).filter(Boolean)
+    const named = item => words.every(word => plainly(item.title).includes(word))
     const found = items
       .filter(item => words.every(word => item.words.includes(word)))
       .sort((a, b) => named(b) - named(a))
@@ -105,13 +108,13 @@ if (search) {
     none.hidden = found.length > 0
   }
 
-  // Everything that can be found, each with its words in small letters to look through
+  // Everything that can be found, each with its words plainly, to look through
   const load = async () => {
     const file = await fetch('/search.json')
 
     return (await file.json()).map(item => ({
       ...item,
-      words: `${item.title} ${item.sub} ${item.text}`.toLowerCase(),
+      words: plainly(`${item.title} ${item.sub} ${item.text}`),
     }))
   }
 
