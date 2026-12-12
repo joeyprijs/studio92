@@ -6,13 +6,17 @@ description: How studio92 is made: who built it, the site it borrows from, the t
 
 ## Who made it
 
-This site is made by Joey Prijs and Claude. Joey decides what the site should be, and what stays and what goes. Claude is an AI model made by [Anthropic](https://www.anthropic.com), Fable 5.2 when this was written, working through [Claude Code](https://claude.com/claude-code). It wrote most of the code and the first version of texts like this one, and the entries that show what the site can do.
+This site is made by Joey Prijs and Claude. Joey decides what the site should be, and what stays and what goes. Claude is an AI model made by [Anthropic](https://www.anthropic.com) (Fable 5.2 at first, Opus 5.5 since), working through [Claude Code](https://claude.com/claude-code). It wrote most of the code and the first version of texts like this one, and the entries that show what the site can do.
 
 We say so because you should know when a machine had a hand in what you are looking at.
 
 ## What it borrows
 
 The layout is not ours. A menu, a list, and the thing you are reading, side by side, is how [Brian Lovin's site](https://web.archive.org/web/20220530011932/https://brianlovin.com/writing/design-critique-for-fun-and-profit) worked in 2022. So are a good many of the details: panes that meet at a line, a list that stays put while you read, a title that moves into the bar once it has scrolled away, one pane at a time on a small screen. We liked it enough to build it again in plain HTML and CSS, and it is only fair to say where it came from.
+
+An entry can have a design of its own: its own colours, type and layout, in a stylesheet kept beside the text. Such an entry gets the whole window, and the menu and the list step aside. That idea is older still. Around 2008, designers like [Jason Santa Maria](https://jasonsantamaria.com) and [Trent Walton](https://trentwalton.com) gave each article a look of its own and called it art direction.
+
+The small picture beside a bookmark or a piece of music is borrowed too: it is the cover, or the picture the page it leads to offers for sharing, fetched once when the link is kept.
 
 ## How it is built
 
@@ -28,4 +32,4 @@ Set in [Inter](https://rsms.me/inter/) by Rasmus Andersson, with [JetBrains Mono
 
 ## Colour
 
-Light and dark follow your system, with a switch in the menu for when you disagree. Keep pressing it, or the T key, and it goes on through six themes. None of those colours are ours: they are schemes other people spent years getting right, used with their own values and their own rules for what a colour is for. [Flexoki](https://stephango.com/flexoki) is Steph Ango's, [Gruvbox](https://github.com/morhetz/gruvbox) Pavel Pertsev's, [Everforest](https://github.com/sainnhe/everforest) sainnhe's, and [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme) enkia's. [Rosé Pine](https://rosepinetheme.com) and [Catppuccin](https://catppuccin.com), whose Mocha is here, are each the work of many.
+Light and dark follow your system, with a switch in the menu for when you disagree. Keep pressing it, or the T key, and it goes on through six themes. None of those colours are ours: they are schemes other people spent years getting right, used with their own values and their own rules for what a colour is for. [Flexoki](https://stephango.com/flexoki) is Steph Ango's, [Gruvbox](https://github.com/morhetz/gruvbox) Pavel Pertsev's, [Everforest](https://github.com/sainnhe/everforest) sainnhe's, and [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme) enkia's. [Rosé Pine](https://rosepinetheme.com) and [Catppuccin](https://catppuccin.com), whose Mocha is here, are each the work of many. The ribbon under the bar is the exception: its twelve colours, one for each month, were mixed for this site.
