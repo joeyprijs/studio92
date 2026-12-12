@@ -203,6 +203,9 @@
     background: var(--co_code);
     color: var(--co_mute);
     cursor: pointer;
+    /* A layer of its own: the text above leaves the button between two of the screen's
+       dots, and Safari would round its edge to one and draw the icon a dot off centre */
+    transform: translateZ(0);
 
     @media (hover: hover) {
       &:hover {
