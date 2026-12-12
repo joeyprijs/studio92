@@ -51,7 +51,7 @@ function editorFor(path) {
     if (form) return form
   }
 
-  // Any other page: its section, the first one it gathers (the bookmarks: the links),
+  // Any other page: its section, the first one it gathers (the favorites: the links),
   // or the writing when the admin has no such section
   if (!section) return '/admin/about/'
 

@@ -309,7 +309,7 @@ test('every section, entry and project has a page, and there is a 404', () => {
     '/writing/newest/',
     '/writing/middle/',
     '/writing/oldest/',
-    '/bookmarks/',
+    '/favorites/',
     '/links/',
     '/links/a-tool/',
     '/links/another/',
@@ -423,12 +423,12 @@ test('there is music when some is kept, and it is laid out as the links are', ()
   assert.match(kept['/music/'], /class="app app--list"[\s\S]*<span class="list_meta">On repeat<\/span>/)
   assert.match(kept['/music/a-song/'], song)
 
-  // The bookmarks hold both, and a row leads to its page in its own section
+  // The favorites hold both, and a row leads to its page in its own section
   const row = (href, kind) => new RegExp(`href="${href}"[^>]*>[^<]*<span class="list_title">[^<]*</span>\\s*`
     + `<span class="list_meta">${kind}</span>`)
 
-  assert.match(kept['/bookmarks/'], row('/links/a-tool/', 'Links'))
-  assert.match(kept['/bookmarks/'], row('/music/a-song/', 'Music'))
+  assert.match(kept['/favorites/'], row('/links/a-tool/', 'Links'))
+  assert.match(kept['/favorites/'], row('/music/a-song/', 'Music'))
 })
 
 test('a list of links can be narrowed to one folder, when there is more than one', () => {

@@ -9,7 +9,7 @@ import { LINK_SECTIONS, linkCount, linksByDate } from './content.mjs'
 import { inline } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import {
-  LIST_LIMIT, bookmarksList, entryArticle, lately, linkArticle, linksList, nothingYet, onward,
+  LIST_LIMIT, favoritesList, entryArticle, lately, linkArticle, linksList, nothingYet, onward,
   projectArticle, render, sections, titled, workList, writingList,
 } from './templates.mjs'
 import { count, fullDay, plain } from './text.mjs'
@@ -58,7 +58,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
   // elsewhere, and the colophon if there is one
   const counts = {
     writing:   entries.length,
-    bookmarks: linkCount(links.links) + linkCount(links.music),
+    favorites: linkCount(links.links) + linkCount(links.music),
     links:     linkCount(links.links),
     work:      projects.length,
     music:     linkCount(links.music),
@@ -129,31 +129,31 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     })])
   })
 
-  // The bookmarks: the links and the music in one list, the newest first. A
-  // bookmark's page is in its own section; this page shows the newest beside
+  // The favorites: the links and the music in one list, the newest first. A
+  // favorite's page is in its own section; this page shows the newest beside
   // the list, as a section does its first.
   const kinds     = sections(counts).filter(item => LINK_SECTIONS.includes(item.id))
-  const bookmarks = kinds
+  const favorites = kinds
     .flatMap(({ id, label }) => linksByDate(links[id]).map(link => (
       { ...link, kind: label, href: `/${id}/${link.slug}/` }
     )))
     .sort((a, b) => b.date.localeCompare(a.date))
 
-  out.push(['/bookmarks/', page({
-    path: '/bookmarks/', view: 'list', section: 'bookmarks',
-    title: `Bookmarks · ${SITE.name}`,
-    description: SITE.descriptions.bookmarks,
-    list: bookmarksList(bookmarks, bookmarks[0]?.href, false),
-    ...open(bookmarks, 0, linkArticle, '', ['Previous', 'Next']),
+  out.push(['/favorites/', page({
+    path: '/favorites/', view: 'list', section: 'favorites',
+    title: `Favorites · ${SITE.name}`,
+    description: SITE.descriptions.favorites,
+    list: favoritesList(favorites, favorites[0]?.href, false),
+    ...open(favorites, 0, linkArticle, '', ['Previous', 'Next']),
   })])
 
-  if (bookmarks.length > LIST_LIMIT) {
-    out.push(['/bookmarks/all/', page({
-      path: '/bookmarks/all/', view: 'list', section: 'bookmarks',
-      title: `Every bookmark · ${SITE.name}`,
-      description: SITE.descriptions.bookmarks,
-      list: bookmarksList(bookmarks, bookmarks[0].href, false, true),
-      ...open(bookmarks, 0, linkArticle, '', ['Previous', 'Next']),
+  if (favorites.length > LIST_LIMIT) {
+    out.push(['/favorites/all/', page({
+      path: '/favorites/all/', view: 'list', section: 'favorites',
+      title: `Every favorite · ${SITE.name}`,
+      description: SITE.descriptions.favorites,
+      list: favoritesList(favorites, favorites[0].href, false, true),
+      ...open(favorites, 0, linkArticle, '', ['Previous', 'Next']),
     })])
   }
 

@@ -19,7 +19,7 @@ import { linksText } from './links-file.mjs'
 // open in your browser cannot read it, so it cannot write to your files.
 export const TOKEN = randomBytes(16).toString('hex')
 
-// The site's own sections in the site's own order, but for the bookmarks: they
+// The site's own sections in the site's own order, but for the favorites: they
 // only gather the links and the music, and have nothing of their own to edit.
 // So from 2 on, a section's number key here is one lower than on the site.
 // The colophon comes after them: on the site it is a row at the foot of the menu.

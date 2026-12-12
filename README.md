@@ -12,7 +12,7 @@ It runs [studio92.dev](https://studio92.dev).
   and the page you are reading. On a small screen there is one pane at a time,
   the menu slides in from a button, and an entry slides in over its list.
 - **Five sections:** a home page with your own text and what you added lately,
-  bookmarks, writing, and work. The bookmarks are of two kinds, each a section
+  favorites, writing, and work. The favorites are of two kinds, each a section
   of its own under them: links sorted into folders, and music, kept the same
   way. The music is there when you keep some, and so is a colophon when you
   write one.
@@ -207,11 +207,11 @@ picture is someone's work, and not ours to hand out.
 Without the file, or with no link in it, the site has no music: no row in the
 menu and no page.
 
-### Bookmarks
+### Favorites
 
-The links and the music together, at `/bookmarks/`: one list, the newest first,
+The links and the music together, at `/favorites/`: one list, the newest first,
 each row saying which of the two it is. It has no file of its own, and a
-bookmark's page stays in its own section: a row leads there.
+favorite's page stays in its own section: a row leads there.
 
 ### About: `content/about.md`
 
@@ -272,7 +272,7 @@ The example's writing has an entry that uses each of these once.
 |---|---|
 | Cmd+K, or Ctrl+K off a Mac | Opens and closes the search |
 | ↑ ↓ and Enter | In the search: choose a find and open it |
-| 1 to 6 | Home, bookmarks, links, music, writing, work. Without music there are five, and writing is 4 |
+| 1 to 6 | Home, favorites, links, music, writing, work. Without music there are five, and writing is 4 |
 | J and K | Down and up the list in the second pane |
 | T | Switches the theme: auto, light, dark, and then the themes |
 
@@ -331,9 +331,10 @@ drafts included, so your writing keeps a history.
 
 Any host that serves files will do. For an Apache host two files in `root/` do
 some work: `.htaccess` gives a missing address the site's own 404 page, sends
-`www.` to the bare address and an old `/notebook/` address to `/writing/`, as
-the section was called the notebook once. `assets/.htaccess` lets a browser keep
-the stamped files for a year. Other hosts ignore both.
+`www.` to the bare address, and the old addresses of two sections to their new
+ones: `/notebook/` to `/writing/` and `/bookmarks/` to `/favorites/`.
+`assets/.htaccess` lets a browser keep the stamped files for a year. Other hosts
+ignore both.
 
 ## The look
 
