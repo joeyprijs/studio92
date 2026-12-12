@@ -66,16 +66,20 @@
   **              Three of them are the surfaces, from furthest back to
   **              nearest: --co_code (the menu, and a block of code),
   **              --co_pane (the list) and --co_paper (the text).
+  **              Light is Radix Colors' Sand, a warm grey, kept bright:
+  **              step 2 and 1 behind white, 6 for a line, 11 for quiet
+  **              text and 12 for text. Its links are Radix Indigo 11.
+  **              https://www.radix-ui.com/colors
   ** ---------------------
   */
-  --co_pane:   light-dark(#f6f7f8, #141518);
+  --co_pane:   light-dark(#fdfdfc, #141518); /* sand 1 */
   --co_paper:  light-dark(#ffffff, #181a1d);
-  --co_code:   light-dark(#eef0f3, #0f1012);
-  --co_line:   light-dark(#d3d6dc, #2b2e34);
-  --co_ink:    light-dark(#17181c, #ecedef);
-  --co_body:   light-dark(#2b2d33, #d2d4d9);
-  --co_mute:   light-dark(#5c6069, #9da1ab);
-  --co_accent: light-dark(#2450d0, #8aa8ff);
+  --co_code:   light-dark(#f9f9f8, #0f1012); /* sand 2 */
+  --co_line:   light-dark(#dad9d6, #2b2e34); /* sand 6 */
+  --co_ink:    light-dark(#21201c, #ecedef); /* sand 12 */
+  --co_body:   light-dark(#21201c, #d2d4d9); /* sand 12 */
+  --co_mute:   light-dark(#63635e, #9da1ab); /* sand 11 */
+  --co_accent: light-dark(#3a5bc7, #8aa8ff); /* indigo 11 */
 
   /*
   ** Colors - States
