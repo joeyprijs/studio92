@@ -172,7 +172,8 @@ The list shows every link as a row, the newest first: its title, and the
 folder it is in. Links of one day keep the order of the file, and so do the
 ones without a day, which come last. With more than one folder, the bar over
 the list has a choice of folder where its count stands: pick one, and the list
-shows the links in it. A link can have a picture, as a piece of music
+shows the links in it. The address says the folder (`/favorites/links/#typography`),
+so a folder can be passed on. A link can have a picture, as a piece of music
 can: see [Music](#music-contentfavoritesmusicmd). Each has a page of its own, at an address made of
 its title (`/favorites/links/practical-typography/`): the folder and the day, the title,
 the note, your remark as the text of the page, and a button that opens the link.
