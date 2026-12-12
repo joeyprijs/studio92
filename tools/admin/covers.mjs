@@ -6,7 +6,7 @@
 **              and kept as a file next to the content. So the site shows
 **              a file of its own: the build asks nobody, and a reader's
 **              browser is not sent to YouTube or Spotify for a picture.
-**              The admin does this for the music and for the bookmarks,
+**              The admin does this for the music and for the links,
 **              where the picture is the one a page offers for sharing.
 **              Where there is a choice a small picture is asked for: a
 **              page shows it small, and as light.
@@ -18,7 +18,7 @@ import { COVER_KINDS } from '../content.mjs'
 import { CONTENT } from '../site.mjs'
 
 // The sections whose links get a picture
-export const COVERED = ['music', 'bookmarks']
+export const COVERED = ['music', 'links']
 
 const PATIENCE = 8000            // how long an address may take to answer, in ms
 const LARGEST  = 8 * 1024 * 1024 // a picture larger than this is left where it is

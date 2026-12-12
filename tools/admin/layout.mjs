@@ -23,7 +23,7 @@ export const TOKEN = randomBytes(16).toString('hex')
 // the same section in both: on a site that has music, that is. Without it
 // the site's keys from 3 on are one lower, as the admin always has the music.
 // The colophon comes after them: on the site it is a row at the foot of the menu.
-export const SECTIONS = [...NAV.map(({ id, label }) => [id, label]), ['colophon', 'Colophon']]
+export const SECTIONS = [...NAV.map(({ id, label, under }) => [id, label, under]), ['colophon', 'Colophon']]
 
 // Has anything that ends up on the site changed since the last publish?
 function waiting() {
@@ -48,17 +48,18 @@ export function layout({ title, section, list = '', crumbs = [], main = '', arti
   // As on the site: how much each section holds. Here drafts count too.
   const counts = {
     writing:   readEntries({ drafts: true }).length,
-    bookmarks: linkCount(parseLinks(linksText('bookmarks'))),
+    links:     linkCount(parseLinks(linksText('links'))),
     work:      readWork({ drafts: true }).length,
     music:     linkCount(parseLinks(linksText('music'))),
   }
 
-  const items = SECTIONS.map(([id, label], index) => {
+  const items = SECTIONS.map(([id, label, under], index) => {
     const keys   = `data-hotkey="${index + 1}" aria-keyshortcuts="${index + 1}"`
     const mark   = id === section ? ' aria-current="true"' : ''
     const amount = id in counts ? ` <span class="menu_value">${counts[id]}</span>` : ''
+    const kind   = under ? 'menu_item menu_item--under' : 'menu_item'
 
-    return `<li><a class="menu_item" href="/admin/${id}/" ${keys}${mark}>${label}${amount}</a></li>`
+    return `<li><a class="${kind}" href="/admin/${id}/" ${keys}${mark}>${label}${amount}</a></li>`
   }).join('\n')
 
   const crumb      = crumbs.length ? `/${escape(crumbs.at(-1))}` : 'admin' // as on the site: the last part

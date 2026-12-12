@@ -15,7 +15,7 @@ import { curly, escape, plain } from './text.mjs'
 /*
 ** Feed
 ** Description: What is new as an Atom feed: the writing in full, and the
-**              bookmarks and the music that have a day, each with what it
+**              links and the music that have a day, each with what it
 **              is, your remark on it and the way to it. A feed reader
 **              fetches the whole file every time it looks, so the feed
 **              holds the newest of them and not all.
@@ -77,7 +77,7 @@ ${items.map(item => `  <entry>
 /*
 ** Search
 ** Description: Everything the search box can find, as one file: the
-**              sections, then the entries, the projects, the bookmarks
+**              sections, then the entries, the projects, the links
 **              and the music. An entry or a project is found by any word
 **              in its text, a link also by your remark on it.
 ** ---------------------

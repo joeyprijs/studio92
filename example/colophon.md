@@ -16,7 +16,7 @@ The layout is not ours. A menu, a list, and the thing you are reading, side by s
 
 An entry can have a design of its own: its own colours, type and layout, in a stylesheet kept beside the text. Such an entry gets the whole window, and the menu and the list step aside. That idea is older still. Around 2008, designers like [Jason Santa Maria](https://jasonsantamaria.com) and [Trent Walton](https://trentwalton.com) gave each article a look of its own and called it art direction.
 
-The small picture beside a bookmark or a piece of music is borrowed too: it is the cover, or the picture the page it leads to offers for sharing, fetched once when the link is kept.
+The small picture beside a link or a piece of music is borrowed too: it is the cover, or the picture the page it leads to offers for sharing, fetched once when the link is kept.
 
 ## How it is built
 

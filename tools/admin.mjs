@@ -112,7 +112,7 @@ export async function admin(request, url, origins) {
     if (path === '/admin/work') return workForm(url, readWork({ drafts: true })[0]?.file)
     if (path === '/admin/work/new' || path === '/admin/work/edit') return workForm(url)
 
-    // The bookmarks and the music are kept the same way, and have the same pages
+    // The links and the music are kept the same way, and have the same pages
     for (const section of LINK_SECTIONS) {
       const base = `/admin/${section}`
 

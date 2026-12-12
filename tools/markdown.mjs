@@ -174,5 +174,5 @@ export function markdown(text, base) {
     })
 }
 
-// One line of Markdown, as in a lede or the note of a bookmark: no paragraph around it
+// One line of Markdown, as in a lede or the note of a link: no paragraph around it
 export const inline = text => curly(marked.parseInline(text || ''))

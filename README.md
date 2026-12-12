@@ -12,10 +12,10 @@ It runs [studio92.dev](https://studio92.dev).
   and the page you are reading. On a small screen there is one pane at a time,
   the menu slides in from a button, and an entry slides in over its list.
 - **Five sections:** a home page with your own text and what you added lately,
-  bookmarks sorted into folders, music, kept the way the bookmarks are,
-  writing, and work. The music is there when you keep some, and so is a
-  colophon when you write one.
-- **A page for every link:** a bookmark or a piece of music is not only a line
+  links sorted into folders, music under them, kept the same way, writing, and
+  work. The music is there when you keep some, and so is a colophon when you
+  write one.
+- **A page for every link:** a link or a piece of music is not only a line
   in a list. It has a page with what it is, why you kept it in your own words,
   and a button that opens it.
 - **Lists that can grow:** a page carries the first thirty rows of a list, and
@@ -79,7 +79,7 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 ## The admin
 
 `./s92 dev` also serves an admin at http://127.0.0.1:8092/admin/: forms in the
-browser for the writing, work, bookmarks, music, the home page and the colophon,
+browser for the writing, work, links, music, the home page and the colophon,
 with a Publish button. Every previewed page has an Edit link that opens its form.
 
 The admin is laid out like the site: the same menu and keys, the same lists,
@@ -149,9 +149,9 @@ A `date` in the header (`2026-12-04`) is the day the project was published. It
 stands above its title, and its month is the bright block of the ribbon.
 Without the line neither is shown.
 
-### Bookmarks: `content/bookmarks.md`
+### Links: `content/links.md`
 
-One file. A `## Heading` starts a folder. A bookmark is a list item with a link.
+One file. A `## Heading` starts a folder. A link is a list item: `- [Title](address)`.
 The day you added it may stand right after the link, as `2026-11-21`: the admin
 writes today's when you add one there. Its note, what it is, follows on the same
 line or on the lines under it. A line among them that starts with `>` is part of
@@ -167,19 +167,19 @@ your own remark: why it is here. A `>` on its own starts a new paragraph of it.
   > Most of what this site does with type is in it.
 ```
 
-The list shows every bookmark as a row, the newest first: its title, and the
-folder it is in. Bookmarks of one day keep the order of the file, and so do the
+The list shows every link as a row, the newest first: its title, and the
+folder it is in. Links of one day keep the order of the file, and so do the
 ones without a day, which come last. With more than one folder, the bar over
 the list has a choice of folder where its count stands: pick one, and the list
-shows the bookmarks in it. A bookmark can have a picture, as a piece of music
+shows the links in it. A link can have a picture, as a piece of music
 can: see [Music](#music-contentmusicmd). Each has a page of its own, at an address made of its
-title (`/bookmarks/practical-typography/`): the folder and the day, the title,
+title (`/links/practical-typography/`): the folder and the day, the title,
 the note, your remark as the text of the page, and a button that opens the link.
 A find in the search leads to that page too.
 
 ### Music: `content/music.md`
 
-Music to pass on, kept and shown exactly as the bookmarks are: folders, and
+Music to pass on, kept and shown exactly as the links are: folders, and
 under each the links, with a note and a remark of your own if you like. A link
 is the address of a video, a song, an album or a playlist, on YouTube, Spotify
 or anywhere else, and the button on its page opens it there:
@@ -192,7 +192,7 @@ or anywhere else, and the button on its page opens it there:
 ```
 
 A piece of music can have a picture, the cover of a record or the still of a
-video, and so can a bookmark: the picture its page offers for sharing. A link's
+video, and so can a link: the picture its page offers for sharing. A link's
 page does not show it large, since not every picture is a fine one: it lies
 small in the button. It is a file named after the link's address on the site,
 in a folder named after its section: `content/music/massive-attack-teardrop.jpg`
@@ -209,7 +209,7 @@ menu and no page.
 ### About: `content/about.md`
 
 The home page: your text, and under it one sentence of what you added lately,
-written by the site: the newest entry, bookmark, piece of music and project
+written by the site: the newest entry, link, piece of music and project
 that have a day, and the days they span.
 Header: `title`, `lede` and `description` (for search engines).
 `elsewhere` lists your places on other sites, which the menu shows as a group
@@ -233,7 +233,7 @@ The text is Markdown, as [marked](https://marked.js.org) reads it: headings,
 lists, quotes, tables, links, pictures, code. A few things are done for you:
 
 - **Links:** a link to another site opens in a new tab and gets a small mark,
-  two windows, wherever it is: in a text, in the bookmarks or in the menu. Links within the
+  two windows, wherever it is: in a text, in a list of links or in the menu. Links within the
   site stay in the same tab.
 - **Quotes:** type `'` and `"`, and the page sets them as ‘ ’ and “ ”: an
   apostrophe as ’. Code keeps them as typed. A word that starts with an
@@ -265,7 +265,7 @@ The example's writing has an entry that uses each of these once.
 |---|---|
 | Cmd+K, or Ctrl+K off a Mac | Opens and closes the search |
 | ↑ ↓ and Enter | In the search: choose a find and open it |
-| 1 to 5 | Home, bookmarks, music, writing, work. Without music there are four, and writing is 3 |
+| 1 to 5 | Home, links, music, writing, work. Without music there are four, and writing is 3 |
 | J and K | Down and up the list in the second pane |
 | T | Switches the theme: auto, light, dark, and then the themes |
 
@@ -277,13 +277,13 @@ No key does anything while you type.
 `./s92 build` empties `dist/` and writes the whole site into it:
 
 - **A page for every address**, as a folder with an `index.html`: the home page,
-  each section, each entry, project, bookmark and piece of music, the colophon, a page that explains the
+  each section, each entry, project, link and piece of music, the colophon, a page that explains the
   feed, and `404.html` for the host to show at an address that does not exist.
   A list of more than thirty rows also gets a page with every row
   (`/writing/all/`): it is where the cut list leads without script, and where
   the script takes the other rows from.
 - **`feed.xml`:** the twenty newest things as an Atom feed: the entries of the
-  writing in full, without drafts, and the bookmarks and the music that have a
+  writing in full, without drafts, and the links and the music that have a
   day, each with its note, your remark and its address. "RSS feed" in the menu
   leads to a page that says what a feed is for and gives its address.
 - **`search.json`:** everything the search box can find. An entry or a project
@@ -324,9 +324,10 @@ drafts included, so your writing keeps a history.
 
 Any host that serves files will do. For an Apache host two files in `root/` do
 some work: `.htaccess` gives a missing address the site's own 404 page, sends
-`www.` to the bare address and an old `/notebook/` address to `/writing/`, as
-the section was called the notebook once. `assets/.htaccess` lets a browser keep the
-stamped files for a year. Other hosts ignore both.
+`www.` to the bare address, and the old addresses of two sections to their new
+ones: `/notebook/` to `/writing/` and `/bookmarks/` to `/links/`.
+`assets/.htaccess` lets a browser keep the stamped files for a year. Other hosts
+ignore both.
 
 ## The look
 
@@ -376,7 +377,7 @@ There is no framework and no bundler: Node reads files and writes files.
 | `tools/site.mjs` | Where the site is on this machine, and its name and address from `content/site.json` |
 | `tools/text.mjs` | Small helpers for words and dates: text made safe for a page, a title made into an address |
 | `tools/markdown.mjs` | Markdown to HTML, with what the site adds: code marked up by kind, notes, headings with an id, pictures with a size |
-| `tools/content.mjs` | Reads `content/` into plain data: entries, projects, folders of bookmarks and of music, the two single pages |
+| `tools/content.mjs` | Reads `content/` into plain data: entries, projects, folders of links and of music, the two single pages |
 | `tools/templates.mjs` | The HTML: the parts a page is made of (menu, list pane, content pane) and what goes in them. Every piece of the site's HTML is a function in this file |
 | `tools/pages.mjs` | Which pages the site has, and what goes in each. The words of the feed page and the 404 page are here |
 | `tools/feeds.mjs` | The files for programs, not readers: the feed, the search file, the sitemap |

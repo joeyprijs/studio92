@@ -195,9 +195,9 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
 }
 
 /*
-** Bookmarks and music
+** Links and music
 ** Description: Two sections that are kept the same way, each in one file:
-**              content/bookmarks.md and content/music.md. A "## Heading"
+**              content/links.md and content/music.md. A "## Heading"
 **              starts a folder. A "- [Title](address)" line is a link,
 **              and the lines under it are its note: what it is. A line
 **              among them that starts with > is part of your own remark
@@ -214,11 +214,11 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
 ** ---------------------
 */
 // The sections that are links in folders. Each has the file that carries its name.
-export const LINK_SECTIONS = ['bookmarks', 'music']
+export const LINK_SECTIONS = ['links', 'music']
 
 // Works on any text, so the admin can find a link's lines in the file.
 // file: the name of the file the text is from, for what is said about it.
-export function parseLinks(text, warn = () => {}, file = 'bookmarks.md') {
+export function parseLinks(text, warn = () => {}, file = 'links.md') {
   const folders = []
   const taken   = new Set() // the addresses the links before this one have
   let link

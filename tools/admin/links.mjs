@@ -1,11 +1,11 @@
 /*
 ** ---------------------
 ** Title: links.mjs
-** Description: The bookmarks and the music in the admin, which are kept
+** Description: The links and the music in the admin, which are kept
 **              the same way: the list of a section's links, the form of
 **              one link, and the whole file as one text. What a change
 **              does to the file's lines is in links-file.mjs.
-**              section: bookmarks or music, in every function here.
+**              section: links or music, in every function here.
 ** ---------------------
 */
 import { writeFileSync } from 'node:fs'
@@ -18,7 +18,7 @@ import { layout, listPane, page, redirect } from './layout.mjs'
 import { addLink, linksFile, linksText, replaceLink } from './links-file.mjs'
 
 // What one link is called in a section, and several of them
-const WORDS = { bookmarks: ['bookmark', 'bookmarks'], music: ['link', 'links'] }
+const WORDS = { links: ['link', 'links'], music: ['link', 'links'] }
 
 // The lines under the fields for your own remark on a link, and for its day
 const REMARK = 'Why it is here: the text of its page. An empty line starts a new paragraph.'

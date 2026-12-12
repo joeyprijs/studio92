@@ -85,7 +85,7 @@ const site = {
     slug: 'one', draft: false, file: '01-one', title: 'One', lede: '', sub: '', html: '<p>A project.</p>',
   }],
   links: {
-    bookmarks: parseLinks(text(
+    links: parseLinks(text(
       '## Tools',
       '',
       '- [A tool](https://www.tool.example/path/deeper)',
@@ -131,8 +131,8 @@ test('a link is shown by its host and first folder', () => {
   assert.equal(hostOf('https://omarchy.org'), 'omarchy.org')
 })
 
-test('bookmarks: folders, links, notes over several lines, and your own remark', () => {
-  const [tools] = site.links.bookmarks
+test('links: folders, links, notes over several lines, and your own remark', () => {
+  const [tools] = site.links.links
 
   assert.equal(tools.id, 'tools')
   assert.deepEqual(tools.links.map(link => link.title), ['A tool', 'Another'])
@@ -143,7 +143,7 @@ test('bookmarks: folders, links, notes over several lines, and your own remark',
   assert.deepEqual(tools.links.map(link => link.slug), ['a-tool', 'another'])
 })
 
-test('bookmarks: an address may have brackets of its own', () => {
+test('links: an address may have brackets of its own', () => {
   const [folder] = parseLinks(text(
     '## Words',
     '',
@@ -155,7 +155,7 @@ test('bookmarks: an address may have brackets of its own', () => {
   assert.equal(folder.links[0].note, 'A note.')
 })
 
-test('bookmarks: what cannot be placed is said, not built', () => {
+test('links: what cannot be placed is said, not built', () => {
   const warnings = []
   const folders  = parseLinks(
     text('- [Early](https://example.com)', '', '## Folder', '', '- [Half](not-an-address)', ''),
@@ -309,9 +309,9 @@ test('every section, entry and project has a page, and there is a 404', () => {
     '/writing/newest/',
     '/writing/middle/',
     '/writing/oldest/',
-    '/bookmarks/',
-    '/bookmarks/a-tool/',
-    '/bookmarks/another/',
+    '/links/',
+    '/links/a-tool/',
+    '/links/another/',
     '/work/',
     '/work/one/',
     '/feed/',
@@ -335,7 +335,7 @@ test('a link that leaves the site opens in a new tab, and no other does', () => 
 })
 
 test('a link has a page: its folder, what it is, your remark, and the way to it', () => {
-  const html   = page('/bookmarks/a-tool/')
+  const html   = page('/links/a-tool/')
   const out    = /<a class="button button--filled external" href="https:\/\/www\.tool\.example\/path\/deeper" target="_blank">/
   const marked = /aria-current="page">\s*<span class="list_title">A tool<\/span>\s*<span class="list_meta">Tools<\/span>/
 
@@ -403,12 +403,12 @@ test('the colophon is there only when it is written', () => {
   assert.doesNotMatch(page('/'), /href="\/colophon\/"/)
   assert.match(
     written['/colophon/'],
-    /Made by hand\.[\s\S]*Built from 3 entries, 2 bookmarks and 1 project\.<br>Last changed on 3 Mar 2026\./,
+    /Made by hand\.[\s\S]*Built from 3 entries, 2 links and 1 project\.<br>Last changed on 3 Mar 2026\./,
   )
   assert.match(written['/'], /<a class="menu_item menu_foot" href="\/colophon\/">Colophon<\/a>/)
 })
 
-test('there is music when some is kept, and it is laid out as the bookmarks are', () => {
+test('there is music when some is kept, and it is laid out as the links are', () => {
   const music = parseLinks(text('## On repeat', '', '- [A song](https://music.example/a-song)'))
   const kept  = built({ links: { ...site.links, music } })
   const song  = /<h1>A song<\/h1>[\s\S]*<a class="button button--filled external" href="https:\/\/music\.example\/a-song"/
@@ -426,12 +426,12 @@ test('there is music when some is kept, and it is laid out as the bookmarks are'
 test('a list of links can be narrowed to one folder, when there is more than one', () => {
   const tools  = ['## Tools', '', '- [A tool](https://tool.example)', '']
   const type   = ['## Type', '', '- [A face](https://face.example)']
-  const kept   = built({ links: { ...site.links, bookmarks: parseLinks(text(...tools, ...type)) } })
+  const kept   = built({ links: { ...site.links, links: parseLinks(text(...tools, ...type)) } })
   const choice = /data-count="2">All 2<\/option>\s*<option value="tools" data-count="1">Tools 1<\/option>/
 
-  assert.doesNotMatch(page('/bookmarks/'), /data-list-pick/)
-  assert.match(kept['/bookmarks/'], choice)
-  assert.match(kept['/bookmarks/'], /<a class="list_row" href="\/bookmarks\/a-face\/" data-folder="type">/)
+  assert.doesNotMatch(page('/links/'), /data-list-pick/)
+  assert.match(kept['/links/'], choice)
+  assert.match(kept['/links/'], /<a class="list_row" href="\/links\/a-face\/" data-folder="type">/)
 })
 
 test('links are listed by the day they were added, the newest first', () => {
@@ -448,15 +448,15 @@ test('links are listed by the day they were added, the newest first', () => {
     '- [Wrong](https://wrong.example) 2026-02-31',
   ), warning => warnings.push(warning))
 
-  const kept  = built({ links: { ...site.links, bookmarks: folders } })
+  const kept  = built({ links: { ...site.links, links: folders } })
   const row   = /data-folder="\w+"[^>]*>\s*<span class="list_title">([^<]+)</g
-  const rows  = [...kept['/bookmarks/'].matchAll(row)].map(match => match[1])
+  const rows  = [...kept['/links/'].matchAll(row)].map(match => match[1])
   const again = parseLinks(addLink('', { folder: 'Tools', ...folders[1].links[0] }))
 
   assert.deepEqual(rows, ['New', 'Old', 'No day', 'Wrong'])
   assert.equal(warnings.length, 1)
-  assert.match(kept['/bookmarks/'], /<h1>New<\/h1>\s*<p class="prose_lede">A note\.<\/p>/)
-  assert.match(kept['/bookmarks/new/'], /Type · <time datetime="2026-03-04">4 Mar 2026<\/time><\/p>/)
+  assert.match(kept['/links/'], /<h1>New<\/h1>\s*<p class="prose_lede">A note\.<\/p>/)
+  assert.match(kept['/links/new/'], /Type · <time datetime="2026-03-04">4 Mar 2026<\/time><\/p>/)
   assert.equal(again[0].links[0].date, '2026-03-04')
 })
 
@@ -492,7 +492,7 @@ test('the ribbon of a page lights the month of its day, whatever kind of page it
   assert.match(kept['/'], ribbon(2), 'the home page stands where the content last changed')
   assert.match(kept['/work/dated/'], ribbon(7), 'a project stands where it was published')
   assert.match(kept['/work/one/'], unlit, 'a project with no day has no place')
-  assert.match(kept['/bookmarks/a-tool/'], unlit, 'and neither has a link with no day')
+  assert.match(kept['/links/a-tool/'], unlit, 'and neither has a link with no day')
 })
 
 test('an entry with a stylesheet of its own has the whole window, and its rules stay under the bar', () => {
@@ -524,15 +524,15 @@ test('a project shows the day it was published, when its file names one', () => 
 
 test('the menu counts what each section holds', () => {
   assert.match(page('/'), /Writing <span class="menu_value">3<\/span>/)
-  assert.match(page('/'), /Bookmarks <span class="menu_value">2<\/span>/)
+  assert.match(page('/'), /Links <span class="menu_value">2<\/span>/)
   assert.match(page('/'), /Work <span class="menu_value">1<\/span>/)
 })
 
 test('a small screen gets a list or an entry, in every section', () => {
   assert.match(page('/writing/'), /class="app app--list"/)
   assert.match(page('/writing/newest/'), /class="app app--entry"/)
-  assert.match(page('/bookmarks/'), /class="app app--list"/)
-  assert.match(page('/bookmarks/another/'), /class="app app--entry"/)
+  assert.match(page('/links/'), /class="app app--list"/)
+  assert.match(page('/links/another/'), /class="app app--entry"/)
 })
 
 test('the bar says the last part of the address, and the home page its domain', () => {
@@ -570,10 +570,10 @@ test('the feed holds the newest entries in full, with whole addresses and no new
 
   // A link with a day is in the feed too, one without a day is not
   const lines = ['## Tools', '', '- [Dated](https://d.example) 2027-01-01', '- [No day](https://n.example)']
-  const both  = feed(site.entries, { bookmarks: parseLinks(text(...lines)) })
+  const both  = feed(site.entries, { links: parseLinks(text(...lines)) })
 
   assert.equal(both.match(/<entry>/g).length, 4)
-  assert.match(both, /<entry>\s*<title>Dated<\/title>[\s\S]*?<category term="Bookmarks"\/>/)
+  assert.match(both, /<entry>\s*<title>Dated<\/title>[\s\S]*?<category term="Links"\/>/)
   assert.ok(both.includes('href=&quot;https://d.example&quot;'))
 
   const far = feed([entry('far', '2026-01-01', '<img src="//cdn.example/p.png">')])
@@ -588,14 +588,14 @@ test('the sitemap lists pages, not the 404', () => {
   assert.doesNotMatch(xml, /404/)
 })
 
-test('the search file holds sections, entries, projects and bookmarks', () => {
+test('the search file holds sections, entries, projects and links', () => {
   const items = JSON.parse(searchIndex(site))
 
-  const kinds = ['', '', '', '', 'Writing', 'Writing', 'Writing', 'Work', 'Bookmarks', 'Bookmarks']
+  const kinds = ['', '', '', '', 'Writing', 'Writing', 'Writing', 'Work', 'Links', 'Links']
 
   assert.deepEqual(items.map(item => item.kind), kinds)
   assert.equal(items.find(item => item.url === '/writing/oldest/').text, 'Plain.')
-  assert.equal(items.at(-2).url, '/bookmarks/a-tool/')
+  assert.equal(items.at(-2).url, '/links/a-tool/')
   assert.equal(items.at(-2).text, 'tool.example/path Tools Why it is kept.')
 })
 
@@ -689,17 +689,17 @@ test('the admin saves an entry, moves its file with its name, and deletes it onl
   assert.deepEqual(named(), [])
 })
 
-test('the admin changes a bookmark in its own lines, and leaves the rest of the file alone', async () => {
-  const before = readFileSync(file('bookmarks.md'), 'utf8').trimEnd()
+test('the admin changes a link in its own lines, and leaves the rest of the file alone', async () => {
+  const before = readFileSync(file('links.md'), 'utf8').trimEnd()
   const added  = { url: 'https://example.com/x', title: 'A test', new_folder: 'Tests', note: '' }
   const which  = { from: 'tests', index: '0', was: 'https://example.com/x' }
   const later  = { title: 'Renamed', note: 'With a note', remark: 'And why' }
 
-  await post('/admin/bookmarks/add', added)
-  await post('/admin/bookmarks/update', { ...which, ...added, ...later })
+  await post('/admin/links/add', added)
+  await post('/admin/links/update', { ...which, ...added, ...later })
 
   assert.equal(
-    readFileSync(file('bookmarks.md'), 'utf8'),
+    readFileSync(file('links.md'), 'utf8'),
     `${before}\n\n## Tests\n\n- [Renamed](https://example.com/x)\n  With a note\n  > And why\n`,
   )
 })

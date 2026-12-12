@@ -1,7 +1,7 @@
 /*
 ** ---------------------
 ** Title: links-file.mjs
-** Description: content/bookmarks.md, or content/music.md, as lines of
+** Description: content/links.md, or content/music.md, as lines of
 **              text. Every change touches only the lines of the link it
 **              is about, so the rest of the file stays as you wrote it.
 ** ---------------------
@@ -13,7 +13,7 @@ import { slugify } from '../text.mjs'
 
 const HEADING = /^##\s+/ // a line that starts a folder
 
-// section: bookmarks or music. Its file carries its name.
+// section: links or music. Its file carries its name.
 export const linksFile = section => join(CONTENT, `${section}.md`)
 
 export function linksText(section) {

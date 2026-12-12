@@ -12,11 +12,12 @@ import { inline, markdown } from './markdown.mjs'
 import { DOMAIN, SITE } from './site.mjs'
 import { count, curly, day, escape, fullDay, month, monthIndex, span } from './text.mjs'
 
-// In the order of the menu. What grows fastest comes first: the links.
+// In the order of the menu. What grows fastest comes first: the links. The
+// music is a kind of link: it stands a step in, under the links (under).
 export const NAV = [
   { id: 'about', href: '/', label: 'About' },
-  { id: 'bookmarks', href: '/bookmarks/', label: 'Bookmarks' },
-  { id: 'music', href: '/music/', label: 'Music' },
+  { id: 'links', href: '/links/', label: 'Links' },
+  { id: 'music', href: '/music/', label: 'Music', under: 'links' },
   { id: 'writing', href: '/writing/', label: 'Writing' },
   { id: 'work', href: '/work/', label: 'Work' },
 ]
@@ -61,8 +62,9 @@ function menu(section, path, { elsewhere = [], counts = {}, colophon = false } =
     const keys   = `data-hotkey="${index + 1}" aria-keyshortcuts="${index + 1}"`
     const mark   = current(item.id === section, item.href === path)
     const amount = item.id in counts ? ` <span class="menu_value">${counts[item.id]}</span>` : ''
+    const kind   = item.under ? 'menu_item menu_item--under' : 'menu_item'
 
-    return `<li><a class="menu_item" href="${item.href}" ${keys}${mark}>${item.label}${amount}</a></li>`
+    return `<li><a class="${kind}" href="${item.href}" ${keys}${mark}>${item.label}${amount}</a></li>`
   }).join('\n')
 
   // Your own places on other sites, from the About page. rel="me" tells
@@ -167,7 +169,7 @@ export function projectRow(project, { mark = '', href = `/work/${project.slug}/`
 </a>`
 }
 
-// One row of the bookmarks or of the music: a link by its title, with the
+// One row of the links or of the music: a link by its title, with the
 // folder it is in where an entry has its date. link: one of linksByDate().
 export function linkRow(link, { mark = '', href }) {
   return `<a class="list_row" href="${href}" data-folder="${link.folder.id}"${mark}>
@@ -224,7 +226,7 @@ export function workList(projects, currentSlug, exact, whole = false) {
   })
 }
 
-// The list pane of the bookmarks or of the music: every link, the newest
+// The list pane of the links or of the music: every link, the newest
 // first. section: its row in NAV.
 export function linksList({ id, label }, folders, currentSlug, exact, whole = false) {
   const links = linksByDate(folders)
@@ -329,7 +331,7 @@ export function onward(...rows) {
   return `\n\n<nav class="rows rows--onward" aria-label="More to read">\n${links.join('\n')}\n</nav>`
 }
 
-// The page of one link of the bookmarks or of the music: the folder it is
+// The page of one link, among the links or the music: the folder it is
 // in and the day it was added, its title, what it is (the note), why it is
 // here (your remark, as the text of the page), and the way to it. A picture
 // that is kept for it lies small in the button. link: one of linksByDate().
@@ -361,7 +363,7 @@ ${titled({ title: link.title, lede: inline(link.note) })}${remark}
 // In the order they are told
 const TOLD = {
   writing:   title => `wrote ${title}`,
-  bookmarks: title => `kept a link to ${title}`,
+  links:     title => `kept a link to ${title}`,
   music:     title => `listened to ${title}`,
   work:      title => `put ${title} in the work`,
 }
@@ -370,7 +372,7 @@ export function lately({ entries, projects, links }) {
   const newest = items => items.filter(item => item.date).sort((a, b) => b.date.localeCompare(a.date))[0]
   const items  = {
     writing:   newest(entries),
-    bookmarks: newest(linksByDate(links.bookmarks)),
+    links:     newest(linksByDate(links.links)),
     music:     newest(linksByDate(links.music)),
     work:      newest(projects),
   }

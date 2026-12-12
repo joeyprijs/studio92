@@ -40,7 +40,7 @@ page to read.</p>`
 const missingPage = `<h1>Nothing at this address.</h1>
 <p class="prose_lede">The page may have moved, or the link that brought you here was wrong.</p>
 
-<p>Try the <a href="/writing/">writing</a>, the <a href="/bookmarks/">bookmarks</a> or the \
+<p>Try the <a href="/writing/">writing</a>, the <a href="/links/">links</a> or the \
 <a href="/work/">work</a>, or start again at the <a href="/">home page</a>.</p>`
 
 /*
@@ -58,7 +58,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
   // elsewhere, and the colophon if there is one
   const counts = {
     writing:   entries.length,
-    bookmarks: linkCount(links.bookmarks),
+    links:     linkCount(links.links),
     work:      projects.length,
     music:     linkCount(links.music),
   }
@@ -127,7 +127,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     })])
   })
 
-  // The bookmarks and the music: links in folders. Every link has a page,
+  // The links and the music: links in folders. Every link has a page,
   // with the list of them all beside it, as an entry of the writing has.
   for (const section of sections(counts).filter(item => LINK_SECTIONS.includes(item.id))) {
     const { id, href, label } = section
@@ -202,7 +202,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
   if (colophon) {
     const holds = [
       count(entries.length, 'entry', 'entries'),
-      count(counts.bookmarks, 'bookmark', 'bookmarks'),
+      count(counts.links, 'link', 'links'),
       count(projects.length, 'project', 'projects'),
     ]
     const built = `Built from ${holds[0]}, ${holds[1]} and ${holds[2]}.`
