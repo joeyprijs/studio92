@@ -11,9 +11,10 @@ It runs [studio92.dev](https://studio92.dev).
 - **Three panes** that meet at a line: the menu, a list of what is in a section,
   and the page you are reading. On a small screen there is one pane at a time,
   the menu slides in from a button, and an entry slides in over its list.
-- **Five sections:** a home page with your own text, bookmarks sorted into
-  folders, music, kept the way the bookmarks are, writing, and work. The music
-  is there when you keep some, and so is a colophon when you write one.
+- **Five sections:** a home page with your own text and what you added lately,
+  bookmarks sorted into folders, music, kept the way the bookmarks are,
+  writing, and work. The music is there when you keep some, and so is a
+  colophon when you write one.
 - **A page for every link:** a bookmark or a piece of music is not only a line
   in a list. It has a page with what it is, why you kept it in your own words,
   and a button that opens it.
@@ -207,7 +208,9 @@ menu and no page.
 
 ### About: `content/about.md`
 
-The home page: your text, and nothing under it.
+The home page: your text, and under it one sentence of what you added lately,
+written by the site: the newest entry, bookmark, piece of music and project
+that have a day, and the days they span.
 Header: `title`, `lede` and `description` (for search engines).
 `elsewhere` lists your places on other sites, which the menu shows as a group
 of its own: a name and an address each, with commas between.

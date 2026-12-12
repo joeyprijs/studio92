@@ -10,7 +10,7 @@
 import { linkCount, linksByDate } from './content.mjs'
 import { inline, markdown } from './markdown.mjs'
 import { DOMAIN, SITE } from './site.mjs'
-import { count, day, escape, fullDay, month, monthIndex } from './text.mjs'
+import { count, day, escape, fullDay, month, monthIndex, span } from './text.mjs'
 
 // In the order of the menu. What grows fastest comes first: the links.
 export const NAV = [
@@ -348,6 +348,43 @@ ${titled({ title: link.title, lede: inline(link.note) })}${remark}
 <p class="prose_open">
   <a class="button button--filled external" href="${escape(link.url)}">${small}${escape(link.host)}</a>
 </p>`
+}
+
+/*
+** Lately
+** Description: Under the About text on the home page, one sentence: the
+**              newest of each section, told with a verb of its own, and
+**              under it the days they were added between. Only what has
+**              a day takes part, as on the ribbon.
+** ---------------------
+*/
+// In the order they are told
+const TOLD = {
+  writing:   title => `wrote ${title}`,
+  bookmarks: title => `kept a link to ${title}`,
+  music:     title => `listened to ${title}`,
+  work:      title => `put ${title} in the work`,
+}
+
+export function lately({ entries, projects, links }) {
+  const newest = items => items.filter(item => item.date).sort((a, b) => b.date.localeCompare(a.date))[0]
+  const items  = {
+    writing:   newest(entries),
+    bookmarks: newest(linksByDate(links.bookmarks)),
+    music:     newest(linksByDate(links.music)),
+    work:      newest(projects),
+  }
+
+  const told = Object.keys(TOLD).filter(id => items[id])
+  if (!told.length) return ''
+
+  const parts = told.map(id => TOLD[id](`<a href="/${id}/${items[id].slug}/">${escape(items[id].title)}</a>`))
+  const said  = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0]
+  const days  = told.map(id => items[id].date).sort()
+
+  return `<h2>Lately</h2>
+<p>I ${said}.</p>
+<p class="prose_meta">${span(days[0], days.at(-1))}</p>`
 }
 
 /*

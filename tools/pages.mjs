@@ -9,7 +9,7 @@ import { LINK_SECTIONS, linkCount, linksByDate } from './content.mjs'
 import { inline } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import {
-  LIST_LIMIT, entryArticle, linkArticle, linksList, nothingYet, onward,
+  LIST_LIMIT, entryArticle, lately, linkArticle, linksList, nothingYet, onward,
   projectArticle, render, sections, titled, workList, writingList,
 } from './templates.mjs'
 import { count, fullDay, plain } from './text.mjs'
@@ -85,13 +85,15 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
   const entryAt   = index => open(entries, index, entryArticle, '/writing/', ['Newer', 'Older'])
   const projectAt = index => open(projects, index, projectArticle, '/work/', ['Previous', 'Next'])
 
-  // The home page: the About text, and nothing under it. Its place in the
-  // year is the day the content last changed.
+  // The home page: the About text, and under it what was added lately. Its
+  // place in the year is the day the content last changed.
+  const latest = lately({ entries, projects, links })
+
   out.push(['/', page({
     path: '/', view: 'home', section: 'about',
     title: SITE.name,
     description: about.description,
-    article: `${titled(about)}\n\n${about.html}`,
+    article: `${titled(about)}\n\n${about.html}${latest && `\n\n${latest}`}`,
     day: changed,
   })])
 

@@ -77,3 +77,15 @@ export const monthIndex = iso => Number(iso.slice(5, 7)) - 1             // 11: 
 export const month      = iso => MONTHS[monthIndex(iso)]                 // Dec
 export const day        = iso => `${Number(iso.slice(8))} ${month(iso)}` // 4 Dec
 export const fullDay    = iso => `${day(iso)} ${iso.slice(0, 4)}`        // 4 Dec 2026
+
+// The days from one to another, said once: what they share is not repeated.
+// On 4 Dec 2026, Between 4 and 8 Dec 2026, Between 28 Nov and 8 Dec 2026,
+// Between 30 Dec 2026 and 2 Jan 2027.
+export const span = (from, to) => {
+  if (from === to) return `On ${fullDay(to)}`
+  if (from.slice(0, 4) !== to.slice(0, 4)) return `Between ${fullDay(from)} and ${fullDay(to)}`
+
+  const start = from.slice(0, 7) === to.slice(0, 7) ? Number(from.slice(8)) : day(from)
+
+  return `Between ${start} and ${fullDay(to)}`
+}

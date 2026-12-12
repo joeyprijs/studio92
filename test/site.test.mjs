@@ -341,9 +341,17 @@ test('a section\'s own address shows its first item beside the list', () => {
   assert.match(html, /<h1>About newest<\/h1>/)
 })
 
-test('the home page is the About text, with no rows of entries or work under it', () => {
-  assert.match(page('/'), /<h1>Hello<\/h1>\s*<p>About\.<\/p>\s*<\/article>/)
-  assert.doesNotMatch(page('/'), /class="rows|class="list_row" href/)
+test('the home page is the About text, and under it one sentence of what was added lately', () => {
+  const home = built({ projects: [{ ...site.projects[0], date: '2026-02-20' }] })['/']
+
+  assert.match(home, /<h1>Hello<\/h1>\s*<p>About\.<\/p>\s*<h2>Lately<\/h2>/)
+  const wrote = '<a href="/writing/newest/">About newest</a>'
+  const put   = '<a href="/work/one/">One</a>'
+
+  assert.ok(home.includes(`<p>I wrote ${wrote} and put ${put} in the work.</p>`),
+    'the newest of each section with a day; links with none are left out')
+  assert.match(home, /Between 20 Feb and 3 Mar 2026/)
+  assert.doesNotMatch(home, /class="rows|class="list_row" href/)
 })
 
 test('a long list is cut short, and leads to a page with every row', () => {
