@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { LINK_SECTIONS, files, readEntries, readWork, removeText } from './content.mjs'
 import { ROOT } from './site.mjs'
-import { NAV } from './templates.mjs'
+import { favoritesDelete, favoritesPage, favoritesSave } from './admin/favorites.mjs'
 import { notice } from './admin/form.mjs'
 import { PLAIN, SECTIONS, TOKEN, layout, page, redirect } from './admin/layout.mjs'
 import { linkAdd, linkChange, linkEditor, linkForm, linksSave, linksWhole } from './admin/links.mjs'
@@ -51,14 +51,10 @@ function editorFor(path) {
     if (form) return form
   }
 
-  // Any other page: its section, the first one it gathers (the favorites: the links),
-  // or the writing when the admin has no such section
+  // Any other page: its section, or the writing when the admin has no such section
   if (!section) return '/admin/about/'
 
-  const gathered = NAV.find(item => item.under === section)?.id
-  const known    = SECTIONS.some(([id]) => id === section)
-
-  return `/admin/${known ? section : gathered ?? 'writing'}/`
+  return `/admin/${SECTIONS.some(item => item.id === section) ? section : 'writing'}/`
 }
 
 // Deletes an entry or a project. The file has to be one of the listed ones.
@@ -117,7 +113,11 @@ export async function admin(request, url, origins) {
     if (path === '/admin/work') return workForm(url, readWork({ drafts: true })[0]?.file)
     if (path === '/admin/work/new' || path === '/admin/work/edit') return workForm(url)
 
-    // The links and the music are kept the same way, and have the same pages
+    if (path === '/admin/favorites' || path === '/admin/favorites/new' || path === '/admin/favorites/edit') {
+      return favoritesPage(url)
+    }
+
+    // Every kind of favorites is kept the same way, and has the same pages
     for (const section of LINK_SECTIONS) {
       const base = `/admin/${section}`
 
@@ -161,6 +161,9 @@ export async function admin(request, url, origins) {
     if (path === '/admin/writing/delete') return remove('writing', form)
     if (path === '/admin/work/save') return workSave(form)
     if (path === '/admin/work/delete') return remove('work', form)
+
+    if (path === '/admin/favorites/save') return favoritesSave(url, form)
+    if (path === '/admin/favorites/delete') return favoritesDelete(url, form)
 
     for (const section of LINK_SECTIONS) {
       const base = `/admin/${section}`

@@ -1,6 +1,10 @@
 {
   "name": "studio92",
   "url": "https://studio92.dev",
+  "favorites": {
+    "links": "Links",
+    "music": "Music"
+  },
   "descriptions": {
     "writing": "Entries long and short.",
     "favorites": "Links and music worth keeping, the newest first.",

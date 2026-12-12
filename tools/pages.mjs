@@ -58,10 +58,9 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
   // elsewhere, and the colophon if there is one. The favorites have no count of
   // their own: theirs is the links' and the music's, which stand right under them.
   const counts = {
-    writing:   entries.length,
-    links:     linkCount(links.links),
-    work:      projects.length,
-    music:     linkCount(links.music),
+    writing: entries.length,
+    work:    projects.length,
+    ...Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(links[id])])),
   }
   const shared = { elsewhere: about.elsewhere, counts, colophon: Boolean(colophon) }
   const page   = options => render({ ...options, shared })
@@ -232,7 +231,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
   if (colophon) {
     const holds = [
       count(entries.length, 'entry', 'entries'),
-      count(counts.links, 'link', 'links'),
+      count(favorites.length, 'favorite', 'favorites'),
       count(projects.length, 'project', 'projects'),
     ]
     const built = `Built from ${holds[0]}, ${holds[1]} and ${holds[2]}.`

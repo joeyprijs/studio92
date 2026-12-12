@@ -13,20 +13,26 @@ import { DOMAIN, SITE } from './site.mjs'
 import { count, curly, day, escape, fullDay, month, monthIndex, span } from './text.mjs'
 
 // In the order of the menu. What grows fastest comes first: the favorites.
-// They are of two kinds, the links and the music, which stand a step in
-// under them (under). The favorites themselves are both kinds in one list.
+// Their kinds, the links, the music and any you add in site.json, stand a
+// step in under them (under). The favorites themselves are every kind in one list.
+const KINDS = Object.entries(SITE.favorites ?? {}).map(([id, label]) => (
+  { id, href: `/${id}/`, label, under: 'favorites' }
+))
+
 export const NAV = [
   { id: 'about', href: '/', label: 'About' },
   { id: 'favorites', href: '/favorites/', label: 'Favorites' },
-  { id: 'links', href: '/links/', label: 'Links', under: 'favorites' },
-  { id: 'music', href: '/music/', label: 'Music', under: 'favorites' },
+  ...KINDS,
   { id: 'writing', href: '/writing/', label: 'Writing' },
   { id: 'work', href: '/work/', label: 'Work' },
 ]
 
-// The sections a site has: all of these, but the music only when some is
-// kept. Without it the menu has no such row and the site no such page.
-export const sections = counts => NAV.filter(item => item.id !== 'music' || counts.music > 0)
+// The sections a site has: all of these, but a kind of favorites only when
+// it holds some. Without them the menu has no such row and the site no such page.
+export const sections = counts => NAV.filter(item => !item.under || counts[item.id] > 0)
+
+// The sections a number key leads to: the four that stand first in the menu
+const keyed = items => items.filter(item => !item.under)
 
 // The brand: the name, with the rest of the address set smaller
 const BRAND = DOMAIN.startsWith(SITE.name)
@@ -56,17 +62,20 @@ const current = (isCurrent, exact) => (isCurrent ? ` aria-current="${exact ? 'pa
 ** Menu
 ** ---------------------
 */
-// A section shows how much is in it. The number keys still lead to the
-// sections, 1 to the first, without a label: as a label they read as a
-// count. The search box lists the keys.
+// A section shows how much is in it. The number keys lead to the sections
+// that stand first, 1 to the first, without a label: as a label they read as
+// a count. A kind of favorites has none: there may be many. The search box
+// lists the keys.
 function menu(section, path, { elsewhere = [], counts = {}, colophon = false } = {}) {
-  const items = sections(counts).map((item, index) => {
-    const keys   = `data-hotkey="${index + 1}" aria-keyshortcuts="${index + 1}"`
+  const shown = sections(counts)
+  const items = shown.map(item => {
+    const key    = keyed(shown).indexOf(item) + 1
+    const keys   = key ? ` data-hotkey="${key}" aria-keyshortcuts="${key}"` : ''
     const mark   = current(item.id === section, item.href === path)
     const amount = item.id in counts ? ` <span class="menu_value">${counts[item.id]}</span>` : ''
     const kind   = item.under ? 'menu_item menu_item--under' : 'menu_item'
 
-    return `<li><a class="${kind}" href="${item.href}" ${keys}${mark}>${item.label}${amount}</a></li>`
+    return `<li><a class="${kind}" href="${item.href}"${keys}${mark}>${item.label}${amount}</a></li>`
   }).join('\n')
 
   // Your own places on other sites, from the About page. rel="me" tells
@@ -382,29 +391,34 @@ ${titled({ title: link.title, lede: inline(link.note) })}${remark}
 **              a day takes part, as on the ribbon.
 ** ---------------------
 */
-// In the order they are told
+// What each section's newest is told with. A kind of favorites you add is
+// told plainly: "added Dune to the books".
 const TOLD = {
-  writing:   title => `wrote ${title}`,
-  links:     title => `kept a link to ${title}`,
-  music:     title => `listened to ${title}`,
-  work:      title => `put ${title} in the work`,
+  writing: title => `wrote ${title}`,
+  links:   title => `kept a link to ${title}`,
+  music:   title => `listened to ${title}`,
+  work:    title => `put ${title} in the work`,
 }
+
+const told = ({ id, label }) => TOLD[id] ?? (title => `added ${title} to the ${label.toLowerCase()}`)
 
 export function lately({ entries, projects, links }) {
   const newest = items => items.filter(item => item.date).sort((a, b) => b.date.localeCompare(a.date))[0]
   const items  = {
-    writing:   newest(entries),
-    links:     newest(linksByDate(links.links)),
-    music:     newest(linksByDate(links.music)),
-    work:      newest(projects),
+    writing: newest(entries),
+    ...Object.fromEntries(KINDS.map(({ id }) => [id, newest(linksByDate(links[id] ?? []))])),
+    work:    newest(projects),
   }
 
-  const told = Object.keys(TOLD).filter(id => items[id])
-  if (!told.length) return ''
+  // The writing first, then the favorites, then the work
+  const order = ['writing', ...KINDS.map(({ id }) => id), 'work']
+  const shown = order.map(id => NAV.find(item => item.id === id)).filter(({ id }) => items[id])
+  if (!shown.length) return ''
 
-  const parts = told.map(id => TOLD[id](`<a href="/${id}/${items[id].slug}/">${escape(items[id].title)}</a>`))
+  const link  = ({ id }) => `<a href="/${id}/${items[id].slug}/">${escape(items[id].title)}</a>`
+  const parts = shown.map(section => told(section)(link(section)))
   const said  = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0]
-  const days  = told.map(id => items[id].date).sort()
+  const days  = shown.map(({ id }) => items[id].date).sort()
 
   return `<h2>Lately</h2>
 <p>I ${said}.</p>
@@ -522,7 +536,7 @@ export function render({
 ${outgoing(curly(panes.join('\n\n')))}
     </div>
 
-${indent(searchBox(sections(shared.counts).length), 4)}
+${indent(searchBox(keyed(sections(shared.counts)).length), 4)}
   </body>
 </html>
 `

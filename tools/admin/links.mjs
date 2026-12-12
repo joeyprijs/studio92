@@ -1,24 +1,23 @@
 /*
 ** ---------------------
 ** Title: links.mjs
-** Description: The links and the music in the admin, which are kept
+** Description: The kinds of favorites in the admin, which are all kept
 **              the same way: the list of a section's links, the form of
 **              one link, and the whole file as one text. What a change
 **              does to the file's lines is in links-file.mjs.
-**              section: links or music, in every function here.
+**              section: a kind of favorites (links, music…), in every
+**              function here.
 ** ---------------------
 */
 import { writeFileSync } from 'node:fs'
 import { coverOf, everyLink, linkCount, linksByDate, parseLinks } from '../content.mjs'
 import { NAV, folderPick, linkRow } from '../templates.mjs'
 import { count, escape, hostOf, isDay, slugify, today } from '../text.mjs'
-import { COVERED, fetchCover, moveCover, removeCover } from './covers.mjs'
+import { fetchCover, moveCover, removeCover } from './covers.mjs'
 import { area, deleteForm, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
 import { addLink, linksFile, linksText, replaceLink } from './links-file.mjs'
 
-// What one link is called in a section, and several of them
-const WORDS = { links: ['link', 'links'], music: ['link', 'links'] }
 
 // The lines under the fields for your own remark on a link, and for its day
 const REMARK = 'Why it is here: the text of its page. An empty line starts a new paragraph.'
@@ -26,9 +25,7 @@ const ADDED  = 'The list has the newest first. Without a day, it comes after the
 const COVER  = 'Its picture is fetched from there when this is saved: '
   + 'a cover, a still, or the page’s share picture.'
 
-const title   = section => NAV.find(item => item.id === section).label
-const capital = word => `${word[0].toUpperCase()}${word.slice(1)}`
-const add     = section => `+ ${capital(WORDS[section][0])}`
+const title = section => NAV.find(item => item.id === section).label
 
 // Where the form of a link is. A link is known by its folder and its place there.
 const formOf = (section, folder, index) => `/admin/${section}/edit?folder=${folder.id}&index=${index}`
@@ -58,7 +55,7 @@ function linksList(section, { folder, index } = {}) {
     title: title(section),
     total: count(linkCount(folders), 'link', 'links'),
     actions: [
-      `<a class="tab" href="${fresh}">${add(section)}</a>`,
+      `<a class="tab" href="${fresh}">+ Link</a>`,
       `<a class="tab" href="/admin/${section}/file">The whole file</a>`,
     ],
     rows: linksByDate(folders).map(row),
@@ -69,15 +66,11 @@ function linksList(section, { folder, index } = {}) {
 // One page for a new link, an existing one, and one that could not be saved.
 // link: the link as it is in the file, when the form is about one that exists.
 function linkPage(section, { folders, folder, link, values, said = '', status = 200 }) {
-  const [one] = WORDS[section]
   const index = link?.index
 
   // Which link the form is about: its folder, its place there, and the
   // address it had when the form was made
   const which = link ? { from: folder.id, index, was: values.was } : {}
-
-  // A link can have a picture, which the address field says
-  const pictured = COVERED.includes(section) ? COVER : ''
 
   // The folder it goes in: one there is, or a new one. With no folder yet,
   // the first one is named here.
@@ -96,16 +89,16 @@ function linkPage(section, { folders, folder, link, values, said = '', status = 
     : field('Folder', 'new_folder', values.new_folder, 'required placeholder="the name of your first folder"')
 
   return page(status, layout({
-    title: link ? values.title || capital(one) : `New ${one}`,
+    title: link ? values.title || 'Link' : 'New link',
     section,
     list: linksList(section, { folder, index }),
     crumbs: [section, ...(folder ? [folder.id] : []), link ? 'edit' : 'new'],
     main: `${said}
 <form method="post" action="/admin/${section}/${link ? 'update' : 'add'}">
   ${hidden(which)}
-  <p class="form_kind">${capital(one)}${link ? '' : ' · new'}</p>
+  <p class="form_kind">Link${link ? '' : ' · new'}</p>
 
-  ${field('Address', 'url', values.url, 'type="url" required placeholder="https://" autofocus', pictured)}
+  ${field('Address', 'url', values.url, 'type="url" required placeholder="https://" autofocus', COVER)}
   ${field('Title', 'title', values.title, 'placeholder="left empty, the address is used"')}
   ${where}
   ${field('Added', 'date', values.date, 'type="date"', ADDED)}
@@ -118,7 +111,7 @@ function linkPage(section, { folders, folder, link, values, said = '', status = 
     ${link ? `<a class="button" href="${escape(values.url)}">Open the link</a>` : ''}
   </p>
 </form>
-${link ? deleteForm(`/admin/${section}/delete`, which, one) : ''}`,
+${link ? deleteForm(`/admin/${section}/delete`, which, 'link') : ''}`,
   }))
 }
 
@@ -145,7 +138,7 @@ export function linkForm(section, url, first = false) {
       crumbs: [section],
       main: `${gone}
 <p class="form_kind">${title(section)}</p>
-<p>No ${WORDS[section][1]} yet. Start with the button above the list.</p>`,
+<p>No links yet. Start with the button above the list.</p>`,
     }))
   }
 
@@ -159,7 +152,7 @@ export function linkForm(section, url, first = false) {
       section,
       list: linksList(section),
       crumbs: [section],
-      main: notice(`That ${WORDS[section][0]} does not exist (any more).`, 'problem'),
+      main: notice('That link does not exist (any more).', 'problem'),
     }))
   }
 
@@ -178,9 +171,8 @@ export function linkForm(section, url, first = false) {
 // The whole file as one text, to move its lines about
 export function linksWhole(section, url) {
   const view = `<a href="/${section}/">View the ${section} in the preview</a>`
-  const many = WORDS[section][1]
   const help = 'To put folders in another order, or rename one, move the lines here. '
-    + `A “## Name” line starts a folder. The ${many} are listed by their day, the newest first: `
+    + 'A “## Name” line starts a folder. The links are listed by their day, the newest first: '
     + 'the order of the lines only decides between two of one day.'
   const file = area(
     `${section}.md`, 'text', linksText(section), 'rows="24" autofocus', help, 'field_input--code',
@@ -231,10 +223,10 @@ function linkFrom(form) {
 }
 
 // Writes the file, and leads to the form of the link that was saved: the
-// last one with its address in its folder. A link of the music has a
-// picture. It goes along when the link gets another address on the site
-// (before: the link as it was), and is fetched when there is none yet or
-// the link leads somewhere else.
+// last one with its address in its folder. A link has a picture. It goes
+// along when the link gets another address on the site (before: the link as
+// it was), and is fetched when there is none yet or the link leads
+// somewhere else.
 async function save(section, text, target, url, before) {
   writeFileSync(linksFile(section), text)
 
@@ -245,15 +237,13 @@ async function save(section, text, target, url, before) {
 
   let missing = ''
 
-  if (COVERED.includes(section)) {
-    if (before) moveCover(section, before.slug, kept.slug)
+  if (before) moveCover(section, before.slug, kept.slug)
 
-    // The picture of the place it led to before is not the picture of this one
-    if (before && before.url !== url) removeCover(section, kept.slug)
+  // The picture of the place it led to before is not the picture of this one
+  if (before && before.url !== url) removeCover(section, kept.slug)
 
-    if (!coverOf(section, kept.slug)) {
-      missing = (await fetchCover(section, kept.slug, url)).problem ? '&nocover' : ''
-    }
+  if (!coverOf(section, kept.slug)) {
+    missing = (await fetchCover(section, kept.slug, url)).problem ? '&nocover' : ''
   }
 
   return redirect(`${formOf(section, kept.folder, kept.index)}&saved${missing}`)
@@ -298,14 +288,14 @@ export function linkChange(section, form, drop) {
 
   if (!link || link.url !== form.get('was')) {
     return back(`Not saved: the ${section} file changed since this form was opened. `
-      + `Open the ${WORDS[section][0]} again from the list.`)
+      + 'Open the link again from the list.')
   }
 
   if (drop) {
     if (!form.has('sure')) return back('Nothing was deleted.')
 
     writeFileSync(linksFile(section), replaceLink(text, link))
-    if (COVERED.includes(section)) removeCover(section, link.slug)
+    removeCover(section, link.slug)
 
     return redirect(`/admin/${section}/?deleted`)
   }

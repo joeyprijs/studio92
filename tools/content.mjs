@@ -11,7 +11,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { inline, markdown, pictureSize } from './markdown.mjs'
-import { CONTENT, dotted } from './site.mjs'
+import { CONTENT, SITE, dotted } from './site.mjs'
 import { hostOf, isDay, isoDay, plain, slugify } from './text.mjs'
 
 /*
@@ -195,9 +195,12 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
 }
 
 /*
-** Links and music
-** Description: Two sections that are kept the same way, each in one file:
-**              content/links.md and content/music.md. A "## Heading"
+** Favorites
+** Description: The kinds of favorites, the links and the music and any
+**              you add, are kept the same way, each in one file: its
+**              name, as content/links.md and content/music.md. Which
+**              kinds there are, in what order, is said in site.json
+**              under "favorites": a name for each. A "## Heading"
 **              starts a folder. A "- [Title](address)" line is a link,
 **              and the lines under it are its note: what it is. A line
 **              among them that starts with > is part of your own remark
@@ -208,13 +211,14 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
 **              A link can have a picture, the cover of a record or the
 **              still of a video: a file named after the link's address,
 **              in the folder named after its section. The admin fetches
-**              one for a piece of music.
+**              one when a link is saved.
 **              Every link has a page of its own, at an address made of
 **              its title.
 ** ---------------------
 */
-// The sections that are links in folders. Each has the file that carries its name.
-export const LINK_SECTIONS = ['links', 'music']
+// The sections that are links in folders: the kinds of favorites. Each has
+// the file that carries its name.
+export const LINK_SECTIONS = Object.keys(SITE.favorites ?? {})
 
 // Works on any text, so the admin can find a link's lines in the file.
 // file: the name of the file the text is from, for what is said about it.

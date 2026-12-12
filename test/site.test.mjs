@@ -7,7 +7,9 @@
 ** ---------------------
 */
 import assert from 'node:assert/strict'
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from 'node:fs'
+import {
+  cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
@@ -404,7 +406,7 @@ test('the colophon is there only when it is written', () => {
   assert.doesNotMatch(page('/'), /href="\/colophon\/"/)
   assert.match(
     written['/colophon/'],
-    /Made by hand\.[\s\S]*Built from 3 entries, 2 links and 1 project\.<br>Last changed on 3 Mar 2026\./,
+    /Made by hand\.[\s\S]*Built from 3 entries, 2 favorites and 1 project\.<br>Last changed on 3 Mar 2026\./,
   )
   assert.match(written['/'], /<a class="menu_item menu_foot" href="\/colophon\/">Colophon<\/a>/)
 })
@@ -416,10 +418,8 @@ test('there is music when some is kept, and it is laid out as the links are', ()
 
   assert.equal(page('/music/'), undefined)
   assert.doesNotMatch(page('/'), /href="\/music\/"/)
-  assert.match(page('/'), /<kbd>1<\/kbd>–<kbd>5<\/kbd> Sections/)
-
-  assert.match(kept['/'], /href="\/music\/" data-hotkey="4"[^>]*>Music <span class="menu_value">1<\/span>/)
-  assert.match(kept['/'], /<kbd>1<\/kbd>–<kbd>6<\/kbd> Sections/)
+  assert.match(kept['/'], /menu_item--under" href="\/music\/">Music <span class="menu_value">1</)
+  assert.match(kept['/'], /<kbd>1<\/kbd>–<kbd>4<\/kbd> Sections/, 'a number key for each of the four first')
   assert.match(kept['/music/'], /class="app app--list"[\s\S]*<span class="list_meta">On repeat<\/span>/)
   assert.match(kept['/music/a-song/'], song)
 
@@ -710,6 +710,26 @@ test('the admin changes a link in its own lines, and leaves the rest of the file
     readFileSync(file('links.md'), 'utf8'),
     `${before}\n\n## Tests\n\n- [Renamed](https://example.com/x)\n  With a note\n  > And why\n`,
   )
+})
+
+test('the admin adds a kind of favorites, and deletes it only when it is empty', async () => {
+  const kinds  = () => JSON.parse(readFileSync(file('site.json'), 'utf8')).favorites
+  const remove = () => post('/admin/favorites/delete', { kind: 'books', sure: 'on' })
+
+  await post('/admin/favorites/save', { name: 'Books' })
+  assert.equal(kinds().books, 'Books')
+  assert.ok(existsSync(file('books.md')), 'with a file of its own')
+  const taken = await post('/admin/favorites/save', { name: 'Writing' })
+  assert.equal(taken.status, 400, 'not at an address that is taken')
+
+  writeFileSync(file('books.md'), '## Read\n\n- [A book](https://example.com/a-book)\n')
+  await remove()
+  assert.equal(kinds().books, 'Books', 'not while it holds a link')
+
+  writeFileSync(file('books.md'), '')
+  await remove()
+  assert.equal(kinds().books, undefined)
+  assert.ok(!existsSync(file('books.md')))
 })
 
 /*

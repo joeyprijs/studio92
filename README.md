@@ -11,11 +11,11 @@ It runs [studio92.dev](https://studio92.dev).
 - **Three panes** that meet at a line: the menu, a list of what is in a section,
   and the page you are reading. On a small screen there is one pane at a time,
   the menu slides in from a button, and an entry slides in over its list.
-- **Five sections:** a home page with your own text and what you added lately,
-  favorites, writing, and work. The favorites are of two kinds, each a section
-  of its own under them: links sorted into folders, and music, kept the same
-  way. The music is there when you keep some, and so is a colophon when you
-  write one.
+- **Four sections:** a home page with your own text and what you added lately,
+  favorites, writing, and work. The favorites come in kinds, each a section of
+  its own under them: links sorted into folders, music kept the same way, and
+  any kind you add, such as books or films. A kind is there once it holds
+  something, and so is a colophon once you write one.
 - **A page for every link:** a link or a piece of music is not only a line
   in a list. It has a page with what it is, why you kept it in your own words,
   and a button that opens it.
@@ -56,8 +56,8 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 1. **Your writing:** `cp -R example content`. From then on `content/` is what gets
    built. This repository ignores that folder, so your writing stays yours: keep
    it private, or make it a repository of its own.
-2. **Name and address:** `content/site.json` holds the site's name, its address
-   and a line on each section for search engines. The address goes into the
+2. **Name and address:** `content/site.json` holds the site's name, its address,
+   the kinds of favorites and a line on each section for search engines. The address goes into the
    feed, the sitemap and the tags for pasted links. Nothing of yours is in the
    code, so pulling a newer version never touches it.
 3. **Colours, fonts and sizes:** `assets/stylesheets/setup/theme.css`. See
@@ -209,9 +209,26 @@ menu and no page.
 
 ### Favorites
 
-The links and the music together, at `/favorites/`: one list, the newest first,
-each row saying which of the two it is. It has no file of its own, and a
-favorite's page stays in its own section: a row leads there.
+Every kind together, at `/favorites/`: one list, the newest first, each row
+saying which kind it is. It has no file of its own, and a favorite's page stays
+in its own section: a row leads there.
+
+The kinds are named in `content/site.json`, in the order the menu shows them:
+
+```json
+"favorites": {
+  "links": "Links",
+  "music": "Music",
+  "books": "Books"
+}
+```
+
+Each is kept as the links are, in the file named after it (`content/books.md`),
+at the address named after it (`/books/`), with its pictures in its own folder.
+The admin's Favorites page adds a kind by its name, renames one, and deletes
+one once it holds nothing. The links and the music are told apart from the rest
+only on the home page, where each kind has its own verb: a kind you add is
+"added to the books".
 
 ### About: `content/about.md`
 
@@ -272,7 +289,7 @@ The example's writing has an entry that uses each of these once.
 |---|---|
 | Cmd+K, or Ctrl+K off a Mac | Opens and closes the search |
 | ↑ ↓ and Enter | In the search: choose a find and open it |
-| 1 to 6 | Home, favorites, links, music, writing, work. Without music there are five, and writing is 4 |
+| 1 to 4 | Home, favorites, writing, work. The kinds of favorites have no number: there may be many |
 | J and K | Down and up the list in the second pane |
 | T | Switches the theme: auto, light, dark, and then the themes |
 

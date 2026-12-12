@@ -88,7 +88,8 @@ export function searchIndex({ about, colophon, entries, projects, links }) {
 
   // One find: what its row shows (title, sub, kind), where it leads (url),
   // and the words it is found by besides those (text)
-  const parts = sections({ music: linkCount(links.music) }).map(item => ({
+  const counts = Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(links[id])]))
+  const parts  = sections(counts).map(item => ({
     title: item.label,
     sub:   descriptions[item.id],
     url:   item.href,

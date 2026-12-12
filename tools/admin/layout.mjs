@@ -9,7 +9,7 @@
 import { randomBytes } from 'node:crypto'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { linkCount, parseLinks, readEntries, readWork } from '../content.mjs'
+import { LINK_SECTIONS, linkCount, parseLinks, readEntries, readWork } from '../content.mjs'
 import { ROOT, SITE, dotted } from '../site.mjs'
 import { NAV, indent } from '../templates.mjs'
 import { escape } from '../text.mjs'
@@ -19,14 +19,10 @@ import { linksText } from './links-file.mjs'
 // open in your browser cannot read it, so it cannot write to your files.
 export const TOKEN = randomBytes(16).toString('hex')
 
-// The site's own sections in the site's own order, but for the favorites: they
-// only gather the links and the music, and have nothing of their own to edit.
-// So from 2 on, a section's number key here is one lower than on the site.
+// The site's own sections in the site's own order, with the same number
+// keys: the favorites lead to their kinds, and to the way to add one.
 // The colophon comes after them: on the site it is a row at the foot of the menu.
-export const SECTIONS = [
-  ...NAV.filter(({ id }) => !NAV.some(item => item.under === id)).map(({ id, label }) => [id, label]),
-  ['colophon', 'Colophon'],
-]
+export const SECTIONS = [...NAV, { id: 'colophon', label: 'Colophon' }]
 
 // Has anything that ends up on the site changed since the last publish?
 function waiting() {
@@ -50,18 +46,20 @@ function waiting() {
 export function layout({ title, section, list = '', crumbs = [], main = '', article = '' }) {
   // As on the site: how much each section holds. Here drafts count too.
   const counts = {
-    writing:   readEntries({ drafts: true }).length,
-    links:     linkCount(parseLinks(linksText('links'))),
-    work:      readWork({ drafts: true }).length,
-    music:     linkCount(parseLinks(linksText('music'))),
+    writing: readEntries({ drafts: true }).length,
+    work:    readWork({ drafts: true }).length,
+    ...Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(parseLinks(linksText(id)))])),
   }
 
-  const items = SECTIONS.map(([id, label], index) => {
-    const keys   = `data-hotkey="${index + 1}" aria-keyshortcuts="${index + 1}"`
+  const keyed = SECTIONS.filter(item => !item.under)
+  const items = SECTIONS.map(({ id, label, under }) => {
+    const key    = keyed.findIndex(item => item.id === id) + 1
+    const keys   = key ? ` data-hotkey="${key}" aria-keyshortcuts="${key}"` : ''
     const mark   = id === section ? ' aria-current="true"' : ''
     const amount = id in counts ? ` <span class="menu_value">${counts[id]}</span>` : ''
+    const kind   = under ? 'menu_item menu_item--under' : 'menu_item'
 
-    return `<li><a class="menu_item" href="/admin/${id}/" ${keys}${mark}>${label}${amount}</a></li>`
+    return `<li><a class="${kind}" href="/admin/${id}/"${keys}${mark}>${label}${amount}</a></li>`
   }).join('\n')
 
   const crumb      = crumbs.length ? `/${escape(crumbs.at(-1))}` : 'admin' // as on the site: the last part
