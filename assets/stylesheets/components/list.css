@@ -17,7 +17,7 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) fit-content(50%); /* what stands at the far end takes half at most */
-  gap: var(--sp--50) var(--sp--200);
+  gap: var(--sp--50) var(--sp--400); /* a title that would come closer to the far end goes on a second line */
   padding: var(--row_inset);
   border-radius: var(--br--medium);
   color: var(--co_mute);
