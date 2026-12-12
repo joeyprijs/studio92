@@ -268,31 +268,6 @@
 }
 
 /*
-** Wide
-** Description: A block of code and a picture take more of a wide pane than
-**              the text does: out of its column on both sides alike, as far
-**              as the pane's margin, and no wider than --wide. Where the
-**              column is already the pane, as on a phone, nothing changes.
-**              A text with a design of its own lays itself out (stage.css).
-** ---------------------
-*/
-.app:not(.app--stage) .pane_body {
-  container-type: inline-size; /* so a thing in the text knows how wide the pane is (cqw) */
-}
-
-.app:not(.app--stage) .prose > :is(pre, figure, p:has(> img:only-child)) {
-  --wide: 60rem;
-
-  margin-inline: calc((100% - min(100cqw - 2 * var(--pane_inset), var(--wide))) / 2);
-
-  /* A picture narrower than that stands in the middle, under the text's own */
-  & > img {
-    display: block;
-    margin-inline: auto;
-  }
-}
-
-/*
 ** Meta
 ** Description: The line above a title: an entry's date, or what it is.
 **              Set as a date or a folder is at the end of a row in the
