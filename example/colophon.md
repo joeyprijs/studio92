@@ -28,7 +28,7 @@ Every page works without JavaScript. With it you get the search, the keys and a 
 
 ## Type
 
-Set in [Inter](https://rsms.me/inter/) by Rasmus Andersson, with [JetBrains Mono](https://www.jetbrains.com/lp/mono/) for dates, addresses and code. There are six sizes, and each has one line height.
+Set in [Inter](https://rsms.me/inter/) by Rasmus Andersson, with [JetBrains Mono](https://www.jetbrains.com/lp/mono/) for dates, addresses and code. There are six sizes, and each has one line height. The one exception is a title in a list, which gets a little more room between its two lines.
 
 ## Colour
 

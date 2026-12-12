@@ -9,14 +9,17 @@
   ** Type
   ** Description: Six sizes, and each has the line height that goes with
   **              it. A text is set in one of these pairs, never in a size
-  **              with some other line height. At the usual 16px a size is
-  **              a whole number of pixels, and so is its line.
+  **              with some other line height. One size has two: a title in
+  **              a list is set like the interface, with more room between
+  **              its two lines (row). At the usual 16px a size is a whole
+  **              number of pixels, and so is its line.
   **              This takes the place of Grillplate's modular scale: its
   **              steps come out on fractions of a pixel, and it has no
   **              line heights of its own.
   **
   **              label   13 / 20   the code face: dates, counts, addresses, code
   **              ui      14 / 20   the interface: menu, lists, small print
+  **              row     14 / 22   a title in a list
   **              text    17 / 26   reading
   **              lede    20 / 28   the line under a title, a heading in a text
   **              head    24 / 34   a title on a small screen
@@ -27,6 +30,7 @@
   --lh--label: calc(20 / 13);
   --fs--ui:    0.875rem;
   --lh--ui:    calc(20 / 14);
+  --lh--row:   1.375rem; /* 22px. As a ratio, 22 / 14, it comes out a hair under 22 and Safari draws 21 */
   --fs--text:  1.0625rem;
   --lh--text:  calc(26 / 17);
   --fs--lede:  1.25rem;

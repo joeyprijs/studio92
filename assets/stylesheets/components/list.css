@@ -136,7 +136,11 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  /* More room between its two lines, and none more around them: a row of one
+     line keeps its height, and its title stays level with the far end */
+  margin-block: calc((var(--lh--ui) * var(--fs--ui) - var(--lh--row)) / 2);
   font-weight: var(--fw--semibold);
+  line-height: var(--lh--row);
   color: var(--co_ink);
 }
 
