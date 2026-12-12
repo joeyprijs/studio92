@@ -12,6 +12,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { LINK_SECTIONS, files, readEntries, readWork, removeText } from './content.mjs'
 import { ROOT } from './site.mjs'
+import { NAV } from './templates.mjs'
 import { notice } from './admin/form.mjs'
 import { PLAIN, SECTIONS, TOKEN, layout, page, redirect } from './admin/layout.mjs'
 import { linkAdd, linkChange, linkEditor, linkForm, linksSave, linksWhole } from './admin/links.mjs'
@@ -50,10 +51,14 @@ function editorFor(path) {
     if (form) return form
   }
 
-  // Any other page: its section, or the writing when the admin has no such section
+  // Any other page: its section, the first one it gathers (the bookmarks: the links),
+  // or the writing when the admin has no such section
   if (!section) return '/admin/about/'
 
-  return `/admin/${SECTIONS.some(([id]) => id === section) ? section : 'writing'}/`
+  const gathered = NAV.find(item => item.under === section)?.id
+  const known    = SECTIONS.some(([id]) => id === section)
+
+  return `/admin/${known ? section : gathered ?? 'writing'}/`
 }
 
 // Deletes an entry or a project. The file has to be one of the listed ones.

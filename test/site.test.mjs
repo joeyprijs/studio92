@@ -309,6 +309,7 @@ test('every section, entry and project has a page, and there is a 404', () => {
     '/writing/newest/',
     '/writing/middle/',
     '/writing/oldest/',
+    '/bookmarks/',
     '/links/',
     '/links/a-tool/',
     '/links/another/',
@@ -415,12 +416,19 @@ test('there is music when some is kept, and it is laid out as the links are', ()
 
   assert.equal(page('/music/'), undefined)
   assert.doesNotMatch(page('/'), /href="\/music\/"/)
-  assert.match(page('/'), /<kbd>1<\/kbd>–<kbd>4<\/kbd> Sections/)
+  assert.match(page('/'), /<kbd>1<\/kbd>–<kbd>5<\/kbd> Sections/)
 
-  assert.match(kept['/'], /href="\/music\/" data-hotkey="3"[^>]*>Music <span class="menu_value">1<\/span>/)
-  assert.match(kept['/'], /<kbd>1<\/kbd>–<kbd>5<\/kbd> Sections/)
+  assert.match(kept['/'], /href="\/music\/" data-hotkey="4"[^>]*>Music <span class="menu_value">1<\/span>/)
+  assert.match(kept['/'], /<kbd>1<\/kbd>–<kbd>6<\/kbd> Sections/)
   assert.match(kept['/music/'], /class="app app--list"[\s\S]*<span class="list_meta">On repeat<\/span>/)
   assert.match(kept['/music/a-song/'], song)
+
+  // The bookmarks hold both, and a row leads to its page in its own section
+  const row = (href, kind) => new RegExp(`href="${href}"[^>]*>[^<]*<span class="list_title">[^<]*</span>\\s*`
+    + `<span class="list_meta">${kind}</span>`)
+
+  assert.match(kept['/bookmarks/'], row('/links/a-tool/', 'Links'))
+  assert.match(kept['/bookmarks/'], row('/music/a-song/', 'Music'))
 })
 
 test('a list of links can be narrowed to one folder, when there is more than one', () => {
@@ -583,7 +591,7 @@ test('the feed holds the newest entries in full, with whole addresses and no new
 test('the sitemap lists pages, not the 404', () => {
   const xml = sitemap(Object.keys(built()).filter(path => path.endsWith('/')))
 
-  assert.equal(xml.match(/<loc>/g).length, 11)
+  assert.equal(xml.match(/<loc>/g).length, 12)
   assert.ok(xml.includes(`<loc>${SITE.url}/writing/oldest/</loc>`))
   assert.doesNotMatch(xml, /404/)
 })
@@ -591,7 +599,7 @@ test('the sitemap lists pages, not the 404', () => {
 test('the search file holds sections, entries, projects and links', () => {
   const items = JSON.parse(searchIndex(site))
 
-  const kinds = ['', '', '', '', 'Writing', 'Writing', 'Writing', 'Work', 'Links', 'Links']
+  const kinds = ['', '', '', '', '', 'Writing', 'Writing', 'Writing', 'Work', 'Links', 'Links']
 
   assert.deepEqual(items.map(item => item.kind), kinds)
   assert.equal(items.find(item => item.url === '/writing/oldest/').text, 'Plain.')

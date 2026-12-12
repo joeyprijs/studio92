@@ -12,12 +12,14 @@ import { inline, markdown } from './markdown.mjs'
 import { DOMAIN, SITE } from './site.mjs'
 import { count, curly, day, escape, fullDay, month, monthIndex, span } from './text.mjs'
 
-// In the order of the menu. What grows fastest comes first: the links. The
-// music is a kind of link: it stands a step in, under the links (under).
+// In the order of the menu. What grows fastest comes first: the bookmarks.
+// They are of two kinds, the links and the music, which stand a step in
+// under them (under). The bookmarks themselves are both kinds in one list.
 export const NAV = [
   { id: 'about', href: '/', label: 'About' },
-  { id: 'links', href: '/links/', label: 'Links' },
-  { id: 'music', href: '/music/', label: 'Music', under: 'links' },
+  { id: 'bookmarks', href: '/bookmarks/', label: 'Bookmarks' },
+  { id: 'links', href: '/links/', label: 'Links', under: 'bookmarks' },
+  { id: 'music', href: '/music/', label: 'Music', under: 'bookmarks' },
   { id: 'writing', href: '/writing/', label: 'Writing' },
   { id: 'work', href: '/work/', label: 'Work' },
 ]
@@ -171,10 +173,11 @@ export function projectRow(project, { mark = '', href = `/work/${project.slug}/`
 
 // One row of the links or of the music: a link by its title, with the
 // folder it is in where an entry has its date. link: one of linksByDate().
-export function linkRow(link, { mark = '', href }) {
+// meta: what stands at the far end in place of the folder.
+export function linkRow(link, { mark = '', href, meta = link.folder.title }) {
   return `<a class="list_row" href="${href}" data-folder="${link.folder.id}"${mark}>
   <span class="list_title">${escape(link.title)}</span>
-  <span class="list_meta">${escape(link.folder.title)}</span>
+  <span class="list_meta">${escape(meta)}</span>
 </a>`
 }
 
@@ -242,6 +245,25 @@ export function linksList({ id, label }, folders, currentSlug, exact, whole = fa
     rows:  links.map(row),
     all:   cut ? [`/${id}/all/`, `All ${links.length} links`] : undefined,
     pick:  folderPick(folders),
+  })
+}
+
+// The list pane of the bookmarks: the links and the music in one list, the
+// newest first. A row says which of the two it is, and leads to its page
+// there. bookmarks: every one of them, as bookmarksByDate() gives them.
+export function bookmarksList(bookmarks, currentHref, exact, whole = false) {
+  const cut = !whole && bookmarks.length > LIST_LIMIT
+  const row = link => linkRow(link, {
+    mark: current(link.href === currentHref, exact),
+    href: link.href,
+    meta: link.kind,
+  })
+
+  return listPane({
+    title: 'Bookmarks',
+    total: count(bookmarks.length, 'bookmark', 'bookmarks'),
+    rows:  bookmarks.map(row),
+    all:   cut ? ['/bookmarks/all/', `All ${bookmarks.length} bookmarks`] : undefined,
   })
 }
 

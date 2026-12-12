@@ -9,7 +9,7 @@ import { LINK_SECTIONS, linkCount, linksByDate } from './content.mjs'
 import { inline } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import {
-  LIST_LIMIT, entryArticle, lately, linkArticle, linksList, nothingYet, onward,
+  LIST_LIMIT, bookmarksList, entryArticle, lately, linkArticle, linksList, nothingYet, onward,
   projectArticle, render, sections, titled, workList, writingList,
 } from './templates.mjs'
 import { count, fullDay, plain } from './text.mjs'
@@ -58,6 +58,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
   // elsewhere, and the colophon if there is one
   const counts = {
     writing:   entries.length,
+    bookmarks: linkCount(links.links) + linkCount(links.music),
     links:     linkCount(links.links),
     work:      projects.length,
     music:     linkCount(links.music),
@@ -68,10 +69,11 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
   // What stands in the third pane: one text of a list, as its own page has
   // it and as the page of its list has it. With it go the rows that lead on
   // from it, its day (for the ribbon) and its own design, if it has one.
-  // base: where the list is. labels: what the rows before and after are called.
+  // base: where the list is, unless an item knows its own address (href).
+  // labels: what the rows before and after are called.
   const open = (items, index, article, base, labels) => {
     const item = items[index]
-    const row  = (label, other) => other && [label, `${base}${other.slug}/`, other.title]
+    const row  = (label, other) => other && [label, other.href ?? `${base}${other.slug}/`, other.title]
 
     if (!item) return { article: nothingYet }
 
@@ -127,9 +129,37 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     })])
   })
 
+  // The bookmarks: the links and the music in one list, the newest first. A
+  // bookmark's page is in its own section; this page shows the newest beside
+  // the list, as a section does its first.
+  const kinds     = sections(counts).filter(item => LINK_SECTIONS.includes(item.id))
+  const bookmarks = kinds
+    .flatMap(({ id, label }) => linksByDate(links[id]).map(link => (
+      { ...link, kind: label, href: `/${id}/${link.slug}/` }
+    )))
+    .sort((a, b) => b.date.localeCompare(a.date))
+
+  out.push(['/bookmarks/', page({
+    path: '/bookmarks/', view: 'list', section: 'bookmarks',
+    title: `Bookmarks · ${SITE.name}`,
+    description: SITE.descriptions.bookmarks,
+    list: bookmarksList(bookmarks, bookmarks[0]?.href, false),
+    ...open(bookmarks, 0, linkArticle, '', ['Previous', 'Next']),
+  })])
+
+  if (bookmarks.length > LIST_LIMIT) {
+    out.push(['/bookmarks/all/', page({
+      path: '/bookmarks/all/', view: 'list', section: 'bookmarks',
+      title: `Every bookmark · ${SITE.name}`,
+      description: SITE.descriptions.bookmarks,
+      list: bookmarksList(bookmarks, bookmarks[0].href, false, true),
+      ...open(bookmarks, 0, linkArticle, '', ['Previous', 'Next']),
+    })])
+  }
+
   // The links and the music: links in folders. Every link has a page,
   // with the list of them all beside it, as an entry of the writing has.
-  for (const section of sections(counts).filter(item => LINK_SECTIONS.includes(item.id))) {
+  for (const section of kinds) {
     const { id, href, label } = section
     const folders = links[id]
     const all     = linksByDate(folders)
