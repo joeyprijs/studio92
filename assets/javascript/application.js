@@ -270,10 +270,12 @@ if (bar && heading) {
 
 /*
 ** Copy
-** Description: A block of code in a text gets a button that copies it: two
-**              sheets, and a tick for a moment once it is done. The block
-**              is put in a box with the button, so the button stays in its
-**              corner while a long line scrolls under it.
+** Description: A block of code in a text gets a button that copies it: a
+**              sheet with the corner of another behind it, apart from it
+**              as the two windows of a link that leaves are, and a tick for
+**              a moment once it is done. The block is put in a box with the
+**              button, so the button stays in its corner while a long line
+**              scrolls under it.
 ** ---------------------
 <div class="code">
   <pre><code>…</code></pre>
@@ -282,9 +284,9 @@ if (bar && heading) {
 ** ---------------------
 */
 const icon = path => '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">'
-  + `<path d="${path}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>`
+  + `<path d="${path}" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`
 
-const sheets = icon('M5.75 5.75h7.5v7.5h-7.5zM10.25 5.75v-3h-7.5v7.5h3')
+const sheets = icon('M6.75 6.75h6.5v6.5h-6.5zM4.25 9.25h-1.5v-6.5h6.5v1.5')
 const tick   = icon('M3 8.5l3.25 3.25L13 5')
 
 if (navigator.clipboard) {
