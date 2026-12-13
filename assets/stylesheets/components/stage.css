@@ -74,7 +74,8 @@
       column-gap: var(--sp--100);
     }
 
-    .app--stage .pane_count {
+    /* The count, or the choice in its place, at the far end, as on a small screen */
+    .app--stage .pane_header > :is(.pane_count, .pane_pick) {
       margin-inline-start: auto;
     }
 

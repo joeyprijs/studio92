@@ -5,12 +5,12 @@
 **              a page is made of are in templates.mjs.
 ** ---------------------
 */
-import { LINK_SECTIONS, everyLink, linkCount, linksByDate } from './content.mjs'
+import { CATEGORIES, LINK_SECTIONS, everyLink, linkCount, linksByDate } from './content.mjs'
 import { inline } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import {
   LIST_LIMIT, favoritesList, entryArticle, lately, linkArticle, linksList, nothingYet, onward,
-  projectArticle, render, sections, titled, workList, writingList,
+  projectArticle, render, sectionPick, sections, titled, workList, writingList,
 } from './templates.mjs'
 import { count, fullDay, plain, weekIndex } from './text.mjs'
 
@@ -61,6 +61,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     writing: entries.length,
     work:    projects.length,
     ...Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(links[id])])),
+    ...Object.fromEntries(CATEGORIES.map(id => [id, entries.filter(entry => entry.category === id).length])),
   }
   // What was added in each week of each year, for the ribbon: every entry, project
   // and link that has a day. A draft is not counted, so the preview shows what the site will.
@@ -93,7 +94,6 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     }
   }
 
-  const entryAt   = index => open(entries, index, entryArticle, '/writing/', ['Newer', 'Older'])
   const projectAt = index => open(projects, index, projectArticle, '/work/', ['Previous', 'Next'])
 
   // The home page: the About text, and under it what was added lately. Its
@@ -108,35 +108,50 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     day: changed,
   })])
 
-  out.push(['/writing/', page({
-    path: '/writing/', view: 'list', section: 'writing',
-    title: `Writing · ${SITE.name}`,
-    description: SITE.descriptions.writing,
-    list: writingList(entries, entries[0]?.slug, false),
-    ...entryAt(0),
-  })])
+  // The writing: every entry in one list, and each category its own, as the
+  // favorites and their kinds. An entry's page is in its category, with that
+  // list beside it; an entry in none has the list of them all.
+  const shelves = sections(counts).filter(item => item.id === 'writing' || item.under === 'writing')
 
-  // Every entry in one list: where a list that is cut short leads
-  if (entries.length > LIST_LIMIT) {
-    out.push(['/writing/all/', page({
-      path: '/writing/all/', view: 'list', section: 'writing',
-      title: `Every entry · ${SITE.name}`,
-      description: SITE.descriptions.writing,
-      list: writingList(entries, entries[0].slug, false, true),
+  for (const shelf of shelves) {
+    const { id, href, label } = shelf
+    const all     = id === 'writing' ? entries : entries.filter(entry => entry.category === id)
+    const entryAt = index => open(all, index, entryArticle, href, ['Newer', 'Older'])
+    const pick    = sectionPick('writing', counts, id)
+    const list    = (slug, exact, whole) => writingList(all, slug, exact, whole, shelf, pick)
+
+    out.push([href, page({
+      path: href, view: 'list', section: id,
+      title: `${label} · ${SITE.name}`,
+      description: SITE.descriptions[id] ?? SITE.descriptions.writing,
+      list: list(all[0]?.slug, false),
       ...entryAt(0),
     })])
-  }
 
-  entries.forEach((entry, index) => {
-    out.push([`/writing/${entry.slug}/`, page({
-      path: `/writing/${entry.slug}/`, view: 'entry', section: 'writing',
-      title: `${entry.title} · ${SITE.name}`,
-      description: entry.sub || entry.title,
-      list: writingList(entries, entry.slug, true),
-      back: ['/writing/', 'Writing'],
-      ...entryAt(index),
-    })])
-  })
+    // Every entry in one list: where a list that is cut short leads
+    if (all.length > LIST_LIMIT) {
+      out.push([`${href}all/`, page({
+        path: `${href}all/`, view: 'list', section: id,
+        title: `Every entry · ${label} · ${SITE.name}`,
+        description: SITE.descriptions[id] ?? SITE.descriptions.writing,
+        list: list(all[0].slug, false, true),
+        ...entryAt(0),
+      })])
+    }
+
+    all.forEach((entry, index) => {
+      if (id === 'writing' && entry.category) return // its page is in its category
+
+      out.push([entry.href, page({
+        path: entry.href, view: 'entry', section: id,
+        title: `${entry.title} · ${SITE.name}`,
+        description: entry.sub || entry.title,
+        list: list(entry.slug, true),
+        back: [href, label],
+        ...entryAt(index),
+      })])
+    })
+  }
 
   // The favorites: the links and the music in one list, the newest first. A
   // favorite's page is in its own section; this page shows the newest beside
@@ -148,11 +163,13 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     )))
     .sort((a, b) => b.date.localeCompare(a.date))
 
+  const kindPick = sectionPick('favorites', counts, 'favorites') // the way to each kind's own list
+
   out.push(['/favorites/', page({
     path: '/favorites/', view: 'list', section: 'favorites',
     title: `Favorites · ${SITE.name}`,
     description: SITE.descriptions.favorites,
-    list: favoritesList(favorites, favorites[0]?.href, false),
+    list: favoritesList(favorites, favorites[0]?.href, false, false, kindPick),
     ...open(favorites, 0, linkArticle, '', ['Previous', 'Next']),
   })])
 
@@ -161,7 +178,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
       path: '/favorites/all/', view: 'list', section: 'favorites',
       title: `Every favorite · ${SITE.name}`,
       description: SITE.descriptions.favorites,
-      list: favoritesList(favorites, favorites[0].href, false, true),
+      list: favoritesList(favorites, favorites[0].href, false, true, kindPick),
       ...open(favorites, 0, linkArticle, '', ['Previous', 'Next']),
     })])
   }

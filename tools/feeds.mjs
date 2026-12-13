@@ -6,7 +6,7 @@
 **              the sitemap for search engines.
 ** ---------------------
 */
-import { LINK_SECTIONS, everyLink, kindHref, linkCount } from './content.mjs'
+import { CATEGORIES, LINK_SECTIONS, everyLink, kindHref, linkCount } from './content.mjs'
 import { inline, markdown } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import { NAV, entryArticle, linkArticle, sections } from './templates.mjs'
@@ -41,7 +41,7 @@ export function feed(entries, links = {}) {
 
   const written = entries.map(entry => ({
     date: entry.date, title: entry.title, kind: label('writing'),
-    path: `/writing/${entry.slug}/`, article: entryArticle(entry),
+    path: entry.href, article: entryArticle(entry),
   }))
 
   // A link without a day has no place among the days, and stays out
@@ -88,7 +88,10 @@ export function searchIndex({ about, colophon, entries, projects, links }) {
 
   // One find: what its row shows (title, sub, kind), where it leads (url),
   // and the words it is found by besides those (text)
-  const counts = Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(links[id])]))
+  const counts = {
+    ...Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(links[id])])),
+    ...Object.fromEntries(CATEGORIES.map(id => [id, entries.filter(entry => entry.category === id).length])),
+  }
   const parts  = sections(counts).map(item => ({
     title: item.label,
     sub:   descriptions[item.id],
@@ -108,7 +111,7 @@ export function searchIndex({ about, colophon, entries, projects, links }) {
   const written = entries.map(entry => ({
     title: entry.title,
     sub:   entry.sub,
-    url:   `/writing/${entry.slug}/`,
+    url:   entry.href,
     kind:  'Writing',
     text:  plain(entry.html),
   }))

@@ -398,9 +398,11 @@ document.addEventListener('keydown', event => {
 **              A list of links has a choice of folder in its bar, in the
 **              place of its count. Picking one leaves the rows of that
 **              folder in the list, and J and K walk those. The choice is
-**              kept while you go from link to link. It is let go when
-**              you open a link from another folder, which a find or the
-**              text of a page can lead to. The address says the folder,
+**              kept while you go from link to link in that list. It is
+**              let go when you come from anywhere else (another section,
+**              the menu's way back to this one), and when you open a link
+**              from another folder, which a find or the text of a page can
+**              lead to. The address says the folder,
 **              as /favorites/music/#soundtracks, so a folder can be
 **              passed on: that address opens the list with it picked.
 **
@@ -501,6 +503,7 @@ if (list) {
     const kept          = `folder of ${place}`
     const choice        = pick.closest('label')
     const [name, count] = pick.previousElementSibling.children
+    const going         = pick.dataset.listPick === 'go' // its options are pages, not folders
 
     // An option says the name of a folder and how many it holds: here the two apart
     const said = option => [option.text.slice(0, -option.dataset.count.length).trim(), option.dataset.count]
@@ -512,7 +515,7 @@ if (list) {
     // What is picked, said in the bar and marked in our own menu
     const mark = () => {
       ;[name.textContent, count.textContent] = said(pick.selectedOptions[0])
-      opener?.setAttribute('aria-label', `Folder: ${name.textContent}`)
+      opener?.setAttribute('aria-label', `${pick.getAttribute('aria-label')}: ${name.textContent}`)
 
       for (const row of ours) {
         if (row.value === pick.value) row.setAttribute('aria-current', 'true')
@@ -520,63 +523,76 @@ if (list) {
       }
     }
 
-    const show = () => {
-      const inIt = row => !pick.value || row.querySelector('a').dataset.folder === pick.value
-
-      rows ??= [...list.children]
-      list.replaceChildren(...rows.filter(inIt))
-      mark()
-    }
-
-    const folder = value => [...pick.options].some(option => option.value === value)
-    const asked  = decodeURIComponent(location.hash.slice(1))
-
-    // The folder is kept for the next page, and said in the address. An
-    // address that leads to a place in the text is left as it is.
-    const keep = () => {
-      try { sessionStorage.setItem(kept, pick.value) } catch {}
-
-      const said = decodeURIComponent(location.hash.slice(1))
-      if (said && !folder(said)) return
-
-      history.replaceState(history.state, '', pick.value ? `#${pick.value}` : location.pathname)
-    }
-
-    // A folder in the address comes before the one that was kept
-    let before = ''
-    try { before = sessionStorage.getItem(kept) ?? '' } catch {}
-    if (asked && folder(asked)) before = asked
-
     choice.hidden = false
     choice.previousElementSibling.hidden = true // the count: the choice says it too
 
-    if (before && folder(before)) {
-      whole().then(() => {
-        const open = list.querySelector('[aria-current="page"]')
+    // A choice of pages: the kinds of the favorites, the categories of the writing. Picking one goes there.
+    if (going) {
+      pick.addEventListener('change', () => location.assign(pick.value))
+    } else {
+      const show = () => {
+        const inIt = row => !pick.value || row.querySelector('a').dataset.folder === pick.value
 
-        // A link from another folder is open: the choice is let go
-        if (open && open.dataset.folder !== before) return keep()
+        rows ??= [...list.children]
+        list.replaceChildren(...rows.filter(inIt))
+        mark()
+      }
 
-        pick.value = before
+      const folder = value => [...pick.options].some(option => option.value === value)
+      const asked  = decodeURIComponent(location.hash.slice(1))
+
+      // The folder is kept for the next page, and said in the address. An
+      // address that leads to a place in the text is left as it is.
+      const keep = () => {
+        try { sessionStorage.setItem(kept, pick.value) } catch {}
+
+        const said = decodeURIComponent(location.hash.slice(1))
+        if (said && !folder(said)) return
+
+        history.replaceState(history.state, '', pick.value ? `#${pick.value}` : location.pathname)
+      }
+
+      // The folder that was kept counts only when you come from this same list:
+      // from its page or one of its links (/favorites/music/ and what is under it).
+      // A folder in the address comes before either.
+      const home   = new URL(list.querySelector('a[href]').href).pathname.replace(/[^/]+\/?$/, '')
+      const within = document.referrer.startsWith(`${location.origin}${home}`)
+
+      let before = ''
+      try {
+        if (within) before = sessionStorage.getItem(kept) ?? ''
+        else sessionStorage.removeItem(kept) // gone, so the next link in this list starts from All too
+      } catch {}
+      if (asked && folder(asked)) before = asked
+
+      if (before && folder(before)) {
+        whole().then(() => {
+          const open = list.querySelector('[aria-current="page"]')
+
+          // A link from another folder is open: the choice is let go
+          if (open && open.dataset.folder !== before) return keep()
+
+          pick.value = before
+          keep()
+          show()
+          settle()
+        })
+      }
+
+      pick.addEventListener('change', () => {
         keep()
-        show()
-        settle()
+        whole().then(() => { show(); list.scrollTop = 0 })
+      })
+
+      // A folder typed or pasted in the address of this same page
+      addEventListener('hashchange', () => {
+        const said = decodeURIComponent(location.hash.slice(1))
+        if (!said || !folder(said)) return
+
+        pick.value = said
+        pick.dispatchEvent(new Event('change'))
       })
     }
-
-    pick.addEventListener('change', () => {
-      keep()
-      whole().then(() => { show(); list.scrollTop = 0 })
-    })
-
-    // A folder typed or pasted in the address of this same page
-    addEventListener('hashchange', () => {
-      const said = decodeURIComponent(location.hash.slice(1))
-      if (!said || !folder(said)) return
-
-      pick.value = said
-      pick.dispatchEvent(new Event('change'))
-    })
 
     const placed = 'popover' in HTMLElement.prototype && CSS.supports('position-anchor', '--pick')
 

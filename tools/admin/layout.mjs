@@ -9,9 +9,9 @@
 import { randomBytes } from 'node:crypto'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { LINK_SECTIONS, linkCount, parseLinks, readEntries, readWork } from '../content.mjs'
+import { CATEGORIES, LINK_SECTIONS, linkCount, parseLinks, readEntries, readWork } from '../content.mjs'
 import { ROOT, SITE, dotted } from '../site.mjs'
-import { NAV, indent } from '../templates.mjs'
+import { NAV, indent, menuRows } from '../templates.mjs'
 import { escape } from '../text.mjs'
 import { linksText } from './links-file.mjs'
 
@@ -45,22 +45,26 @@ function waiting() {
 */
 export function layout({ title, section, list = '', crumbs = [], main = '', article = '' }) {
   // As on the site: how much each section holds. Here drafts count too.
-  const counts = {
-    writing: readEntries({ drafts: true }).length,
+  const entries = readEntries({ drafts: true })
+  const counts  = {
+    writing: entries.length,
     work:    readWork({ drafts: true }).length,
     ...Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(parseLinks(linksText(id)))])),
+    ...Object.fromEntries(CATEGORIES.map(id => [id, entries.filter(entry => entry.category === id).length])),
   }
 
+  // Every kind and category has its row here, also an empty one: it is where you fill it
   const keyed = SECTIONS.filter(item => !item.under)
-  const items = SECTIONS.map(({ id, label, under }) => {
+  const row   = ({ id, label, under }, counted) => {
     const key    = keyed.findIndex(item => item.id === id) + 1
     const keys   = key ? ` data-hotkey="${key}" aria-keyshortcuts="${key}"` : ''
     const mark   = id === section ? ' aria-current="true"' : ''
-    const amount = id in counts ? ` <span class="menu_value">${counts[id]}</span>` : ''
+    const amount = counted && id in counts ? ` <span class="menu_value">${counts[id]}</span>` : ''
     const kind   = under ? 'menu_item menu_item--under' : 'menu_item'
 
-    return `<li><a class="${kind}" href="/admin/${id}/"${keys}${mark}>${label}${amount}</a></li>`
-  }).join('\n')
+    return `<a class="${kind}" href="/admin/${id}/"${keys}${mark}>${label}${amount}</a>`
+  }
+  const items = menuRows(SECTIONS, section, row)
 
   const crumb      = crumbs.length ? `/${escape(crumbs.at(-1))}` : 'admin' // as on the site: the last part
   const publishing = section === 'publish' ? ' aria-current="page"' : ''

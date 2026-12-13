@@ -5,11 +5,17 @@
     "links": "Links",
     "music": "Music"
   },
+  "writing": {
+    "type": "Type",
+    "pictures": "Pictures"
+  },
   "descriptions": {
     "writing": "Entries long and short.",
     "favorites": "Links and music worth keeping, the newest first.",
     "links": "Things found elsewhere, sorted loosely.",
     "work": "Things made, described plainly.",
-    "music": "Music worth passing on."
+    "music": "Music worth passing on.",
+    "type": "On type and typesetting.",
+    "pictures": "Entries made of pictures."
   }
 }

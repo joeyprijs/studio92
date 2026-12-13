@@ -138,6 +138,62 @@
   padding-inline-start: var(--sp--200);
 }
 
+/* A group: a section with sections under it, which a chevron at the end of
+   its row shows and hides. The chevron lies over the row, where a count
+   would be, and turns down when the group is open. */
+.menu_group {
+  position: relative;
+}
+
+.menu_subs > .menu_list {
+  margin-block-start: 3px; /* as between rows */
+}
+
+/* The chevron stands in the column of the counts, at the row's inset */
+.menu_toggle {
+  display: grid;
+  place-items: center end;
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--sp--600);
+  height: var(--sp--600);
+  padding-inline-end: var(--sp--100);
+  border-radius: var(--br--small);
+  color: var(--co_mute);
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  & svg {
+    transition: rotate 0.15s ease;
+  }
+
+  [open] > & svg {
+    rotate: 90deg;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--co_ink);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--co_accent);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & svg {
+      transition: none;
+    }
+  }
+}
+
 /* What a row has to say at its far end: a count, or the theme in use */
 .menu_value {
   font-family: var(--ff_code);
@@ -207,8 +263,14 @@ button.menu_item {
 ** ---------------------
 */
 @media (width >= 64em) {
-  .menu_item {
+  .menu_item,
+  .menu_toggle {
     min-height: var(--sp--400);
+  }
+
+  .menu_toggle {
+    width: var(--sp--400);
+    height: var(--sp--400);
   }
 
   /* The last group sits at the foot of the menu. Its label takes the room

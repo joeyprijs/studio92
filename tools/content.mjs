@@ -101,8 +101,19 @@ export function lastChange({ drafts = false } = {}) {
 **              A name that starts with _ is a draft. A stylesheet of the
 **              same name beside it is the entry's own design: its page
 **              gets the whole window (see render() in templates.mjs).
+**              An entry can be in a category, named in its header
+**              (category: notes), as the favorites are of a kind. Which
+**              categories there are is said in site.json under "writing".
+**              An entry in one has its address under it:
+**              /writing/notes/a-title/. Its file stays where it is.
 ** ---------------------
 */
+// The categories of the writing, by the name in their address
+export const CATEGORIES = Object.keys(SITE.writing ?? {})
+
+// Where an entry is on the site: in its category, if it has one
+export const entryHref = ({ slug, category }) => `/writing/${category ? `${category}/` : ''}${slug}/`
+
 export function readEntries({ drafts = false, warn = () => {} } = {}) {
   const entries = []
 
@@ -138,11 +149,18 @@ export function readEntries({ drafts = false, warn = () => {} } = {}) {
 
     const { head, body } = read('writing', name)
     const lede = inline(head.lede)
+    const category = CATEGORIES.includes(head.category) ? head.category : ''
 
     if (!head.title) warn(`${where} has no title`)
+    if (head.category && !category) warn(`${where} names a category site.json lacks: ${head.category}`)
+
+    if (!category && CATEGORIES.includes(slug)) {
+      warn(`${where} has the address /writing/${slug}/, which is the category of that name`)
+    }
 
     entries.push({
-      slug, date, draft: Boolean(draft), file: name.slice(0, -3),
+      slug, date, draft: Boolean(draft), file: name.slice(0, -3), category,
+      href: entryHref({ slug, category }),
       title: head.title || 'Untitled', lede, sub: plain(lede), html: markdown(body, '/writing/'),
       style: readStyle('writing', name.slice(0, -3)),
     })

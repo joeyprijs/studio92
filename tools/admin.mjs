@@ -10,9 +10,9 @@
 */
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { LINK_SECTIONS, files, readEntries, readWork, removeText } from './content.mjs'
+import { CATEGORIES, LINK_SECTIONS, files, readEntries, readWork, removeText } from './content.mjs'
 import { ROOT } from './site.mjs'
-import { favoritesDelete, favoritesPage, favoritesSave } from './admin/favorites.mjs'
+import { GROUPS, groupDelete, groupPage, groupSave } from './admin/groups.mjs'
 import { notice } from './admin/form.mjs'
 import { PLAIN, SECTIONS, TOKEN, layout, page, redirect } from './admin/layout.mjs'
 import { linkAdd, linkChange, linkEditor, linkForm, linksSave, linksWhole } from './admin/links.mjs'
@@ -34,10 +34,11 @@ const FILES = {
 
 // Where the Edit button on a previewed page leads: the form of that page
 function editorFor(path) {
-  const parts           = path.split('/').filter(Boolean)
-  const [section, slug] = LINK_SECTIONS.includes(parts[1]) ? parts.slice(1) : parts
+  const parts = path.split('/').filter(Boolean)
+  const under = LINK_SECTIONS.includes(parts[1]) || CATEGORIES.includes(parts[1]) // a kind or a category
+  const [section, slug] = under ? parts.slice(1) : parts
 
-  if (section === 'writing' && slug) {
+  if ((section === 'writing' || CATEGORIES.includes(section)) && slug) {
     const entry = readEntries({ drafts: true }).find(candidate => candidate.slug === slug)
     if (entry) return `/admin/writing/edit?file=${encodeURIComponent(entry.file)}`
   }
@@ -114,8 +115,14 @@ export async function admin(request, url, origins) {
     if (path === '/admin/work') return workForm(url, readWork({ drafts: true })[0]?.file)
     if (path === '/admin/work/new' || path === '/admin/work/edit') return workForm(url)
 
-    if (path === '/admin/favorites' || path === '/admin/favorites/new' || path === '/admin/favorites/edit') {
-      return favoritesPage(url)
+    // The kinds of favorites and the categories of the writing: their names
+    for (const [key, { base }] of Object.entries(GROUPS)) {
+      if (path === base || path === `${base}/new` || path === `${base}/edit`) return groupPage(key, url)
+    }
+
+    // A category opens on its first entry, with its own entries in the list
+    for (const category of CATEGORIES) {
+      if (path === `/admin/${category}`) return entryForm(url, '', category)
     }
 
     // Every kind of favorites is kept the same way, and has the same pages
@@ -163,8 +170,10 @@ export async function admin(request, url, origins) {
     if (path === '/admin/work/save') return workSave(form)
     if (path === '/admin/work/delete') return remove('work', form)
 
-    if (path === '/admin/favorites/save') return favoritesSave(url, form)
-    if (path === '/admin/favorites/delete') return favoritesDelete(url, form)
+    for (const [key, { base }] of Object.entries(GROUPS)) {
+      if (path === `${base}/save`) return groupSave(key, url, form)
+      if (path === `${base}/delete`) return groupDelete(key, url, form)
+    }
 
     for (const section of LINK_SECTIONS) {
       const base = `/admin/${section}`

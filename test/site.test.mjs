@@ -58,8 +58,9 @@ const { curly, hostOf, slugify }     = await tool('text.mjs')
 // A text as it is in a file: one line of it for each line here
 const text = (...lines) => lines.join('\n')
 
-const entry = (slug, date, words) => ({
-  slug, date, draft: false, file: `${date}-${slug}`,
+const entry = (slug, date, words, category = '') => ({
+  slug, date, draft: false, file: `${date}-${slug}`, category,
+  href: `/writing/${category ? `${category}/` : ''}${slug}/`,
   title: `About ${slug}`, lede: '', sub: '', html: markdown(words, '/writing/'),
 })
 
@@ -377,6 +378,19 @@ test('the home page is the About text, and under it one sentence of what was add
     'the newest of each section with a day; links with none are left out')
   assert.match(home, /Between 20 Feb and 3 Mar 2026/)
   assert.doesNotMatch(home, /class="rows|class="list_row" href/)
+})
+
+test('a category of the writing has its own list, and the menu opens only the group you are in', () => {
+  const kept  = built({ entries: [entry('kerning', '2026-03-04', 'Plain.', 'type'), ...site.entries] })
+  const group = html => html.match(/<li class="menu_group">\s*<a [^>]*href="\/writing\/"[\s\S]*?<\/li>/)[0]
+
+  assert.ok(kept['/writing/type/kerning/'], 'an entry is at its category’s address')
+  assert.equal(kept['/writing/kerning/'], undefined, 'and only there')
+  assert.match(kept['/writing/type/'], /value="\/writing\/type\/" selected data-count="1">Type 1</, 'picked')
+  assert.match(kept['/writing/'], /href="\/writing\/type\/kerning\/"/, 'the writing lists every entry')
+  assert.match(group(kept['/writing/type/kerning/']), /<details class="menu_subs" open>/, 'open here')
+  assert.match(group(kept['/work/one/']), /<details class="menu_subs">/, 'and closed elsewhere')
+  assert.doesNotMatch(group(kept['/']), /Pictures/, 'a category with nothing in it has no row')
 })
 
 test('a long list is cut short, and leads to a page with every row', () => {
@@ -720,7 +734,7 @@ test('the admin changes a link in its own lines, and leaves the rest of the file
 
 test('the admin adds a kind of favorites, and deletes it only when it is empty', async () => {
   const kinds  = () => JSON.parse(readFileSync(file('site.json'), 'utf8')).favorites
-  const remove = () => post('/admin/favorites/delete', { kind: 'books', sure: 'on' })
+  const remove = () => post('/admin/favorites/delete', { id: 'books', sure: 'on' })
 
   await post('/admin/favorites/save', { name: 'Books' })
   assert.equal(kinds().books, 'Books')

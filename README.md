@@ -114,6 +114,26 @@ The file name gives the date and the address (`/writing/a-title/`). The header
 has a `title` and, if you like, a `lede`: the line under the title, which is
 also what the list shows under the title.
 
+**Categories.** The writing can have categories, as the favorites have kinds.
+They are named in `content/site.json`, in the order the menu shows them, and
+an entry names its own in its header (`category: notes`). Its file stays where
+it is; its address moves under the category (`/writing/notes/a-title/`), and
+its page has the category's list beside it. `/writing/` still lists every
+entry. The admin's Writing list has a Categories tab to add, rename and delete
+them, and an entry's form a choice of category.
+
+```json
+"writing": {
+  "notes": "Notes",
+  "essays": "Essays"
+}
+```
+
+In the menu the kinds of favorites and the categories stand a step in under
+their section, in a group a chevron opens and closes. A group is open where you
+are and closed everywhere else, so the menu stays short however many there are.
+A kind or a category shows only once it holds something.
+
 Under the bar of every page lies a ribbon: the year in its 52 weeks, each in
 the colour of its month. The colours go once round the wheel in a year: blue in
 January, then green, gold and plum. A week is as strong as what was added to the

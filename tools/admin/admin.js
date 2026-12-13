@@ -61,7 +61,7 @@ document.addEventListener('keydown', event => {
 /*
 ** Address
 ** Description: Shows the link an entry will get, as you type its title
-**              or its address
+**              or its address, and in its category when it has one
 ** ---------------------
 <span data-address="example.com/writing/" data-fallback="text"></span>
 ** ---------------------
@@ -76,7 +76,9 @@ if (address) {
     const words = text('slug') || text('title') || text('body').split(/\s+/).slice(0, 5).join(' ')
     const slug  = slugify(words) || address.dataset.fallback
 
-    address.textContent = `${address.dataset.address}${slug}/`
+    const under = text('category') ? `${text('category')}/` : ''
+
+    address.textContent = `${address.dataset.address}${under}${slug}/`
   }
 
   form.addEventListener('input', show)

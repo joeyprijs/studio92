@@ -7,7 +7,7 @@
 **              there are.
 ** ---------------------
 */
-import { kindHref, linkCount, linksByDate } from './content.mjs'
+import { entryHref, kindHref, linkCount, linksByDate } from './content.mjs'
 import { inline, markdown } from './markdown.mjs'
 import { DOMAIN, SITE } from './site.mjs'
 import { count, curly, day, escape, fullDay, month, span, weekIndex, weekMonth } from './text.mjs'
@@ -15,8 +15,13 @@ import { count, curly, day, escape, fullDay, month, span, weekIndex, weekMonth }
 // In the order of the menu. What grows fastest comes first: the favorites.
 // Their kinds, the links, the music and any you add in site.json, stand a
 // step in under them (under). The favorites themselves are every kind in one list.
+// So do the categories of the writing, under it.
 const KINDS = Object.entries(SITE.favorites ?? {}).map(([id, label]) => (
   { id, href: kindHref(id), label, under: 'favorites' }
+))
+
+const CATEGORY_ROWS = Object.entries(SITE.writing ?? {}).map(([id, label]) => (
+  { id, href: `/writing/${id}/`, label, under: 'writing' }
 ))
 
 export const NAV = [
@@ -24,11 +29,12 @@ export const NAV = [
   { id: 'favorites', href: '/favorites/', label: 'Favorites' },
   ...KINDS,
   { id: 'writing', href: '/writing/', label: 'Writing' },
+  ...CATEGORY_ROWS,
   { id: 'work', href: '/work/', label: 'Work' },
 ]
 
-// The sections a site has: all of these, but a kind of favorites only when
-// it holds some. Without them the menu has no such row and the site no such page.
+// The sections a site has: all of these, but a kind of favorites or a category
+// only when it holds some. Without them the menu has no such row and the site no such page.
 export const sections = counts => NAV.filter(item => !item.under || counts[item.id] > 0)
 
 // The sections a number key leads to: the four that stand first in the menu
@@ -62,21 +68,52 @@ const current = (isCurrent, exact) => (isCurrent ? ` aria-current="${exact ? 'pa
 ** Menu
 ** ---------------------
 */
+const CHEVRON = '<svg viewBox="2 0 8 12" width="8" height="12" aria-hidden="true">'
+  + '<path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
+
+// The rows of a menu, the site's or the admin's (row: one section's link;
+// counted: whether it says how much is in it). A section with sections
+// under it is a group: they are in a box that a chevron at the end of its
+// row opens and closes. It is open where you are (here: your section),
+// and closed elsewhere, so the menu stays short however many there are.
+// A group's row has no count: the sections under it each have theirs.
+export function menuRows(shown, here, row) {
+  return shown.filter(item => !item.under).map(item => {
+    const subs = shown.filter(sub => sub.under === item.id)
+    if (!subs.length) return `<li>${row(item, true)}</li>`
+
+    const open  = [item, ...subs].some(each => each.id === here) ? ' open' : ''
+    const names = subs.map(sub => sub.label)
+    const said  = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
+
+    return `<li class="menu_group">
+  ${row(item, false)}
+  <details class="menu_subs"${open}>
+    <summary class="menu_toggle" aria-label="${escape(said)}">${CHEVRON}</summary>
+    <ul class="menu_list" role="list">
+${subs.map(sub => `      <li>${row(sub, true)}</li>`).join('\n')}
+    </ul>
+  </details>
+</li>`
+  }).join('\n')
+}
+
 // A section shows how much is in it. The number keys lead to the sections
 // that stand first, 1 to the first, without a label: as a label they read as
 // a count. A kind of favorites has none: there may be many. The search box
 // lists the keys.
 function menu(section, path, { elsewhere = [], counts = {}, colophon = false } = {}) {
   const shown = sections(counts)
-  const items = shown.map(item => {
+  const row   = (item, counted) => {
     const key    = keyed(shown).indexOf(item) + 1
     const keys   = key ? ` data-hotkey="${key}" aria-keyshortcuts="${key}"` : ''
     const mark   = current(item.id === section, item.href === path)
-    const amount = item.id in counts ? ` <span class="menu_value">${counts[item.id]}</span>` : ''
+    const amount = counted && item.id in counts ? ` <span class="menu_value">${counts[item.id]}</span>` : ''
     const kind   = item.under ? 'menu_item menu_item--under' : 'menu_item'
 
-    return `<li><a class="${kind}" href="${item.href}"${keys}${mark}>${item.label}${amount}</a></li>`
-  }).join('\n')
+    return `<a class="${kind}" href="${item.href}"${keys}${mark}>${item.label}${amount}</a>`
+  }
+  const items = menuRows(shown, section, row)
 
   // Your own places on other sites, from the About page. rel="me" tells
   // those sites that this one is yours too.
@@ -161,7 +198,7 @@ ${shown.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
 const draftKind = item => (item.draft ? '<span class="list_kind">Draft</span>\n  ' : '')
 
 // One row of the writing. Entries from the newest year show the day, older ones the year.
-export function entryRow(entry, { newestYear, mark = '', href = `/writing/${entry.slug}/` }) {
+export function entryRow(entry, { newestYear, mark = '', href = entryHref(entry) }) {
   const when = entry.date.startsWith(newestYear)
     ? day(entry.date)
     : `${month(entry.date)} ${entry.date.slice(0, 4)}`
@@ -190,39 +227,67 @@ export function linkRow(link, { mark = '', href, meta = link.folder.title }) {
 </a>`
 }
 
-// The choice of a folder, for the bar of a list of links: all of them, or one
-// folder, each with how many links it holds. It is there when there is more
-// than one folder to pick from. application.js puts it in the count's place,
-// and shows the rows of the folder that is picked.
-export function folderPick(folders) {
-  const filled = folders.filter(folder => folder.links.length)
-  const total  = linkCount(folders)
-  const option = (id, title, amount) => (
-    `<option value="${id}" data-count="${amount}">${escape(title)} ${amount}</option>`
-  )
-
-  if (filled.length < 2) return ''
+// A choice that stands in a list's bar in the place of its count. options:
+// [value, title, amount] each; picked: the value it shows first; label: what
+// is chosen; go: its values are pages to go to, not folders to show.
+// application.js puts it in the count's place and does what picking says.
+function choice(options, picked, label, go = false) {
+  const option = ([value, title, amount]) => `<option value="${value}"${value === picked ? ' selected' : ''} `
+    + `data-count="${amount}">${escape(title)} ${amount}</option>`
+  const [, title, amount] = options.find(([value]) => value === picked)
 
   return `<label class="pane_pick" hidden>
-  <span class="pane_picked" aria-hidden="true"><span>All</span> <span class="pane_count">${total}</span></span>
-  <select data-list-pick aria-label="Folder">
-    ${option('', 'All', total)}
-${filled.map(folder => `    ${option(folder.id, folder.title, folder.links.length)}`).join('\n')}
+  <span class="pane_picked" aria-hidden="true"><span>${escape(title)}</span> <span class="pane_count">${amount}</span></span>
+  <select data-list-pick${go ? '="go"' : ''} aria-label="${label}">
+${options.map(each => `    ${option(each)}`).join('\n')}
   </select>
 </label>`
 }
 
+// The choice of a folder, for the bar of a list of links: all of them, or one
+// folder, each with how many links it holds. It is there when there is more
+// than one folder to pick from, and shows the rows of the folder that is picked.
+export function folderPick(folders) {
+  const filled = folders.filter(folder => folder.links.length)
+  if (filled.length < 2) return ''
+
+  const options = filled.map(folder => [folder.id, folder.title, folder.links.length])
+  return choice([['', 'All', linkCount(folders)], ...options], '', 'Folder')
+}
+
+// The choice of the sections under another, for the bar of its list and of
+// theirs: all, the favorites or the writing (parent), or one kind or category.
+// Picking one goes to its page (hrefOf: where a section's page is; the admin
+// has its own). here: the section whose list it is. It is there when the
+// section has some under it to pick.
+export function sectionPick(parent, counts, here, hrefOf = item => item.href) {
+  const top  = NAV.find(item => item.id === parent)
+  const subs = sections(counts).filter(item => item.under === parent)
+  if (!subs.length) return ''
+
+  const all     = counts[parent] ?? subs.reduce((sum, sub) => sum + counts[sub.id], 0)
+  const options = [[hrefOf(top), 'All', all], ...subs.map(sub => [hrefOf(sub), sub.label, counts[sub.id]])]
+  const picked  = hrefOf(NAV.find(item => item.id === here))
+
+  return choice(options, picked, parent === 'writing' ? 'Category' : 'Kind', true)
+}
+
 // whole: every row, however many. That is the page a list that is cut short leads to.
-export function writingList(entries, currentSlug, exact, whole = false) {
+// section: the writing, or one of its categories (its row in NAV).
+const WRITING = NAV.find(item => item.id === 'writing')
+
+export function writingList(entries, currentSlug, exact, whole = false, section = WRITING, pick = '') {
   const newestYear = entries[0]?.date.slice(0, 4)
   const cut        = !whole && entries.length > LIST_LIMIT
   const mark       = entry => current(entry.slug === currentSlug, exact)
 
+  // With a choice of category in the bar, the bar says which: the title stays the writing's
   return listPane({
-    title: 'Writing',
+    title: pick ? WRITING.label : section.label,
     total: count(entries.length, 'entry', 'entries'),
     rows:  entries.map(entry => entryRow(entry, { newestYear, mark: mark(entry) })),
-    all:   cut ? ['/writing/all/', `All ${entries.length} entries`] : undefined,
+    pick,
+    all:   cut ? [`${section.href}all/`, `All ${entries.length} entries`] : undefined,
   })
 }
 
@@ -260,7 +325,7 @@ export function linksList({ id, label }, folders, currentSlug, exact, whole = fa
 // The list pane of the favorites: the links and the music in one list, the
 // newest first. A row says which of the two it is, and leads to its page
 // there. favorites: every one of them, as pages.mjs gathers them.
-export function favoritesList(favorites, currentHref, exact, whole = false) {
+export function favoritesList(favorites, currentHref, exact, whole = false, pick = '') {
   const cut = !whole && favorites.length > LIST_LIMIT
   const row = link => linkRow(link, {
     mark: current(link.href === currentHref, exact),
@@ -272,6 +337,7 @@ export function favoritesList(favorites, currentHref, exact, whole = false) {
     title: 'Favorites',
     total: count(favorites.length, 'favorite', 'favorites'),
     rows:  favorites.map(row),
+    pick,
     all:   cut ? ['/favorites/all/', `All ${favorites.length} favorites`] : undefined,
   })
 }
@@ -433,7 +499,8 @@ export function lately({ entries, projects, links }) {
   const shown = order.map(id => NAV.find(item => item.id === id)).filter(({ id }) => items[id])
   if (!shown.length) return ''
 
-  const link  = ({ id, href }) => `<a href="${href}${items[id].slug}/">${escape(items[id].title)}</a>`
+  const where = ({ id, href }) => items[id].href ?? `${href}${items[id].slug}/` // an entry knows its own
+  const link  = section => `<a href="${where(section)}">${escape(items[section.id].title)}</a>`
   const parts = shown.map(section => told(section)(link(section)))
   const said  = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0]
   const days  = shown.map(({ id }) => items[id].date).sort()

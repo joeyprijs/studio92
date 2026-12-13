@@ -1,5 +1,6 @@
 ---
 title: Typography exists to honor content
+category: type
 ---
 
 > Typography exists to honor content.
