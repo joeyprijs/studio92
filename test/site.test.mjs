@@ -471,7 +471,7 @@ test('read across, the bars say the address: the brand, the list\'s folders, the
 
   assert.match(page('/'), /<span class="menu_name">[^<]+<span>[^<]*\/<\/span>/)
   assert.match(page('/writing/newest/'), /id="list-title"><span class="pane_path">writing<\/span>/)
-  assert.deepEqual(['/', '/writing/', '/writing/newest/'].map(crumbs), ['index.html', '', 'newest'])
+  assert.deepEqual(['/', '/writing/', '/writing/newest/'].map(crumbs), ['index.html', 'newest', 'newest'])
 })
 
 test('Elsewhere and Site end the menu as groups of its one list, open on the page', () => {
