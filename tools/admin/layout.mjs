@@ -92,7 +92,7 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
       <nav class="pane pane--menu menu" aria-label="Admin">
         ${brand}
 
-        <ul class="menu_list" role="list">
+        <ul class="menu_list menu_list--folders" role="list">
 ${indent(`${items}\n${start}`, 10)}
         </ul>
 
