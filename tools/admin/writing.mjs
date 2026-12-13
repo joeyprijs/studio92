@@ -24,7 +24,6 @@ function writingList(current, category = '') {
     newestYear,
     mark: entry.file === current ? ' aria-current="page"' : '',
     href: `/admin/writing/edit?file=${encodeURIComponent(entry.file)}`,
-    within: category,
   })
 
   // The way to each category's entries, as on the site

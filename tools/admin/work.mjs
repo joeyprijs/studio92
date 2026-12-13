@@ -24,7 +24,6 @@ function workList(current, category = '') {
 
   const row = project => projectRow(project, {
     newestYear: newestOf(projects),
-    within: category,
     mark: project.file === current ? ' aria-current="page"' : '',
     href: `/admin/work/edit?file=${encodeURIComponent(project.file)}`,
   })

@@ -196,16 +196,15 @@ ${shown.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
 
 // The rows of a list. The admin shows the same rows: there a row leads to a
 // form (href). mark: what says that a row is the current one.
-// Over the title of each stands one line, as over the text of its page: a
-// draft says so, then where it is (its category, kind or folder) and its day.
-// Where it is is left out in a list of only that: the bar says it there.
+// Under the title and the short text of each stands one line: a draft says
+// so, then where it is (its category, kind or folder) and its day.
 // A day from the newest year of the list (newestYear) is said as 7 Dec, an
 // older one as Aug 2025.
 export const newestOf = items => items.map(item => item.date).filter(Boolean).sort().at(-1)?.slice(0, 4)
 
 const labelOf = id => NAV.find(item => item.id === id)?.label ?? ''
 
-function kicker(item, where, newestYear) {
+function about(item, where, newestYear) {
   const when = item.date && (item.date.startsWith(newestYear)
     ? day(item.date)
     : `${month(item.date)} ${item.date.slice(0, 4)}`)
@@ -215,28 +214,26 @@ function kicker(item, where, newestYear) {
     when && `<time datetime="${item.date}">${when}</time>`,
   ].filter(Boolean)
 
-  return said.length ? `<span class="list_kind">${said.join(' · ')}</span>\n  ` : ''
+  return said.length ? `\n  <span class="list_kind">${said.join(' · ')}</span>` : ''
 }
 
-// within: the category whose list it is, if it is one
-const placed = (item, within) => (item.category && item.category !== within ? labelOf(item.category) : '')
 
 // One row of the writing
-export function entryRow(entry, { newestYear, mark = '', href = entryHref(entry), within = '' }) {
-  const over = kicker(entry, placed(entry, within), newestYear)
+export function entryRow(entry, { newestYear, mark = '', href = entryHref(entry) }) {
+  const under = about(entry, labelOf(entry.category), newestYear)
 
   return `<a class="list_row" href="${href}"${mark}>
-  ${over}<span class="list_title">${escape(entry.title)}</span>
-  <span class="list_sub">${escape(entry.sub)}</span>
+  <span class="list_title">${escape(entry.title)}</span>
+  <span class="list_sub">${escape(entry.sub)}</span>${under}
 </a>`
 }
 
-export function projectRow(project, { newestYear, mark = '', href = project.href, within = '' }) {
-  const over = kicker(project, placed(project, within), newestYear)
+export function projectRow(project, { newestYear, mark = '', href = project.href }) {
+  const under = about(project, labelOf(project.category), newestYear)
 
   return `<a class="list_row" href="${href}"${mark}>
-  ${over}<span class="list_title">${escape(project.title)}</span>
-  <span class="list_sub">${escape(project.sub)}</span>
+  <span class="list_title">${escape(project.title)}</span>
+  <span class="list_sub">${escape(project.sub)}</span>${under}
 </a>`
 }
 
@@ -245,7 +242,7 @@ export function projectRow(project, { newestYear, mark = '', href = project.href
 // of the folder, as the kind in the list of every favorite.
 export function linkRow(link, { newestYear, mark = '', href, where = link.folder.title }) {
   return `<a class="list_row" href="${href}" data-folder="${link.folder.id}"${mark}>
-  ${kicker(link, where, newestYear)}<span class="list_title">${escape(link.title)}</span>
+  <span class="list_title">${escape(link.title)}</span>${about(link, where, newestYear)}
 </a>`
 }
 
@@ -309,7 +306,7 @@ export function writingList(entries, currentSlug, exact, whole = false, section 
   return listPane({
     title: WRITING.label,
     total: count(entries.length, 'entry', 'entries'),
-    rows:  entries.map(entry => entryRow(entry, { newestYear, mark: mark(entry), within: section.id })),
+    rows:  entries.map(entry => entryRow(entry, { newestYear, mark: mark(entry) })),
     pick,
     all:   cut ? [`${section.href}all/`, `All ${entries.length} entries`] : undefined,
   })
@@ -319,7 +316,7 @@ export function workList(projects, currentSlug, exact, whole = false, section = 
   const newestYear = newestOf(projects)
   const cut        = !whole && projects.length > LIST_LIMIT
   const row        = project => projectRow(project, {
-    newestYear, mark: current(project.slug === currentSlug, exact), within: section.id,
+    newestYear, mark: current(project.slug === currentSlug, exact),
   })
 
   return listPane({

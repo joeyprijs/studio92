@@ -124,12 +124,17 @@
   line-height: var(--lh--label);
 }
 
-/* The line over the title: what it is, where and when. A long one ends in dots. */
+/* The line under the title and the short text: what it is, where and when. A long one ends in dots. */
 .list_kind {
   grid-column: 1 / -1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* In a list it closes the row: a step apart from the grey text above, so the two do not run together */
+.list .list_kind {
+  margin-block-start: var(--sp--50);
 }
 
 /* A long one, such as the name of a folder, ends in dots and leaves the title its half */
