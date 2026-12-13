@@ -53,22 +53,23 @@ const CHEVRON = '<svg viewBox="2 0 8 12" width="8" height="12" aria-hidden="true
   + '<path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
 
 // The rows of a menu, the site's or the admin's: the folders, each with the
-// folders in it (row: the link of one; counted: whether it says how much is
-// in it). A folder with folders in it is a group: they are in a box that a
-// chevron at the end of its row opens and closes. It is open where you are
-// (here: the path of the folder you are in), and closed elsewhere, so the
-// menu stays short however many there are. A group's row has no count: the
-// folders in it each have theirs.
+// folders in it (row: the link of one). A folder with folders in it is a
+// group: they are in a box that the arrow at the start of its row opens and
+// closes. It is open where you are (here: the path of the folder you are in),
+// and closed elsewhere, so the menu stays short however many there are. Each
+// row says how much is in it, and its depth (--depth) sets how far it stands in.
 export function menuRows(folders, here, row, depth = 0) {
+  const step = depth ? ` style="--depth: ${depth}"` : ''
+
   return folders.map(folder => {
-    if (!folder.folders.length) return `<li>${row(folder, true, depth)}</li>`
+    if (!folder.folders.length) return `<li${step}>${row(folder)}</li>`
 
     const open  = within(folder, here) ? ' open' : ''
     const names = folder.folders.map(sub => sub.title)
     const said  = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
 
-    return `<li class="menu_group">
-  ${row(folder, false, depth)}
+    return `<li class="menu_group"${step}>
+  ${row(folder)}
   <details class="menu_subs"${open}>
     <summary class="menu_toggle" aria-label="${escape(said)}">${CHEVRON}</summary>
     <ul class="menu_list" role="list">
@@ -89,21 +90,13 @@ export const hotkey = (folder, top) => {
   return key ? ` data-hotkey="${key}" aria-keyshortcuts="${key}"` : ''
 }
 
-// The class of a row: a step in for each folder it is in (depth). How many
-// steps is said when it is more than one.
-export const rowClass = depth => {
-  if (!depth) return 'class="menu_item"'
-
-  return `class="menu_item menu_item--under"${depth > 1 ? ` style="--depth: ${depth}"` : ''}`
-}
-
 // here: the path of the folder the page is in, or the name of a page of its own (about, colophon, feed)
 function menu(here, path, { elsewhere = [], folders = [], colophon = false } = {}) {
-  const row = (folder, counted, depth) => {
+  const row = folder => {
     const mark   = current(folder.path === here, folder.href === path)
-    const amount = counted && folder.entries ? ` ${menuValue(folder.entries.length)}` : ''
+    const amount = folder.entries ? ` ${menuValue(folder.entries.length)}` : ''
 
-    return `<a ${rowClass(depth)} href="${folder.href}"${hotkey(folder, folders)}${mark}>`
+    return `<a class="menu_item" href="${folder.href}"${hotkey(folder, folders)}${mark}>`
       + `${escape(folder.title)}${amount}</a>`
   }
   const items = menuRows([ABOUT, ...folders], here, row)
@@ -131,7 +124,7 @@ ${places.join('\n')}
   <a class="menu_brand" href="/">${BRAND}</a>
   <button class="menu_close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close the menu">×</button>
 
-  <ul class="menu_list" role="list">
+  <ul class="menu_list menu_list--folders" role="list">
 ${indent(items, 4)}
   </ul>
 ${outside}
@@ -164,14 +157,13 @@ const menuButton = `<button class="pane_menu" type="button" popovertarget="menu"
 // with script the list simply goes on.
 export const LIST_LIMIT = 30
 
-// pick: a choice that stands in the bar with the count (see folderPick)
-function listPane({ title, total, rows, all, pick }) {
+function listPane({ title, total, rows, all }) {
   const more = all && `<a class="list_row list_row--more" href="${all[0]}" data-list-more>
   <span class="list_title">${all[1]}</span>
 </a>`
 
   const shown = all ? [...rows.slice(0, LIST_LIMIT), more] : rows
-  const count = [`<span class="pane_count">${total}</span>`, pick].filter(Boolean).join('\n')
+  const count = `<span class="pane_count">${total}</span>`
 
   return `<section class="pane pane--list" id="list" popover aria-labelledby="list-title">
   <header class="pane_header">
@@ -210,27 +202,12 @@ export function entryRow(entry, { newestYear, mark = '', href = entry.href }) {
 </a>`
 }
 
-// A choice that stands in a list's bar in the place of its count: this
-// folder, All, and each folder in it, each with how much it holds. Picking
-// one goes to its page (hrefOf: where a folder's page is; the admin has its
-// own). It is there when there is a folder in it to pick.
-// application.js puts it in the count's place.
-export function folderPick(folder, hrefOf = each => each.href) {
-  const subs  = folder.folders.filter(sub => sub.entries.length)
-  const total = folder.entries.length
-  if (!subs.length) return ''
+// The title of a list: its folder, after the one it is in, which leads up to it
+export const listTitle = (folder, hrefOf = each => each.href) => {
+  const { parent, title } = folder
+  const up = parent && `<a class="pane_up" href="${hrefOf(parent)}">${escape(parent.title)}</a>`
 
-  const options = [[folder, 'All'], ...subs.map(sub => [sub, sub.title])].map(([each, title]) => (
-    `    <option value="${hrefOf(each)}"${each === folder ? ' selected' : ''} `
-      + `data-count="${each.entries.length}">${escape(title)} ${each.entries.length}</option>`
-  ))
-
-  return `<label class="pane_pick" hidden>
-  <span class="pane_picked" aria-hidden="true"><span>All</span> <span class="pane_count">${total}</span></span>
-  <select data-list-pick aria-label="Folder">
-${options.join('\n')}
-  </select>
-</label>`
+  return up ? `${up}<span class="pane_slash">/</span>${escape(title)}` : escape(title)
 }
 
 // The list pane of a folder: everything in it and under it, the newest first.
@@ -243,10 +220,9 @@ export function folderList(folder, currentHref, exact, whole = false) {
   const mark        = entry => current(entry.href === currentHref, exact)
 
   return listPane({
-    title: escape(folder.title),
+    title: listTitle(folder),
     total: count(entries.length, 'entry', 'entries'),
     rows:  entries.map(entry => entryRow(entry, { newestYear, mark: mark(entry) })),
-    pick:  folderPick(folder),
     all:   cut ? [`${folder.href}all/`, `All ${entries.length} entries`] : undefined,
   })
 }

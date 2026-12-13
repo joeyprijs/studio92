@@ -133,15 +133,21 @@
   color: var(--co_mute);
 }
 
-/* A folder in a folder stands a step in, and one in that a step further
+/* The folders. Every row leaves room at its start for the arrow of a group,
+   so the names line up, and stands a step in for each folder it is in
    (--depth, menuRows() in templates.mjs) */
-.menu_item--under {
-  padding-inline-start: calc((var(--depth, 1) + 1) * var(--sp--100));
+.menu_list--folders {
+  --menu_arrow: 14px; /* the arrow, and the room after it */
+  --menu_step: 10px;
+
+  & .menu_item {
+    padding-inline-start: calc(var(--sp--100) + var(--menu_arrow) + var(--depth, 0) * var(--menu_step));
+  }
 }
 
-/* A group: a section with sections under it, which a chevron at the end of
-   its row shows and hides. The chevron lies over the row, where a count
-   would be, and turns down when the group is open. */
+/* A group: a folder with folders in it, which the arrow at the start of its
+   row shows and hides. The arrow lies over the row, and turns down when the
+   group is open. */
 .menu_group {
   position: relative;
 }
@@ -150,16 +156,16 @@
   margin-block-start: 3px; /* as between rows */
 }
 
-/* The chevron stands in the column of the counts, at the row's inset */
+/* The arrow stands where the name of its row starts, less its own room */
 .menu_toggle {
   display: grid;
-  place-items: center end;
+  place-items: center start;
   position: absolute;
   top: 0;
-  right: 0;
-  width: var(--sp--600);
+  left: calc(var(--depth, 0) * var(--menu_step));
+  width: calc(var(--sp--100) + var(--menu_arrow));
   height: var(--sp--600);
-  padding-inline-end: var(--sp--100);
+  padding-inline-start: var(--sp--100);
   border-radius: var(--br--small);
   color: var(--co_mute);
   list-style: none;
@@ -270,7 +276,6 @@ button.menu_item {
   }
 
   .menu_toggle {
-    width: var(--sp--400);
     height: var(--sp--400);
   }
 

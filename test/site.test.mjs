@@ -365,23 +365,26 @@ test('the home page is the About text, and under it the day something was last a
   assert.doesNotMatch(home, /class="rows|class="list_row" href/)
 })
 
-test('a folder lists all under it, picks the folders in it, and the menu opens only where you are', () => {
+test('a folder lists all under it, says where it is, and the menu opens only where you are', () => {
   const kerning = folder('writing/type', [entry('kerning', '2026-03-04', 'Plain.')])
   const empty   = folder('writing/empty')
   const kept    = built([folder('writing', writing().own, [kerning, empty]), favorites()])
   const opened  = /<li class="menu_group">\s*<a [^>]*href="\/writing\/"[\s\S]*?<\/details>/
   const group   = html => html.match(opened)[0]
-  const choice  = /<option value="\/writing\/" selected data-count="4">All 4<\/option>\s*<option value="\/writing\/type\/" data-count="1">Type 1</
+  const path    = /id="list-title"><a class="pane_up" href="\/writing\/">Writing<\/a><span class="pane_slash">\/<\/span>Type</
+  const tools   = /<li style="--depth: 2"><a class="menu_item" href="\/favorites\/links\/tools\/">Tools <span/
 
   assert.ok(kept['/writing/type/kerning/'] && !kept['/writing/kerning/'], 'an entry is in its own folder')
   assert.match(kept['/writing/'], /href="\/writing\/type\/kerning\/"/, 'and in the list of the one above')
-  assert.match(kept['/writing/'], choice, 'which picks the folders in it that hold something')
-  assert.doesNotMatch(kept['/writing/type/'], /data-list-pick/, 'a folder with none in it has no choice')
+  assert.match(kept['/writing/type/'], path, 'whose list it leads up to')
   assert.match(kept['/writing/'], /<span class="list_kind">Type · <time/, 'a row says its folder')
   assert.match(group(kept['/writing/type/kerning/']), /<details class="menu_subs" open>/, 'open here')
   assert.match(group(kept['/favorites/']), /<details class="menu_subs">/, 'and closed elsewhere')
+  const all     = /href="\/writing\/"[^>]*>Writing <span class="menu_value">4</
+
+  assert.match(group(kept['/']), all, 'a group counts everything under it')
   assert.doesNotMatch(kept['/'], /Empty/, 'a folder with nothing in it has no row')
-  assert.match(kept['/'], /--depth: 2" href="\/favorites\/links\/tools\/">Tools <span class="menu_value">1</)
+  assert.match(kept['/'], tools, 'a row stands in as deep as its folder')
   assert.match(kept['/'], /<kbd>1<\/kbd>–<kbd>3<\/kbd> Sections/, 'a key for About and each at the top')
 })
 

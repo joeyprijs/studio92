@@ -226,7 +226,7 @@ back?.addEventListener('click', event => {
 */
 document.addEventListener('keydown', event => {
   if (event.metaKey || event.ctrlKey || event.altKey) return
-  if (event.target.closest('input, textarea, select, [contenteditable], dialog, .pane_picks')) return
+  if (event.target.closest('input, textarea, select, [contenteditable], dialog')) return
 
   const step = { j: 'nextElementSibling', k: 'previousElementSibling' }[event.key]
 
@@ -394,26 +394,10 @@ document.addEventListener('keydown', event => {
 **              the row comes into view, when it is pressed, or at once
 **              when the row of the page you are on is not among the ones
 **              shown. So the list simply goes on as you scroll.
-**
-**              A list of a folder with folders in it has a choice of
-**              them in its bar, in the place of its count. Picking one
-**              goes to its page.
-**
-**              The choice is a select, and opens the browser's own menu.
-**              Where the browser can place a box by the choice, and the
-**              screen is not one you touch, the folders are in a menu of
-**              our own instead: the rows of the main menu in a small box.
 ** ---------------------
 <section class="pane pane--list">
   <h2 class="pane_title">Writing</h2>
   <span class="pane_count">240 entries</span>
-  <label class="pane_pick" hidden>
-    <span class="pane_picked"><span>All</span> <span class="pane_count">240</span></span>
-    <select data-list-pick>
-      <option value="/writing/" data-count="240" selected>All 240</option>
-      <option value="/writing/tools/" data-count="12">Tools 12</option>
-    </select>
-  </label>
   <ol class="list">
     <li><a class="list_row" aria-current="page">…</a></li>
     <li><a class="list_row" href="/writing/all/" data-list-more>All 240 entries</a></li>
@@ -483,90 +467,5 @@ if (list) {
     else load().then(settle, settle)
   } else {
     settle()
-  }
-
-  const pick = document.querySelector('[data-list-pick]')
-
-  if (pick) {
-    const choice        = pick.closest('label')
-    const [name, count] = pick.previousElementSibling.children
-
-    // An option says the name of a folder and how many it holds: here the two apart
-    const said = option => [option.text.slice(0, -option.dataset.count.length).trim(), option.dataset.count]
-
-    let opener // the button of a menu of our own, when there is one
-    let ours = [] // and its rows
-
-    // What is picked, said in the bar and marked in our own menu
-    const mark = () => {
-      ;[name.textContent, count.textContent] = said(pick.selectedOptions[0])
-      opener?.setAttribute('aria-label', `${pick.getAttribute('aria-label')}: ${name.textContent}`)
-
-      for (const row of ours) {
-        if (row.value === pick.value) row.setAttribute('aria-current', 'true')
-        else row.removeAttribute('aria-current')
-      }
-    }
-
-    choice.hidden = false
-    choice.previousElementSibling.hidden = true // the count: the choice says it too
-
-    pick.addEventListener('change', () => location.assign(pick.value))
-
-    const placed = 'popover' in HTMLElement.prototype && CSS.supports('position-anchor', '--pick')
-
-    if (placed && matchMedia('(hover: hover)').matches) {
-      const menu = document.createElement('div')
-
-      ours = [...pick.options].map(option => {
-        const row    = document.createElement('button')
-        const amount = document.createElement('span')
-
-        row.type      = 'button'
-        row.className = 'menu_item'
-        row.value     = option.value
-        amount.className = 'menu_value'
-        ;[row.textContent, amount.textContent] = said(option)
-        row.append(amount)
-
-        return row
-      })
-
-      menu.popover   = 'auto'
-      menu.className = 'pane_picks'
-      menu.append(...ours)
-
-      // The button lies over the words as the select did, and the select only holds the choice
-      opener = document.createElement('button')
-      opener.type = 'button'
-      opener.popoverTargetElement = menu
-      pick.hidden = true
-      pick.after(opener)
-      choice.after(menu)
-
-      menu.addEventListener('toggle', event => {
-        if (event.newState === 'open') (menu.querySelector('[aria-current]') ?? ours[0]).focus()
-      })
-
-      menu.addEventListener('keydown', event => {
-        const step = { ArrowDown: 'nextElementSibling', ArrowUp: 'previousElementSibling' }[event.key]
-
-        if (step) {
-          event.preventDefault()
-          document.activeElement[step]?.focus()
-        }
-      })
-
-      menu.addEventListener('click', event => {
-        const row = event.target.closest('button')
-        if (!row) return
-
-        pick.value = row.value
-        pick.dispatchEvent(new Event('change'))
-        menu.hidePopover()
-      })
-
-      mark()
-    }
   }
 }

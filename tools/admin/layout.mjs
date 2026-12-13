@@ -11,7 +11,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { readSite } from '../content.mjs'
 import { ROOT, SITE, dotted } from '../site.mjs'
-import { ABOUT, hotkey, indent, menuRows, menuValue, rowClass } from '../templates.mjs'
+import { ABOUT, hotkey, indent, menuRows, menuValue } from '../templates.mjs'
 import { escape } from '../text.mjs'
 
 // Every form carries this, and a save without it is refused. Another website
@@ -48,14 +48,13 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
   const { folders } = readSite({ drafts: true })
   const colophon    = { path: 'colophon', title: 'Colophon', folders: [] }
 
-  const row = (folder, counted, depth) => {
+  const row = folder => {
     const mark   = folder.path === here ? ' aria-current="true"' : ''
-    const amount = counted && folder.entries ? ` ${menuValue(folder.entries.length)}` : ''
+    const amount = folder.entries ? ` ${menuValue(folder.entries.length)}` : ''
     const keys   = hotkey(folder, folders)
 
-    const href   = adminHref(folder)
-
-    return `<a ${rowClass(depth)} href="${href}"${keys}${mark}>${escape(folder.title)}${amount}</a>`
+    return `<a class="menu_item" href="${adminHref(folder)}"${keys}${mark}>`
+      + `${escape(folder.title)}${amount}</a>`
   }
   const items = menuRows([ABOUT, ...folders, colophon], here, row)
 
@@ -92,7 +91,7 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
       <nav class="pane pane--menu menu" aria-label="Admin">
         <a class="menu_brand" href="/admin/">${SITE.name}<span> admin</span></a>
 
-        <ul class="menu_list" role="list">
+        <ul class="menu_list menu_list--folders" role="list">
 ${indent(`${items}\n${start}`, 10)}
         </ul>
 
