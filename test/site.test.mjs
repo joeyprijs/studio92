@@ -85,7 +85,8 @@ const site = {
     entry('oldest', '2026-01-01', 'Plain.'),
   ],
   projects: [{
-    slug: 'one', draft: false, file: '01-one', title: 'One', lede: '', sub: '', html: '<p>A project.</p>',
+    slug: 'one', draft: false, file: '01-one', category: '', href: '/work/one/',
+    title: 'One', lede: '', sub: '', html: '<p>A project.</p>',
   }],
   links: {
     links: parseLinks(text(
@@ -380,12 +381,17 @@ test('the home page is the About text, and under it one sentence of what was add
   assert.doesNotMatch(home, /class="rows|class="list_row" href/)
 })
 
-test('a category of the writing has its own list, and the menu opens only the group you are in', () => {
-  const kept  = built({ entries: [entry('kerning', '2026-03-04', 'Plain.', 'type'), ...site.entries] })
+test('a category has its own list, and the menu opens only the group you are in', () => {
+  const tool  = { ...site.projects[0], slug: 'tool', category: 'software', href: '/work/software/tool/' }
+  const kept  = built({
+    entries:  [entry('kerning', '2026-03-04', 'Plain.', 'type'), ...site.entries],
+    projects: [tool, ...site.projects],
+  })
   const group = html => html.match(/<li class="menu_group">\s*<a [^>]*href="\/writing\/"[\s\S]*?<\/li>/)[0]
 
   assert.ok(kept['/writing/type/kerning/'], 'an entry is at its category’s address')
   assert.equal(kept['/writing/kerning/'], undefined, 'and only there')
+  assert.ok(kept['/work/software/tool/'] && !kept['/work/tool/'], 'and so is a project')
   assert.match(kept['/writing/type/'], /value="\/writing\/type\/" selected data-count="1">Type 1</, 'picked')
   assert.match(kept['/writing/'], /href="\/writing\/type\/kerning\/"/, 'the writing lists every entry')
   assert.match(group(kept['/writing/type/kerning/']), /<details class="menu_subs" open>/, 'open here')
@@ -508,7 +514,7 @@ test('the ribbon is the site’s year: the page’s week bright, each week as st
   const here  = html => weeks(html).indexOf('data-here')
   const busy  = ['a', 'b', 'c'].map(slug => entry(slug, '2026-06-02', 'Plain.'))
   const draft = { ...entry('draft', '2026-09-09', 'Plain.'), draft: true }
-  const dated = { ...site.projects[0], slug: 'dated', date: '2026-08-15' }
+  const dated = { ...site.projects[0], slug: 'dated', href: '/work/dated/', date: '2026-08-15' }
   const kept  = built({
     entries: [entry('last', '2026-12-31', 'Plain.'), ...busy, draft, ...site.entries],
     projects: [...site.projects, dated],
@@ -543,7 +549,7 @@ test('an entry with a stylesheet of its own has the whole window, and its rules 
 
 test('a project shows the day it was published, when its file names one', () => {
   const day   = /<p class="prose_meta">Project · <time datetime="2026-12-04">4 Dec 2026<\/time><\/p>/
-  const dated = { ...site.projects[0], slug: 'dated', date: '2026-12-04' }
+  const dated = { ...site.projects[0], slug: 'dated', href: '/work/dated/', date: '2026-12-04' }
   const kept  = built({ projects: [...site.projects, dated] })
 
   assert.match(kept['/work/dated/'], day)

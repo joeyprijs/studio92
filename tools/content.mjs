@@ -102,22 +102,43 @@ export function lastChange({ drafts = false } = {}) {
 **              same name beside it is the entry's own design: its page
 **              gets the whole window (see render() in templates.mjs).
 **              An entry can be in a category, named in its header
-**              (category: notes), as the favorites are of a kind. Which
-**              categories there are is said in site.json under "writing".
-**              An entry in one has its address under it:
-**              /writing/notes/a-title/. Its file stays where it is.
+**              (category: notes), as the favorites are of a kind, and so
+**              can a project. Which categories there are is said in
+**              site.json under "writing" and under "work". One in a
+**              category has its address under it: /writing/notes/a-title/.
+**              Its file stays where it is.
 ** ---------------------
 */
-// The categories of the writing, by the name in their address
-export const CATEGORIES = Object.keys(SITE.writing ?? {})
+// The categories of the writing and of the work, by the name in their address
+export const CATEGORIES = {
+  writing: Object.keys(SITE.writing ?? {}),
+  work:    Object.keys(SITE.work ?? {}),
+}
 
-// How many entries each category holds, by its name, for the menu and the choices
-export const categoryCounts = entries => Object.fromEntries(
-  CATEGORIES.map(id => [id, entries.filter(entry => entry.category === id).length]),
+// How many each category of a section holds (items: its entries or projects), for the menu and the choices
+export const categoryCounts = (section, items) => Object.fromEntries(
+  CATEGORIES[section].map(id => [id, items.filter(item => item.category === id).length]),
 )
 
-// Where an entry is on the site: in its category, if it has one
-export const entryHref = ({ slug, category }) => `/writing/${category ? `${category}/` : ''}${slug}/`
+// Where an entry or a project is on the site: in its category, if it has one
+export const itemHref = (section, { slug, category }) => (
+  `/${section}/${category ? `${category}/` : ''}${slug}/`
+)
+export const entryHref = entry => itemHref('writing', entry)
+
+// The category a file names in its header, if site.json has it. An address of
+// one without a category may not be that of a category: there its list is.
+function categoryOf(section, head, slug, where, warn) {
+  const category = CATEGORIES[section].includes(head.category) ? head.category : ''
+
+  if (head.category && !category) warn(`${where} names a category site.json lacks: ${head.category}`)
+
+  if (!category && CATEGORIES[section].includes(slug)) {
+    warn(`${where} has the address /${section}/${slug}/, which is the category of that name`)
+  }
+
+  return category
+}
 
 export function readEntries({ drafts = false, warn = () => {} } = {}) {
   const entries = []
@@ -154,14 +175,9 @@ export function readEntries({ drafts = false, warn = () => {} } = {}) {
 
     const { head, body } = read('writing', name)
     const lede = inline(head.lede)
-    const category = CATEGORIES.includes(head.category) ? head.category : ''
+    const category = categoryOf('writing', head, slug, where, warn)
 
     if (!head.title) warn(`${where} has no title`)
-    if (head.category && !category) warn(`${where} names a category site.json lacks: ${head.category}`)
-
-    if (!category && CATEGORIES.includes(slug)) {
-      warn(`${where} has the address /writing/${slug}/, which is the category of that name`)
-    }
 
     entries.push({
       slug, date, draft: Boolean(draft), file: name.slice(0, -3), category,
@@ -180,7 +196,8 @@ export function readEntries({ drafts = false, warn = () => {} } = {}) {
 **              and is left out of the address. A date in the header is
 **              the day it was published: it stands above its title, and
 **              its week is the bright one of the ribbon on its page.
-**              A project can have a design of its own, as an entry can.
+**              A project can have a design of its own, as an entry can,
+**              and be in a category (see Writing).
 ** ---------------------
 */
 export function readWork({ drafts = false, warn = () => {} } = {}) {
@@ -202,12 +219,14 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
     const { head, body } = read('work', name)
     const lede = inline(head.lede)
     const date = isDay(head.date ?? '') ? head.date : ''
+    const category = categoryOf('work', head, slug, where, warn)
 
     if (!head.title) warn(`${where} has no title`)
     if (head.date && !date) warn(`${where} has a date that is not a day of the calendar, so it is left out`)
 
     projects.push({
-      slug, order: Number(number ?? Infinity), draft: Boolean(draft), file: name.slice(0, -3),
+      slug, order: Number(number ?? Infinity), draft: Boolean(draft), file: name.slice(0, -3), category,
+      href: itemHref('work', { slug, category }),
       title: head.title || slug, lede, sub: plain(lede), html: markdown(body, '/work/'), date,
       style: readStyle('work', name.slice(0, -3)),
     })

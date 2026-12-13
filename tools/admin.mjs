@@ -36,15 +36,15 @@ const FILES = {
 function editorFor(path) {
   const parts = path.split('/').filter(Boolean)
   // A kind of favorites or a category of the writing, a step in under its section
-  const under = { favorites: LINK_SECTIONS, writing: CATEGORIES }[parts[0]]?.includes(parts[1])
+  const under = { favorites: LINK_SECTIONS, ...CATEGORIES }[parts[0]]?.includes(parts[1])
   const [section, slug] = under ? parts.slice(1) : parts
 
-  if ((section === 'writing' || CATEGORIES.includes(section)) && slug) {
+  if ((section === 'writing' || CATEGORIES.writing.includes(section)) && slug) {
     const entry = readEntries({ drafts: true }).find(candidate => candidate.slug === slug)
     if (entry) return `/admin/writing/edit?file=${encodeURIComponent(entry.file)}`
   }
 
-  if (section === 'work' && slug) {
+  if ((section === 'work' || CATEGORIES.work.includes(section)) && slug) {
     const project = readWork({ drafts: true }).find(candidate => candidate.slug === slug)
     if (project) return `/admin/work/edit?file=${encodeURIComponent(project.file)}`
   }
@@ -121,9 +121,13 @@ export async function admin(request, url, origins) {
       if (path === base || path === `${base}/new` || path === `${base}/edit`) return groupPage(key, url)
     }
 
-    // A category opens on its first entry, with its own entries in the list
-    for (const category of CATEGORIES) {
+    // A category opens on its first entry or project, with its own in the list
+    for (const category of CATEGORIES.writing) {
       if (path === `/admin/${category}`) return entryForm(url, '', category)
+    }
+
+    for (const category of CATEGORIES.work) {
+      if (path === `/admin/${category}`) return workForm(url, '', category)
     }
 
     // Every kind of favorites is kept the same way, and has the same pages

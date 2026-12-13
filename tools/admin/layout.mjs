@@ -45,12 +45,14 @@ function waiting() {
 */
 export function layout({ title, section, list = '', crumbs = [], main = '', article = '' }) {
   // As on the site: how much each section holds. Here drafts count too.
-  const entries = readEntries({ drafts: true })
-  const counts  = {
+  const entries  = readEntries({ drafts: true })
+  const projects = readWork({ drafts: true })
+  const counts   = {
     writing: entries.length,
-    work:    readWork({ drafts: true }).length,
+    work:    projects.length,
     ...Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(parseLinks(linksText(id)))])),
-    ...categoryCounts(entries),
+    ...categoryCounts('writing', entries),
+    ...categoryCounts('work', projects),
   }
 
   // Every kind and category has its row here, also an empty one: it is where you fill it

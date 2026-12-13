@@ -15,13 +15,13 @@ import { count, curly, day, escape, fullDay, month, span, weekIndex, weekMonth }
 // In the order of the menu. What grows fastest comes first: the favorites.
 // Their kinds, the links, the music and any you add in site.json, stand a
 // step in under them (under). The favorites themselves are every kind in one list.
-// So do the categories of the writing, under it.
+// So do the categories of the writing and of the work, under them.
 const KINDS = Object.entries(SITE.favorites ?? {}).map(([id, label]) => (
   { id, href: kindHref(id), label, under: 'favorites' }
 ))
 
-const CATEGORY_ROWS = Object.entries(SITE.writing ?? {}).map(([id, label]) => (
-  { id, href: `/writing/${id}/`, label, under: 'writing' }
+const categoryRows = section => Object.entries(SITE[section] ?? {}).map(([id, label]) => (
+  { id, href: `/${section}/${id}/`, label, under: section }
 ))
 
 export const NAV = [
@@ -29,8 +29,9 @@ export const NAV = [
   { id: 'favorites', href: '/favorites/', label: 'Favorites' },
   ...KINDS,
   { id: 'writing', href: '/writing/', label: 'Writing' },
-  ...CATEGORY_ROWS,
+  ...categoryRows('writing'),
   { id: 'work', href: '/work/', label: 'Work' },
+  ...categoryRows('work'),
 ]
 
 // The sections a site has: all of these, but a kind of favorites or a category
@@ -210,7 +211,7 @@ export function entryRow(entry, { newestYear, mark = '', href = entryHref(entry)
 </a>`
 }
 
-export function projectRow(project, { mark = '', href = `/work/${project.slug}/` } = {}) {
+export function projectRow(project, { mark = '', href = project.href } = {}) {
   return `<a class="list_row" href="${href}"${mark}>
   ${draftKind(project)}<span class="list_title">${escape(project.title)}</span>
   <span class="list_sub">${escape(project.sub)}</span>
@@ -256,7 +257,7 @@ export function folderPick(folders) {
 }
 
 // The choice of the sections under another, for the bar of its list and of
-// theirs: all, the favorites or the writing (parent), or one kind or category.
+// theirs: all, the favorites, the writing or the work (parent), or one kind or category.
 // Picking one goes to its page (hrefOf: where a section's page is; the admin
 // has its own). here: the section whose list it is. It is there when the
 // section has some under it to pick.
@@ -269,19 +270,21 @@ export function sectionPick(parent, counts, here, hrefOf = item => item.href) {
   const options = [[hrefOf(top), 'All', all], ...subs.map(sub => [hrefOf(sub), sub.label, counts[sub.id]])]
   const picked  = hrefOf(NAV.find(item => item.id === here))
 
-  return choice(options, picked, parent === 'writing' ? 'Category' : 'Kind', true)
+  return choice(options, picked, parent === 'favorites' ? 'Kind' : 'Category', true)
 }
 
 // whole: every row, however many. That is the page a list that is cut short leads to.
-// section: the writing, or one of its categories (its row in NAV).
+// section: the writing or the work, or one of its categories (its row in NAV).
+// pick: the choice of category (sectionPick). With it the bar says which,
+// so the title stays the section's.
 const WRITING = NAV.find(item => item.id === 'writing')
+const WORK    = NAV.find(item => item.id === 'work')
 
 export function writingList(entries, currentSlug, exact, whole = false, section = WRITING, pick = '') {
   const newestYear = entries[0]?.date.slice(0, 4)
   const cut        = !whole && entries.length > LIST_LIMIT
   const mark       = entry => current(entry.slug === currentSlug, exact)
 
-  // A category's list has the choice of category in the bar, which says which: the title stays the writing's
   return listPane({
     title: WRITING.label,
     total: count(entries.length, 'entry', 'entries'),
@@ -291,15 +294,16 @@ export function writingList(entries, currentSlug, exact, whole = false, section 
   })
 }
 
-export function workList(projects, currentSlug, exact, whole = false) {
+export function workList(projects, currentSlug, exact, whole = false, section = WORK, pick = '') {
   const cut  = !whole && projects.length > LIST_LIMIT
   const mark = project => current(project.slug === currentSlug, exact)
 
   return listPane({
-    title: 'Work',
+    title: WORK.label,
     total: count(projects.length, 'project', 'projects'),
     rows:  projects.map(project => projectRow(project, { mark: mark(project) })),
-    all:   cut ? ['/work/all/', `All ${projects.length} projects`] : undefined,
+    pick,
+    all:   cut ? [`${section.href}all/`, `All ${projects.length} projects`] : undefined,
   })
 }
 

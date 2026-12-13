@@ -61,7 +61,8 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     writing: entries.length,
     work:    projects.length,
     ...Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(links[id])])),
-    ...categoryCounts(entries),
+    ...categoryCounts('writing', entries),
+    ...categoryCounts('work', projects),
   }
   // What was added in each week of each year, for the ribbon: every entry, project
   // and link that has a day. A draft is not counted, so the preview shows what the site will.
@@ -94,8 +95,6 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     }
   }
 
-  const projectAt = index => open(projects, index, projectArticle, '/work/', ['Previous', 'Next'])
-
   // The home page: the About text, and under it what was added lately. Its
   // place in the year is the day the content last changed.
   const latest = lately({ entries, projects, links })
@@ -108,50 +107,57 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     day: changed,
   })])
 
-  // The writing: every entry in one list, and each category its own, as the
-  // favorites and their kinds. An entry's page is in its category, with that
-  // list beside it; an entry in none has the list of them all.
-  const shelves = sections(counts).filter(item => item.id === 'writing' || item.under === 'writing')
+  // The writing and the work: every entry or project in one list, and each
+  // category its own, as the favorites and their kinds. One in a category has
+  // its page there, with that list beside it; one in none has the list of them all.
+  const shelved = (parent, items, { article, list, labels, every }) => {
+    const shelves = sections(counts).filter(item => item.id === parent || item.under === parent)
 
-  for (const shelf of shelves) {
-    const { id, href, label } = shelf
-    const all     = id === 'writing' ? entries : entries.filter(entry => entry.category === id)
-    const entryAt = index => open(all, index, entryArticle, href, ['Newer', 'Older'])
-    const pick    = sectionPick('writing', counts, id)
-    const list    = (slug, exact, whole) => writingList(all, slug, exact, whole, shelf, pick)
+    for (const shelf of shelves) {
+      const { id, href, label } = shelf
+      const all         = id === parent ? items : items.filter(item => item.category === id)
+      const at          = index => open(all, index, article, href, labels)
+      const pick        = sectionPick(parent, counts, id)
+      const listed      = (slug, exact, whole) => list(all, slug, exact, whole, shelf, pick)
+      const description = SITE.descriptions[id] ?? SITE.descriptions[parent]
 
-    out.push([href, page({
-      path: href, view: 'list', section: id,
-      title: `${label} · ${SITE.name}`,
-      description: SITE.descriptions[id] ?? SITE.descriptions.writing,
-      list: list(all[0]?.slug, false),
-      ...entryAt(0),
-    })])
-
-    // Every entry in one list: where a list that is cut short leads
-    if (all.length > LIST_LIMIT) {
-      out.push([`${href}all/`, page({
-        path: `${href}all/`, view: 'list', section: id,
-        title: `Every entry · ${label} · ${SITE.name}`,
-        description: SITE.descriptions[id] ?? SITE.descriptions.writing,
-        list: list(all[0].slug, false, true),
-        ...entryAt(0),
+      out.push([href, page({
+        path: href, view: 'list', section: id,
+        title: `${label} · ${SITE.name}`,
+        description,
+        list: listed(all[0]?.slug, false),
+        ...at(0),
       })])
+
+      // Every one in one list: where a list that is cut short leads
+      if (all.length > LIST_LIMIT) {
+        out.push([`${href}all/`, page({
+          path: `${href}all/`, view: 'list', section: id,
+          title: `${every} · ${label} · ${SITE.name}`,
+          description,
+          list: listed(all[0].slug, false, true),
+          ...at(0),
+        })])
+      }
+
+      all.forEach((item, index) => {
+        if (id === parent && item.category) return // its page is in its category
+
+        out.push([item.href, page({
+          path: item.href, view: 'entry', section: id,
+          title: `${item.title} · ${SITE.name}`,
+          description: item.sub || item.title,
+          list: listed(item.slug, true),
+          back: [href, label],
+          ...at(index),
+        })])
+      })
     }
-
-    all.forEach((entry, index) => {
-      if (id === 'writing' && entry.category) return // its page is in its category
-
-      out.push([entry.href, page({
-        path: entry.href, view: 'entry', section: id,
-        title: `${entry.title} · ${SITE.name}`,
-        description: entry.sub || entry.title,
-        list: list(entry.slug, true),
-        back: [href, label],
-        ...entryAt(index),
-      })])
-    })
   }
+
+  shelved('writing', entries, {
+    article: entryArticle, list: writingList, labels: ['Newer', 'Older'], every: 'Every entry',
+  })
 
   // The favorites: the links and the music in one list, the newest first. A
   // favorite's page is in its own section; this page shows the newest beside
@@ -222,34 +228,8 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     })
   }
 
-  out.push(['/work/', page({
-    path: '/work/', view: 'list', section: 'work',
-    title: `Work · ${SITE.name}`,
-    description: SITE.descriptions.work,
-    list: workList(projects, projects[0]?.slug, false),
-    ...projectAt(0),
-  })])
-
-  // Every project in one list, as for the writing
-  if (projects.length > LIST_LIMIT) {
-    out.push(['/work/all/', page({
-      path: '/work/all/', view: 'list', section: 'work',
-      title: `Every project · ${SITE.name}`,
-      description: SITE.descriptions.work,
-      list: workList(projects, projects[0].slug, false, true),
-      ...projectAt(0),
-    })])
-  }
-
-  projects.forEach((project, index) => {
-    out.push([`/work/${project.slug}/`, page({
-      path: `/work/${project.slug}/`, view: 'entry', section: 'work',
-      title: `${project.title} · ${SITE.name}`,
-      description: project.sub || project.title,
-      list: workList(projects, project.slug, true),
-      back: ['/work/', 'Work'],
-      ...projectAt(index),
-    })])
+  shelved('work', projects, {
+    article: projectArticle, list: workList, labels: ['Previous', 'Next'], every: 'Every project',
   })
 
   // How the site is made. Under the text, what this build was made from. It

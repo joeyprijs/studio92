@@ -5,36 +5,47 @@
 **              one project, and what a save does to its file.
 ** ---------------------
 */
-import { read, readWork, saveText } from '../content.mjs'
-import { projectRow } from '../templates.mjs'
+import { CATEGORIES, categoryCounts, itemHref, read, readWork, saveText } from '../content.mjs'
+import { projectRow, sectionPick } from '../templates.mjs'
 import { count, escape, slugify, today } from '../text.mjs'
 import {
-  actions, deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed,
+  actions, categoryField, deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed,
 } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
 
 // The number a file's name starts with: its place in the list
 const workOrder = file => Number(file.match(/^_?(\d+)-/)?.[1] || 0)
 
-// The site's own rows. Here a row leads to the project's form.
-function workList(current) {
-  const projects = readWork({ drafts: true })
+// The site's own rows. Here a row leads to the project's form. In a
+// category, its own projects; else all of them, as on the site.
+function workList(current, category = '') {
+  const all      = readWork({ drafts: true })
+  const projects = category ? all.filter(project => project.category === category) : all
 
   const row = project => projectRow(project, {
     mark: project.file === current ? ' aria-current="page"' : '',
     href: `/admin/work/edit?file=${encodeURIComponent(project.file)}`,
   })
 
+  // The way to each category's projects, as on the site
+  const counts = { work: all.length, ...categoryCounts('work', all) }
+  const pick   = sectionPick('work', counts, category || 'work', item => `/admin/${item.id}/`)
+
+  // The choice says the category, so the title stays the work's, as on the site
   return listPane({
     title: 'Work',
     total: count(projects.length, 'project', 'projects'),
-    actions: ['<a class="tab" href="/admin/work/new">+ Project</a>'],
+    pick,
+    actions: [
+      `<a class="tab" href="/admin/work/new${category ? `?category=${category}` : ''}">+ Project</a>`,
+      '<a class="tab" href="/admin/work/categories/">Categories</a>',
+    ],
     rows: projects.map(row),
   })
 }
 
 // One page for a new project, an existing one, and one that could not be saved
-function workPage({ project, values, said = '', status = 200 }) {
+function workPage({ project, values, said = '', status = 200, category = '' }) {
   const file  = project ? project.file : ''
   const place = field('Place in the list', 'order', values.order, 'type="number" min="1" required')
   const date  = field('Published', 'date', values.date, 'type="date"',
@@ -42,8 +53,8 @@ function workPage({ project, values, said = '', status = 200 }) {
 
   return page(status, layout({
     title: project ? project.title : 'New project',
-    section: 'work',
-    list: workList(file),
+    section: category || 'work',
+    list: workList(file, category),
     crumbs: ['work', file || 'new'],
     main: `${said}
 <form method="post" action="/admin/work/save">
@@ -55,19 +66,21 @@ function workPage({ project, values, said = '', status = 200 }) {
   ${editor('Text', 'body', values.body, { folder: 'work' })}
   ${stylesheet(values.style)}
 
-  ${details(place + date, values, '/work/', 'project')}
+  ${details(place + date + categoryField('work', values.category), values, '/work/', 'project')}
 
   ${actions(['<button class="button button--primary" type="submit">Save</button>',
-    project && `<a class="button" href="/work/${project.slug}/">View</a>`], values.draft)}
+    project && `<a class="button" href="${project.href}">View</a>`], values.draft)}
 </form>
 ${project ? deleteForm('/admin/work/delete', { file }, 'project') : ''}`,
   }))
 }
 
-// A section opens on its first project, as it does on the site: that is "first"
-export function workForm(url, first = '') {
+// A section opens on its first project, as it does on the site: that is "first".
+// category: the category whose list stands beside the form, if one does.
+export function workForm(url, first = '', category = '') {
   const projects = readWork({ drafts: true })
-  const file     = url.searchParams.get('file') || first
+  const own      = category && projects.find(project => project.category === category)
+  const file     = url.searchParams.get('file') || first || own?.file
   const gone     = url.searchParams.has('deleted') ? notice('Deleted.') : ''
   const project  = file && projects.find(candidate => candidate.file === file)
 
@@ -83,7 +96,10 @@ export function workForm(url, first = '') {
 
   // A new project goes after the last one, and is published today
   const next = Math.max(0, ...projects.map(candidate => workOrder(candidate.file))) + 1
-  if (!project) return workPage({ values: { order: next, date: today() }, said: gone })
+  if (!project) {
+    const into = category || url.searchParams.get('category') || ''
+    return workPage({ values: { order: next, date: today(), category: into }, said: gone, category })
+  }
 
   const { head, body } = read('work', `${file}.md`)
 
@@ -91,9 +107,10 @@ export function workForm(url, first = '') {
     project,
     values: {
       ...head, body, order: workOrder(file) || next, slug: project.slug, draft: project.draft,
-      style: project.style,
+      style: project.style, category: project.category,
     },
-    said: url.searchParams.has('saved') ? saved(project.draft, `/work/${project.slug}/`) : gone,
+    category,
+    said: url.searchParams.has('saved') ? saved(project.draft, project.href) : gone,
   })
 }
 
@@ -128,9 +145,14 @@ export function workSave(form) {
       + 'Change the address under Details.')
   }
 
+  if (CATEGORIES.work.includes(slug)) {
+    return back(`Not saved: ${itemHref('work', { slug })} is the address of the category of that name. `
+      + 'Change the address under Details.')
+  }
+
   // Start from the lines the file already has, so ones the form does not know are kept
   const head = project ? read('work', `${original}.md`).head : {}
-  for (const name of ['title', 'lede', 'date']) {
+  for (const name of ['title', 'lede', 'date', 'category']) {
     if (trimmed(form, name)) head[name] = trimmed(form, name)
     else delete head[name]
   }

@@ -6,11 +6,10 @@
 ** ---------------------
 */
 import { CATEGORIES, categoryCounts, entryHref, read, readEntries, saveText } from '../content.mjs'
-import { SITE } from '../site.mjs'
 import { entryRow, sectionPick } from '../templates.mjs'
 import { count, escape, fullDay, isDay, slugify, today } from '../text.mjs'
 import {
-  actions, deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed,
+  actions, categoryField, deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed,
 } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
 
@@ -28,7 +27,7 @@ function writingList(current, category = '') {
   })
 
   // The way to each category's entries, as on the site
-  const counts = { writing: all.length, ...categoryCounts(all) }
+  const counts = { writing: all.length, ...categoryCounts('writing', all) }
   const pick   = sectionPick('writing', counts, category || 'writing', item => `/admin/${item.id}/`)
 
   // The choice says the category, so the title stays the writing's, as on the site
@@ -44,24 +43,11 @@ function writingList(current, category = '') {
   })
 }
 
-// The category an entry is in: none, or one site.json names
-function categoryField(chosen = '') {
-  const mark   = id => (id === chosen ? ' selected' : '')
-  const option = ([id, label]) => `<option value="${id}"${mark(id)}>${escape(label)}</option>`
-  const named  = Object.entries(SITE.writing ?? {})
-
-  return `<label class="field">
-    <span class="field_label">Category</span>
-    <span class="field_select"><select class="field_input" name="category">`
-    + `<option value="">None</option>${named.map(option).join('')}</select></span>
-  </label>`
-}
-
 // One page for a new entry, an existing one, and one that could not be saved
 function entryPage({ entry, values, said = '', status = 200, category = '' }) {
   const file  = entry ? entry.file : ''
   const date  = field('Date', 'date', values.date, 'type="date" required')
-  const first = CATEGORIES.length ? date + categoryField(values.category) : date
+  const first = date + categoryField('writing', values.category)
 
   return page(status, layout({
     title: entry ? entry.title : 'New entry',
@@ -158,7 +144,7 @@ export function entrySave(form) {
       + 'Change the address under Details.')
   }
 
-  if (CATEGORIES.includes(slug)) {
+  if (CATEGORIES.writing.includes(slug)) {
     return back(`Not saved: ${entryHref({ slug })} is the address of the category of that name. `
       + 'Change the address under Details.')
   }

@@ -4,11 +4,12 @@
 ** Description: The sections that stand a step in under another, in the
 **              admin: the kinds of favorites (the links, the music, and
 **              any you add, such as books) and the categories of the
-**              writing. Which there are, in what order and by what name,
-**              is said in content/site.json, under "favorites" and under
-**              "writing". A kind's links are in the file named after it,
-**              in content/favorites/ (links.mjs); an entry names its
-**              category in its header (writing.mjs).
+**              writing and of the work. Which there are, in what order
+**              and by what name, is said in content/site.json, under
+**              "favorites", "writing" and "work". A kind's links are in
+**              the file named after it, in content/favorites/ (links.mjs);
+**              an entry or a project names its category in its header
+**              (writing.mjs, work.mjs).
 **              One is added with a name, which also makes its address,
 **              renamed by its name alone, and deleted only once it holds
 **              nothing. The preview starts again when site.json changes
@@ -18,7 +19,7 @@
 */
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { kindFolder, kindHref, linkCount, parseLinks, readEntries } from '../content.mjs'
+import { kindFolder, kindHref, linkCount, parseLinks, readEntries, readWork } from '../content.mjs'
 import { CONTENT, SITE } from '../site.mjs'
 import { NAV } from '../templates.mjs'
 import { count, escape, slugify } from '../text.mjs'
@@ -33,9 +34,11 @@ const SEARCH = 'Shown by search engines, not on the page'
 // Addresses none can have: the admin's own pages, and the list of every item
 const TAKEN = ['colophon', 'publish', 'edit', 'all']
 
-const entriesIn = id => readEntries({ drafts: true }).filter(entry => entry.category === id).length
+// A category's entries or projects (read: how its section is read), and whether one has this address
+const within  = (read, id) => read({ drafts: true }).filter(item => item.category === id).length
+const claimed = (read, id) => read({ drafts: true }).some(item => item.slug === id)
 
-// What differs between the two: where they are kept and shown, what they are
+// What differs between the three: where they are kept and shown, what they are
 // called, what they hold, and what comes and goes with one besides its name.
 export const GROUPS = {
   favorites: {
@@ -74,8 +77,25 @@ export const GROUPS = {
     holds:   ['entry', 'entries'],
     open:    'Its entries',
     href:    id => `/writing/${id}/`,
-    held:    entriesIn,
-    taken:   id => readEntries({ drafts: true }).some(entry => entry.slug === id), // its /writing/id/
+    held:    id => within(readEntries, id),
+    taken:   id => claimed(readEntries, id), // its /writing/id/
+    made:    () => {},
+    gone:    () => {},
+  },
+  work: {
+    base:    '/admin/work/categories',
+    section: 'work',
+    title:   'Categories',
+    kicker:  'Category of work',
+    one:     'category',
+    many:    'categories',
+    add:     '+ Category',
+    example: 'Software',
+    holds:   ['project', 'projects'],
+    open:    'Its projects',
+    href:    id => `/work/${id}/`,
+    held:    id => within(readWork, id),
+    taken:   id => claimed(readWork, id), // its /work/id/
     made:    () => {},
     gone:    () => {},
   },

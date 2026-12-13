@@ -90,7 +90,8 @@ export function searchIndex({ about, colophon, entries, projects, links }) {
   // and the words it is found by besides those (text)
   const counts = {
     ...Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(links[id])])),
-    ...categoryCounts(entries),
+    ...categoryCounts('writing', entries),
+    ...categoryCounts('work', projects),
   }
   const parts  = sections(counts).map(item => ({
     title: item.label,
@@ -119,7 +120,7 @@ export function searchIndex({ about, colophon, entries, projects, links }) {
   const made = projects.map(project => ({
     title: project.title,
     sub:   project.sub,
-    url:   `/work/${project.slug}/`,
+    url:   project.href,
     kind:  'Work',
     text:  plain(project.html),
   }))

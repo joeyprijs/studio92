@@ -9,6 +9,10 @@
     "type": "Type",
     "pictures": "Pictures"
   },
+  "work": {
+    "software": "Software",
+    "3d-models": "3D Models"
+  },
   "descriptions": {
     "writing": "Entries long and short.",
     "favorites": "Links and music worth keeping, the newest first.",
@@ -16,6 +20,8 @@
     "work": "Things made, described plainly.",
     "music": "Music worth passing on.",
     "type": "On type and typesetting.",
-    "pictures": "Entries made of pictures."
+    "pictures": "Entries made of pictures.",
+    "software": "Apps, tools and games.",
+    "3d-models": "Models to download and use."
   }
 }

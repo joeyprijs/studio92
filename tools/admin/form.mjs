@@ -5,7 +5,7 @@
 **              nobody sees, and the line that says how a save went.
 ** ---------------------
 */
-import { DOMAIN } from '../site.mjs'
+import { DOMAIN, SITE } from '../site.mjs'
 import { escape } from '../text.mjs'
 import { TOKEN } from './layout.mjs'
 
@@ -63,6 +63,22 @@ export const check = (label, name, checked, extra = '') => `<label class="field 
   <input type="checkbox" name="${name}"${checked ? ' checked' : ''} ${extra}>
   <span>${label}</span>
 </label>`
+
+// The category an entry or a project is in (section: the writing or the work):
+// none, or one site.json names. A section without categories has no such field.
+export function categoryField(section, chosen = '') {
+  const named = Object.entries(SITE[section] ?? {})
+  if (!named.length) return ''
+
+  const mark   = id => (id === chosen ? ' selected' : '')
+  const option = ([id, label]) => `<option value="${id}"${mark(id)}>${escape(label)}</option>`
+
+  return `<label class="field">
+    <span class="field_label">Category</span>
+    <span class="field_select"><select class="field_input" name="category">`
+    + `<option value="">None</option>${named.map(option).join('')}</select></span>
+  </label>`
+}
 
 // What was typed in a field, without the room around it
 export const trimmed = (form, name) => (form.get(name) || '').trim()
