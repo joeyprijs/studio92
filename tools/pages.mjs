@@ -110,6 +110,7 @@ export function pages({ about, elsewhere = [], colophon, site, changed }) {
       description: description || `${title}: ${count(all.length, 'entry', 'entries')}, the newest first.`,
       list: folderList(folder, all[0].href, false, whole),
       ...at(0),
+      crumb: whole ? 'all' : '', // the entry beside the list is not in the address
     })
 
     out.push([href, listPage(href, false)])

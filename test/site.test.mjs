@@ -375,7 +375,7 @@ test('a folder lists all under it, says where it is, and the menu opens only whe
   const kept    = built([folder('writing', writing().own, [kerning, empty]), favorites()])
   const opened  = /<li class="menu_group">\s*<a [^>]*href="\/writing\/"[\s\S]*?<\/details>/
   const group   = html => html.match(opened)[0]
-  const path    = /id="list-title"><a class="pane_up" href="\/writing\/">Writing<\/a><span class="pane_slash">\/<\/span>Type</
+  const path    = /id="list-title"><span class="pane_path"><a class="pane_up" href="\/writing\/">writing<\/a>/
   const tools   = /<li style="--depth: 2"><a class="menu_item" href="\/favorites\/links\/tools\/">Tools <span/
 
   assert.ok(kept['/writing/type/kerning/'] && !kept['/writing/kerning/'], 'an entry is in its own folder')
@@ -465,10 +465,13 @@ test('a small screen gets a list or an entry, in every folder', () => {
   assert.match(page('/favorites/links/tools/a-tool/'), /class="app app--entry"/)
 })
 
-test('the bar says the last part of the address, and the home page its domain', () => {
-  assert.match(page('/'), /<p class="crumbs">[^/<]+\.[^/<]+<\/p>/)
-  assert.match(page('/writing/'), /<p class="crumbs">\/writing<\/p>/)
-  assert.match(page('/writing/newest/'), /<p class="crumbs">\/newest<\/p>/)
+test('read across, the bars say the address: the brand, the list\'s folders, the last part', () => {
+  const last   = /<p class="crumbs"><span class="crumbs_slash">\/<\/span>(.*?)<\/p>/
+  const crumbs = path => page(path).match(last)[1]
+
+  assert.match(page('/'), /<span class="menu_name">[^<]+<span>[^<]*\/<\/span>/)
+  assert.match(page('/writing/newest/'), /id="list-title"><span class="pane_path">writing<\/span>/)
+  assert.deepEqual(['/', '/writing/', '/writing/newest/'].map(crumbs), ['', '', 'newest'])
 })
 
 test('Elsewhere and Site end the menu as groups of its one list, open on the page', () => {

@@ -10,10 +10,11 @@
 import { DOMAIN, SITE } from './site.mjs'
 import { count, curly, day, escape, fullDay, month, weekIndex, weekMonth } from './text.mjs'
 
-// The brand: the name, with the rest of the address set smaller
+// The brand: the name, with the rest of the address set smaller. It ends in
+// the slash after the domain: read across, the bars beside it say the address.
 const BRAND = DOMAIN.startsWith(SITE.name)
-  ? `${SITE.name}<span>${DOMAIN.slice(SITE.name.length)}</span>`
-  : SITE.name
+  ? `${SITE.name}<span>${DOMAIN.slice(SITE.name.length)}/</span>`
+  : `${SITE.name}<span>/</span>`
 
 // The home page: the brand leads there, and takes the first number key
 export const ABOUT = { path: 'about', href: '/', title: 'About', folders: [] }
@@ -231,6 +232,18 @@ export const listTitle = (folder, hrefOf = each => each.href) => {
   return up ? `${up}<span class="pane_slash">/</span>${escape(title)}` : escape(title)
 }
 
+// The title of a list on the site: the folder's part of the address, every
+// folder in it by its name on disk, each of those leading up to its own list
+export const listPath = folder => {
+  const slash = '<span class="pane_slash">/</span>'
+  const up    = []
+  for (let each = folder.parent; each; each = each.parent) {
+    up.unshift(`<a class="pane_up" href="${each.href}">${escape(each.slug)}</a>${slash}`)
+  }
+
+  return `<span class="pane_path">${up.join('')}${escape(folder.slug)}</span>`
+}
+
 // The list pane of a folder: everything in it and under it, the newest first.
 // currentHref: the row that is marked. whole: every row, however many: that
 // is the page a list that is cut short leads to.
@@ -241,7 +254,7 @@ export function folderList(folder, currentHref, exact, whole = false) {
   const mark        = entry => current(entry.href === currentHref, exact)
 
   return listPane({
-    title: listTitle(folder),
+    title: listPath(folder),
     total: count(entries.length, 'entry', 'entries'),
     rows:  entries.map(entry => entryRow(entry, { newestYear, mark: mark(entry) })),
     all:   cut ? [`${folder.href}all/`, `All ${entries.length} entries`] : undefined,
@@ -276,10 +289,11 @@ function ribbon(year, day, added = []) {
   return `<div class="ribbon" aria-hidden="true">${groups.join('')}</div>`
 }
 
-function contentPane({ path, back, article, day, listName, shared }) {
-  // The last part of the page's address. What leads up to it is said beside
-  // it: by the brand and the list's title, or on a small screen by the link back.
-  const last = path.split('/').filter(Boolean).pop()
+// crumb: the last part of the page's address. What leads up to it is said
+// beside it: by the brand and the list's title, or on a small screen by the
+// link back. Its slash is in a box of its own: see Crumbs in app.css.
+function contentPane({ path, back, article, day, listName, shared, crumb }) {
+  const last = crumb ?? path.split('/').filter(Boolean).pop() ?? ''
 
   const opener = listName
     && `<button class="pane_back pane_back--list" type="button" popovertarget="list">${listName}</button>`
@@ -289,7 +303,7 @@ function contentPane({ path, back, article, day, listName, shared }) {
   const bar = [
     back ? `<a class="pane_back" href="${back[0]}">${back[1]}</a>` : menuButton,
     opener,
-    `<p class="crumbs">${last ? `/${last}` : DOMAIN}</p>`,
+    `<p class="crumbs"><span class="crumbs_slash">/</span>${last}</p>`,
     band,
   ]
 
@@ -435,12 +449,13 @@ const outgoing = html => html.replace(/<a\s[^>]*?href="(https?:\/\/[^"]*)"[^>]*>
 // :scope is that part of the page. The house's styles are in layers, so any
 // rule of the text wins. Such a text always has the stage: the whole window,
 // with the menu and the list beside it only when asked for (stage.css).
-// listName: what the list beside it is called.
+// listName: what the list beside it is called. crumb: the last part of the
+// address, when it is not the last part of path.
 // shared: what every page has the same: see pages.mjs.
 export function render({
-  path, title, description, view, here, list, back, article, shared, day, style = '', listName = '',
+  path, title, description, view, here, list, back, article, shared, day, style = '', listName = '', crumb,
 }) {
-  const content = contentPane({ path, back, article, day, listName: style && listName, shared })
+  const content = contentPane({ path, back, article, day, listName: style && listName, shared, crumb })
   const panes   = [menu(here, path, shared), list, content]
     .filter(Boolean)
     .map(pane => indent(pane, 6))

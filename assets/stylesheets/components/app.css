@@ -289,6 +289,19 @@ h1, h2, h3, h4 {
   color: var(--co_mute);
 }
 
+/* The title of a list on the site is the folder's part of the address, in
+   the face of the crumbs beside it, with nothing around its slashes */
+.pane_path {
+  font-family: var(--ff_code);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
+  font-weight: var(--fw--regular);
+
+  & .pane_slash {
+    margin-inline: 0;
+  }
+}
+
 .pane_count {
   font-family: var(--ff_code);
   font-size: var(--fs--label);
@@ -313,6 +326,14 @@ h1, h2, h3, h4 {
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--co_mute);
+}
+
+/* A page with no list beside it stands next to the brand, which ends in
+   the slash already. Where the brand is not beside it, the crumbs keep it. */
+@media (width >= 64em) {
+  .app--home .crumbs_slash {
+    display: none;
+  }
 }
 
 /*
