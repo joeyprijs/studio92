@@ -146,7 +146,7 @@ ${indent([items, ...groups].filter(Boolean).join('\n'), 4)}
 // A group of the menu that is no folder, such as the places elsewhere: its
 // name stands as a folder does, with an arrow and a count, and its rows stand
 // a step in. It has no page, so its whole row opens and closes it. It is
-// open until you close it (application.js keeps it so).
+// open on every page: application.js does not keep it closed.
 function menuGroup(name, rows) {
   return `<li class="menu_group">
   <details class="menu_subs" data-group="${name.toLowerCase()}" open>
