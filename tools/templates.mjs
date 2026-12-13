@@ -132,7 +132,9 @@ function menu(here, path, { elsewhere = [], folders = [], colophon = false } = {
     '<button class="menu_item menu_theme" type="button" data-theme-switch data-hotkey="t" '
       + 'aria-keyshortcuts="t" hidden>Theme <span class="menu_value" data-theme-label>Auto</span></button>',
   ]
-  const groups = [places.length ? menuGroup('Elsewhere', places) : '', menuGroup('Site', site)]
+  // Search and Theme wait for script, so Site counts them only once they are shown (application.js)
+  const outside = places.length ? menuGroup('Elsewhere', places) : ''
+  const groups  = [outside, menuGroup('Site', site, site.length - 2)]
 
   return `<nav class="pane pane--menu menu" id="menu" popover aria-label="Main">
   ${brandLink('/', BRAND, folders, here === 'about')}
@@ -148,10 +150,10 @@ ${indent([items, ...groups].filter(Boolean).join('\n'), 4)}
 // name stands as a folder does, with an arrow and a count, and its rows stand
 // a step in. It has no page, so its whole row opens and closes it. It is
 // open on every page: application.js does not keep it closed.
-function menuGroup(name, rows) {
+function menuGroup(name, rows, shown = rows.length) {
   return `<li class="menu_group">
   <details class="menu_subs" data-group="${name.toLowerCase()}" open>
-    <summary class="menu_item menu_heading">${CHEVRON}${name} ${menuValue(rows.length)}</summary>
+    <summary class="menu_item menu_heading">${CHEVRON}${name} ${menuValue(shown)}</summary>
     <ul class="menu_list" role="list">
 ${indent(rows.map(row => `<li style="--depth: 1">${row}</li>`).join('\n'), 6)}
     </ul>
@@ -222,21 +224,14 @@ export function entryRow(entry, { newestYear, mark = '', href = entry.href }) {
 </a>`
 }
 
-// The title of a list: its folder, after the one it is in, which leads up to it
-export const listTitle = (folder, hrefOf = each => each.href) => {
-  const { parent, title } = folder
-  const up = parent && `<a class="pane_up" href="${hrefOf(parent)}">${escape(parent.title)}</a>`
-
-  return up ? `${up}<span class="pane_slash">/</span>${escape(title)}` : escape(title)
-}
-
-// The title of a list on the site: the folder's part of the address, every
-// folder in it by its name on disk, each of those leading up to its own list
-export const listPath = folder => {
+// The title of a list: the folder's part of the address, every folder in it
+// by its name on disk, each of those leading up to its own list (hrefOf: the
+// address of a folder's list, which in the admin is the admin's)
+export const listPath = (folder, hrefOf = each => each.href) => {
   const slash = '<span class="pane_slash">/</span>'
   const up    = []
   for (let each = folder.parent; each; each = each.parent) {
-    up.unshift(`<a class="pane_up" href="${each.href}">${escape(each.slug)}</a>${slash}`)
+    up.unshift(`<a class="pane_up" href="${hrefOf(each)}">${escape(each.slug)}</a>${slash}`)
   }
 
   return `<span class="pane_path">${up.join('')}${escape(folder.slug)}</span>`
@@ -376,7 +371,7 @@ export function onward(...rows) {
 export function lastAdded(entries) {
   const newest = entries.find(entry => !entry.draft)
 
-  return newest ? `<p class="prose_meta">Last added to on ${dated(newest.date)}</p>` : ''
+  return newest ? `<p class="prose_meta">Last added on ${dated(newest.date)}</p>` : ''
 }
 
 /*
@@ -396,7 +391,7 @@ const searchBox = keys => `<dialog class="search" aria-label="Search">
 
   <p class="search_keys">
     Keys
-    <span><kbd>1</kbd>–<kbd>${keys}</kbd> Sections</span>
+    <span><kbd>1</kbd>–<kbd>${keys}</kbd> Home and folders</span>
     <span><kbd>J</kbd> <kbd>K</kbd> List</span>
     <span><kbd data-search-key>Ctrl K</kbd> Search</span>
     <span><kbd>T</kbd> Theme</span>

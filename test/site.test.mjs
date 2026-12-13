@@ -359,7 +359,7 @@ test('a folder\'s own address shows its newest entry beside the list', () => {
 test('the home page is the About text, and under it the day something was last added', () => {
   const draft = folder('drafts', [entry('later', '2026-04-04', 'Not yet.', { draft: true })])
   const home  = built([favorites(), draft, writing()])['/']
-  const last  = /<p>About\.<\/p>\s*<p class="prose_meta">Last added to on <time datetime="2026-03-03">/
+  const last  = /<p>About\.<\/p>\s*<p class="prose_meta">Last added on <time datetime="2026-03-03">/
 
   assert.match(home, last, 'a draft does not count')
   const house = path => built()[path].match(/<a class="menu_brand"[^>]*>/)[0]
@@ -389,7 +389,7 @@ test('a folder lists all under it, says where it is, and the menu opens only whe
   assert.match(group(kept['/']), all, 'a group counts everything under it')
   assert.doesNotMatch(kept['/'], /Empty/, 'a folder with nothing in it has no row')
   assert.match(kept['/'], tools, 'a row stands in as deep as its folder')
-  assert.match(kept['/'], /<kbd>1<\/kbd>–<kbd>3<\/kbd> Sections/, 'a key for About and each at the top')
+  assert.match(kept['/'], /<kbd>1<\/kbd>–<kbd>3<\/kbd> Home and folders/, 'a key for home and each top one')
 })
 
 test('a long list is cut short, and leads to a page with every row', () => {

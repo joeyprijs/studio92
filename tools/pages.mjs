@@ -38,7 +38,7 @@ const missingPage = folders => {
   const links = folders.map(({ href, title }) => `the <a href="${href}">${escape(title.toLowerCase())}</a>`)
   const tried = links.length > 1 ? `${links.slice(0, -1).join(', ')} or ${links.at(-1)}` : links[0]
 
-  return `<h1>Nothing at this address.</h1>
+  return `<h1 data-missing>Nothing at this address.</h1>
 <p class="prose_lede">The page may have moved, or the link that brought you here was wrong.</p>
 
 <p>${tried ? `Try ${tried}, or start` : 'Start'} again at the <a href="/">home page</a>.</p>`

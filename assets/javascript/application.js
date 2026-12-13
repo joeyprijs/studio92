@@ -171,6 +171,35 @@ if (search) {
 }
 
 /*
+** Counts of the menu's groups
+** Description: Search and Theme need script, and wait hidden without it.
+**              The count of their group is made without them: now that
+**              they are shown, it says what is there.
+** ---------------------
+<summary class="menu_item menu_heading">Site <span class="menu_value">2</span></summary>
+** ---------------------
+*/
+for (const heading of document.querySelectorAll('.menu_heading')) {
+  const rows = heading.nextElementSibling.querySelectorAll(':scope > li:not(:has(> [hidden]))')
+  heading.querySelector('.menu_value').textContent = rows.length
+}
+
+/*
+** Not found
+** Description: The page for an address that does not exist is one file,
+**              which the host sends for every such address. Its bar says
+**              the address that was asked for, not the file's.
+** ---------------------
+<p class="crumbs"><span class="crumbs_slash">/</span>404</p>
+<h1 data-missing>Nothing at this address.</h1>
+** ---------------------
+*/
+if (document.querySelector('[data-missing]')) {
+  const asked = location.pathname.replace(/^\/|\/$/g, '')
+  document.querySelector('.crumbs').lastChild.textContent = asked
+}
+
+/*
 ** Menu groups
 ** Description: A group of the menu that you open or close stays so, from
 **              page to page and from visit to visit, as in the sidebar of

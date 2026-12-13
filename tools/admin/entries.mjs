@@ -8,7 +8,7 @@
 ** ---------------------
 */
 import { read, readSite, removeText, saveText } from '../content.mjs'
-import { entryRow, listTitle, newestOf } from '../templates.mjs'
+import { entryRow, listPath, newestOf } from '../templates.mjs'
 import { count, escape, fullDay, isDay, slugify, today } from '../text.mjs'
 import { fetchCover, hasCover, removeCover } from './covers.mjs'
 import {
@@ -35,7 +35,7 @@ export function folderList(folder, current = '') {
   })
 
   return listPane({
-    title: listTitle(folder, adminHref),
+    title: listPath(folder, adminHref),
     total: count(entries.length, 'entry', 'entries'),
     actions: [
       `<a class="tab" href="/admin/entry/new?folder=${encodeURIComponent(folder.path)}">+ Entry</a>`,
