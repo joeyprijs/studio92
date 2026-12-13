@@ -488,21 +488,25 @@ test('a piece of music has a picture: where a video keeps one, and where it stan
   assert.doesNotMatch(feed([], { music }), /a-song\.jpg/, 'a feed reader would show it large')
 })
 
-test('the ribbon of a page lights the month of its day, whatever kind of page it is', () => {
-  const ribbon = month => new RegExp(`<div class="ribbon" style="--month: ${month}"></div>`)
-  const unlit  = /<div class="ribbon"><\/div>/
-  const dated  = { ...site.projects[0], slug: 'dated', date: '2026-08-15' }
-  const kept   = built({
-    entries: [entry('last', '2026-12-31', 'Plain.'), ...site.entries],
+test('the ribbon is the site’s year: the page’s week bright, each week as strong as what was added', () => {
+  const weeks = html => [...html.match(/<div class="ribbon"[^>]*>(.*?)<\/div>/)[1].matchAll(/<i([^>]*)>/g)]
+    .map(match => match[1].trim())
+  const here  = html => weeks(html).indexOf('data-here')
+  const busy  = ['a', 'b', 'c'].map(slug => entry(slug, '2026-06-02', 'Plain.'))
+  const draft = { ...entry('draft', '2026-09-09', 'Plain.'), draft: true }
+  const dated = { ...site.projects[0], slug: 'dated', date: '2026-08-15' }
+  const kept  = built({
+    entries: [entry('last', '2026-12-31', 'Plain.'), ...busy, draft, ...site.entries],
     projects: [...site.projects, dated],
   })
 
-  assert.match(kept['/writing/oldest/'], ribbon(0), 'a year starts in its first block')
-  assert.match(kept['/writing/last/'], ribbon(11), 'and ends in its last')
-  assert.match(kept['/'], ribbon(2), 'the home page stands where the content last changed')
-  assert.match(kept['/work/dated/'], ribbon(7), 'a project stands where it was published')
-  assert.match(kept['/work/one/'], unlit, 'a project with no day has no place')
-  assert.match(kept['/favorites/links/a-tool/'], unlit, 'and neither has a link with no day')
+  assert.equal(weeks(kept['/']).length, 52)
+  assert.equal(here(kept['/writing/oldest/']), 0, 'a year starts in its first week')
+  assert.equal(here(kept['/writing/last/']), 51, 'and ends in its last')
+  assert.equal(here(kept['/work/dated/']), 32, 'a project stands where it was published')
+  assert.equal(here(kept['/work/one/']), -1, 'a project with no day has no place')
+  assert.equal(weeks(kept['/'])[21], 'data-added="2"', 'three things in one week make it stronger')
+  assert.equal(weeks(kept['/'])[35], '', 'a draft is not counted')
 })
 
 test('an entry with a stylesheet of its own has the whole window, and its rules stay under the bar', () => {

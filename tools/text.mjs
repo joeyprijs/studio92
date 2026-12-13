@@ -116,6 +116,16 @@ export const isDay = iso => {
 }
 
 export const monthIndex = iso => Number(iso.slice(5, 7)) - 1             // 11: counted from 0
+
+// The week of its year a day is in, counted from 0: 2026-12-08 is in week 48. A year
+// has 52, the last a day or two longer.
+export const weekIndex = iso => {
+  const days = (Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${iso.slice(0, 4)}-01-01T00:00:00Z`)) / 864e5
+  return Math.min(51, Math.floor(days / 7))
+}
+
+// The month a week of a year belongs to: that of its middle day, counted from 0
+export const weekMonth = (year, week) => new Date(Date.UTC(year, 0, week * 7 + 4)).getUTCMonth()
 export const month      = iso => MONTHS[monthIndex(iso)]                 // Dec
 export const day        = iso => `${Number(iso.slice(8))} ${month(iso)}` // 4 Dec
 export const fullDay    = iso => `${day(iso)} ${iso.slice(0, 4)}`        // 4 Dec 2026

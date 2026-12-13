@@ -5,14 +5,14 @@
 **              a page is made of are in templates.mjs.
 ** ---------------------
 */
-import { LINK_SECTIONS, linkCount, linksByDate } from './content.mjs'
+import { LINK_SECTIONS, everyLink, linkCount, linksByDate } from './content.mjs'
 import { inline } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import {
   LIST_LIMIT, favoritesList, entryArticle, lately, linkArticle, linksList, nothingYet, onward,
   projectArticle, render, sections, titled, workList, writingList,
 } from './templates.mjs'
-import { count, fullDay, plain } from './text.mjs'
+import { count, fullDay, plain, weekIndex } from './text.mjs'
 
 /*
 ** Fixed pages
@@ -62,7 +62,17 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     work:    projects.length,
     ...Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(links[id])])),
   }
-  const shared = { elsewhere: about.elsewhere, counts, colophon: Boolean(colophon) }
+  // What was added in each week of each year, for the ribbon: every entry, project
+  // and link that has a day. A draft is not counted, so the preview shows what the site will.
+  const added = {}
+  const days  = [
+    ...[...entries, ...projects].filter(item => !item.draft).map(item => item.date),
+    ...LINK_SECTIONS.flatMap(id => everyLink(links[id]).map(link => link.date)),
+  ]
+
+  for (const date of days.filter(Boolean)) (added[date.slice(0, 4)] ??= Array(52).fill(0))[weekIndex(date)]++
+
+  const shared = { elsewhere: about.elsewhere, counts, colophon: Boolean(colophon), added, changed }
   const page   = options => render({ ...options, shared })
 
   // What stands in the third pane: one text of a list, as its own page has

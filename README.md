@@ -114,13 +114,15 @@ The file name gives the date and the address (`/writing/a-title/`). The header
 has a `title` and, if you like, a `lede`: the line under the title, which is
 also what the list shows under the title.
 
-Under the bar of every page lies a ribbon: the year in twelve blocks, each in
+Under the bar of every page lies a ribbon: the year in its 52 weeks, each in
 the colour of its month. The colours go once round the wheel in a year: blue in
-January, then green, gold and plum. The blocks sit near the paper, a tint on
-light paper and deep on dark, but for the one where the page stands, which is
-bright: the month an entry was written, a link was added or a project was
-published, and on the home page the month the content last changed. A page
-with no day has no bright block.
+January, then green, gold and plum. A week is as strong as what was added to the
+site in it: faint when nothing was, near the paper when something was (a tint on
+light paper, deep on dark), a step stronger from three things on. So the ribbon
+is the site's year at a glance. The week where the page stands is bright: the
+week an entry was written, a link was added or a project was published, and on
+the home page the week the content last changed. A page with no day shows the
+year the content last changed, with no bright week. Drafts are not counted.
 
 **A design of its own.** Put a stylesheet beside an entry, with the same name
 (`2026-12-04-a-title.css`), and it always has the whole window: on its own
@@ -147,7 +149,7 @@ Header: `title` and `lede`. The number sets the order, 2 before 10, and is left
 out of the address (`/work/a-project/`). A name that starts with `_` is a draft.
 
 A `date` in the header (`2026-12-04`) is the day the project was published. It
-stands above its title, and its month is the bright block of the ribbon.
+stands above its title, and its week is the bright one of the ribbon.
 Without the line neither is shown.
 
 ### Links: `content/favorites/links.md`

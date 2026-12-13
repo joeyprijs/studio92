@@ -156,7 +156,7 @@ export function readEntries({ drafts = false, warn = () => {} } = {}) {
 ** Description: content/work/01-a-project.md. The number sets the order
 **              and is left out of the address. A date in the header is
 **              the day it was published: it stands above its title, and
-**              its month is the bright block of the ribbon on its page.
+**              its week is the bright one of the ribbon on its page.
 **              A project can have a design of its own, as an entry can.
 ** ---------------------
 */

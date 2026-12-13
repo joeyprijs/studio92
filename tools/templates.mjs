@@ -10,7 +10,7 @@
 import { kindHref, linkCount, linksByDate } from './content.mjs'
 import { inline, markdown } from './markdown.mjs'
 import { DOMAIN, SITE } from './site.mjs'
-import { count, curly, day, escape, fullDay, month, monthIndex, span } from './text.mjs'
+import { count, curly, day, escape, fullDay, month, span, weekIndex, weekMonth } from './text.mjs'
 
 // In the order of the menu. What grows fastest comes first: the favorites.
 // Their kinds, the links, the music and any you add in site.json, stand a
@@ -279,28 +279,46 @@ export function favoritesList(favorites, currentHref, exact, whole = false) {
 /*
 ** Content pane
 ** Description: day: the page's day. Under the bar lies a ribbon, the year
-**              in twelve blocks (see ribbon.css), and the month of that
-**              day is its bright one. No day, no bright block.
+**              of that day in its weeks (see ribbon.css), and the week of
+**              that day is its bright one. No day, no bright week: then
+**              the ribbon is of the year the content last changed.
 **              listName: what the list is called, for a text that has
 **              the whole window (see stage.css). No ribbon lies over
 **              such a text, and its bar has a button that opens the list.
 ** ---------------------
 */
-function contentPane({ path, back, article, day, listName }) {
+// The ribbon: the year in its 52 weeks, grouped by month. A week is as strong as
+// what was added in it (added: how many things, for each week of the year), and
+// the week of the page's day is bright.
+function ribbon(year, day, added = []) {
+  const here   = day ? weekIndex(day) : -1
+  const level  = amount => (amount >= 3 ? ' data-added="2"' : amount ? ' data-added="1"' : '')
+  const months = [...Array(12)].map(() => [])
+
+  for (let week = 0; week < 52; week++) {
+    months[weekMonth(year, week)].push(`<i${week === here ? ' data-here' : level(added[week])}></i>`)
+  }
+
+  const groups = months.map(weeks => `<span>${weeks.join('')}</span>`)
+
+  return `<div class="ribbon" aria-hidden="true">${groups.join('')}</div>`
+}
+
+function contentPane({ path, back, article, day, listName, shared }) {
   // The last part of the page's address. What leads up to it is said beside
   // it: by the brand and the list's title, or on a small screen by the link back.
   const last = path.split('/').filter(Boolean).pop()
 
   const opener = listName
     && `<button class="pane_back pane_back--list" type="button" popovertarget="list">${listName}</button>`
-  const ribbon = !listName
-    && `<div class="ribbon"${day ? ` style="--month: ${monthIndex(day)}"` : ''}></div>`
+  const year  = Number((day ?? shared.changed).slice(0, 4))
+  const band  = !listName && ribbon(year, day, shared.added[year])
 
   const bar = [
     back ? `<a class="pane_back" href="${back[0]}">${back[1]}</a>` : menuButton,
     opener,
     `<p class="crumbs">${last ? `/${last}` : DOMAIN}</p>`,
-    ribbon,
+    band,
   ]
 
   return `<main class="pane pane--content">
@@ -495,7 +513,7 @@ export function render({
   path, title, description, view, section, list, back, article, shared, day, style = '',
 }) {
   const listName = style && NAV.find(item => item.id === section).label
-  const content  = contentPane({ path, back, article, day, listName })
+  const content  = contentPane({ path, back, article, day, listName, shared })
   const panes    = [menu(section, path, shared), list, content].filter(Boolean).map(pane => indent(pane, 6))
   const own      = style && `\n    <style>@scope (.pane_body) {\n${style.replaceAll('</', '<\\/')}\n}</style>`
 
