@@ -142,11 +142,13 @@
   color: var(--co_mute);
 }
 
-/* The folders. Every row leaves room at its start for the arrow of a group,
-   so the names line up, and stands a step in for each folder it is in
-   (--depth, menuRows() in templates.mjs) */
-.menu_list--folders {
-  --menu_arrow: 26px; /* the arrow, and the room after it: a name starts where the site's does */
+/* Every row of the menu leaves room at its start for the arrow of a group, so
+   all names start in one column, where the site's does, and the names of
+   the groups (.menu_label) stand out in the margin, as in the sidebar of
+   an app. A folder stands a step further in for each folder it is in
+   (--depth, menuRows() in templates.mjs). */
+.menu {
+  --menu_arrow: 26px; /* the arrow, and the room after it */
   --menu_step: 12px; /* the arrow of a folder under the name of the one it is in */
 
   & .menu_item {

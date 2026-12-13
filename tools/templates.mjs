@@ -139,7 +139,7 @@ ${places.join('\n')}
   ${brandLink('/', BRAND, folders, here === 'about')}
   <button class="menu_close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close the menu">×</button>
 
-  <ul class="menu_list menu_list--folders" role="list">
+  <ul class="menu_list" role="list">
 ${indent(items, 4)}
   </ul>
 ${outside}
