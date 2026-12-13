@@ -186,8 +186,6 @@
   }
 
   & svg {
-    width: 10px;
-    height: 15px;
     transition: rotate 0.15s ease;
   }
 
