@@ -11,7 +11,7 @@ import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { readSite } from '../content.mjs'
 import { ROOT, SITE, dotted } from '../site.mjs'
-import { ABOUT, hotkey, indent, menuRows, menuValue } from '../templates.mjs'
+import { brandLink, hotkey, indent, menuRows, menuValue } from '../templates.mjs'
 import { escape } from '../text.mjs'
 
 // Every form carries this, and a save without it is refused. Another website
@@ -56,7 +56,8 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
     return `<a class="menu_item" href="${adminHref(folder)}"${keys}${mark}>`
       + `${escape(folder.title)}${amount}</a>`
   }
-  const items = menuRows([ABOUT, ...folders, colophon], here, row)
+  const items = menuRows([...folders, colophon], here, row)
+  const month = here === 'about' && new Date().getMonth() + 1 // the admin has no ribbon: this month
 
   // The way to start a folder at the top, under the folders there are
   const adding = here === 'folder/new' ? ' aria-current="page"' : ''
@@ -89,7 +90,7 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
   <body>
     <div class="app app--admin">
       <nav class="pane pane--menu menu" aria-label="Admin">
-        <a class="menu_brand" href="/admin/">${SITE.name}<span> admin</span></a>
+        ${brandLink('/admin/about/', `${SITE.name}<span> admin</span>`, folders, month)}
 
         <ul class="menu_list menu_list--folders" role="list">
 ${indent(`${items}\n${start}`, 10)}

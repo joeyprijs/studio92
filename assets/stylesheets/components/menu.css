@@ -50,6 +50,9 @@
 /* The first row of the menu. It runs from edge to edge and ends in a rule,
    which the first rows of the other panes carry on. */
 .menu_brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp--100);
   margin-inline: calc(var(--sp--100) * -1);
   padding-inline: var(--sp--200);
   border-bottom: 1px solid var(--co_line);
@@ -59,7 +62,8 @@
   color: var(--co_ink);
   text-decoration: none;
 
-  & span {
+  /* The rest of the address, after the name */
+  & .menu_name span {
     font-family: var(--ff_code);
     font-size: var(--fs--label);
     line-height: var(--lh--label);
@@ -69,9 +73,19 @@
   }
 
   @media (hover: hover) {
-    &:hover span {
+    &:hover :is(.menu_name span, .menu_house) {
       color: var(--co_ink);
     }
+  }
+}
+
+/* The house: the way home. Quiet, and lit in the colour of the month on the home page. */
+.menu_house {
+  flex: none;
+  color: var(--co_mute);
+
+  [aria-current] > & {
+    color: var(--lit);
   }
 }
 

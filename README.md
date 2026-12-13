@@ -125,7 +125,8 @@ header line is a name, a colon and a value.
 Every folder in `content/` is a folder of the site, with its address made of its
 path: `content/writing/notes/` is `/writing/notes/`. A folder's name is written as
 an address is: small letters, numbers and dashes. Folders can be as deep as you
-like. The ones at the top are the menu's sections; each folder in one stands a
+like. The site's name at the top of the menu leads home, after a small house that is
+lit in the colour of the month on the home page. The folders at the top are the menu's sections; each folder in one stands a
 step in under it, in a group the arrow at the start of its row opens and closes.
 A group opens where you go, and stays as you leave it: one you opened stays
 open, from page to page and visit to visit, until you close it, as in the
@@ -282,7 +283,7 @@ The example's writing has an entry that uses each of these once.
 |---|---|
 | Cmd+K, or Ctrl+K off a Mac | Opens and closes the search |
 | ↑ ↓ and Enter | In the search: choose a find and open it |
-| 1, 2, 3… | Home, then each folder at the top, in the order of the menu. The folders in them have no number: there may be many |
+| 1, 2, 3… | Home, by the site's name at the top of the menu, then each folder at the top, in the order of the menu. The folders in them have no number: there may be many |
 | J and K | Down and up the list in the second pane |
 | T | Switches the theme: auto, light, dark, and then the themes |
 

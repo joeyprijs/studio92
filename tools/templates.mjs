@@ -15,8 +15,23 @@ const BRAND = DOMAIN.startsWith(SITE.name)
   ? `${SITE.name}<span>${DOMAIN.slice(SITE.name.length)}</span>`
   : SITE.name
 
-// The first row of the menu, above the folders: the home page
+// The home page: the brand leads there, and takes the first number key
 export const ABOUT = { path: 'about', href: '/', title: 'About', folders: [] }
+
+// The house before the brand, drawn as the site's other marks are: lines of
+// one and a half, square at their ends and corners. On the home page it is
+// lit, in the colour of the month of the page's day: the bright week of the
+// ribbon (ribbon.css).
+export const HOUSE = '<svg class="menu_house" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">'
+  + '<path d="M1.75 7.75 8 2.25l6.25 5.5M3.75 6.25v7h8.5v-7M6.75 13.25v-3.5h2.5v3.5" fill="none" '
+  + 'stroke="currentColor" stroke-width="1.5"/></svg>'
+
+// The brand's link: to the home page, by the first number key, lit when there (month: 1 to 12)
+export const brandLink = (href, words, folders, month) => {
+  const lit = month ? ` aria-current="page" style="--lit: var(--month_lit_${month})"` : ''
+  return `<a class="menu_brand" href="${href}"${hotkey(ABOUT, folders)}${lit}>`
+    + `${HOUSE}<span class="menu_name">${words}</span></a>`
+}
 
 /*
 ** Helpers
@@ -83,7 +98,7 @@ ${indent(menuRows(folder.folders, here, row, depth + 1), 6)}
 // How much a row of the menu holds, at its end
 export const menuValue = amount => `<span class="menu_value">${amount}</span>`
 
-// The number keys lead to the rows at the top, 1 to About, without a label:
+// The number keys lead to the rows at the top, 1 to the home page by the brand, without a label:
 // as a label they read as a count. The search box lists the keys.
 export const hotkey = (folder, top) => {
   const key = [ABOUT, ...top].findIndex(item => item.path === folder.path) + 1
@@ -91,7 +106,7 @@ export const hotkey = (folder, top) => {
 }
 
 // here: the path of the folder the page is in, or the name of a page of its own (about, colophon, feed)
-function menu(here, path, { elsewhere = [], folders = [], colophon = false } = {}) {
+function menu(here, path, { elsewhere = [], folders = [], colophon = false, changed = '' } = {}) {
   const row = folder => {
     const mark   = current(folder.path === here, folder.href === path)
     const amount = folder.entries ? ` ${menuValue(folder.entries.length)}` : ''
@@ -99,7 +114,10 @@ function menu(here, path, { elsewhere = [], folders = [], colophon = false } = {
     return `<a class="menu_item" href="${folder.href}"${hotkey(folder, folders)}${mark}>`
       + `${escape(folder.title)}${amount}</a>`
   }
-  const items = menuRows([ABOUT, ...folders], here, row)
+  const items = menuRows(folders, here, row)
+
+  // The home page's day is the day the content last changed: the month of that lights the house
+  const month = here === 'about' && Number(changed.slice(5, 7))
 
   // Your own places on other sites, from the About page. rel="me" tells
   // those sites that this one is yours too.
@@ -121,7 +139,7 @@ ${places.join('\n')}
     : ''
 
   return `<nav class="pane pane--menu menu" id="menu" popover aria-label="Main">
-  <a class="menu_brand" href="/">${BRAND}</a>
+  ${brandLink('/', BRAND, folders, month)}
   <button class="menu_close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close the menu">×</button>
 
   <ul class="menu_list menu_list--folders" role="list">
