@@ -73,16 +73,15 @@
   }
 
   @media (hover: hover) {
-    &:hover :is(.menu_name span, .menu_house) {
+    &:hover .menu_name span {
       color: var(--co_ink);
     }
   }
 }
 
-/* The house: the way home, quiet as the arrows and the marks of links that leave */
+/* The house: the way home, in the colour of the name it stands before */
 .menu_house {
   flex: none;
-  color: var(--co_mute);
 }
 
 .menu_list {

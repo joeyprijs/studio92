@@ -19,11 +19,11 @@ const BRAND = DOMAIN.startsWith(SITE.name)
 export const ABOUT = { path: 'about', href: '/', title: 'About', folders: [] }
 
 // The house before the brand, drawn as the site's other marks are: lines of
-// one and a half, square at their ends and corners, in their quiet colour. Its
-// door is solid.
+// one and a half, square at their ends and corners. It is part of the name:
+// as tall as its capitals and a little more, in its colour. Its door is solid.
 export const HOUSE = '<svg class="menu_house" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">'
-  + '<path d="M2.25 7.25 8 2.5l5.75 4.75v6H2.25z" fill="none" stroke="currentColor" stroke-width="1.5"/>'
-  + '<path d="M6.5 9.5h3v3.75h-3z" fill="currentColor"/></svg>'
+  + '<path d="M1.75 6.75 8 1.5l6.25 5.25v7.5H1.75z" fill="none" stroke="currentColor" stroke-width="1.5"/>'
+  + '<path d="M6.5 9.75h3v4.5h-3z" fill="currentColor"/></svg>'
 
 // The brand's link: to the home page, by the first number key. home: whether this is that page.
 export const brandLink = (href, words, folders, home) => {
