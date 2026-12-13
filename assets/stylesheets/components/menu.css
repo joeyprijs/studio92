@@ -138,7 +138,7 @@
    (--depth, menuRows() in templates.mjs) */
 .menu_list--folders {
   --menu_arrow: 26px; /* the arrow, and the room after it: a name starts where the site's does */
-  --menu_step: 12px; /* the arrow of a folder under the name of the one it is in */
+  --menu_step: 8px; /* how far a folder stands in from the one it is in */
 
   & .menu_item {
     padding-inline-start: calc(var(--sp--100) + var(--menu_arrow) + var(--depth, 0) * var(--menu_step));
