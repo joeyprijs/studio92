@@ -137,8 +137,8 @@
    so the names line up, and stands a step in for each folder it is in
    (--depth, menuRows() in templates.mjs) */
 .menu_list--folders {
-  --menu_arrow: 14px; /* the arrow, and the room after it */
-  --menu_step: 10px;
+  --menu_arrow: 20px; /* the arrow, and the room after it */
+  --menu_step: 12px; /* the arrow of a folder under the name of the one it is in */
 
   & .menu_item {
     padding-inline-start: calc(var(--sp--100) + var(--menu_arrow) + var(--depth, 0) * var(--menu_step));
@@ -156,16 +156,16 @@
   margin-block-start: 3px; /* as between rows */
 }
 
-/* The arrow stands where the name of its row starts, less its own room */
+/* The arrow fills the room before the name of its row, as tall as the row:
+   a target of its own, lit on its own when pointed at, apart from the row */
 .menu_toggle {
   display: grid;
-  place-items: center start;
+  place-items: center;
   position: absolute;
   top: 0;
-  left: calc(var(--depth, 0) * var(--menu_step));
-  width: calc(var(--sp--100) + var(--menu_arrow));
+  left: calc(var(--depth, 0) * var(--menu_step) + 2px); /* a little apart from the name */
+  width: calc(var(--sp--100) + var(--menu_arrow) - 4px);
   height: var(--sp--600);
-  padding-inline-start: var(--sp--100);
   border-radius: var(--br--small);
   color: var(--co_mute);
   list-style: none;
@@ -176,6 +176,8 @@
   }
 
   & svg {
+    width: 10px;
+    height: 15px;
     transition: rotate 0.15s ease;
   }
 
@@ -185,6 +187,7 @@
 
   @media (hover: hover) {
     &:hover {
+      background: var(--co_hover);
       color: var(--co_ink);
     }
   }
