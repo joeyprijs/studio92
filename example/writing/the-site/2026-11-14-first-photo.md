@@ -1,7 +1,6 @@
 ---
 title: A picture in the text
 lede: The site itself, as it looks in a wide window.
-category: pictures
 ---
 
 ![The site in a wide window: the menu, the list of entries and an entry, side by side](three-panes.png)

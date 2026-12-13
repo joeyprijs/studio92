@@ -8,17 +8,16 @@ It runs [studio92.dev](https://studio92.dev).
 
 ## What you get
 
-- **Three panes** that meet at a line: the menu, a list of what is in a section,
+- **Three panes** that meet at a line: the menu, a list of what is in a folder,
   and the page you are reading. On a small screen there is one pane at a time,
   the menu slides in from a button, and an entry slides in over its list.
-- **Four sections:** a home page with your own text and what you added lately,
-  favorites, writing, and work. The favorites come in kinds, each a section of
-  its own under them: links sorted into folders, music kept the same way, and
-  any kind you add, such as books or films. A kind is there once it holds
-  something, and so is a colophon once you write one.
-- **A page for every link:** a link or a piece of music is not only a line
-  in a list. It has a page with what it is, why you kept it in your own words,
-  and a button that opens it.
+- **Folders:** the site is the folders of your content, as deep as you like.
+  Each has its own address and its own list, and the menu is their tree. The
+  example has writing, work and favorites, with folders in them. A home page
+  says what you added lately, and a colophon is there once you write one.
+- **One kind of entry:** a text, a link you keep, a song, a thing you made: all
+  are a file in a folder, kept the same way. One with a link has a page with
+  what it is, why you kept it in your own words, and a button that opens it.
 - **Lists that can grow:** a page carries the first thirty rows of a list, and
   the rest arrives as you scroll.
 - **Search** over all of it, from the menu or with Cmd+K, and keys to move
@@ -56,9 +55,9 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 1. **Your writing:** `cp -R example content`. From then on `content/` is what gets
    built. This repository ignores that folder, so your writing stays yours: keep
    it private, or make it a repository of its own.
-2. **Name and address:** `content/site.json` holds the site's name, its address,
-   the kinds of favorites and a line on each section for search engines. The address goes into the
-   feed, the sitemap and the tags for pasted links. Nothing of yours is in the
+2. **Name and address:** `content/site.json` holds the site's name and its
+   address. The address goes into the feed, the sitemap and the tags for pasted
+   links. Nothing of yours is in the
    code, so pulling a newer version never touches it.
 3. **Colours, fonts and sizes:** `assets/stylesheets/setup/theme.css`. See
    [The look](#the-look).
@@ -70,7 +69,7 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 | Command | What it does |
 |---|---|
 | `./s92 dev` | Preview at http://127.0.0.1:8092, admin at http://127.0.0.1:8092/admin/. Rebuilds and reloads the browser when you save. Shows drafts. Add a number for another port. Starts itself again when a file under `tools/` or `content/site.json` changes. |
-| `./s92 new [title]` | Starts an entry in the writing and opens it in your editor: the one in `$VISUAL` or `$EDITOR`, or on a Mac the app that opens Markdown. |
+| `./s92 new folder [title]` | Starts an entry in a folder (`./s92 new writing/notes A title`) and opens it in your editor: the one in `$VISUAL` or `$EDITOR`, or on a Mac the app that opens Markdown. |
 | `./s92 build` | Writes the site to `dist/`, without drafts. |
 | `./s92 publish` | Builds and uploads what changed since the last publish. |
 | `./s92 publish --dry-run` | Lists what would be uploaded and removed. Sends nothing. |
@@ -80,23 +79,24 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 ## The admin
 
 `./s92 dev` also serves an admin at http://127.0.0.1:8092/admin/: forms in the
-browser for the writing, work, links, music, the home page and the colophon,
-with a Publish button. Every previewed page has an Edit link that opens its form.
+browser for every entry and folder, the home page and the colophon, with a
+Publish button. Every previewed page has an Edit link that opens its form.
 
 The admin is laid out like the site: the same menu and keys, the same lists,
 and forms in the column the site's text sits in. A row in a list leads to the
-form of what it lists.
+form of what it lists. Over a folder's list, + Entry starts an entry in it and
+Folder opens the folder's own form: its name, the folder it is in, its address,
+and the lines of its `folder.md`. + Folder in the menu starts a new one.
 
 Long texts are written in [House](https://github.com/basecamp/writebook), the
 Markdown editor from 37signals: a toolbar, Cmd+B and Cmd+I, and pictures by
 button or by dropping them on the text. What it saves is plain Markdown.
 
-Cmd+S saves the form you are in. The keys of the site work here too: 3 leads to
-the music, also before there is any, and 6 to the colophon.
+Cmd+S saves the form you are in. The keys of the site work here too.
 
-The form of an entry or a project has a box for its stylesheet, for one with a
-design of its own. The admin keeps that file with its text: it moves when the
-text gets another name and goes when the text is deleted.
+The form of an entry has a box for its stylesheet, for one with a design of its
+own. The admin keeps that file, and the picture of its link, with its text: they
+move when the text gets another name or another folder, and go when it is deleted.
 
 The admin only writes the files described below, so it and your editor can be
 used side by side. It runs on your machine alone, is never built into the
@@ -108,32 +108,77 @@ shown inside a page of another website.
 Every file is an optional header between two `---` lines, then the text. A
 header line is a name, a colon and a value.
 
-### Writing: `content/writing/2026-12-04-a-title.md`
+### Folders
 
-The file name gives the date and the address (`/writing/a-title/`). The header
-has a `title` and, if you like, a `lede`: the line under the title, which is
-also what the list shows under the title.
+Every folder in `content/` is a folder of the site, with its address made of its
+path: `content/writing/notes/` is `/writing/notes/`. A folder's name is written as
+an address is: small letters, numbers and dashes. Folders can be as deep as you
+like. The ones at the top are the menu's sections; each folder in one stands a
+step in under it, in a group a chevron opens and closes. A group is open where
+you are and closed everywhere else, so the menu stays short however many there
+are. Folders stand in the order of their names, and one shows only once
+something is in it.
 
-**Categories.** The writing can have categories, as the favorites have kinds.
-They are named in `content/site.json`, in the order the menu shows them, and
-an entry names its own in its header (`category: notes`). Its file stays where
-it is; its address moves under the category (`/writing/notes/a-title/`), and
-its page has the category's list beside it. `/writing/` still lists every
-entry. The admin's Writing list has a Categories tab to add, rename and delete
-them, and an entry's form a choice of category. The work can have categories
-the same way, under `"work"` in `site.json` (`/work/software/a-project/`).
+A folder's page lists everything in it and in the folders under it, the newest
+first, with the newest entry beside the list. When it has folders in it, the bar
+over the list has a choice of them where its count stands: pick one to go there.
 
-```json
-"writing": {
-  "notes": "Notes",
-  "essays": "Essays"
-}
+A folder is called by its name on disk: `the-site` is The site. A `folder.md` in
+it can say more, in its header:
+
+```
+---
+title: 3D Models
+description: Models to download and use.
+verb: made
+---
 ```
 
-In the menu the kinds of favorites and the categories stand a step in under
-their section, in a group a chevron opens and closes. A group is open where you
-are and closed everywhere else, so the menu stays short however many there are.
-A kind or a category shows only once it holds something.
+`title` is its name where the one on disk does not say it (`3d-models` would be
+3d models). `description` is for search engines. `verb` is how the home page
+tells what was added to it (see [About](#about-contentaboutmd)). The admin writes
+this file for you, and only when there is something to say. A top folder cannot
+be called `about`, `admin`, `all`, `assets`, `colophon`, `edit`, `entry`, `feed`,
+`folder`, `publish` or `upload`: the site and the admin have pages there.
+
+### Entries: `content/writing/notes/2026-12-04-a-title.md`
+
+Every entry is a file in a folder, whatever it is about. The file name gives the
+date and the address (`/writing/notes/a-title/`). The header has a `title` and,
+if you like:
+
+- `lede`: the line under the title, which the list shows under it too.
+- `url`: what it is about, or where it can be had: a link you keep, a song on
+  YouTube, a download. Its page ends with a button to it.
+
+The text is Markdown, and says what you have to say: a whole essay, or a line
+on why a link is kept. An entry can also be all header.
+
+```
+---
+title: Massive Attack – Teardrop
+lede: A harpsichord, a heartbeat, and Elizabeth Fraser.
+url: https://www.youtube.com/watch?v=u7K72X4eo_s
+---
+
+Still stops me, every time.
+```
+
+**A picture of its link.** Beside an entry, with its name, may lie a picture
+(`.jpg`, `.png` or `.webp`): the cover of a record, the still of a video, or the
+picture a page offers for sharing. Not every one is a fine one, so its page does
+not show it large: it lies small in the button. The admin fetches one when you
+save an entry with a link, or change where it leads: from YouTube for a video,
+from Spotify for what it holds, and from any other page the picture it offers
+for sharing. It is fetched once and kept with your content, so the build asks
+nobody and a reader's browser is sent nowhere for it. The example has none: a
+picture is someone's work, and not ours to hand out.
+
+**Moving.** An entry's address changes when it moves to another folder or a
+folder it is in is renamed. Publishing keeps every address an entry had in
+`content/addresses.json`, by its file name, and the next build gives the host a
+rule (`.htaccess`) that leads each old address to the new one. An entry that gets
+another name or day starts over.
 
 Under the bar of every page lies a ribbon: the year in its 52 weeks, each in
 the colour of its month. The colours go once round the wheel in a year: blue in
@@ -141,13 +186,13 @@ January, then green, gold and plum. A week is as strong as what was added to the
 site in it: faint when nothing was, near the paper when something was (a tint on
 light paper, deep on dark), a step stronger from three things on. So the ribbon
 is the site's year at a glance. The week where the page stands is bright: the
-week an entry was written, a link was added or a project was published, and on
-the home page the week the content last changed. A page with no day shows the
-year the content last changed, with no bright week. Drafts are not counted.
+week of an entry's day, and on the home page the week the content last changed.
+A page with no day shows the year the content last changed, with no bright
+week. Drafts are not counted.
 
 **A design of its own.** Put a stylesheet beside an entry, with the same name
 (`2026-12-04-a-title.css`), and it always has the whole window: on its own
-page, and on the page of the writing when it is the newest. The menu and the
+page, and on the page of its folder when it is the newest. The menu and the
 list step aside. On a wide screen the bar opens the list as a small sidebar
 over the page, and the list opens the menu, as on a small screen. Its rules are
 fenced to what is under the bar (`@scope`), so no rule can reach the bar, the
@@ -157,111 +202,22 @@ and its ink. Every rule of yours wins over the house's, and the house's colours
 code follow. The text can bring markup of its own for it, as HTML. No ribbon
 lies over such an entry. What a scope cannot hold, `@font-face` and
 `@keyframes`, is not there yet, nor is a picture named in the stylesheet.
-`example/writing/2026-12-11-the-whole-window` is one. A project in `work/` can
-have a stylesheet the same way.
+`example/writing/the-site/2026-12-11-the-whole-window` is one.
 
+- **Pictures in the text** are files in the entry's folder, named in it as
+  `![what it shows](a-picture.png)`. They stay where they are when the entry
+  moves to another folder: move them along, or name them from the top
+  (`/writing/a-picture.png`).
 - **Drafts:** start the file name with `_`. Drafts show in `./s92 dev` and are
   left out of `build`, `publish`, the feed and the search, and so are the
   pictures only a draft uses.
 
-### Work: `content/work/01-a-project.md`
-
-Header: `title` and `lede`. The number sets the order, 2 before 10, and is left
-out of the address (`/work/a-project/`). A name that starts with `_` is a draft.
-A project can be in a category, as an entry can (`category: software`).
-A `url` in the header is where it can be had, such as a download on a site for
-3D models: its page ends with the same button a favorite's page has.
-
-A `date` in the header (`2026-12-04`) is the day the project was published. It
-stands above its title, and its week is the bright one of the ribbon.
-Without the line neither is shown.
-
-### Links: `content/favorites/links.md`
-
-One file. A `## Heading` starts a folder. A link is a list item: `- [Title](address)`.
-The day you added it may stand right after the link, as `2026-11-21`: the admin
-writes today's when you add one there. Its note, what it is, follows on the same
-line or on the lines under it. A line among them that starts with `>` is part of
-your own remark: why it is here. A `>` on its own starts a new paragraph of it.
-
-```
-## Typography
-
-- [Practical Typography](https://practicaltypography.com) 2026-11-21
-  Matthew Butterick’s book on type, published as a website.
-  > The one to read first.
-  >
-  > Most of what this site does with type is in it.
-```
-
-The list shows every link as a row, the newest first: its title, and the
-folder it is in. Links of one day keep the order of the file, and so do the
-ones without a day, which come last. With more than one folder, the bar over
-the list has a choice of folder where its count stands: pick one, and the list
-shows the links in it. The address says the folder (`/favorites/links/#typography`),
-so a folder can be passed on. A link can have a picture, as a piece of music
-can: see [Music](#music-contentfavoritesmusicmd). Each has a page of its own, at an address made of
-its title (`/favorites/links/practical-typography/`): the folder and the day, the title,
-the note, your remark as the text of the page, and a button that opens the link.
-A find in the search leads to that page too.
-
-### Music: `content/favorites/music.md`
-
-Music to pass on, kept and shown exactly as the links are: folders, and
-under each the links, with a note and a remark of your own if you like. A link
-is the address of a video, a song, an album or a playlist, on YouTube, Spotify
-or anywhere else, and the button on its page opens it there:
-
-```
-## On repeat
-
-- [Massive Attack – Teardrop](https://www.youtube.com/watch?v=u7K72X4eo_s)
-  A harpsichord, a heartbeat, and Elizabeth Fraser.
-```
-
-A piece of music can have a picture, the cover of a record or the still of a
-video, and so can a link: the picture its page offers for sharing. A link's
-page does not show it large, since not every picture is a fine one: it lies
-small in the button. It is a file named after the link's address on the site,
-in a folder named after its kind: `content/favorites/music/massive-attack-teardrop.jpg`
-for `/favorites/music/massive-attack-teardrop/`. The admin fetches one when you add a link or
-change its address: from YouTube for a video, from Spotify for what it holds,
-and from any other page the picture it offers for sharing. A page that offers
-none has none. It is fetched once and kept with your content, so the build asks
-nobody and a reader's browser is sent nowhere for it. The example has none: a
-picture is someone's work, and not ours to hand out.
-
-Without the file, or with no link in it, the site has no music: no row in the
-menu and no page.
-
-### Favorites
-
-Every kind together, at `/favorites/`: one list, the newest first, each row
-saying which kind it is. It has no file of its own, and a favorite's page stays
-in its own kind: a row leads there.
-
-The kinds are named in `content/site.json`, in the order the menu shows them:
-
-```json
-"favorites": {
-  "links": "Links",
-  "music": "Music",
-  "books": "Books"
-}
-```
-
-Each is kept as the links are, in the file named after it (`content/favorites/books.md`),
-at the address named after it (`/favorites/books/`), with its pictures in its own folder.
-The admin's Favorites page adds a kind by its name, renames one, and deletes
-one once it holds nothing. The links and the music are told apart from the rest
-only on the home page, where each kind has its own verb: a kind you add is
-"added to the books".
-
 ### About: `content/about.md`
 
 The home page: your text, and under it one sentence of what you added lately,
-written by the site: the newest entry, link, piece of music and project
-that have a day, and the days they span.
+written by the site: the newest entry of each folder at the top, and the days
+they span. Each is told with the `verb` of the nearest folder it is in that
+names one ("I wrote …, listened to …"), or else as "added … to the work".
 Header: `title`, `lede` and `description` (for search engines).
 `elsewhere` lists your places on other sites, which the menu shows as a group
 of its own: a name and an address each, with commas between.
@@ -316,7 +272,7 @@ The example's writing has an entry that uses each of these once.
 |---|---|
 | Cmd+K, or Ctrl+K off a Mac | Opens and closes the search |
 | ↑ ↓ and Enter | In the search: choose a find and open it |
-| 1 to 4 | Home, favorites, writing, work. The kinds of favorites have no number: there may be many |
+| 1, 2, 3… | Home, then each folder at the top, in the order of the menu. The folders in them have no number: there may be many |
 | J and K | Down and up the list in the second pane |
 | T | Switches the theme: auto, light, dark, and then the themes |
 
@@ -328,17 +284,16 @@ No key does anything while you type.
 `./s92 build` empties `dist/` and writes the whole site into it:
 
 - **A page for every address**, as a folder with an `index.html`: the home page,
-  each section, each entry, project, link and piece of music, the colophon, a page that explains the
-  feed, and `404.html` for the host to show at an address that does not exist.
+  each folder, each entry, the colophon, a page that explains the feed, and
+  `404.html` for the host to show at an address that does not exist.
   A list of more than thirty rows also gets a page with every row
   (`/writing/all/`): it is where the cut list leads without script, and where
   the script takes the other rows from.
-- **`feed.xml`:** the twenty newest things as an Atom feed: the entries of the
-  writing in full, without drafts, and the links and the music that have a
-  day, each with its note, your remark and its address. "RSS feed" in the menu
+- **`feed.xml`:** the twenty newest entries as an Atom feed, in full, without
+  drafts, each with the way to its link when it has one. "RSS feed" in the menu
   leads to a page that says what a feed is for and gives its address.
-- **`search.json`:** everything the search box can find. An entry or a project
-  is found by any word in its text.
+- **`search.json`:** everything the search box can find: the folders, and the
+  entries, each by any word in its text and the host its link leads to.
 - **`sitemap.xml`**, the address of every page, and a `robots.txt` that tells
   search engines where it is. A `robots.txt` of your own in `root/` takes its
   place.
@@ -376,7 +331,8 @@ drafts included, so your writing keeps a history.
 Any host that serves files will do. For an Apache host two files in `root/` do
 some work: `.htaccess` gives a missing address the site's own 404 page, sends
 `www.` to the bare address, and the old addresses of two sections to their new
-ones: `/notebook/` to `/writing/` and `/bookmarks/` to `/favorites/`.
+ones: `/notebook/` to `/writing/` and `/bookmarks/` to `/favorites/`. A build
+adds to it a rule for each entry that moved since it was published.
 `assets/.htaccess` lets a browser keep the stamped files for a year. Other hosts
 ignore both.
 
@@ -428,7 +384,8 @@ There is no framework and no bundler: Node reads files and writes files.
 | `tools/site.mjs` | Where the site is on this machine, and its name and address from `content/site.json` |
 | `tools/text.mjs` | Small helpers for words and dates: text made safe for a page, a title made into an address |
 | `tools/markdown.mjs` | Markdown to HTML, with what the site adds: code marked up by kind, notes, headings with an id, pictures with a size |
-| `tools/content.mjs` | Reads `content/` into plain data: entries, projects, folders of links and of music, the two single pages |
+| `tools/content.mjs` | Reads `content/` into plain data: the folders, the entries in them, the two single pages |
+| `tools/addresses.mjs` | Keeps the addresses entries had, and leads the old ones to the new |
 | `tools/templates.mjs` | The HTML: the parts a page is made of (menu, list pane, content pane) and what goes in them. Every piece of the site's HTML is a function in this file |
 | `tools/pages.mjs` | Which pages the site has, and what goes in each. The words of the feed page and the 404 page are here |
 | `tools/feeds.mjs` | The files for programs, not readers: the feed, the search file, the sitemap |
@@ -436,8 +393,8 @@ There is no framework and no bundler: Node reads files and writes files.
 | `tools/publish.mjs` | Compares `dist/` with what was last sent, and uploads the difference over SFTP |
 | `tools/dev.mjs` | The preview: serves a build with drafts, builds again when a file changes, reloads the browser |
 | `tools/admin.mjs` | The admin: reads a request and hands it to the page it is for |
-| `tools/admin/` | The admin's pages and what its forms do to your files, one file a section. Its stylesheet, its script and the editor are here too |
-| `tools/new.mjs` | Starts an entry in the writing |
+| `tools/admin/` | The admin's pages and what its forms do to your files, one file a part. Its stylesheet, its script and the editor are here too |
+| `tools/new.mjs` | Starts an entry in a folder |
 | `test/site.test.mjs` | The tests: pages built from made-up content, one real build of the example, the admin's saves, and what a publish sends |
 
 In the browser, `assets/javascript/theme.js` runs before a page is drawn (the

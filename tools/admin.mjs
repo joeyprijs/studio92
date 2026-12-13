@@ -5,22 +5,20 @@
 **              It lives inside ./s92 dev, at /admin/, on this machine only.
 **              Nothing here is ever built into the site.
 **              This file reads a request and hands it to the page it is
-**              for. The pages themselves are in admin/, one file a section.
+**              for. The pages themselves are in admin/, one file a part.
 ** ---------------------
 */
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { CATEGORIES, LINK_SECTIONS, files, readEntries, readWork, removeText } from './content.mjs'
+import { readSite } from './content.mjs'
 import { ROOT } from './site.mjs'
-import { GROUPS, groupDelete, groupPage, groupSave } from './admin/groups.mjs'
+import { entryDelete, entryForm, entrySave, folderPage, formOf, newEntry } from './admin/entries.mjs'
+import { folderDelete, folderForm, folderSave } from './admin/folders.mjs'
 import { notice } from './admin/form.mjs'
-import { PLAIN, SECTIONS, TOKEN, layout, page, redirect } from './admin/layout.mjs'
-import { linkAdd, linkChange, linkEditor, linkForm, linksSave, linksWhole } from './admin/links.mjs'
+import { PLAIN, TOKEN, adminHref, layout, page, redirect } from './admin/layout.mjs'
 import { multipart, upload } from './admin/pictures.mjs'
 import { publishNow, publishPreview } from './admin/publish.mjs'
 import { singlePage, singleSave } from './admin/single.mjs'
-import { workForm, workSave } from './admin/work.mjs'
-import { entryForm, entrySave } from './admin/writing.mjs'
 
 const NO_CONTENT = 'There is no content/ folder yet. '
   + 'Start from the example: <code>cp -R example content</code>, then start <code>./s92 dev</code> again.'
@@ -32,49 +30,18 @@ const FILES = {
   '/admin/house.min.js': 'text/javascript; charset=utf-8',
 }
 
-// Where the Edit button on a previewed page leads: the form of that page
+// Where the Edit button on a previewed page leads: the form of that page.
+// A folder's own page, or its page with every entry, leads to its list.
 function editorFor(path) {
-  const parts = path.split('/').filter(Boolean)
-  // A kind of favorites or a category of the writing, a step in under its section
-  const under = { favorites: LINK_SECTIONS, ...CATEGORIES }[parts[0]]?.includes(parts[1])
-  const [section, slug] = under ? parts.slice(1) : parts
+  const site   = readSite({ drafts: true })
+  const entry  = site.entries.find(candidate => candidate.href === path)
+  const folder = site.each.find(candidate => [candidate.href, `${candidate.href}all/`].includes(path))
 
-  if ((section === 'writing' || CATEGORIES.writing.includes(section)) && slug) {
-    const entry = readEntries({ drafts: true }).find(candidate => candidate.slug === slug)
-    if (entry) return `/admin/writing/edit?file=${encodeURIComponent(entry.file)}`
-  }
+  if (entry) return formOf(entry)
+  if (folder) return adminHref(folder)
+  if (path === '/colophon/') return '/admin/colophon/'
 
-  if ((section === 'work' || CATEGORIES.work.includes(section)) && slug) {
-    const project = readWork({ drafts: true }).find(candidate => candidate.slug === slug)
-    if (project) return `/admin/work/edit?file=${encodeURIComponent(project.file)}`
-  }
-
-  if (LINK_SECTIONS.includes(section) && slug) {
-    const form = linkEditor(section, slug)
-    if (form) return form
-  }
-
-  // Any other page: its section, or the writing when the admin has no such section
-  if (!section) return '/admin/about/'
-
-  return `/admin/${SECTIONS.some(item => item.id === section) ? section : 'writing'}/`
-}
-
-// Deletes an entry or a project. The file has to be one of the listed ones.
-function remove(section, form) {
-  const file = form.get('file') || ''
-
-  if (!form.has('sure') || !files(section).includes(`${file}.md`)) {
-    return page(400, layout({
-      title: 'Not deleted',
-      section,
-      crumbs: [section],
-      main: notice('Nothing was deleted.', 'problem'),
-    }))
-  }
-
-  removeText(section, file)
-  return redirect(`/admin/${section}/?deleted`)
+  return '/admin/about/'
 }
 
 // Everything a request sends, up to a size no form of the admin comes near.
@@ -103,51 +70,23 @@ export async function admin(request, url, origins) {
   }
 
   if (!existsSync(join(ROOT, 'content'))) {
-    return page(200, layout({ title: 'No content yet', section: '', main: notice(NO_CONTENT, 'problem') }))
+    return page(200, layout({ title: 'No content yet', here: '', main: notice(NO_CONTENT, 'problem') }))
   }
 
   if (request.method === 'GET') {
     if (path === '/admin') return redirect('/admin/about/')
     if (path === '/admin/edit') return redirect(editorFor(url.searchParams.get('path') || '/'))
 
-    if (path === '/admin/writing') return entryForm(url, readEntries({ drafts: true })[0]?.file)
-    if (path === '/admin/writing/new' || path === '/admin/writing/edit') return entryForm(url)
-
-    if (path === '/admin/work') return workForm(url, readWork({ drafts: true })[0]?.file)
-    if (path === '/admin/work/new' || path === '/admin/work/edit') return workForm(url)
-
-    // The kinds of favorites and the categories of the writing: their names
-    for (const [key, { base }] of Object.entries(GROUPS)) {
-      if (path === base || path === `${base}/new` || path === `${base}/edit`) return groupPage(key, url)
-    }
-
-    // A category opens on its first entry or project, with its own in the list
-    for (const category of CATEGORIES.writing) {
-      if (path === `/admin/${category}`) return entryForm(url, '', category)
-    }
-
-    for (const category of CATEGORIES.work) {
-      if (path === `/admin/${category}`) return workForm(url, '', category)
-    }
-
-    // Every kind of favorites is kept the same way, and has the same pages
-    for (const section of LINK_SECTIONS) {
-      const base = `/admin/${section}`
-
-      if (path === base) return linkForm(section, url, true)
-      if (path === `${base}/new` || path === `${base}/edit`) return linkForm(section, url)
-      if (path === `${base}/file`) return linksWhole(section, url)
-    }
-
     if (path === '/admin/about') return singlePage('about', url)
     if (path === '/admin/colophon') return singlePage('colophon', url)
     if (path === '/admin/publish') return publishPreview()
 
-    return page(404, layout({
-      title: 'Not found',
-      section: '',
-      main: notice('There is no admin page at this address.', 'problem'),
-    }))
+    if (path === '/admin/entry') return entryForm(url)
+    if (path === '/admin/entry/new') return newEntry(url)
+    if (path === '/admin/folder' || path === '/admin/folder/new') return folderForm(url)
+
+    // Any other address is a folder's: its list, beside the form of its newest entry
+    return folderPage(path.slice('/admin/'.length), url)
   }
 
   // Anything that changes a file: only from the admin's own pages, and only
@@ -170,25 +109,10 @@ export async function admin(request, url, origins) {
   }
 
   if (posted) {
-    if (path === '/admin/writing/save') return entrySave(form)
-    if (path === '/admin/writing/delete') return remove('writing', form)
-    if (path === '/admin/work/save') return workSave(form)
-    if (path === '/admin/work/delete') return remove('work', form)
-
-    for (const [key, { base }] of Object.entries(GROUPS)) {
-      if (path === `${base}/save`) return groupSave(key, url, form)
-      if (path === `${base}/delete`) return groupDelete(key, url, form)
-    }
-
-    for (const section of LINK_SECTIONS) {
-      const base = `/admin/${section}`
-
-      if (path === `${base}/add`) return linkAdd(section, form)
-      if (path === `${base}/update`) return linkChange(section, form, false)
-      if (path === `${base}/delete`) return linkChange(section, form, true)
-      if (path === `${base}/save`) return linksSave(section, form)
-    }
-
+    if (path === '/admin/entry/save') return entrySave(form)
+    if (path === '/admin/entry/delete') return entryDelete(form)
+    if (path === '/admin/folder/save') return folderSave(form)
+    if (path === '/admin/folder/delete') return folderDelete(form)
     if (path === '/admin/about/save') return singleSave('about', form)
     if (path === '/admin/colophon/save') return singleSave('colophon', form)
     if (path === '/admin/publish') return publishNow()

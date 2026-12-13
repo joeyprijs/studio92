@@ -9,20 +9,17 @@
 import { randomBytes } from 'node:crypto'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { LINK_SECTIONS, categoryCounts, linkCount, parseLinks, readEntries, readWork } from '../content.mjs'
+import { readSite } from '../content.mjs'
 import { ROOT, SITE, dotted } from '../site.mjs'
-import { NAV, indent, menuRows } from '../templates.mjs'
+import { ABOUT, hotkey, indent, menuRows, menuValue, rowClass } from '../templates.mjs'
 import { escape } from '../text.mjs'
-import { linksText } from './links-file.mjs'
 
 // Every form carries this, and a save without it is refused. Another website
 // open in your browser cannot read it, so it cannot write to your files.
 export const TOKEN = randomBytes(16).toString('hex')
 
-// The site's own sections in the site's own order, with the same number
-// keys: the favorites lead to their kinds, and to the way to add one.
-// The colophon comes after them: on the site it is a row at the foot of the menu.
-export const SECTIONS = [...NAV, { id: 'colophon', label: 'Colophon' }]
+// Where a folder is in the admin: its list, beside the form of its newest entry
+export const adminHref = folder => `/admin/${folder.path}/`
 
 // Has anything that ends up on the site changed since the last publish?
 function waiting() {
@@ -43,33 +40,31 @@ function waiting() {
 **              the site's own templates (article).
 ** ---------------------
 */
-export function layout({ title, section, list = '', crumbs = [], main = '', article = '' }) {
-  // As on the site: how much each section holds. Here drafts count too.
-  const entries  = readEntries({ drafts: true })
-  const projects = readWork({ drafts: true })
-  const counts   = {
-    writing: entries.length,
-    work:    projects.length,
-    ...Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(parseLinks(linksText(id)))])),
-    ...categoryCounts('writing', entries),
-    ...categoryCounts('work', projects),
-  }
+export function layout({ title, here, list = '', crumbs = [], main = '', article = '' }) {
+  // The site's own folders in the site's own order, with the same number keys,
+  // and how much each holds. Here drafts count too, and an empty folder has
+  // its row: it is where you fill it. The colophon comes after them: on the
+  // site it is a row at the foot of the menu.
+  const { folders } = readSite({ drafts: true })
+  const colophon    = { path: 'colophon', title: 'Colophon', folders: [] }
 
-  // Every kind and category has its row here, also an empty one: it is where you fill it
-  const keyed = SECTIONS.filter(item => !item.under)
-  const row   = ({ id, label, under }, counted) => {
-    const key    = keyed.findIndex(item => item.id === id) + 1
-    const keys   = key ? ` data-hotkey="${key}" aria-keyshortcuts="${key}"` : ''
-    const mark   = id === section ? ' aria-current="true"' : ''
-    const amount = counted && id in counts ? ` <span class="menu_value">${counts[id]}</span>` : ''
-    const kind   = under ? 'menu_item menu_item--under' : 'menu_item'
+  const row = (folder, counted, depth) => {
+    const mark   = folder.path === here ? ' aria-current="true"' : ''
+    const amount = counted && folder.entries ? ` ${menuValue(folder.entries.length)}` : ''
+    const keys   = hotkey(folder, folders)
 
-    return `<a class="${kind}" href="/admin/${id}/"${keys}${mark}>${label}${amount}</a>`
+    const href   = adminHref(folder)
+
+    return `<a ${rowClass(depth)} href="${href}"${keys}${mark}>${escape(folder.title)}${amount}</a>`
   }
-  const items = menuRows(SECTIONS, section, row)
+  const items = menuRows([ABOUT, ...folders, colophon], here, row)
+
+  // The way to start a folder at the top, under the folders there are
+  const adding = here === 'folder/new' ? ' aria-current="page"' : ''
+  const start  = `<li><a class="menu_item" href="/admin/folder/new"${adding}>+ Folder</a></li>`
 
   const crumb      = crumbs.length ? `/${escape(crumbs.at(-1))}` : 'admin' // as on the site: the last part
-  const publishing = section === 'publish' ? ' aria-current="page"' : ''
+  const publishing = here === 'publish' ? ' aria-current="page"' : ''
   const changes    = waiting() ? ' <span class="menu_value">changes</span>' : ''
 
   return `<!DOCTYPE html>
@@ -97,7 +92,7 @@ export function layout({ title, section, list = '', crumbs = [], main = '', arti
         <a class="menu_brand" href="/admin/">${SITE.name}<span> admin</span></a>
 
         <ul class="menu_list" role="list">
-${indent(items, 10)}
+${indent(`${items}\n${start}`, 10)}
         </ul>
 
         <a class="menu_item menu_foot" href="/">View the site</a>

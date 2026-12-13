@@ -1,27 +1,28 @@
 /*
 ** ---------------------
 ** Title: covers.mjs
-** Description: The picture of a link: the cover of a record or the still
-**              of a video. It is fetched once, from where the link leads,
-**              and kept as a file next to the content. So the site shows
+** Description: The picture of an entry's link: the cover of a record or
+**              the still of a video. It is fetched once, from where the
+**              link leads, and kept as a file beside the entry, with its name. So the site shows
 **              a file of its own: the build asks nobody, and a reader's
 **              browser is not sent to YouTube or Spotify for a picture.
-**              The admin does this for every kind of favorites: for a
-**              plain page the picture is the one it offers for sharing.
+**              For a plain page the picture is the one it offers for sharing.
 **              Where there is a choice a small picture is asked for: a
 **              page shows it small, and as light.
 ** ---------------------
 */
-import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { COVER_KINDS, kindFolder } from '../content.mjs'
+import { COVER_KINDS } from '../content.mjs'
+import { CONTENT } from '../site.mjs'
 
 const PATIENCE = 8000            // how long an address may take to answer, in ms
 const LARGEST  = 8 * 1024 * 1024 // a picture larger than this is left where it is
 
 const KINDS = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 
-const fileOf = (section, slug, kind) => join(kindFolder(section), `${slug}.${kind}`)
+// file: the entry's, as writing/type/2026-12-04-a-title
+const fileOf = (file, kind) => join(CONTENT, `${file}.${kind}`)
 
 /*
 ** Where a picture is
@@ -82,7 +83,7 @@ async function sharedPicture(address) {
 */
 // Fetches the picture of a link and keeps it. Says what went wrong as text,
 // and never throws: a link is saved whether or not it gets a picture.
-export async function fetchCover(section, slug, address) {
+export async function fetchCover(file, address) {
   try {
     const host   = new URL(address).hostname
     const places = youtubeStills(address).length ? youtubeStills(address)
@@ -93,9 +94,8 @@ export async function fetchCover(section, slug, address) {
       const found = await picture(place).catch(() => undefined)
       if (!found) continue
 
-      removeCover(section, slug)
-      mkdirSync(kindFolder(section), { recursive: true })
-      writeFileSync(fileOf(section, slug, found.kind), found.bytes)
+      removeCover(file)
+      writeFileSync(fileOf(file, found.kind), found.bytes)
 
       return {}
     }
@@ -106,16 +106,8 @@ export async function fetchCover(section, slug, address) {
   }
 }
 
-export function removeCover(section, slug) {
-  for (const kind of COVER_KINDS) rmSync(fileOf(section, slug, kind), { force: true })
+export function removeCover(file) {
+  for (const kind of COVER_KINDS) rmSync(fileOf(file, kind), { force: true })
 }
 
-// A link that gets another title gets another address: its picture goes along
-export function moveCover(section, from, to) {
-  for (const kind of COVER_KINDS) {
-    if (from !== to && existsSync(fileOf(section, from, kind))) {
-      removeCover(section, to)
-      renameSync(fileOf(section, from, kind), fileOf(section, to, kind))
-    }
-  }
-}
+export const hasCover = file => COVER_KINDS.some(kind => existsSync(fileOf(file, kind)))

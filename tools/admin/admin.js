@@ -60,10 +60,10 @@ document.addEventListener('keydown', event => {
 
 /*
 ** Address
-** Description: Shows the link an entry will get, as you type its title
-**              or its address, and in its category when it has one
+** Description: Shows the link an entry or a folder will get, as you
+**              type its title or its address, in the folder that is picked
 ** ---------------------
-<span data-address="example.com/writing/" data-fallback="text"></span>
+<span data-address="example.com/" data-fallback="entry"></span>
 ** ---------------------
 */
 const address = document.querySelector('[data-address]')
@@ -73,10 +73,12 @@ if (address) {
   const text = name => form.elements[name]?.value || ''
 
   const show = () => {
-    const words = text('slug') || text('title') || text('body').split(/\s+/).slice(0, 5).join(' ')
+    const first = text('body').split(/\s+/).slice(0, 5).join(' ')
+    const words = text('slug') || text('title') || text('name') || first
     const slug  = slugify(words) || address.dataset.fallback
 
-    const under = text('category') ? `${text('category')}/` : ''
+    const into  = text('folder') || text('in') // an entry's folder, or the one a folder is in
+    const under = into ? `${into}/` : ''
 
     address.textContent = `${address.dataset.address}${under}${slug}/`
   }

@@ -7,12 +7,11 @@
 */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
+import { readSite } from '../content.mjs'
 import { CONTENT } from '../site.mjs'
 import { slugify } from '../text.mjs'
 import { PLAIN, page } from './layout.mjs'
 
-// Where the pictures of a text go: the editor says which kind of text it is
-const FOLDERS = { writing: 'writing', work: 'work', home: '' }
 
 const TYPES = {
   '.jpg':  'image/jpeg',
@@ -24,10 +23,14 @@ const TYPES = {
   '.svg':  'image/svg+xml',
 }
 
+// The editor says which folder the text is in: home for the two pages at the top
 export function upload(url, given, bytes) {
-  const folder = join(CONTENT, FOLDERS[url.searchParams.get('folder')] ?? 'writing')
+  const asked  = url.searchParams.get('folder')
+  const known  = asked === 'home' || readSite({ drafts: true }).each.some(each => each.path === asked)
+  const folder = join(CONTENT, asked === 'home' ? '' : asked)
   const type   = extname(basename(given || '')).toLowerCase()
 
+  if (!known) return page(400, 'That folder does not exist (any more).', PLAIN)
   if (!TYPES[type]) return page(415, 'Only pictures can be added: jpg, png, webp, avif, gif or svg.', PLAIN)
 
   // A second picture with the same name gets a number

@@ -88,7 +88,7 @@ function publishPage(now) {
 
   return page(200, layout({
     title: 'Publish',
-    section: 'publish',
+    here: 'publish',
     crumbs: ['publish'],
     main: [
       '<p class="form_kind">Publish</p>',

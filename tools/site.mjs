@@ -19,12 +19,8 @@ const settings = folder => {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
 }
 
-// The site's name and address, and a line on each section for search engines.
-// What your own site.json leaves out is taken from the example's: a line for
-// a section that came later, for one.
-const [given, own] = [settings(join(ROOT, 'example')), settings(CONTENT)]
-
-export const SITE = { ...given, ...own, descriptions: { ...given.descriptions, ...own.descriptions } }
+// The site's name and address. What your own site.json leaves out is taken from the example's.
+export const SITE = { ...settings(join(ROOT, 'example')), ...settings(CONTENT) }
 
 // The address without https://
 export const DOMAIN = new URL(SITE.url).hostname

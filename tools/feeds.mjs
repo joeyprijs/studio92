@@ -6,27 +6,23 @@
 **              the sitemap for search engines.
 ** ---------------------
 */
-import { LINK_SECTIONS, categoryCounts, everyLink, kindHref, linkCount } from './content.mjs'
-import { inline, markdown } from './markdown.mjs'
 import { SITE } from './site.mjs'
-import { NAV, entryArticle, linkArticle, sections } from './templates.mjs'
+import { entryArticle } from './templates.mjs'
 import { curly, escape, plain } from './text.mjs'
 
 /*
 ** Feed
-** Description: What is new as an Atom feed: the writing in full, and the
-**              links and the music that have a day, each with what it
-**              is, your remark on it and the way to it. A feed reader
-**              fetches the whole file every time it looks, so the feed
-**              holds the newest of them and not all.
+** Description: What is new as an Atom feed: every entry in full, with
+**              the way to what it is about. A feed reader fetches the
+**              whole file every time it looks, so the feed holds the
+**              newest entries and not all.
 ** ---------------------
 */
 const FEED_ENTRIES = 20
 
-// links: the folders of every section that is links, by the section's name
-export function feed(entries, links = {}) {
+// entries: every entry that is published, the newest first
+export function feed(entries) {
   const stamp = iso => `${iso}T12:00:00Z`
-  const label = id => NAV.find(item => item.id === id).label
 
   // A reader shows the date and the title itself: leave them out of the text,
   // and make addresses whole. The picture of a link is small in its button:
@@ -39,20 +35,10 @@ export function feed(entries, links = {}) {
     .replace(/(src|href)="\/(?!\/)/g, `$1="${SITE.url}/`)
     .replace(/href="#/g, `href="${SITE.url}${path}#`)
 
-  const written = entries.map(entry => ({
-    date: entry.date, title: entry.title, kind: label('writing'),
+  const items = entries.slice(0, FEED_ENTRIES).map(entry => ({
+    date: entry.date, title: entry.title, kind: entry.folder.title,
     path: entry.href, article: entryArticle(entry),
   }))
-
-  // A link without a day has no place among the days, and stays out
-  const dated = id => everyLink(links[id] ?? []).filter(link => link.date)
-  const kept  = LINK_SECTIONS.flatMap(id => dated(id).map(link => ({
-    date: link.date, title: link.title, kind: label(id),
-    path: `${kindHref(id)}${link.slug}/`, article: linkArticle(link),
-  })))
-
-  // The newest first. On one day an entry comes before a link.
-  const items = [...written, ...kept].sort((a, b) => b.date.localeCompare(a.date)).slice(0, FEED_ENTRIES)
 
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
@@ -77,26 +63,18 @@ ${items.map(item => `  <entry>
 /*
 ** Search
 ** Description: Everything the search box can find, as one file: the
-**              sections, then the entries, the projects, the links
-**              and the music. An entry or a project is found by any word
-**              in its text, a link also by your remark on it.
+**              folders, the colophon, and the entries. An entry is found
+**              by any word in its text, the folder it is in, and the host
+**              its url leads to.
 ** ---------------------
 */
-export function searchIndex({ about, colophon, entries, projects, links }) {
-  const descriptions = { about: about.description, ...SITE.descriptions }
-  const label        = id => NAV.find(item => item.id === id).label
-
+export function searchIndex({ colophon, site }) {
   // One find: what its row shows (title, sub, kind), where it leads (url),
   // and the words it is found by besides those (text)
-  const counts = {
-    ...Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(links[id])])),
-    ...categoryCounts('writing', entries),
-    ...categoryCounts('work', projects),
-  }
-  const parts  = sections(counts).map(item => ({
-    title: item.label,
-    sub:   descriptions[item.id],
-    url:   item.href,
+  const folders = site.each.filter(folder => folder.entries.length).map(folder => ({
+    title: folder.title,
+    sub:   folder.description,
+    url:   folder.href,
     kind:  '',
     text:  '',
   }))
@@ -109,34 +87,16 @@ export function searchIndex({ about, colophon, entries, projects, links }) {
     text:  plain(colophon.html),
   }] : []
 
-  const written = entries.map(entry => ({
+  const entries = site.entries.map(entry => ({
     title: entry.title,
     sub:   entry.sub,
     url:   entry.href,
-    kind:  'Writing',
-    text:  plain(entry.html),
+    kind:  entry.folder.title,
+    text:  [entry.host, plain(entry.html)].filter(Boolean).join(' '),
   }))
-
-  const made = projects.map(project => ({
-    title: project.title,
-    sub:   project.sub,
-    url:   project.href,
-    kind:  'Work',
-    text:  plain(project.html),
-  }))
-
-  // A link is found by its title, its note, its host, its folder and your
-  // remark on it. The find leads to its page here, not away from the site.
-  const kept = LINK_SECTIONS.flatMap(id => everyLink(links[id]).map(link => ({
-    title: link.title,
-    sub:   plain(inline(link.note)),
-    url:   `${kindHref(id)}${link.slug}/`,
-    kind:  label(id),
-    text:  [link.host, link.folder.title, plain(markdown(link.remark, '/'))].filter(Boolean).join(' '),
-  })))
 
   // What a row shows is set as on the page
-  const finds = [...parts, ...single, ...written, ...made, ...kept]
+  const finds = [...folders, ...single, ...entries]
 
   return JSON.stringify(finds.map(find => ({ ...find, title: curly(find.title), sub: curly(find.sub) })))
 }

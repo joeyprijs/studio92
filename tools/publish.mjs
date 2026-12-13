@@ -22,6 +22,7 @@ import {
 } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { remember } from './addresses.mjs'
 import { DIST, build } from './build.mjs'
 import { ROOT } from './site.mjs'
 import { count } from './text.mjs'
@@ -90,7 +91,7 @@ export function look({ all = false } = {}) {
     }
   }
 
-  const { pages, warnings } = build()
+  const { pages, warnings, entries } = build()
 
   const now = {}
   for (const name of readdirSync(DIST, { recursive: true }).sort()) {
@@ -100,7 +101,7 @@ export function look({ all = false } = {}) {
 
   const before = existsSync(SENT) ? JSON.parse(readFileSync(SENT, 'utf8')) : {}
 
-  return { to, pages, warnings, now, ...plan(now, before, all) }
+  return { to, pages, warnings, entries, now, ...plan(now, before, all) }
 }
 
 /*
@@ -131,10 +132,13 @@ function keepHistory() {
     : `Content history: not saved (${result.stderr.trim().split('\n')[0]}).`
 }
 
-export function send({ to, pages, now, changed, removed, folders, emptied }, { quiet = false } = {}) {
+export function send(found, { quiet = false } = {}) {
+  const { to, pages, entries, now, changed, removed, folders, emptied } = found
+
   // Nothing to send. The admin reads the time of what was sent as "last published".
   if (!changed.length && !removed.length) {
     if (existsSync(SENT)) utimesSync(SENT, new Date(), new Date())
+    remember(entries)
     return { ok: true, output: '', said: [keepHistory()].filter(Boolean) }
   }
 
@@ -171,6 +175,7 @@ export function send({ to, pages, now, changed, removed, folders, emptied }, { q
   }
 
   writeFileSync(SENT, `${JSON.stringify(now, null, 1)}\n`)
+  remember(entries)
   const sent = `${changed.length} uploaded, ${removed.length} removed`
 
   return {

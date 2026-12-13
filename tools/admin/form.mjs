@@ -5,7 +5,7 @@
 **              nobody sees, and the line that says how a save went.
 ** ---------------------
 */
-import { DOMAIN, SITE } from '../site.mjs'
+import { DOMAIN } from '../site.mjs'
 import { escape } from '../text.mjs'
 import { TOKEN } from './layout.mjs'
 
@@ -64,19 +64,25 @@ export const check = (label, name, checked, extra = '') => `<label class="field 
   <span>${label}</span>
 </label>`
 
-// The category an entry or a project is in (section: the writing or the work):
-// none, or one site.json names. A section without categories has no such field.
-export function categoryField(section, chosen = '') {
-  const named = Object.entries(SITE[section] ?? {})
-  if (!named.length) return ''
+// A choice of folder: every folder, a step in under the one it is in.
+// folders: those at the top (readSite). chosen: the path of the one picked.
+// top: what the choice of no folder is called, when there is one.
+// leave: a folder that cannot be picked, and the ones in it: a folder cannot go into itself.
+export function folderField(label, name, folders, { chosen = '', top = '', leave = '' } = {}) {
+  const options = (list, depth) => list
+    .filter(folder => folder.path !== leave)
+    .flatMap(folder => [
+      `<option value="${folder.path}"${folder.path === chosen ? ' selected' : ''}>`
+        + `${'\u2003'.repeat(depth)}${escape(folder.title)}</option>`,
+      ...options(folder.folders, depth + 1),
+    ])
 
-  const mark   = id => (id === chosen ? ' selected' : '')
-  const option = ([id, label]) => `<option value="${id}"${mark(id)}>${escape(label)}</option>`
+  const none = top ? [`<option value="">${top}</option>`] : []
 
   return `<label class="field">
-    <span class="field_label">Category</span>
-    <span class="field_select"><select class="field_input" name="category">`
-    + `<option value="">None</option>${named.map(option).join('')}</select></span>
+    <span class="field_label">${label}</span>
+    <span class="field_select"><select class="field_input" name="${name}" required>`
+    + `${[...none, ...options(folders, top ? 1 : 0)].join('')}</select></span>
   </label>`
 }
 
@@ -107,10 +113,11 @@ export function deleteForm(action, fields, what) {
 </form>`
 }
 
-// The lines that decide the file's name: a first field (a date, a place in
-// the list) and the address. Under the address is the link the entry will
-// get, filled in as you type.
-export function details(first, values, base, fallback) {
+// The lines that decide where the file is and what it is called: the fields
+// before the address (first), and the address. Under the address is the
+// link it will get, in the folder that is picked, filled in as you type.
+// made: what the address is made of when it is left empty.
+export function details(first, values, fallback, made = 'the title') {
   const slug = escape(values.slug ?? '')
 
   return `<fieldset class="form_details">
@@ -118,8 +125,8 @@ export function details(first, values, base, fallback) {
   ${first}
   <label class="field">
     <span class="field_label">Address</span>
-    <input class="field_input" name="slug" value="${slug}" placeholder="made from the title">
-    <span class="field_hint form_address" data-address="${DOMAIN}${base}" data-fallback="${fallback}"></span>
+    <input class="field_input" name="slug" value="${slug}" placeholder="made from ${made}">
+    <span class="field_hint form_address" data-address="${DOMAIN}/" data-fallback="${fallback}"></span>
   </label>
 </fieldset>`
 }

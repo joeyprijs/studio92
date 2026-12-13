@@ -7,44 +7,17 @@
 **              there are.
 ** ---------------------
 */
-import { entryHref, kindHref, linkCount, linksByDate } from './content.mjs'
-import { inline, markdown } from './markdown.mjs'
+import { trail } from './content.mjs'
 import { DOMAIN, SITE } from './site.mjs'
 import { count, curly, day, escape, fullDay, month, span, weekIndex, weekMonth } from './text.mjs'
-
-// In the order of the menu. What grows fastest comes first: the favorites.
-// Their kinds, the links, the music and any you add in site.json, stand a
-// step in under them (under). The favorites themselves are every kind in one list.
-// So do the categories of the writing and of the work, under them.
-const KINDS = Object.entries(SITE.favorites ?? {}).map(([id, label]) => (
-  { id, href: kindHref(id), label, under: 'favorites' }
-))
-
-const categoryRows = section => Object.entries(SITE[section] ?? {}).map(([id, label]) => (
-  { id, href: `/${section}/${id}/`, label, under: section }
-))
-
-export const NAV = [
-  { id: 'about', href: '/', label: 'About' },
-  { id: 'favorites', href: '/favorites/', label: 'Favorites' },
-  ...KINDS,
-  { id: 'writing', href: '/writing/', label: 'Writing' },
-  ...categoryRows('writing'),
-  { id: 'work', href: '/work/', label: 'Work' },
-  ...categoryRows('work'),
-]
-
-// The sections a site has: all of these, but a kind of favorites or a category
-// only when it holds some. Without them the menu has no such row and the site no such page.
-export const sections = counts => NAV.filter(item => !item.under || counts[item.id] > 0)
-
-// The sections a number key leads to: the four that stand first in the menu
-const keyed = items => items.filter(item => !item.under)
 
 // The brand: the name, with the rest of the address set smaller
 const BRAND = DOMAIN.startsWith(SITE.name)
   ? `${SITE.name}<span>${DOMAIN.slice(SITE.name.length)}</span>`
   : SITE.name
+
+// The first row of the menu, above the folders: the home page
+export const ABOUT = { path: 'about', href: '/', title: 'About', folders: [] }
 
 /*
 ** Helpers
@@ -65,6 +38,14 @@ export const indent = (text, spaces) => {
 
 const current = (isCurrent, exact) => (isCurrent ? ` aria-current="${exact ? 'page' : 'true'}"` : '')
 
+// The folders that hold something, with only those under them that do: what the site shows
+export const filled = folders => folders
+  .filter(folder => folder.entries.length)
+  .map(folder => ({ ...folder, folders: filled(folder.folders) }))
+
+// Is a page of this folder (here: its path), or of one under it?
+const within = (folder, here) => here === folder.path || here.startsWith(`${folder.path}/`)
+
 /*
 ** Menu
 ** ---------------------
@@ -72,49 +53,61 @@ const current = (isCurrent, exact) => (isCurrent ? ` aria-current="${exact ? 'pa
 const CHEVRON = '<svg viewBox="2 0 8 12" width="8" height="12" aria-hidden="true">'
   + '<path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
 
-// The rows of a menu, the site's or the admin's (row: one section's link;
-// counted: whether it says how much is in it). A section with sections
-// under it is a group: they are in a box that a chevron at the end of its
-// row opens and closes. It is open where you are (here: your section),
-// and closed elsewhere, so the menu stays short however many there are.
-// A group's row has no count: the sections under it each have theirs.
-export function menuRows(shown, here, row) {
-  return shown.filter(item => !item.under).map(item => {
-    const subs = shown.filter(sub => sub.under === item.id)
-    if (!subs.length) return `<li>${row(item, true)}</li>`
+// The rows of a menu, the site's or the admin's: the folders, each with the
+// folders in it (row: the link of one; counted: whether it says how much is
+// in it). A folder with folders in it is a group: they are in a box that a
+// chevron at the end of its row opens and closes. It is open where you are
+// (here: the path of the folder you are in), and closed elsewhere, so the
+// menu stays short however many there are. A group's row has no count: the
+// folders in it each have theirs.
+export function menuRows(folders, here, row, depth = 0) {
+  return folders.map(folder => {
+    if (!folder.folders.length) return `<li>${row(folder, true, depth)}</li>`
 
-    const open  = [item, ...subs].some(each => each.id === here) ? ' open' : ''
-    const names = subs.map(sub => sub.label)
+    const open  = within(folder, here) ? ' open' : ''
+    const names = folder.folders.map(sub => sub.title)
     const said  = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
 
     return `<li class="menu_group">
-  ${row(item, false)}
+  ${row(folder, false, depth)}
   <details class="menu_subs"${open}>
     <summary class="menu_toggle" aria-label="${escape(said)}">${CHEVRON}</summary>
     <ul class="menu_list" role="list">
-${subs.map(sub => `      <li>${row(sub, true)}</li>`).join('\n')}
+${indent(menuRows(folder.folders, here, row, depth + 1), 6)}
     </ul>
   </details>
 </li>`
   }).join('\n')
 }
 
-// A section shows how much is in it. The number keys lead to the sections
-// that stand first, 1 to the first, without a label: as a label they read as
-// a count. A kind of favorites has none: there may be many. The search box
-// lists the keys.
-function menu(section, path, { elsewhere = [], counts = {}, colophon = false } = {}) {
-  const shown = sections(counts)
-  const row   = (item, counted) => {
-    const key    = keyed(shown).indexOf(item) + 1
-    const keys   = key ? ` data-hotkey="${key}" aria-keyshortcuts="${key}"` : ''
-    const mark   = current(item.id === section, item.href === path)
-    const amount = counted && item.id in counts ? ` <span class="menu_value">${counts[item.id]}</span>` : ''
-    const kind   = item.under ? 'menu_item menu_item--under' : 'menu_item'
+// How much a row of the menu holds, at its end
+export const menuValue = amount => `<span class="menu_value">${amount}</span>`
 
-    return `<a class="${kind}" href="${item.href}"${keys}${mark}>${item.label}${amount}</a>`
+// The number keys lead to the rows at the top, 1 to About, without a label:
+// as a label they read as a count. The search box lists the keys.
+export const hotkey = (folder, top) => {
+  const key = [ABOUT, ...top].findIndex(item => item.path === folder.path) + 1
+  return key ? ` data-hotkey="${key}" aria-keyshortcuts="${key}"` : ''
+}
+
+// The class of a row: a step in for each folder it is in (depth). How many
+// steps is said when it is more than one.
+export const rowClass = depth => {
+  if (!depth) return 'class="menu_item"'
+
+  return `class="menu_item menu_item--under"${depth > 1 ? ` style="--depth: ${depth}"` : ''}`
+}
+
+// here: the path of the folder the page is in, or the name of a page of its own (about, colophon, feed)
+function menu(here, path, { elsewhere = [], folders = [], colophon = false } = {}) {
+  const row = (folder, counted, depth) => {
+    const mark   = current(folder.path === here, folder.href === path)
+    const amount = counted && folder.entries ? ` ${menuValue(folder.entries.length)}` : ''
+
+    return `<a ${rowClass(depth)} href="${folder.href}"${hotkey(folder, folders)}${mark}>`
+      + `${escape(folder.title)}${amount}</a>`
   }
-  const items = menuRows(shown, section, row)
+  const items = menuRows([ABOUT, ...folders], here, row)
 
   // Your own places on other sites, from the About page. rel="me" tells
   // those sites that this one is yours too.
@@ -130,9 +123,9 @@ ${places.join('\n')}
 ` : ''
 
   // The colophon has a row of its own when the site has one
-  const here        = name => current(section === name, true)
+  const at          = name => current(here === name, true)
   const colophonRow = colophon
-    ? `    <li><a class="menu_item menu_foot" href="/colophon/"${here('colophon')}>Colophon</a></li>\n`
+    ? `    <li><a class="menu_item menu_foot" href="/colophon/"${at('colophon')}>Colophon</a></li>\n`
     : ''
 
   return `<nav class="pane pane--menu menu" id="menu" popover aria-label="Main">
@@ -146,7 +139,7 @@ ${outside}
   <p class="menu_label menu_label--foot" id="menu-site">Site</p>
   <ul class="menu_list" role="list" aria-labelledby="menu-site">
     <li><button class="menu_item menu_search" type="button" data-search hidden>Search</button></li>
-${colophonRow}    <li><a class="menu_item menu_foot" href="/feed/"${here('feed')}>RSS feed</a></li>
+${colophonRow}    <li><a class="menu_item menu_foot" href="/feed/"${at('feed')}>RSS feed</a></li>
     <li><button class="menu_item menu_theme" type="button" data-theme-switch data-hotkey="t" aria-keyshortcuts="t" hidden>Theme <span class="menu_value" data-theme-label>Auto</span></button></li>
   </ul>
 </nav>`
@@ -194,178 +187,68 @@ ${shown.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
 </section>`
 }
 
-// The rows of a list. The admin shows the same rows: there a row leads to a
-// form (href). mark: what says that a row is the current one.
-// Under the title and the short text of each stands one line: a draft says
-// so, then where it is (its category, kind or folder) and its day.
-// A day from the newest year of the list (newestYear) is said as 7 Dec, an
-// older one as Aug 2025.
-export const newestOf = items => items.map(item => item.date).filter(Boolean).sort().at(-1)?.slice(0, 4)
+// One row of a list: the title of an entry, its lede, and under them one
+// line: a draft says so, then the folder it is in and its day. The admin
+// shows the same rows: there a row leads to a form (href). mark: what says
+// that a row is the current one. A day from the newest year of the list
+// (newestYear) is said as 7 Dec, an older one as Aug 2025.
+export const newestOf = entries => entries.map(entry => entry.date).sort().at(-1)?.slice(0, 4)
 
-const labelOf = id => NAV.find(item => item.id === id)?.label ?? ''
-
-function about(item, where, newestYear) {
-  const when = item.date && (item.date.startsWith(newestYear)
-    ? day(item.date)
-    : `${month(item.date)} ${item.date.slice(0, 4)}`)
+export function entryRow(entry, { newestYear, mark = '', href = entry.href }) {
+  const when = entry.date.startsWith(newestYear)
+    ? day(entry.date)
+    : `${month(entry.date)} ${entry.date.slice(0, 4)}`
   const said = [
-    item.draft && 'Draft',
-    where && escape(where),
-    when && `<time datetime="${item.date}">${when}</time>`,
+    entry.draft && 'Draft',
+    escape(entry.folder.title),
+    `<time datetime="${entry.date}">${when}</time>`,
   ].filter(Boolean)
-
-  return said.length ? `\n  <span class="list_kind">${said.join(' · ')}</span>` : ''
-}
-
-
-// One row of the writing
-export function entryRow(entry, { newestYear, mark = '', href = entryHref(entry) }) {
-  const under = about(entry, labelOf(entry.category), newestYear)
+  const sub = entry.sub ? `\n  <span class="list_sub">${escape(entry.sub)}</span>` : ''
 
   return `<a class="list_row" href="${href}"${mark}>
-  <span class="list_title">${escape(entry.title)}</span>
-  <span class="list_sub">${escape(entry.sub)}</span>${under}
+  <span class="list_title">${escape(entry.title)}</span>${sub}
+  <span class="list_kind">${said.join(' · ')}</span>
 </a>`
 }
 
-export function projectRow(project, { newestYear, mark = '', href = project.href }) {
-  const under = about(project, labelOf(project.category), newestYear)
+// A choice that stands in a list's bar in the place of its count: this
+// folder, All, and each folder in it, each with how much it holds. Picking
+// one goes to its page (hrefOf: where a folder's page is; the admin has its
+// own). It is there when there is a folder in it to pick.
+// application.js puts it in the count's place.
+export function folderPick(folder, hrefOf = each => each.href) {
+  const subs  = folder.folders.filter(sub => sub.entries.length)
+  const total = folder.entries.length
+  if (!subs.length) return ''
 
-  return `<a class="list_row" href="${href}"${mark}>
-  <span class="list_title">${escape(project.title)}</span>
-  <span class="list_sub">${escape(project.sub)}</span>${under}
-</a>`
-}
-
-// One row of the links or of the music: a link by its title, with the
-// folder it is in. link: one of linksByDate(). where: what it says in place
-// of the folder, as the kind in the list of every favorite.
-export function linkRow(link, { newestYear, mark = '', href, where = link.folder.title }) {
-  return `<a class="list_row" href="${href}" data-folder="${link.folder.id}"${mark}>
-  <span class="list_title">${escape(link.title)}</span>${about(link, where, newestYear)}
-</a>`
-}
-
-// A choice that stands in a list's bar in the place of its count. options:
-// [value, title, amount] each; picked: the value it shows first; label: what
-// is chosen; go: its values are pages to go to, not folders to show.
-// application.js puts it in the count's place and does what picking says.
-function choice(options, picked, label, go = false) {
-  const option = ([value, title, amount]) => `<option value="${value}"${value === picked ? ' selected' : ''} `
-    + `data-count="${amount}">${escape(title)} ${amount}</option>`
-  const [, title, amount] = options.find(([value]) => value === picked)
+  const options = [[folder, 'All'], ...subs.map(sub => [sub, sub.title])].map(([each, title]) => (
+    `    <option value="${hrefOf(each)}"${each === folder ? ' selected' : ''} `
+      + `data-count="${each.entries.length}">${escape(title)} ${each.entries.length}</option>`
+  ))
 
   return `<label class="pane_pick" hidden>
-  <span class="pane_picked" aria-hidden="true"><span>${escape(title)}</span> <span class="pane_count">${amount}</span></span>
-  <select data-list-pick${go ? '="go"' : ''} aria-label="${label}">
-${options.map(each => `    ${option(each)}`).join('\n')}
+  <span class="pane_picked" aria-hidden="true"><span>All</span> <span class="pane_count">${total}</span></span>
+  <select data-list-pick aria-label="Folder">
+${options.join('\n')}
   </select>
 </label>`
 }
 
-// The choice of a folder, for the bar of a list of links: all of them, or one
-// folder, each with how many links it holds. It is there when there is more
-// than one folder to pick from, and shows the rows of the folder that is picked.
-export function folderPick(folders) {
-  const filled = folders.filter(folder => folder.links.length)
-  if (filled.length < 2) return ''
-
-  const options = filled.map(folder => [folder.id, folder.title, folder.links.length])
-  return choice([['', 'All', linkCount(folders)], ...options], '', 'Folder')
-}
-
-// The choice of the sections under another, for the bar of its list and of
-// theirs: all, the favorites, the writing or the work (parent), or one kind or category.
-// Picking one goes to its page (hrefOf: where a section's page is; the admin
-// has its own). here: the section whose list it is. It is there when the
-// section has some under it to pick.
-export function sectionPick(parent, counts, here, hrefOf = item => item.href) {
-  const top  = NAV.find(item => item.id === parent)
-  const subs = sections(counts).filter(item => item.under === parent)
-  if (!subs.length) return ''
-
-  const all     = counts[parent] ?? subs.reduce((sum, sub) => sum + counts[sub.id], 0)
-  const options = [[hrefOf(top), 'All', all], ...subs.map(sub => [hrefOf(sub), sub.label, counts[sub.id]])]
-  const picked  = hrefOf(NAV.find(item => item.id === here))
-
-  return choice(options, picked, parent === 'favorites' ? 'Kind' : 'Category', true)
-}
-
-// whole: every row, however many. That is the page a list that is cut short leads to.
-// section: the writing or the work, or one of its categories (its row in NAV).
-// pick: the choice of category (sectionPick). With it the bar says which,
-// so the title stays the section's.
-const WRITING = NAV.find(item => item.id === 'writing')
-const WORK    = NAV.find(item => item.id === 'work')
-
-export function writingList(entries, currentSlug, exact, whole = false, section = WRITING, pick = '') {
-  const newestYear = newestOf(entries)
-  const cut        = !whole && entries.length > LIST_LIMIT
-  const mark       = entry => current(entry.slug === currentSlug, exact)
+// The list pane of a folder: everything in it and under it, the newest first.
+// currentHref: the row that is marked. whole: every row, however many: that
+// is the page a list that is cut short leads to.
+export function folderList(folder, currentHref, exact, whole = false) {
+  const { entries } = folder
+  const newestYear  = newestOf(entries)
+  const cut         = !whole && entries.length > LIST_LIMIT
+  const mark        = entry => current(entry.href === currentHref, exact)
 
   return listPane({
-    title: WRITING.label,
+    title: escape(folder.title),
     total: count(entries.length, 'entry', 'entries'),
     rows:  entries.map(entry => entryRow(entry, { newestYear, mark: mark(entry) })),
-    pick,
-    all:   cut ? [`${section.href}all/`, `All ${entries.length} entries`] : undefined,
-  })
-}
-
-export function workList(projects, currentSlug, exact, whole = false, section = WORK, pick = '') {
-  const newestYear = newestOf(projects)
-  const cut        = !whole && projects.length > LIST_LIMIT
-  const row        = project => projectRow(project, {
-    newestYear, mark: current(project.slug === currentSlug, exact),
-  })
-
-  return listPane({
-    title: WORK.label,
-    total: count(projects.length, 'project', 'projects'),
-    rows:  projects.map(row),
-    pick,
-    all:   cut ? [`${section.href}all/`, `All ${projects.length} projects`] : undefined,
-  })
-}
-
-// The list pane of the links or of the music: every link, the newest
-// first. section: its row in NAV.
-export function linksList({ id, label }, folders, currentSlug, exact, whole = false) {
-  const links = linksByDate(folders)
-  const cut   = !whole && links.length > LIST_LIMIT
-  const row   = link => linkRow(link, {
-    newestYear: newestOf(links),
-    mark: current(link.slug === currentSlug, exact),
-    href: `${kindHref(id)}${link.slug}/`,
-  })
-
-  return listPane({
-    title: label,
-    total: count(links.length, 'link', 'links'),
-    rows:  links.map(row),
-    all:   cut ? [`${kindHref(id)}all/`, `All ${links.length} links`] : undefined,
-    pick:  folderPick(folders),
-  })
-}
-
-// The list pane of the favorites: the links and the music in one list, the
-// newest first. A row says which of the two it is, and leads to its page
-// there. favorites: every one of them, as pages.mjs gathers them.
-export function favoritesList(favorites, currentHref, exact, whole = false, pick = '') {
-  const cut = !whole && favorites.length > LIST_LIMIT
-  const row = link => linkRow(link, {
-    newestYear: newestOf(favorites),
-    mark:  current(link.href === currentHref, exact),
-    href:  link.href,
-    where: link.kind,
-  })
-
-  return listPane({
-    title: 'Favorites',
-    total: count(favorites.length, 'favorite', 'favorites'),
-    rows:  favorites.map(row),
-    pick,
-    all:   cut ? ['/favorites/all/', `All ${favorites.length} favorites`] : undefined,
+    pick:  folderPick(folder),
+    all:   cut ? [`${folder.href}all/`, `All ${entries.length} entries`] : undefined,
   })
 }
 
@@ -441,30 +324,27 @@ export const titled = ({ title, lede }) => (
 // A day, as a reader sees it and as a program reads it
 const dated = iso => `<time datetime="${iso}">${fullDay(iso)}</time>`
 
-export function entryArticle(entry) {
-  const draft = entry.draft ? ' · Draft' : ''
+// The way out of a page, to what it is about: a link that is kept, or where
+// a thing can be had. Its picture, when one is kept, lies small in the button.
+function opening({ url, host, cover }) {
+  const { src, width, height } = cover ?? {}
+  const picture = `<img class="button_picture" src="${src}" width="${width}" height="${height}" alt="">`
+  const small   = src ? picture : ''
 
-  return `<p class="prose_meta">${dated(entry.date)}${draft}</p>
-${titled(entry)}
-
-${entry.html}`
-}
-
-// The page of one project. The day it was published stands above its title, when its file names one.
-// The way out of a page, to what it is about: a favorite, or where a project can be had.
-// small: a picture of it, in the button.
-const opening = ({ url, host }, small = '') => `<p class="prose_open">
+  return `<p class="prose_open">
   <a class="button button--filled external" href="${escape(url)}">${small}${escape(host)}</a>
 </p>`
+}
 
-export function projectArticle(project) {
-  const published = project.date ? ` · ${dated(project.date)}` : ''
-  const open      = project.url ? `\n\n${opening(project)}` : ''
+// The page of one entry: the folder it is in and its day, its title and
+// lede, its text, and the way to what it is about when it has an url
+export function entryArticle(entry) {
+  const draft = entry.draft ? ' · Draft' : ''
+  const open  = entry.url ? `\n\n${opening(entry)}` : ''
+  const text  = entry.html ? `\n\n${entry.html}` : ''
 
-  return `<p class="prose_meta">Project${published}${project.draft ? ' · Draft' : ''}</p>
-${titled(project)}
-
-${project.html}${open}`
+  return `<p class="prose_meta">${escape(entry.folder.title)} · ${dated(entry.date)}${draft}</p>
+${titled(entry)}${text}${open}`
 }
 
 // The rows on either side of this one, at the foot of its text: on a small
@@ -480,62 +360,30 @@ export function onward(...rows) {
   return `\n\n<nav class="rows rows--onward" aria-label="More to read">\n${links.join('\n')}\n</nav>`
 }
 
-// The page of one link, among the links or the music: the folder it is
-// in and the day it was added, its title, what it is (the note), why it is
-// here (your remark, as the text of the page), and the way to it. A picture
-// that is kept for it lies small in the button. link: one of linksByDate().
-export function linkArticle(link) {
-  const remark = link.remark ? `\n\n${markdown(link.remark, '/')}` : ''
-  const added  = link.date ? ` · ${dated(link.date)}` : ''
-
-  const { src, width, height } = link.cover ?? {}
-  const small = src
-    ? `<img class="button_picture" src="${src}" width="${width}" height="${height}" alt="">`
-    : ''
-
-  return `<p class="prose_meta">${escape(link.folder.title)}${added}</p>
-${titled({ title: link.title, lede: inline(link.note) })}${remark}
-
-${opening(link, small)}`
-}
-
 /*
 ** Lately
 ** Description: Under the About text on the home page, one sentence: the
-**              newest of each section, told with a verb of its own, and
-**              under it the days they were added between. Only what has
-**              a day takes part, as on the ribbon.
+**              newest of each folder at the top, and under it the days
+**              they were added between. Each is told with the verb of the
+**              nearest folder it is in that names one (folder.md, verb:
+**              wrote), or else as added to its folder.
 ** ---------------------
 */
-// What each section's newest is told with. A kind of favorites you add is
-// told plainly: "added Dune to the books".
-const TOLD = {
-  writing: title => `wrote ${title}`,
-  links:   title => `kept a link to ${title}`,
-  music:   title => `listened to ${title}`,
-  work:    title => `put ${title} in the work`,
-}
+export function lately(folders) {
+  const newest = folders.map(folder => folder.entries.find(entry => !entry.draft)).filter(Boolean)
+  if (!newest.length) return ''
 
-const told = ({ id, label }) => TOLD[id] ?? (title => `added ${title} to the ${label.toLowerCase()}`)
+  const told = entry => {
+    const link = `<a href="${entry.href}">${escape(entry.title)}</a>`
+    const path = trail(entry.folder)
+    const verb = path.findLast(folder => folder.verb)?.verb
 
-export function lately({ entries, projects, links }) {
-  const newest = items => items.filter(item => item.date).sort((a, b) => b.date.localeCompare(a.date))[0]
-  const items  = {
-    writing: newest(entries),
-    ...Object.fromEntries(KINDS.map(({ id }) => [id, newest(linksByDate(links[id] ?? []))])),
-    work:    newest(projects),
+    return verb ? `${escape(verb)} ${link}` : `added ${link} to the ${escape(path[0].title.toLowerCase())}`
   }
 
-  // The writing first, then the favorites, then the work
-  const order = ['writing', ...KINDS.map(({ id }) => id), 'work']
-  const shown = order.map(id => NAV.find(item => item.id === id)).filter(({ id }) => items[id])
-  if (!shown.length) return ''
-
-  const where = ({ id, href }) => items[id].href ?? `${href}${items[id].slug}/` // an entry knows its own
-  const link  = section => `<a href="${where(section)}">${escape(items[section.id].title)}</a>`
-  const parts = shown.map(section => told(section)(link(section)))
+  const parts = newest.map(told)
   const said  = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0]
-  const days  = shown.map(({ id }) => items[id].date).sort()
+  const days  = newest.map(entry => entry.date).sort()
 
   return `<h2>Lately</h2>
 <p>I ${said}.</p>
@@ -602,19 +450,21 @@ const outgoing = html => html.replace(/<a\s[^>]*?href="(https?:\/\/[^"]*)"[^>]*>
   return own || tag.includes(' target=') ? tag : `${tag.slice(0, -1)} target="_blank">`
 })
 
+// here: the folder the page is in, by its path, or the name of a page of its own.
 // style: the design of the text on this page, when it has one of its own: a
 // stylesheet for this page alone. Its rules are fenced to what is under the
 // bar, so none can reach the bar, the menu, the list or the search box.
 // :scope is that part of the page. The house's styles are in layers, so any
 // rule of the text wins. Such a text always has the stage: the whole window,
 // with the menu and the list beside it only when asked for (stage.css).
+// listName: what the list beside it is called.
+// shared: what every page has the same: see pages.mjs.
 export function render({
-  path, title, description, view, section, list, back, article, shared, day, style = '',
+  path, title, description, view, here, list, back, article, shared, day, style = '', listName = '',
 }) {
-  const listName = style && NAV.find(item => item.id === section).label
-  const content  = contentPane({ path, back, article, day, listName, shared })
-  const panes    = [menu(section, path, shared), list, content].filter(Boolean).map(pane => indent(pane, 6))
-  const own      = style && `\n    <style>@scope (.pane_body) {\n${style.replaceAll('</', '<\\/')}\n}</style>`
+  const content = contentPane({ path, back, article, day, listName: style && listName, shared })
+  const panes   = [menu(here, path, shared), list, content].filter(Boolean).map(pane => indent(pane, 6))
+  const own     = style && `\n    <style>@scope (.pane_body) {\n${style.replaceAll('</', '<\\/')}\n}</style>`
 
   // What a chat or a social site shows when the page's address is pasted there
   const suffix = ` · ${SITE.name}`
@@ -653,7 +503,7 @@ export function render({
 ${outgoing(curly(panes.join('\n\n')))}
     </div>
 
-${indent(searchBox(keyed(sections(shared.counts)).length), 4)}
+${indent(searchBox(shared.folders.length + 1), 4)}
   </body>
 </html>
 `

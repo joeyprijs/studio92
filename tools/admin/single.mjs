@@ -41,7 +41,7 @@ export function singlePage(name, url) {
 
   return page(200, layout({
     title,
-    section: name,
+    here: name,
     crumbs: [name],
     main: `${url.searchParams.has('saved') ? saved(false, view) : ''}
 <form method="post" action="/admin/${name}/save">

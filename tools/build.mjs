@@ -10,9 +10,8 @@
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
-import {
-  LINK_SECTIONS, lastChange, readAbout, readColophon, readEntries, readLinks, readWork,
-} from './content.mjs'
+import { redirects } from './addresses.mjs'
+import { lastChange, readAbout, readColophon, readSite } from './content.mjs'
 import { feed, robots, searchIndex, sitemap } from './feeds.mjs'
 import { pages } from './pages.mjs'
 import { CONTENT, ROOT, dotted } from './site.mjs'
@@ -55,16 +54,14 @@ export function build({ preview = false } = {}) {
   const warnings = []
   const warn     = message => warnings.push(message)
 
-  const entries  = readEntries({ drafts, warn })
   const content  = {
     about:    readAbout({ warn }),
     colophon: readColophon(),
-    entries,
-    projects: readWork({ drafts, warn }),
-    links:    Object.fromEntries(LINK_SECTIONS.map(section => [section, readLinks(section, { warn })])),
+    site:     readSite({ drafts, warn }),
     changed:  lastChange({ drafts }),
   }
   const site     = pages(content)
+  const entries  = content.site.entries.filter(entry => !entry.draft)
 
   rmSync(out, { recursive: true, force: true })
 
@@ -98,6 +95,18 @@ export function build({ preview = false } = {}) {
     cpSync(join(ROOT, 'root'), out, { recursive: true, filter: source => !source.endsWith('.DS_Store') })
   }
 
+  // An entry that moved: its old addresses lead to where it is now (addresses.mjs)
+  const moved = redirects(entries, site.map(([path]) => path))
+
+  if (moved.length) {
+    const rules = join(out, '.htaccess')
+    const above = existsSync(rules) ? `${readFileSync(rules, 'utf8').trimEnd()}\n\n` : 'RewriteEngine On\n'
+
+    const said  = '# Entries that moved: their old addresses lead to the new'
+
+    writeFileSync(rules, `${above}${said}\n${moved.join('\n')}\n`)
+  }
+
   // A picture or another file kept next to the text goes along, in its own
   // place, when a page points at it. So a draft's pictures stay behind with
   // the draft, and so does a file that no text names. The texts themselves
@@ -129,7 +138,8 @@ export function build({ preview = false } = {}) {
   writeFileSync(join(out, 'search.json'), searchIndex(content))
 
   // Drafts never go in the feed, also not in a preview
-  writeFileSync(join(out, 'feed.xml'), feed(entries.filter(entry => !entry.draft), content.links))
+  writeFileSync(join(out, 'feed.xml'), feed(entries))
 
-  return { pages: site.length, warnings }
+  // entries: what a publish of this build sends, to be remembered where it is (addresses.mjs)
+  return { pages: site.length, warnings, entries }
 }

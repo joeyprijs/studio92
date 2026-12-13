@@ -1,27 +1,4 @@
 {
   "name": "studio92",
-  "url": "https://studio92.dev",
-  "favorites": {
-    "links": "Links",
-    "music": "Music"
-  },
-  "writing": {
-    "type": "Type",
-    "pictures": "Pictures"
-  },
-  "work": {
-    "software": "Software",
-    "3d-models": "3D Models"
-  },
-  "descriptions": {
-    "writing": "Entries long and short.",
-    "favorites": "Links and music worth keeping, the newest first.",
-    "links": "Things found elsewhere, sorted loosely.",
-    "work": "Things made, described plainly.",
-    "music": "Music worth passing on.",
-    "type": "On type and typesetting.",
-    "pictures": "Entries made of pictures.",
-    "software": "Apps, tools and games.",
-    "3d-models": "Models to download and use."
-  }
+  "url": "https://studio92.dev"
 }

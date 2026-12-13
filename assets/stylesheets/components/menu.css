@@ -133,9 +133,10 @@
   color: var(--co_mute);
 }
 
-/* A section that is a kind of the one above it stands a step in (NAV in templates.mjs) */
+/* A folder in a folder stands a step in, and one in that a step further
+   (--depth, menuRows() in templates.mjs) */
 .menu_item--under {
-  padding-inline-start: var(--sp--200);
+  padding-inline-start: calc((var(--depth, 1) + 1) * var(--sp--100));
 }
 
 /* A group: a section with sections under it, which a chevron at the end of
