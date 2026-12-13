@@ -7,7 +7,7 @@
 ** ---------------------
 */
 import { read, write } from '../content.mjs'
-import { editor, field, hidden, saved, trimmed } from './form.mjs'
+import { actions, editor, field, hidden, saved, trimmed } from './form.mjs'
 import { layout, page, redirect } from './layout.mjs'
 
 const SINGLE = {
@@ -53,15 +53,13 @@ export function singlePage(name, url) {
   ${editor('Text', 'body', body, { folder: 'home', rows: 14 })}
 
   <fieldset class="form_details">
-    <legend class="form_kind">Details</legend>
+    <legend class="form_group">Details</legend>
     ${field('Description', 'description', head.description, '', 'Shown by search engines, not on the page')}
     ${elsewhere}
   </fieldset>
 
-  <p class="form_actions">
-    <button class="button button--primary" type="submit">Save</button>
-    <a class="button" href="${view}">View</a>
-  </p>
+  ${actions(['<button class="button button--primary" type="submit">Save</button>',
+    `<a class="button" href="${view}">View</a>`])}
 </form>`,
   }))
 }

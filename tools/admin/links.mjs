@@ -14,7 +14,7 @@ import { coverOf, everyLink, linkCount, linksByDate, parseLinks } from '../conte
 import { NAV, folderPick, linkRow } from '../templates.mjs'
 import { count, escape, hostOf, isDay, slugify, today } from '../text.mjs'
 import { fetchCover, moveCover, removeCover } from './covers.mjs'
-import { area, deleteForm, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
+import { actions, area, deleteForm, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
 import { addLink, linksFile, linksText, replaceLink } from './links-file.mjs'
 
@@ -88,28 +88,28 @@ function linkPage(section, { folders, folder, link, values, said = '', status = 
   </div>`
     : field('Folder', 'new_folder', values.new_folder, 'required placeholder="the name of your first folder"')
 
+  const focus = link ? '' : ' autofocus' // a new link starts at its address
+
   return page(status, layout({
     title: link ? values.title || 'Link' : 'New link',
     section,
     list: linksList(section, { folder, index }),
-    crumbs: [section, ...(folder ? [folder.id] : []), link ? 'edit' : 'new'],
+    crumbs: [section, ...(folder ? [folder.id] : []), link ? link.slug : 'new'],
     main: `${said}
 <form method="post" action="/admin/${section}/${link ? 'update' : 'add'}">
   ${hidden(which)}
   <p class="form_kind">Link${link ? '' : ' · new'}</p>
 
-  ${field('Address', 'url', values.url, 'type="url" required placeholder="https://" autofocus', COVER)}
+  ${field('Address', 'url', values.url, `type="url" required placeholder="https://"${focus}`, COVER)}
   ${field('Title', 'title', values.title, 'placeholder="left empty, the address is used"')}
   ${where}
   ${field('Added', 'date', values.date, 'type="date"', ADDED)}
   ${editor('Note', 'note', values.note, { rows: 3, compact: true })}
   ${editor('Remark', 'remark', values.remark, { rows: 6, compact: true, help: REMARK })}
 
-  <p class="form_actions">
-    <button class="button button--primary" type="submit">${link ? 'Save' : 'Add'}</button>
-    ${link ? `<a class="button" href="/${section}/${link.slug}/">View</a>` : ''}
-    ${link ? `<a class="button" href="${escape(values.url)}">Open the link</a>` : ''}
-  </p>
+  ${actions([`<button class="button button--primary" type="submit">${link ? 'Save' : 'Add'}</button>`,
+    link && `<a class="button" href="/${section}/${link.slug}/">View</a>`,
+    link && `<a class="button" href="${escape(values.url)}">Open the link</a>`])}
 </form>
 ${link ? deleteForm(`/admin/${section}/delete`, which, 'link') : ''}`,
   }))
@@ -190,7 +190,7 @@ export function linksWhole(section, url) {
 
   ${file}
 
-  <p class="form_actions"><button class="button button--primary" type="submit">Save the file</button></p>
+  ${actions(['<button class="button button--primary" type="submit">Save the file</button>'])}
 </form>`,
   }))
 }

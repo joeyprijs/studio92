@@ -19,7 +19,7 @@ import { kindFolder, kindHref, linkCount, parseLinks } from '../content.mjs'
 import { CONTENT, SITE } from '../site.mjs'
 import { NAV } from '../templates.mjs'
 import { count, escape, slugify } from '../text.mjs'
-import { deleteForm, field, hidden, notice, trimmed } from './form.mjs'
+import { actions, deleteForm, field, hidden, notice, trimmed } from './form.mjs'
 import { layout, listPane, page } from './layout.mjs'
 import { linksFile, linksText } from './links-file.mjs'
 
@@ -78,21 +78,19 @@ export function favoritesPage(url, { kind = url.searchParams.get('kind'), said =
   return page(status, layout({
     title: fresh ? 'New kind' : label,
     section: 'favorites',
-    crumbs: ['favorites', ...(id ? [id] : [])],
+    crumbs: ['favorites', id || 'new'],
     list: kindsList(id),
     main: `${said}
 <form method="post" action="/admin/favorites/save">
   ${hidden(id ? { kind: id } : {})}
   <p class="form_kind">Kind of favorites${fresh ? ' · new' : ''}</p>
 
-  ${field('Name', 'name', label, 'required autofocus placeholder="Books"',
+  ${field('Name', 'name', label, `required${fresh ? ' autofocus' : ''} placeholder="Books"`,
     fresh ? ADDRESS : `At ${kindHref(id)}`)}
   ${field('Description', 'description', descriptions[id], '', 'Shown by search engines, not on the page')}
 
-  <p class="form_actions">
-    <button class="button button--primary" type="submit">Save</button>
-    ${id ? `<a class="button" href="/admin/${id}/">Its links</a>` : ''}
-  </p>
+  ${actions(['<button class="button button--primary" type="submit">Save</button>',
+    id && `<a class="button" href="/admin/${id}/">Its links</a>`])}
 </form>
 ${id ? removal : ''}`,
   }))

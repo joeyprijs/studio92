@@ -92,19 +92,32 @@ export function deleteForm(action, fields, what) {
 }
 
 // The lines that decide the file's name: a first field (a date, a place in
-// the list), the address and the draft box. Under the address is the link
-// the entry will get, filled in as you type.
+// the list) and the address. Under the address is the link the entry will
+// get, filled in as you type.
 export function details(first, values, base, fallback) {
   const slug = escape(values.slug ?? '')
 
   return `<fieldset class="form_details">
-  <legend class="form_kind">Details</legend>
+  <legend class="form_group">Details</legend>
   ${first}
   <label class="field">
     <span class="field_label">Address</span>
     <input class="field_input" name="slug" value="${slug}" placeholder="made from the title">
     <span class="field_hint form_address" data-address="${DOMAIN}${base}" data-fallback="${fallback}"></span>
   </label>
-  ${check('Draft: keep it out of the published site', 'draft', values.draft)}
 </fieldset>`
+}
+
+// The end of a form, which is about the whole page: the draft box when it has
+// one (draft: whether it is ticked), and its buttons. A rule sets it apart from
+// the fields, as the way to delete is set apart under it.
+export function actions(buttons, draft) {
+  const box = draft === undefined ? '' : check('Draft: keep it out of the published site', 'draft', draft)
+
+  return `<div class="form_end">
+  ${box}
+  <p class="form_actions">
+    ${buttons.filter(Boolean).join('\n    ')}
+  </p>
+</div>`
 }

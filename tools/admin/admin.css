@@ -60,6 +60,7 @@
   flex-direction: column;
   gap: var(--sp--100);
   font-weight: var(--fw--regular);
+  line-height: inherit; /* the framework sets a label's tighter, for headings */
 }
 
 .field_label {
@@ -93,8 +94,14 @@
     border-color: transparent;
   }
 
-  /* A date field is as tall as a text field */
-  &::-webkit-datetime-edit-fields-wrapper {
+  /* A date field is as tall as a text field, and its date starts where a text field's words do.
+     Safari pads the date and each of its parts; Chrome pads the row of them. */
+  &::-webkit-datetime-edit,
+  &::-webkit-datetime-edit-fields-wrapper,
+  &::-webkit-datetime-edit-day-field,
+  &::-webkit-datetime-edit-month-field,
+  &::-webkit-datetime-edit-year-field,
+  &::-webkit-datetime-edit-text {
     padding: 0;
   }
 }
@@ -279,8 +286,10 @@ house-md-upload {
 
 /*
 ** Details
-** Description: The lines that decide the file's name: date, address, draft.
+** Description: The lines that decide the file's name: date, address.
 **              A group without a frame: its name, and the fields under it.
+**              The name is set as a group's name is in the menu: a word,
+**              medium and grey.
 ** ---------------------
 */
 .form_details {
@@ -295,13 +304,24 @@ house-md-upload {
   }
 }
 
-/* The link the entry will get, filled in as you type */
-.form_address {
-  font-family: var(--ff_code);
+.form_group {
+  font-weight: var(--fw--medium);
+  color: var(--co_mute);
+}
 
-  &:empty {
-    display: none;
-  }
+/* The end of a form, about the whole page: the draft box and the buttons,
+   under a rule as the way to delete is */
+.form_end {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp--300);
+  padding-block-start: var(--sp--300);
+  border-top: 1px solid var(--co_line);
+}
+
+/* The link the entry will get, filled in as you type. A hint like any other. */
+.form_address:empty {
+  display: none;
 }
 
 /*
@@ -361,7 +381,8 @@ house-md-upload {
 ** Description: Set apart from the form, and it needs its box ticked
 ** ---------------------
 */
-.form .form_delete {
+/* form.: as strong as the rule that puts room between a form's lines, which it undoes */
+.form form.form_delete {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -371,6 +392,7 @@ house-md-upload {
   padding-block-start: var(--sp--300);
   border-top: 1px solid var(--co_line);
 
+  /* Its box and its button stand on one line, with no room over either */
   & > * {
     margin: 0;
   }

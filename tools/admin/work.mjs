@@ -8,7 +8,9 @@
 import { read, readWork, saveText } from '../content.mjs'
 import { projectRow } from '../templates.mjs'
 import { count, escape, slugify, today } from '../text.mjs'
-import { deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed } from './form.mjs'
+import {
+  actions, deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed,
+} from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
 
 // The number a file's name starts with: its place in the list
@@ -36,7 +38,7 @@ function workPage({ project, values, said = '', status = 200 }) {
   const file  = project ? project.file : ''
   const place = field('Place in the list', 'order', values.order, 'type="number" min="1" required')
   const date  = field('Published', 'date', values.date, 'type="date"',
-    'It stands above the title, and its month is the bright one in the ribbon.')
+    'It stands above the title, and its week is the bright one in the ribbon.')
 
   return page(status, layout({
     title: project ? project.title : 'New project',
@@ -55,10 +57,8 @@ function workPage({ project, values, said = '', status = 200 }) {
 
   ${details(place + date, values, '/work/', 'project')}
 
-  <p class="form_actions">
-    <button class="button button--primary" type="submit">Save</button>
-    ${project ? `<a class="button" href="/work/${project.slug}/">View</a>` : ''}
-  </p>
+  ${actions(['<button class="button button--primary" type="submit">Save</button>',
+    project && `<a class="button" href="/work/${project.slug}/">View</a>`], values.draft)}
 </form>
 ${project ? deleteForm('/admin/work/delete', { file }, 'project') : ''}`,
   }))

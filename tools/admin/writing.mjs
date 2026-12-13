@@ -8,7 +8,9 @@
 import { read, readEntries, saveText } from '../content.mjs'
 import { entryRow } from '../templates.mjs'
 import { count, escape, fullDay, isDay, slugify, today } from '../text.mjs'
-import { deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed } from './form.mjs'
+import {
+  actions, deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed,
+} from './form.mjs'
 import { layout, listPane, page, redirect } from './layout.mjs'
 
 // The site's own rows. Here a row leads to the entry's form.
@@ -52,10 +54,8 @@ function entryPage({ entry, values, said = '', status = 200 }) {
 
   ${details(date, values, '/writing/', 'entry')}
 
-  <p class="form_actions">
-    <button class="button button--primary" type="submit">Save</button>
-    ${entry ? `<a class="button" href="/writing/${entry.slug}/">View</a>` : ''}
-  </p>
+  ${actions(['<button class="button button--primary" type="submit">Save</button>',
+    entry && `<a class="button" href="/writing/${entry.slug}/">View</a>`], values.draft)}
 </form>
 ${entry ? deleteForm('/admin/writing/delete', { file }, 'entry') : ''}`,
   }))
