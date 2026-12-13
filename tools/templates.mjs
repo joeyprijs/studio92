@@ -281,9 +281,9 @@ export function writingList(entries, currentSlug, exact, whole = false, section 
   const cut        = !whole && entries.length > LIST_LIMIT
   const mark       = entry => current(entry.slug === currentSlug, exact)
 
-  // With a choice of category in the bar, the bar says which: the title stays the writing's
+  // A category's list has the choice of category in the bar, which says which: the title stays the writing's
   return listPane({
-    title: pick ? WRITING.label : section.label,
+    title: WRITING.label,
     total: count(entries.length, 'entry', 'entries'),
     rows:  entries.map(entry => entryRow(entry, { newestYear, mark: mark(entry) })),
     pick,
@@ -317,7 +317,7 @@ export function linksList({ id, label }, folders, currentSlug, exact, whole = fa
     title: label,
     total: count(links.length, 'link', 'links'),
     rows:  links.map(row),
-    all:   cut ? [`/${id}/all/`, `All ${links.length} links`] : undefined,
+    all:   cut ? [`${kindHref(id)}all/`, `All ${links.length} links`] : undefined,
     pick:  folderPick(folders),
   })
 }

@@ -6,7 +6,7 @@
 **              the sitemap for search engines.
 ** ---------------------
 */
-import { CATEGORIES, LINK_SECTIONS, everyLink, kindHref, linkCount } from './content.mjs'
+import { LINK_SECTIONS, categoryCounts, everyLink, kindHref, linkCount } from './content.mjs'
 import { inline, markdown } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import { NAV, entryArticle, linkArticle, sections } from './templates.mjs'
@@ -90,7 +90,7 @@ export function searchIndex({ about, colophon, entries, projects, links }) {
   // and the words it is found by besides those (text)
   const counts = {
     ...Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(links[id])])),
-    ...Object.fromEntries(CATEGORIES.map(id => [id, entries.filter(entry => entry.category === id).length])),
+    ...categoryCounts(entries),
   }
   const parts  = sections(counts).map(item => ({
     title: item.label,

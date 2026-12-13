@@ -9,7 +9,7 @@
 import { randomBytes } from 'node:crypto'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { CATEGORIES, LINK_SECTIONS, linkCount, parseLinks, readEntries, readWork } from '../content.mjs'
+import { LINK_SECTIONS, categoryCounts, linkCount, parseLinks, readEntries, readWork } from '../content.mjs'
 import { ROOT, SITE, dotted } from '../site.mjs'
 import { NAV, indent, menuRows } from '../templates.mjs'
 import { escape } from '../text.mjs'
@@ -50,7 +50,7 @@ export function layout({ title, section, list = '', crumbs = [], main = '', arti
     writing: entries.length,
     work:    readWork({ drafts: true }).length,
     ...Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(parseLinks(linksText(id)))])),
-    ...Object.fromEntries(CATEGORIES.map(id => [id, entries.filter(entry => entry.category === id).length])),
+    ...categoryCounts(entries),
   }
 
   // Every kind and category has its row here, also an empty one: it is where you fill it

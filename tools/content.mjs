@@ -111,6 +111,11 @@ export function lastChange({ drafts = false } = {}) {
 // The categories of the writing, by the name in their address
 export const CATEGORIES = Object.keys(SITE.writing ?? {})
 
+// How many entries each category holds, by its name, for the menu and the choices
+export const categoryCounts = entries => Object.fromEntries(
+  CATEGORIES.map(id => [id, entries.filter(entry => entry.category === id).length]),
+)
+
 // Where an entry is on the site: in its category, if it has one
 export const entryHref = ({ slug, category }) => `/writing/${category ? `${category}/` : ''}${slug}/`
 

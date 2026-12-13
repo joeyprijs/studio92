@@ -5,9 +5,9 @@
 **              one entry, and what a save does to its file.
 ** ---------------------
 */
-import { CATEGORIES, entryHref, read, readEntries, saveText } from '../content.mjs'
+import { CATEGORIES, categoryCounts, entryHref, read, readEntries, saveText } from '../content.mjs'
 import { SITE } from '../site.mjs'
-import { NAV, entryRow, sectionPick } from '../templates.mjs'
+import { entryRow, sectionPick } from '../templates.mjs'
 import { count, escape, fullDay, isDay, slugify, today } from '../text.mjs'
 import {
   actions, deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed,
@@ -28,15 +28,12 @@ function writingList(current, category = '') {
   })
 
   // The way to each category's entries, as on the site
-  const counts = { writing: all.length }
-  for (const id of CATEGORIES) counts[id] = all.filter(entry => entry.category === id).length
-  const pick = sectionPick('writing', counts, category || 'writing', item => `/admin/${item.id}/`)
+  const counts = { writing: all.length, ...categoryCounts(all) }
+  const pick   = sectionPick('writing', counts, category || 'writing', item => `/admin/${item.id}/`)
 
   // The choice says the category, so the title stays the writing's, as on the site
-  const title = pick ? 'Writing' : NAV.find(item => item.id === category)?.label ?? 'Writing'
-
   return listPane({
-    title,
+    title: 'Writing',
     total: count(entries.length, 'entry', 'entries'),
     pick,
     actions: [

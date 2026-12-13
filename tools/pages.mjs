@@ -5,7 +5,7 @@
 **              a page is made of are in templates.mjs.
 ** ---------------------
 */
-import { CATEGORIES, LINK_SECTIONS, everyLink, linkCount, linksByDate } from './content.mjs'
+import { LINK_SECTIONS, categoryCounts, everyLink, linkCount, linksByDate } from './content.mjs'
 import { inline } from './markdown.mjs'
 import { SITE } from './site.mjs'
 import {
@@ -61,7 +61,7 @@ export function pages({ about, colophon, entries, projects, links, changed }) {
     writing: entries.length,
     work:    projects.length,
     ...Object.fromEntries(LINK_SECTIONS.map(id => [id, linkCount(links[id])])),
-    ...Object.fromEntries(CATEGORIES.map(id => [id, entries.filter(entry => entry.category === id).length])),
+    ...categoryCounts(entries),
   }
   // What was added in each week of each year, for the ribbon: every entry, project
   // and link that has a day. A draft is not counted, so the preview shows what the site will.
