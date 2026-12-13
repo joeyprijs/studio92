@@ -52,7 +52,7 @@
 .menu_brand {
   display: flex;
   align-items: center;
-  gap: var(--sp--100);
+  gap: 10px; /* the name starts where the folders' names do (--menu_arrow) */
   margin-inline: calc(var(--sp--100) * -1);
   padding-inline: var(--sp--200);
   border-bottom: 1px solid var(--co_line);
@@ -146,7 +146,7 @@
    so the names line up, and stands a step in for each folder it is in
    (--depth, menuRows() in templates.mjs) */
 .menu_list--folders {
-  --menu_arrow: 20px; /* the arrow, and the room after it */
+  --menu_arrow: 26px; /* the arrow, and the room after it: a name starts where the site's does */
   --menu_step: 12px; /* the arrow of a folder under the name of the one it is in */
 
   & .menu_item {
@@ -172,8 +172,8 @@
   place-items: center;
   position: absolute;
   top: 0;
-  left: calc(var(--depth, 0) * var(--menu_step) + 2px); /* a little apart from the name */
-  width: calc(var(--sp--100) + var(--menu_arrow) - 4px);
+  left: calc(var(--depth, 0) * var(--menu_step) + 5px); /* under the house, and apart from the name */
+  width: 22px;
   height: var(--sp--600);
   border-radius: var(--br--small);
   color: var(--co_mute);
