@@ -17,11 +17,14 @@ import { layout, page } from './layout.mjs'
 
 const FAILED = 'It did not finish. Nothing is marked as published, so the next publish tries again.'
 
-// What sftp printed, line by line, without the commands it repeats
+// What sftp printed, line by line, without the commands it repeats. Nor that
+// a folder could not be made: before an upload each folder it needs is made,
+// and one that is there already says "Failure", which means nothing.
 const printed = output => output
   .split('\n')
   .map(line => line.trimEnd())
   .filter(line => line && !line.startsWith('sftp>') && !line.startsWith('*'))
+  .filter(line => !/^remote mkdir ".*": Failure$/.test(line))
 
 // How many files in content/ changed since its history was last saved
 function unsaved() {
