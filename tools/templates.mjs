@@ -21,7 +21,7 @@ export const ABOUT = { path: 'about', href: '/', title: 'About', folders: [] }
 // The house before the brand, drawn as the site's other marks are: lines of
 // one and a half, square at their ends and corners, in their quiet colour.
 export const HOUSE = '<svg class="menu_house" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">'
-  + '<path d="M1.75 7.75 8 2.25l6.25 5.5M3.75 6.25v7h8.5v-7M6.75 13.25v-3.5h2.5v3.5" fill="none" '
+  + '<path d="M2.75 8.25 8 3l5.25 5.25M4.75 6.75v6.5h6.5v-6.5" fill="none" '
   + 'stroke="currentColor" stroke-width="1.5"/></svg>'
 
 // The brand's link: to the home page, by the first number key. home: whether this is that page.
