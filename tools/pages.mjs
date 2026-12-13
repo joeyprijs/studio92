@@ -77,6 +77,7 @@ export function pages({ about, elsewhere = [], colophon, site, changed }) {
 
   out.push(['/', page({
     path: '/', view: 'home', here: 'about',
+    crumb: 'index.html', // the address ends at the brand: the bar names the file it is
     title: SITE.name,
     description: about.description,
     article: `${titled(about)}\n\n${about.html}${latest && `\n\n${latest}`}`,
