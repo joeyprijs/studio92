@@ -342,7 +342,7 @@ test('a link that leaves the site opens in a new tab, and no other does', () => 
 test('a link has a page: its folder, what it is, your remark, and the way to it', () => {
   const html   = page('/favorites/links/a-tool/')
   const out    = /<a class="button button--filled external" href="https:\/\/www\.tool\.example\/path\/deeper" target="_blank">/
-  const marked = /aria-current="page">\s*<span class="list_title">A tool<\/span>\s*<span class="list_meta">Tools<\/span>/
+  const marked = /aria-current="page">\s*<span class="list_kind">Tools<\/span>\s*<span class="list_title">A tool<\/span>/
 
   assert.match(html, /<p class="prose_meta">Tools<\/p>\s*<h1>A tool<\/h1>/)
   assert.match(html, /<p class="prose_lede">A note over two lines\.<\/p>\s*<p>Why it is kept\.<\/p>/)
@@ -394,6 +394,8 @@ test('a category has its own list, and the menu opens only the group you are in'
   assert.ok(kept['/work/software/tool/'] && !kept['/work/tool/'], 'and so is a project')
   assert.match(kept['/writing/type/'], /value="\/writing\/type\/" selected data-count="1">Type 1</, 'picked')
   assert.match(kept['/writing/'], /href="\/writing\/type\/kerning\/"/, 'the writing lists every entry')
+  assert.match(kept['/writing/'], /<span class="list_kind">Type · <time/, 'a row says its category')
+  assert.doesNotMatch(kept['/writing/type/'], /list_kind">Type/, 'but not in its own list')
   assert.match(group(kept['/writing/type/kerning/']), /<details class="menu_subs" open>/, 'open here')
   assert.match(group(kept['/work/one/']), /<details class="menu_subs">/, 'and closed elsewhere')
   assert.doesNotMatch(group(kept['/']), /Pictures/, 'a category with nothing in it has no row')
@@ -440,14 +442,13 @@ test('there is music when some is kept, and it is laid out as the links are', ()
   assert.doesNotMatch(page('/'), /href="\/favorites\/music\/"/)
   assert.match(kept['/'], /menu_item--under" href="\/favorites\/music\/">Music <span class="menu_value">1</)
   assert.match(kept['/'], /<kbd>1<\/kbd>–<kbd>4<\/kbd> Sections/, 'a number key for each of the four first')
-  const list  = /class="app app--list"[\s\S]*<span class="list_meta">On repeat<\/span>/
+  const list  = /class="app app--list"[\s\S]*<span class="list_kind">On repeat<\/span>/
 
   assert.match(kept['/favorites/music/'], list)
   assert.match(kept['/favorites/music/a-song/'], song)
 
   // The favorites hold both, and a row leads to its page in its own section
-  const row = (href, kind) => new RegExp(`href="${href}"[^>]*>[^<]*<span class="list_title">[^<]*</span>\\s*`
-    + `<span class="list_meta">${kind}</span>`)
+  const row = (href, kind) => new RegExp(`href="${href}"[^>]*>\\s*<span class="list_kind">${kind}[ <]`)
 
   assert.match(kept['/favorites/'], row('/favorites/links/a-tool/', 'Links'))
   assert.match(kept['/favorites/'], row('/favorites/music/a-song/', 'Music'))
@@ -479,7 +480,7 @@ test('links are listed by the day they were added, the newest first', () => {
   ), warning => warnings.push(warning))
 
   const kept  = built({ links: { ...site.links, links: folders } })
-  const row   = /data-folder="\w+"[^>]*>\s*<span class="list_title">([^<]+)</g
+  const row   = /data-folder="\w+"[^>]*>\s*<span class="list_kind">.*?<\/span>\s*<span class="list_title">([^<]+)</g
   const rows  = [...kept['/favorites/links/'].matchAll(row)].map(match => match[1])
   const again = parseLinks(addLink('', { folder: 'Tools', ...folders[1].links[0] }))
 

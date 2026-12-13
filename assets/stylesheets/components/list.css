@@ -37,15 +37,18 @@
 
 /*
 ** Rules
-** Description: A row that says more than its title, in a second line or
-**              at its far end, gets a rule under it, as wide as its text.
+** Description: A row that says more than its title, in a line over or
+**              under it or at its far end, gets a rule under it, as wide
+**              as its text. In a text the rows on either side say only
+**              which they are (Newer, Older) over their title: they have none.
 **              A row that is a title alone needs none, and neither does
 **              the last row: the list ends there.
 **              A highlighted row drops its own rule and covers the one above,
 **              in the colour of what the list lies on (--list_ground).
 ** ---------------------
 */
-.list_row:has(.list_sub, .list_meta) {
+.list_row:has(.list_sub, .list_meta),
+.list .list_row:has(.list_kind) {
   &::after {
     content: "";
     position: absolute;
@@ -119,6 +122,14 @@
   font-family: var(--ff_code);
   font-size: var(--fs--label);
   line-height: var(--lh--label);
+}
+
+/* The line over the title: what it is, where and when. A long one ends in dots. */
+.list_kind {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* A long one, such as the name of a folder, ends in dots and leaves the title its half */

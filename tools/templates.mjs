@@ -196,35 +196,56 @@ ${shown.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
 
 // The rows of a list. The admin shows the same rows: there a row leads to a
 // form (href). mark: what says that a row is the current one.
-const draftKind = item => (item.draft ? '<span class="list_kind">Draft</span>\n  ' : '')
+// Over the title of each stands one line, as over the text of its page: a
+// draft says so, then where it is (its category, kind or folder) and its day.
+// Where it is is left out in a list of only that: the bar says it there.
+// A day from the newest year of the list (newestYear) is said as 7 Dec, an
+// older one as Aug 2025.
+export const newestOf = items => items.map(item => item.date).filter(Boolean).sort().at(-1)?.slice(0, 4)
 
-// One row of the writing. Entries from the newest year show the day, older ones the year.
-export function entryRow(entry, { newestYear, mark = '', href = entryHref(entry) }) {
-  const when = entry.date.startsWith(newestYear)
-    ? day(entry.date)
-    : `${month(entry.date)} ${entry.date.slice(0, 4)}`
+const labelOf = id => NAV.find(item => item.id === id)?.label ?? ''
+
+function kicker(item, where, newestYear) {
+  const when = item.date && (item.date.startsWith(newestYear)
+    ? day(item.date)
+    : `${month(item.date)} ${item.date.slice(0, 4)}`)
+  const said = [
+    item.draft && 'Draft',
+    where && escape(where),
+    when && `<time datetime="${item.date}">${when}</time>`,
+  ].filter(Boolean)
+
+  return said.length ? `<span class="list_kind">${said.join(' · ')}</span>\n  ` : ''
+}
+
+// within: the category whose list it is, if it is one
+const placed = (item, within) => (item.category && item.category !== within ? labelOf(item.category) : '')
+
+// One row of the writing
+export function entryRow(entry, { newestYear, mark = '', href = entryHref(entry), within = '' }) {
+  const over = kicker(entry, placed(entry, within), newestYear)
 
   return `<a class="list_row" href="${href}"${mark}>
-  ${draftKind(entry)}<span class="list_title">${escape(entry.title)}</span>
+  ${over}<span class="list_title">${escape(entry.title)}</span>
   <span class="list_sub">${escape(entry.sub)}</span>
-  <time class="list_meta" datetime="${entry.date}">${when}</time>
 </a>`
 }
 
-export function projectRow(project, { mark = '', href = project.href } = {}) {
+export function projectRow(project, { newestYear, mark = '', href = project.href, within = '' }) {
+  const over = kicker(project, placed(project, within), newestYear)
+
   return `<a class="list_row" href="${href}"${mark}>
-  ${draftKind(project)}<span class="list_title">${escape(project.title)}</span>
+  ${over}<span class="list_title">${escape(project.title)}</span>
   <span class="list_sub">${escape(project.sub)}</span>
 </a>`
 }
 
 // One row of the links or of the music: a link by its title, with the
-// folder it is in where an entry has its date. link: one of linksByDate().
-// meta: what stands at the far end in place of the folder.
-export function linkRow(link, { mark = '', href, meta = link.folder.title }) {
+// folder it is in. link: one of linksByDate(). where: what it says in place
+// of the folder, as the kind in the list of every favorite.
+export function linkRow(link, { newestYear, mark = '', href, where = link.folder.title }) {
   return `<a class="list_row" href="${href}" data-folder="${link.folder.id}"${mark}>
-  <span class="list_title">${escape(link.title)}</span>
-  <span class="list_meta">${escape(meta)}</span>
+  ${kicker(link, where, newestYear)}<span class="list_title">${escape(link.title)}</span>
 </a>`
 }
 
@@ -281,27 +302,30 @@ const WRITING = NAV.find(item => item.id === 'writing')
 const WORK    = NAV.find(item => item.id === 'work')
 
 export function writingList(entries, currentSlug, exact, whole = false, section = WRITING, pick = '') {
-  const newestYear = entries[0]?.date.slice(0, 4)
+  const newestYear = newestOf(entries)
   const cut        = !whole && entries.length > LIST_LIMIT
   const mark       = entry => current(entry.slug === currentSlug, exact)
 
   return listPane({
     title: WRITING.label,
     total: count(entries.length, 'entry', 'entries'),
-    rows:  entries.map(entry => entryRow(entry, { newestYear, mark: mark(entry) })),
+    rows:  entries.map(entry => entryRow(entry, { newestYear, mark: mark(entry), within: section.id })),
     pick,
     all:   cut ? [`${section.href}all/`, `All ${entries.length} entries`] : undefined,
   })
 }
 
 export function workList(projects, currentSlug, exact, whole = false, section = WORK, pick = '') {
-  const cut  = !whole && projects.length > LIST_LIMIT
-  const mark = project => current(project.slug === currentSlug, exact)
+  const newestYear = newestOf(projects)
+  const cut        = !whole && projects.length > LIST_LIMIT
+  const row        = project => projectRow(project, {
+    newestYear, mark: current(project.slug === currentSlug, exact), within: section.id,
+  })
 
   return listPane({
     title: WORK.label,
     total: count(projects.length, 'project', 'projects'),
-    rows:  projects.map(project => projectRow(project, { mark: mark(project) })),
+    rows:  projects.map(row),
     pick,
     all:   cut ? [`${section.href}all/`, `All ${projects.length} projects`] : undefined,
   })
@@ -313,6 +337,7 @@ export function linksList({ id, label }, folders, currentSlug, exact, whole = fa
   const links = linksByDate(folders)
   const cut   = !whole && links.length > LIST_LIMIT
   const row   = link => linkRow(link, {
+    newestYear: newestOf(links),
     mark: current(link.slug === currentSlug, exact),
     href: `${kindHref(id)}${link.slug}/`,
   })
@@ -332,9 +357,10 @@ export function linksList({ id, label }, folders, currentSlug, exact, whole = fa
 export function favoritesList(favorites, currentHref, exact, whole = false, pick = '') {
   const cut = !whole && favorites.length > LIST_LIMIT
   const row = link => linkRow(link, {
-    mark: current(link.href === currentHref, exact),
-    href: link.href,
-    meta: link.kind,
+    newestYear: newestOf(favorites),
+    mark:  current(link.href === currentHref, exact),
+    href:  link.href,
+    where: link.kind,
   })
 
   return listPane({

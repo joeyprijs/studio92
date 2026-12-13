@@ -6,7 +6,7 @@
 ** ---------------------
 */
 import { CATEGORIES, categoryCounts, itemHref, read, readWork, saveText } from '../content.mjs'
-import { projectRow, sectionPick } from '../templates.mjs'
+import { newestOf, projectRow, sectionPick } from '../templates.mjs'
 import { count, escape, slugify, today } from '../text.mjs'
 import {
   actions, categoryField, deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed,
@@ -23,6 +23,8 @@ function workList(current, category = '') {
   const projects = category ? all.filter(project => project.category === category) : all
 
   const row = project => projectRow(project, {
+    newestYear: newestOf(projects),
+    within: category,
     mark: project.file === current ? ' aria-current="page"' : '',
     href: `/admin/work/edit?file=${encodeURIComponent(project.file)}`,
   })

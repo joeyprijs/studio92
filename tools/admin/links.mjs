@@ -11,7 +11,7 @@
 */
 import { writeFileSync } from 'node:fs'
 import { coverOf, everyLink, linkCount, linksByDate, parseLinks } from '../content.mjs'
-import { NAV, folderPick, linkRow } from '../templates.mjs'
+import { NAV, folderPick, linkRow, newestOf } from '../templates.mjs'
 import { count, escape, hostOf, isDay, slugify, today } from '../text.mjs'
 import { fetchCover, moveCover, removeCover } from './covers.mjs'
 import { actions, area, deleteForm, editor, field, hidden, notice, saved, trimmed } from './form.mjs'
@@ -47,6 +47,7 @@ function linksList(section, { folder, index } = {}) {
   const fresh   = `/admin/${section}/new${folder ? `?folder=${folder.id}` : ''}`
 
   const row = link => linkRow(link, {
+    newestYear: newestOf(everyLink(folders)),
     mark: link.folder.id === folder?.id && link.index === index ? ' aria-current="page"' : '',
     href: formOf(section, link.folder, link.index),
   })

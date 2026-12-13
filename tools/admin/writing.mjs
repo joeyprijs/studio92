@@ -6,7 +6,7 @@
 ** ---------------------
 */
 import { CATEGORIES, categoryCounts, entryHref, read, readEntries, saveText } from '../content.mjs'
-import { entryRow, sectionPick } from '../templates.mjs'
+import { entryRow, newestOf, sectionPick } from '../templates.mjs'
 import { count, escape, fullDay, isDay, slugify, today } from '../text.mjs'
 import {
   actions, categoryField, deleteForm, details, editor, field, hidden, notice, saved, stylesheet, trimmed,
@@ -18,12 +18,13 @@ import { layout, listPane, page, redirect } from './layout.mjs'
 function writingList(current, category = '') {
   const all        = readEntries({ drafts: true })
   const entries    = category ? all.filter(entry => entry.category === category) : all
-  const newestYear = entries[0]?.date.slice(0, 4)
+  const newestYear = newestOf(entries)
 
   const row = entry => entryRow(entry, {
     newestYear,
     mark: entry.file === current ? ' aria-current="page"' : '',
     href: `/admin/writing/edit?file=${encodeURIComponent(entry.file)}`,
+    within: category,
   })
 
   // The way to each category's entries, as on the site
