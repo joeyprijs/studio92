@@ -362,10 +362,12 @@ test('the home page is the About text, and under it the day something was last a
   const last  = /<p>About\.<\/p>\s*<p class="prose_meta">Last added to on <time datetime="2026-03-03">/
 
   assert.match(home, last, 'a draft does not count')
-  const lit   = /class="menu_brand" href="\/" data-hotkey="1"[^>]* aria-current="page" style="--lit: var\(--month_lit_3\)">/
+  const house = path => built()[path].match(/<a class="menu_brand"[^>]*>/)[0]
 
-  assert.match(home, lit, 'the way home is lit in the colour of the month its day is in')
-  assert.doesNotMatch(page('/writing/'), /class="menu_brand"[^>]*aria-current/, 'and only there')
+  assert.match(house('/'), /aria-current="page" data-lit style="--lit: var\(--month_lit_3\)"/, 'home, lit')
+  assert.match(house('/writing/middle/'), /data-lit style="--lit: var\(--month_lit_2\)"/, 'lit as its ribbon')
+  assert.doesNotMatch(house('/writing/middle/'), /aria-current/)
+  assert.doesNotMatch(house('/feed/'), /data-lit/, 'a page with no day leaves it grey')
   assert.doesNotMatch(home, /class="rows|class="list_row" href/)
 })
 

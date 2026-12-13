@@ -57,7 +57,10 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
       + `${escape(folder.title)}${amount}</a>`
   }
   const items = menuRows([...folders, colophon], here, row)
-  const month = here === 'about' && new Date().getMonth() + 1 // the admin has no ribbon: this month
+  // The admin has no ribbon: its house is lit in this month
+  const brand = brandLink('/admin/about/', `${SITE.name}<span> admin</span>`, folders, {
+    home: here === 'about', month: new Date().getMonth() + 1,
+  })
 
   // The way to start a folder at the top, under the folders there are
   const adding = here === 'folder/new' ? ' aria-current="page"' : ''
@@ -90,7 +93,7 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
   <body>
     <div class="app app--admin">
       <nav class="pane pane--menu menu" aria-label="Admin">
-        ${brandLink('/admin/about/', `${SITE.name}<span> admin</span>`, folders, month)}
+        ${brand}
 
         <ul class="menu_list menu_list--folders" role="list">
 ${indent(`${items}\n${start}`, 10)}

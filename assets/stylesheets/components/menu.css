@@ -79,12 +79,12 @@
   }
 }
 
-/* The house: the way home. Quiet, and lit in the colour of the month on the home page. */
+/* The house: the way home, lit in the colour of the bright week of the page's ribbon (templates.mjs) */
 .menu_house {
   flex: none;
   color: var(--co_mute);
 
-  [aria-current] > & {
+  [data-lit] > & {
     color: var(--lit);
   }
 }

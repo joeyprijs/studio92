@@ -19,17 +19,20 @@ const BRAND = DOMAIN.startsWith(SITE.name)
 export const ABOUT = { path: 'about', href: '/', title: 'About', folders: [] }
 
 // The house before the brand, drawn as the site's other marks are: lines of
-// one and a half, square at their ends and corners. On the home page it is
-// lit, in the colour of the month of the page's day: the bright week of the
-// ribbon (ribbon.css).
+// one and a half, square at their ends and corners. It is lit in the colour of
+// the bright week of the page's ribbon: the month of its day (ribbon.css). A
+// page without a ribbon leaves it grey.
 export const HOUSE = '<svg class="menu_house" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">'
   + '<path d="M1.75 7.75 8 2.25l6.25 5.5M3.75 6.25v7h8.5v-7M6.75 13.25v-3.5h2.5v3.5" fill="none" '
   + 'stroke="currentColor" stroke-width="1.5"/></svg>'
 
-// The brand's link: to the home page, by the first number key, lit when there (month: 1 to 12)
-export const brandLink = (href, words, folders, month) => {
-  const lit = month ? ` aria-current="page" style="--lit: var(--month_lit_${month})"` : ''
-  return `<a class="menu_brand" href="${href}"${hotkey(ABOUT, folders)}${lit}>`
+// The brand's link: to the home page, by the first number key. home: whether
+// this is that page. month: the one its house is lit in, 1 to 12, or none.
+export const brandLink = (href, words, folders, { home = false, month = 0 } = {}) => {
+  const here = home ? ' aria-current="page"' : ''
+  const lit  = month ? ` data-lit style="--lit: var(--month_lit_${month})"` : ''
+
+  return `<a class="menu_brand" href="${href}"${hotkey(ABOUT, folders)}${here}${lit}>`
     + `${HOUSE}<span class="menu_name">${words}</span></a>`
 }
 
@@ -106,7 +109,8 @@ export const hotkey = (folder, top) => {
 }
 
 // here: the path of the folder the page is in, or the name of a page of its own (about, colophon, feed)
-function menu(here, path, { elsewhere = [], folders = [], colophon = false, changed = '' } = {}) {
+// month: that of the page's bright week, which lights the house
+function menu(here, path, month, { elsewhere = [], folders = [], colophon = false } = {}) {
   const row = folder => {
     const mark   = current(folder.path === here, folder.href === path)
     const amount = folder.entries ? ` ${menuValue(folder.entries.length)}` : ''
@@ -115,9 +119,6 @@ function menu(here, path, { elsewhere = [], folders = [], colophon = false, chan
       + `${escape(folder.title)}${amount}</a>`
   }
   const items = menuRows(folders, here, row)
-
-  // The home page's day is the day the content last changed: the month of that lights the house
-  const month = here === 'about' && Number(changed.slice(5, 7))
 
   // Your own places on other sites, from the About page. rel="me" tells
   // those sites that this one is yours too.
@@ -139,7 +140,7 @@ ${places.join('\n')}
     : ''
 
   return `<nav class="pane pane--menu menu" id="menu" popover aria-label="Main">
-  ${brandLink('/', BRAND, folders, month)}
+  ${brandLink('/', BRAND, folders, { home: here === 'about', month })}
   <button class="menu_close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close the menu">×</button>
 
   <ul class="menu_list menu_list--folders" role="list">
@@ -437,8 +438,12 @@ const outgoing = html => html.replace(/<a\s[^>]*?href="(https?:\/\/[^"]*)"[^>]*>
 export function render({
   path, title, description, view, here, list, back, article, shared, day, style = '', listName = '',
 }) {
+  // The month of the bright week, on a page that has a ribbon: it lights the house
+  const month   = day && !style ? Number(day.slice(5, 7)) : 0
   const content = contentPane({ path, back, article, day, listName: style && listName, shared })
-  const panes   = [menu(here, path, shared), list, content].filter(Boolean).map(pane => indent(pane, 6))
+  const panes   = [menu(here, path, month, shared), list, content]
+    .filter(Boolean)
+    .map(pane => indent(pane, 6))
   const own     = style && `\n    <style>@scope (.pane_body) {\n${style.replaceAll('</', '<\\/')}\n}</style>`
 
   // What a chat or a social site shows when the page's address is pasted there
