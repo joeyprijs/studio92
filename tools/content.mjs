@@ -197,7 +197,9 @@ export function readEntries({ drafts = false, warn = () => {} } = {}) {
 **              the day it was published: it stands above its title, and
 **              its week is the bright one of the ribbon on its page.
 **              A project can have a design of its own, as an entry can,
-**              and be in a category (see Writing).
+**              and be in a category (see Writing). A url in the header is
+**              where it can be had, as a favorite's: its page ends with the
+**              button to it.
 ** ---------------------
 */
 export function readWork({ drafts = false, warn = () => {} } = {}) {
@@ -226,7 +228,7 @@ export function readWork({ drafts = false, warn = () => {} } = {}) {
 
     projects.push({
       slug, order: Number(number ?? Infinity), draft: Boolean(draft), file: name.slice(0, -3), category,
-      href: itemHref('work', { slug, category }),
+      href: itemHref('work', { slug, category }), url: head.url || '', host: head.url ? hostOf(head.url) : '',
       title: head.title || slug, lede, sub: plain(lede), html: markdown(body, '/work/'), date,
       style: readStyle('work', name.slice(0, -3)),
     })

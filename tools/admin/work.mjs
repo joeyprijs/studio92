@@ -63,6 +63,8 @@ function workPage({ project, values, said = '', status = 200, category = '' }) {
 
   ${field('Title', 'title', values.title, project ? 'required' : 'required autofocus')}
   ${field('Lede', 'lede', values.lede, '', 'One line on what it is')}
+  ${field('Link', 'url', values.url, 'type="url" placeholder="https://"',
+    'Where it can be had, such as a download. The page ends with a button to it, as a favorite’s does.')}
   ${editor('Text', 'body', values.body, { folder: 'work' })}
   ${stylesheet(values.style)}
 
@@ -152,7 +154,7 @@ export function workSave(form) {
 
   // Start from the lines the file already has, so ones the form does not know are kept
   const head = project ? read('work', `${original}.md`).head : {}
-  for (const name of ['title', 'lede', 'date', 'category']) {
+  for (const name of ['title', 'lede', 'url', 'date', 'category']) {
     if (trimmed(form, name)) head[name] = trimmed(form, name)
     else delete head[name]
   }

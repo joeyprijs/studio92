@@ -169,6 +169,8 @@ have a stylesheet the same way.
 Header: `title` and `lede`. The number sets the order, 2 before 10, and is left
 out of the address (`/work/a-project/`). A name that starts with `_` is a draft.
 A project can be in a category, as an entry can (`category: software`).
+A `url` in the header is where it can be had, such as a download on a site for
+3D models: its page ends with the same button a favorite's page has.
 
 A `date` in the header (`2026-12-04`) is the day the project was published. It
 stands above its title, and its week is the bright one of the ribbon.

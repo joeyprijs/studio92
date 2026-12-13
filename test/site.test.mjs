@@ -547,13 +547,17 @@ test('an entry with a stylesheet of its own has the whole window, and its rules 
   assert.match(kept['/writing/'], fenced)
 })
 
-test('a project shows the day it was published, when its file names one', () => {
+test('a project shows the day it was published, and where it can be had, when it names them', () => {
   const day   = /<p class="prose_meta">Project · <time datetime="2026-12-04">4 Dec 2026<\/time><\/p>/
   const dated = { ...site.projects[0], slug: 'dated', href: '/work/dated/', date: '2026-12-04' }
-  const kept  = built({ projects: [...site.projects, dated] })
+  const had   = { url: 'https://models.example/lamp', host: 'models.example' }
+  const kept  = built({ projects: [{ ...site.projects[0], ...had }, dated] })
 
   assert.match(kept['/work/dated/'], day)
   assert.match(kept['/work/one/'], /<p class="prose_meta">Project<\/p>/)
+  const button = /class="button button--filled external" href="https:\/\/models.example\/lamp"[^>]*>models/
+  assert.match(kept['/work/one/'], button, 'it ends with the button to it, as a favorite does')
+  assert.doesNotMatch(kept['/work/dated/'], /button--filled/, 'one without a link has none')
 })
 
 test('the menu counts what each section holds', () => {

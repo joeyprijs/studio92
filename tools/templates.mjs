@@ -428,13 +428,20 @@ ${entry.html}`
 }
 
 // The page of one project. The day it was published stands above its title, when its file names one.
+// The way out of a page, to what it is about: a favorite, or where a project can be had.
+// small: a picture of it, in the button.
+const opening = ({ url, host }, small = '') => `<p class="prose_open">
+  <a class="button button--filled external" href="${escape(url)}">${small}${escape(host)}</a>
+</p>`
+
 export function projectArticle(project) {
   const published = project.date ? ` · ${dated(project.date)}` : ''
+  const open      = project.url ? `\n\n${opening(project)}` : ''
 
   return `<p class="prose_meta">Project${published}${project.draft ? ' · Draft' : ''}</p>
 ${titled(project)}
 
-${project.html}`
+${project.html}${open}`
 }
 
 // The rows on either side of this one, at the foot of its text: on a small
@@ -466,9 +473,7 @@ export function linkArticle(link) {
   return `<p class="prose_meta">${escape(link.folder.title)}${added}</p>
 ${titled({ title: link.title, lede: inline(link.note) })}${remark}
 
-<p class="prose_open">
-  <a class="button button--filled external" href="${escape(link.url)}">${small}${escape(link.host)}</a>
-</p>`
+${opening(link, small)}`
 }
 
 /*
