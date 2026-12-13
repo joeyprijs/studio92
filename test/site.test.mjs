@@ -631,10 +631,13 @@ test('the admin makes, names and moves a folder with what is in it, and deletes 
   writeFileSync(file('writing', 'notes', '2026-05-05-kept.md'), '---\ntitle: Kept\n---\n')
 
   // Moved to the top and named in its own way: folder.md says the name, and the entry came along
-  const named = { path: 'writing/notes', name: 'NOTES', in: '', slug: 'notes', verb: 'noted' }
+  const named = { path: 'writing/notes', name: 'NOTES', in: '', slug: 'notes', verb: 'noted', order: '1' }
 
   await post('/admin/folder/save', named)
-  assert.equal(readFileSync(file('notes', 'folder.md'), 'utf8'), '---\ntitle: NOTES\nverb: noted\n---\n')
+  const said = readFileSync(file('notes', 'folder.md'), 'utf8')
+
+  assert.equal(said, '---\ntitle: NOTES\nverb: noted\norder: 1\n---\n')
+  assert.equal(readSite().folders[0].path, 'notes', 'first in the menu, before those first by name')
   assert.ok(existsSync(file('notes', '2026-05-05-kept.md')))
 
   const reserved = await post('/admin/folder/save', { name: 'Feed', in: '' })

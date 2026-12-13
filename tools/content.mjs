@@ -106,10 +106,12 @@ export function lastChange({ drafts = false } = {}) {
 **              a list there of everything in it and in the folders under
 **              it, the newest first. The folders at the top are the
 **              sections of the menu, and each folder in it a row under
-**              its own. They stand in the order of their names.
+**              its own. They stand in the order folder.md gives them
+**              (order: 1 first), and those without one after them, by name.
 **              A folder is called by its name on disk: the-site is The
 **              site. A folder.md in it may name it otherwise (title), say
-**              a line about it for search engines (description), and say
+**              a line about it for search engines (description), give its
+**              place among the folders beside it (order), and say
 **              how the home page tells what was added to it (verb: wrote).
 ** ---------------------
 */
@@ -206,6 +208,9 @@ function coverOf(file, href) {
 
 const newestFirst = (a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug)
 
+// Folders by the place their folder.md gives them, then by name
+const inOrder = (a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.title.localeCompare(b.title)
+
 // One folder, and the folders under it. parent: the folder it is in.
 function readFolder(path, parent, options) {
   const { drafts, warn } = options
@@ -218,6 +223,7 @@ function readFolder(path, parent, options) {
     title:       head.title || nameOf(slug),
     description: head.description || '',
     verb:        head.verb || '',
+    order:       /^\d+$/.test(head.order ?? '') ? Number(head.order) : undefined,
   }
 
   const names = readdirSync(join(CONTENT, path)).filter(name => name.endsWith('.md') && name !== 'folder.md')
@@ -229,7 +235,7 @@ function readFolder(path, parent, options) {
 
   folder.folders = foldersIn(path, warn)
     .map(name => readFolder(`${path}/${name}`, folder, options))
-    .sort((a, b) => a.title.localeCompare(b.title))
+    .sort(inOrder)
 
   // An address is one page: two entries of one name, or an entry and a folder, cannot share it
   const taken = new Set(folder.folders.map(each => each.slug))
@@ -256,7 +262,7 @@ export function readSite({ drafts = false, warn = () => {} } = {}) {
   })
 
   const folders = top.map(name => readFolder(name, null, { drafts, warn }))
-    .sort((a, b) => a.title.localeCompare(b.title))
+    .sort(inOrder)
 
   const each   = []
   const gather = folder => {

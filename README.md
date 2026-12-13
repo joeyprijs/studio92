@@ -116,8 +116,8 @@ an address is: small letters, numbers and dashes. Folders can be as deep as you
 like. The ones at the top are the menu's sections; each folder in one stands a
 step in under it, in a group a chevron opens and closes. A group is open where
 you are and closed everywhere else, so the menu stays short however many there
-are. Folders stand in the order of their names, and one shows only once
-something is in it.
+are. Folders stand in the order of their names, unless a `folder.md` gives them
+a place (`order`, below), and one shows only once something is in it.
 
 A folder's page lists everything in it and in the folders under it, the newest
 first, with the newest entry beside the list. When it has folders in it, the bar
@@ -131,12 +131,16 @@ it can say more, in its header:
 title: 3D Models
 description: Models to download and use.
 verb: made
+order: 2
 ---
 ```
 
 `title` is its name where the one on disk does not say it (`3d-models` would be
 3d models). `description` is for search engines. `verb` is how the home page
-tells what was added to it (see [About](#about-contentaboutmd)). The admin writes
+tells what was added to it (see [About](#about-contentaboutmd)). `order` is its
+place among the folders beside it, in the menu and in the choice over a list: 1
+comes first, and the folders without one come after those that have one, by
+their names. The number keys follow the menu. The admin writes
 this file for you, and only when there is something to say. A top folder cannot
 be called `about`, `admin`, `all`, `assets`, `colophon`, `edit`, `entry`, `feed`,
 `folder`, `publish` or `upload`: the site and the admin have pages there.
