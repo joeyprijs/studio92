@@ -443,7 +443,6 @@ document.addEventListener('keydown', event => {
 ** ---------------------
 <section class="pane pane--list">
   <h2 class="pane_title">Writing</h2>
-  <span class="pane_count">240 entries</span>
   <ol class="list">
     <li><a class="list_row" aria-current="page">…</a></li>
     <li><a class="list_row" href="/writing/all/" data-list-more>All 240 entries</a></li>

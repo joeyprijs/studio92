@@ -73,10 +73,5 @@
       justify-content: flex-start;
       column-gap: var(--sp--100);
     }
-
-    /* The count at the far end, as on a small screen */
-    .app--stage .pane_header > .pane_count {
-      margin-inline-start: auto;
-    }
   }
 }

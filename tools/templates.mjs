@@ -8,7 +8,7 @@
 ** ---------------------
 */
 import { DOMAIN, SITE } from './site.mjs'
-import { count, curly, day, escape, fullDay, month, weekIndex, weekMonth } from './text.mjs'
+import { curly, day, escape, fullDay, month, weekIndex, weekMonth } from './text.mjs'
 
 // The brand: the name, with the rest of the address set smaller. It ends in
 // the slash after the domain: read across, the bars beside it say the address.
@@ -179,19 +179,17 @@ const menuButton = `<button class="pane_menu" type="button" popovertarget="menu"
 // with script the list simply goes on.
 export const LIST_LIMIT = 30
 
-function listPane({ title, total, rows, all }) {
+function listPane({ title, rows, all }) {
   const more = all && `<a class="list_row list_row--more" href="${all[0]}" data-list-more>
   <span class="list_title">${all[1]}</span>
 </a>`
 
   const shown = all ? [...rows.slice(0, LIST_LIMIT), more] : rows
-  const count = `<span class="pane_count">${total}</span>`
 
   return `<section class="pane pane--list" id="list" popover aria-labelledby="list-title">
   <header class="pane_header">
 ${indent(menuButton, 4)}
     <h2 class="pane_title" id="list-title">${title}</h2>
-${indent(count, 4)}
   </header>
 
   <ol class="list" role="list">
@@ -255,7 +253,6 @@ export function folderList(folder, currentHref, exact, whole = false) {
 
   return listPane({
     title: listPath(folder),
-    total: count(entries.length, 'entry', 'entries'),
     rows:  entries.map(entry => entryRow(entry, { newestYear, mark: mark(entry) })),
     all:   cut ? [`${folder.href}all/`, `All ${entries.length} entries`] : undefined,
   })
