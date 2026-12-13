@@ -127,8 +127,10 @@ path: `content/writing/notes/` is `/writing/notes/`. A folder's name is written 
 an address is: small letters, numbers and dashes. Folders can be as deep as you
 like. The ones at the top are the menu's sections; each folder in one stands a
 step in under it, in a group the arrow at the start of its row opens and closes.
-A group is open where you are and closed everywhere else, so the menu stays
-short however many there are. Every row says how many entries are in it and
+A group opens where you go, and stays as you leave it: one you opened stays
+open, from page to page and visit to visit, until you close it, as in the
+sidebar of an app. Without JavaScript only the groups on the way to where you
+are are open. Every row says how many entries are in it and
 under it. Folders stand in the order of their names, unless a `folder.md` gives them
 a place (`order`, below), and one shows only once something is in it.
 

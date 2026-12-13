@@ -171,6 +171,50 @@ if (search) {
 }
 
 /*
+** Menu groups
+** Description: A group of the menu that you open or close stays so, from
+**              page to page and from visit to visit, as in the sidebar of
+**              an app. The page itself opens the groups on the way to where
+**              you are (menuRows() in templates.mjs), and those stay open
+**              too when you go on: a group closes only when you close it.
+**              The ones you opened before are opened here. A group is
+**              known by the address of its row.
+** ---------------------
+<li class="menu_group">
+  <a class="menu_item" href="/favorites/">Favorites</a>
+  <details class="menu_subs" open>
+    <summary class="menu_toggle">…</summary>
+  </details>
+</li>
+** ---------------------
+*/
+const groups = document.querySelectorAll('.menu_subs')
+
+if (groups.length) {
+  const kept   = 'menu: open'
+  const nameOf = group => group.previousElementSibling.getAttribute('href')
+
+  let opened = []
+  try { opened = JSON.parse(localStorage.getItem(kept)) ?? [] } catch {}
+
+  // What this menu says now. Groups it does not have, as the admin's on the site, are left as they were.
+  const here = new Set([...groups].map(nameOf))
+  const keep = () => {
+    const open = [...groups].filter(group => group.open).map(nameOf)
+
+    opened = [...opened.filter(name => !here.has(name)), ...open]
+    try { localStorage.setItem(kept, JSON.stringify(opened)) } catch {}
+  }
+
+  for (const group of groups) {
+    if (opened.includes(nameOf(group))) group.open = true
+    group.addEventListener('toggle', keep)
+  }
+
+  keep()
+}
+
+/*
 ** Over the page
 ** Description: A pane that lies over the page is a popover: the menu on a
 **              small screen, and the list and the menu beside a text that
