@@ -421,7 +421,7 @@ test('the colophon is there only when it is written', () => {
     written['/colophon/'],
     /Made by hand\.[\s\S]*Built from 4 entries in 4 folders\.<br>Last changed on 3 Mar 2026\./,
   )
-  assert.match(written['/'], /<a class="menu_item menu_foot" href="\/colophon\/">Colophon<\/a>/)
+  assert.match(written['/'], /<a class="menu_item" href="\/colophon\/">Colophon<\/a>/)
 })
 
 test('the ribbon is the site’s year: the page’s week bright, each week as strong as its additions', () => {
@@ -471,15 +471,13 @@ test('the bar says the last part of the address, and the home page its domain', 
   assert.match(page('/writing/newest/'), /<p class="crumbs">\/newest<\/p>/)
 })
 
-test('the last group of the menu has a name, as the places elsewhere have', () => {
-  // A label, and right under it the list that carries its name. The last
-  // group runs from Search to Theme, and the menu ends with it.
-  const labelled = /<p class="menu_label[^"]*" id="([\w-]+)">(\w+)<\/p>\s*<ul class="menu_list" role="list" aria-labelledby="\1">/g
-  const lastOne  = /aria-labelledby="menu-site">\s*<li><button class="menu_item menu_search"[\s\S]*?RSS feed<\/a><\/li>\s*<li><button class="menu_item menu_theme"[^>]*>Theme [^\n]*<\/li>\s*<\/ul>\s*<\/nav>/
-  const groups   = [...page('/').matchAll(labelled)].map(match => match[2])
+test('Elsewhere and Site end the menu as groups of its one list, open on the page', () => {
+  const group  = /<details class="menu_subs" data-group="(\w+)" open>/g
+  const ends   = /hidden>Theme [^\n]*<\/li>\s*<\/ul>\s*<\/details>\s*<\/li>\s*<\/ul>\s*<\/nav>/
+  const groups = [...page('/').matchAll(group)].map(match => match[1])
 
-  assert.deepEqual(groups, ['Elsewhere', 'Site'])
-  assert.match(page('/'), lastOne)
+  assert.deepEqual(groups, ['elsewhere', 'site'])
+  assert.match(page('/'), ends)
 })
 
 /*

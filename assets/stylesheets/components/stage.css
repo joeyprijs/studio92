@@ -68,7 +68,7 @@
     }
 
     /* Over the page each is laid out as on a small screen: the list's title
-       beside its button, and the menu one list, its last group after the others */
+       beside its button */
     .app--stage .pane_header {
       justify-content: flex-start;
       column-gap: var(--sp--100);
@@ -77,11 +77,6 @@
     /* The count at the far end, as on a small screen */
     .app--stage .pane_header > .pane_count {
       margin-inline-start: auto;
-    }
-
-    .app--stage .menu_label--foot {
-      margin-block-start: var(--sp--200);
-      padding-block-start: 0;
     }
   }
 }

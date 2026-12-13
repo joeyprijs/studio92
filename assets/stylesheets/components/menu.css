@@ -128,15 +128,6 @@
   }
 }
 
-/* The name of a group of links, such as the places elsewhere: a word in
-   the face and the size of the rows, and quieter than a row */
-.menu_label {
-  margin-block-start: var(--sp--200);
-  padding-inline: var(--sp--100);
-  font-weight: var(--fw--medium);
-  color: var(--co_mute);
-}
-
 /* The mark of a link that leaves the site sits at the end of its row */
 .menu_item.external::after {
   color: var(--co_mute);
@@ -211,6 +202,44 @@
   }
 }
 
+/* The row of a group that is no folder, such as Site (menuGroup() in
+   templates.mjs): it has no page, so the whole row opens and closes it. Its
+   arrow stands where a folder's does. */
+.menu_heading {
+  position: relative;
+  list-style: none;
+  cursor: pointer;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  & > svg {
+    position: absolute;
+    top: 50%;
+    left: 11px; /* in the middle of a folder's arrow (.menu_toggle) */
+    translate: 0 -50%;
+    color: var(--co_mute);
+    transition: rotate 0.15s ease;
+  }
+
+  [open] > & > svg {
+    rotate: 90deg;
+  }
+
+  @media (hover: hover) {
+    &:hover > svg {
+      color: var(--co_ink);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & > svg {
+      transition: none;
+    }
+  }
+}
+
 /* What a row has to say at its far end: a count, or the theme in use */
 .menu_value {
   font-family: var(--ff_code);
@@ -228,7 +257,7 @@
 }
 
 /* A row that is a button is made to look like the links beside it: two
-   at the foot of the menu, and the folders a list lets you pick from */
+   in Site, and the folders a list lets you pick from */
 button.menu_item {
   width: 100%;
   border: 0;
@@ -287,14 +316,5 @@ button.menu_item {
 
   .menu_toggle {
     height: var(--sp--400);
-  }
-
-  /* The last group sits at the foot of the menu. Its label takes the room
-     above it, and keeps the distance of a label where there is none to
-     take. Over the page the menu is one list, and the group follows the
-     others. */
-  .menu_label--foot {
-    margin-block-start: auto;
-    padding-block-start: var(--sp--200);
   }
 }

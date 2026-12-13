@@ -179,11 +179,20 @@ if (search) {
 **              too when you go on: a group closes only when you close it.
 **              The ones you opened before are opened here. A group is
 **              known by the address of its row.
+**              A group that is no folder (Elsewhere, Site) is known by its
+**              name and is always open on the page, so it is the other way
+**              round: the ones you closed are closed here, unless you are
+**              on a page of theirs.
 ** ---------------------
 <li class="menu_group">
   <a class="menu_item" href="/favorites/">Favorites</a>
   <details class="menu_subs" open>
     <summary class="menu_toggle">…</summary>
+  </details>
+</li>
+<li class="menu_group">
+  <details class="menu_subs" data-group="site" open>
+    <summary class="menu_item menu_heading">…</summary>
   </details>
 </li>
 ** ---------------------
@@ -192,22 +201,31 @@ const groups = document.querySelectorAll('.menu_subs')
 
 if (groups.length) {
   const kept   = 'menu: open'
-  const nameOf = group => group.previousElementSibling.getAttribute('href')
+  const shut   = 'menu: closed'
+  const nameOf = group => group.dataset.group ?? group.previousElementSibling.getAttribute('href')
 
   let opened = []
+  let closed = []
   try { opened = JSON.parse(localStorage.getItem(kept)) ?? [] } catch {}
+  try { closed = JSON.parse(localStorage.getItem(shut)) ?? [] } catch {}
 
   // What this menu says now. Groups it does not have, as the admin's on the site, are left as they were.
   const here = new Set([...groups].map(nameOf))
   const keep = () => {
-    const open = [...groups].filter(group => group.open).map(nameOf)
+    const open   = [...groups].filter(group => group.open).map(nameOf)
+    const folded = [...groups].filter(group => group.dataset.group && !group.open).map(nameOf)
 
     opened = [...opened.filter(name => !here.has(name)), ...open]
-    try { localStorage.setItem(kept, JSON.stringify(opened)) } catch {}
+    closed = [...closed.filter(name => !here.has(name)), ...folded]
+    try {
+      localStorage.setItem(kept, JSON.stringify(opened))
+      localStorage.setItem(shut, JSON.stringify(closed))
+    } catch {}
   }
 
   for (const group of groups) {
-    if (opened.includes(nameOf(group))) group.open = true
+    if (!group.dataset.group && opened.includes(nameOf(group))) group.open = true
+    if (closed.includes(nameOf(group)) && !group.querySelector('[aria-current]')) group.open = false
     group.addEventListener('toggle', keep)
   }
 

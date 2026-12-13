@@ -119,37 +119,43 @@ function menu(here, path, { elsewhere = [], folders = [], colophon = false } = {
   // Your own places on other sites, from the About page. rel="me" tells
   // those sites that this one is yours too.
   const places = elsewhere.map(link => (
-    `    <li><a class="menu_item external" href="${escape(link.url)}" rel="me">${escape(link.label)}</a></li>`
+    `<a class="menu_item external" href="${escape(link.url)}" rel="me">${escape(link.label)}</a>`
   ))
 
-  const outside = places.length ? `
-  <p class="menu_label" id="menu-elsewhere">Elsewhere</p>
-  <ul class="menu_list" role="list" aria-labelledby="menu-elsewhere">
-${places.join('\n')}
-  </ul>
-` : ''
-
   // The colophon has a row of its own when the site has one
-  const at          = name => current(here === name, true)
-  const colophonRow = colophon
-    ? `    <li><a class="menu_item menu_foot" href="/colophon/"${at('colophon')}>Colophon</a></li>\n`
-    : ''
+  const at   = name => current(here === name, true)
+  const site = [
+    '<button class="menu_item menu_search" type="button" data-search hidden>Search</button>',
+    ...colophon ? [`<a class="menu_item" href="/colophon/"${at('colophon')}>Colophon</a>`] : [],
+    `<a class="menu_item" href="/feed/"${at('feed')}>RSS feed</a>`,
+    '<button class="menu_item menu_theme" type="button" data-theme-switch data-hotkey="t" '
+      + 'aria-keyshortcuts="t" hidden>Theme <span class="menu_value" data-theme-label>Auto</span></button>',
+  ]
+  const groups = [places.length ? menuGroup('Elsewhere', places) : '', menuGroup('Site', site)]
 
   return `<nav class="pane pane--menu menu" id="menu" popover aria-label="Main">
   ${brandLink('/', BRAND, folders, here === 'about')}
   <button class="menu_close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close the menu">×</button>
 
   <ul class="menu_list menu_list--folders" role="list">
-${indent(items, 4)}
-  </ul>
-${outside}
-  <p class="menu_label menu_label--foot" id="menu-site">Site</p>
-  <ul class="menu_list" role="list" aria-labelledby="menu-site">
-    <li><button class="menu_item menu_search" type="button" data-search hidden>Search</button></li>
-${colophonRow}    <li><a class="menu_item menu_foot" href="/feed/"${at('feed')}>RSS feed</a></li>
-    <li><button class="menu_item menu_theme" type="button" data-theme-switch data-hotkey="t" aria-keyshortcuts="t" hidden>Theme <span class="menu_value" data-theme-label>Auto</span></button></li>
+${indent([items, ...groups].filter(Boolean).join('\n'), 4)}
   </ul>
 </nav>`
+}
+
+// A group of the menu that is no folder, such as the places elsewhere: its
+// name stands as a folder does, with an arrow and a count, and its rows stand
+// a step in. It has no page, so its whole row opens and closes it. It is
+// open until you close it (application.js keeps it so).
+function menuGroup(name, rows) {
+  return `<li class="menu_group">
+  <details class="menu_subs" data-group="${name.toLowerCase()}" open>
+    <summary class="menu_item menu_heading">${CHEVRON}${name} ${menuValue(rows.length)}</summary>
+    <ul class="menu_list" role="list">
+${indent(rows.map(row => `<li style="--depth: 1">${row}</li>`).join('\n'), 6)}
+    </ul>
+  </details>
+</li>`
 }
 
 /*
