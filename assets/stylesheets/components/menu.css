@@ -132,7 +132,7 @@
    the face and the size of the rows, and quieter than a row */
 .menu_label {
   margin-block-start: var(--sp--200);
-  padding-inline: var(--sp--100);
+  padding-inline: calc(var(--sp--100) + var(--menu_arrow)) var(--sp--100); /* in the column of the names */
   font-weight: var(--fw--medium);
   color: var(--co_mute);
 }
@@ -143,10 +143,10 @@
 }
 
 /* Every row of the menu leaves room at its start for the arrow of a group, so
-   all names start in one column, where the site's does, and the names of
-   the groups (.menu_label) stand out in the margin, as in the sidebar of
-   an app. A folder stands a step further in for each folder it is in
-   (--depth, menuRows() in templates.mjs). */
+   all names start in one column, where the site's does, and so do the names
+   of the groups (.menu_label). Only the house and the arrows stand in the
+   margin before it. A folder stands a step further in for each folder it is
+   in (--depth, menuRows() in templates.mjs). */
 .menu {
   --menu_arrow: 26px; /* the arrow, and the room after it */
   --menu_step: 12px; /* the arrow of a folder under the name of the one it is in */
