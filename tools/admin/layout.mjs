@@ -65,6 +65,7 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
 
   const crumb      = crumbs.length ? `/${escape(crumbs.at(-1))}` : 'admin' // as on the site: the last part
   const publishing = here === 'publish' ? ' aria-current="page"' : ''
+  const setting    = here === 'settings' ? ' aria-current="page"' : ''
   const changes    = waiting() ? ' <span class="menu_value">changes</span>' : ''
 
   return `<!DOCTYPE html>
@@ -95,7 +96,8 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
 ${indent(`${items}\n${start}`, 10)}
         </ul>
 
-        <a class="menu_item menu_foot" href="/">View the site</a>
+        <a class="menu_item menu_foot" href="/admin/settings/"${setting}>Settings</a>
+        <a class="menu_item" href="/">View the site</a>
         <a class="menu_item" href="/admin/publish/"${publishing}>Publish${changes}</a>
       </nav>
 

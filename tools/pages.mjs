@@ -53,7 +53,7 @@ const missingPage = folders => {
 **              the content last changed, as 2026-12-04.
 ** ---------------------
 */
-export function pages({ about, colophon, site, changed }) {
+export function pages({ about, elsewhere = [], colophon, site, changed }) {
   const out = []
   const { entries, each } = site
 
@@ -68,7 +68,7 @@ export function pages({ about, colophon, site, changed }) {
   // Every page carries the same menu: the folders that hold something, the
   // places elsewhere, and the colophon if there is one
   const folders = filled(site.folders)
-  const shared  = { elsewhere: about.elsewhere, folders, colophon: Boolean(colophon), added, changed }
+  const shared  = { elsewhere, folders, colophon: Boolean(colophon), added, changed }
   const page    = options => render({ ...options, shared })
 
   // The home page: the About text, and under it the day something was last

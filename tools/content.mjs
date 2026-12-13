@@ -11,7 +11,7 @@ import {
 } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { inline, markdown, pictureSize } from './markdown.mjs'
-import { CONTENT, dotted } from './site.mjs'
+import { CONTENT, SITE, dotted } from './site.mjs'
 import { hostOf, isDay, isoDay, plain, slugify } from './text.mjs'
 
 /*
@@ -117,7 +117,8 @@ export function lastChange({ drafts = false } = {}) {
 // Names a folder at the top may not have: those of the site's own pages
 // and files, and those the admin uses for its own pages.
 export const RESERVED = [
-  'about', 'admin', 'all', 'assets', 'colophon', 'edit', 'entry', 'feed', 'folder', 'publish', 'upload',
+  'about', 'admin', 'all', 'assets', 'colophon', 'edit', 'entry', 'feed', 'folder', 'publish', 'settings',
+  'upload',
 ]
 
 // What a folder is called when nothing says otherwise: the-site is The site
@@ -277,18 +278,7 @@ export function readSite({ drafts = false, warn = () => {} } = {}) {
 ** Description: content/about.md, the home page
 ** ---------------------
 */
-// "GitHub https://github.com/you, Mastodon https://example.social/@you":
-// each part is a name and the address it leads to
-function parseElsewhere(text = '', warn = () => {}) {
-  return text.split(/,\s+/).map(part => part.trim()).filter(Boolean).flatMap(part => {
-    const match = part.match(/^(.+?)\s+((?:https?:\/\/|mailto:)\S+)$/)
-    if (!match) warn(`about.md has "${part}" under elsewhere, which is not a name and an address`)
-
-    return match ? [{ label: match[1], url: match[2] }] : []
-  })
-}
-
-export function readAbout({ warn } = {}) {
+export function readAbout() {
   const { head, body } = read('about.md')
   const lede = inline(head.lede)
 
@@ -296,10 +286,28 @@ export function readAbout({ warn } = {}) {
     title: head.title || '',
     lede,
     description: head.description || plain(lede),
-    elsewhere: parseElsewhere(head.elsewhere, warn),
     html: markdown(body, '/'),
   }
 }
+
+/*
+** Elsewhere
+** Description: Your places on other sites, which the menu shows. They are
+**              in site.json, as one line: "GitHub https://github.com/you,
+**              Mastodon https://example.social/@you". Each part is a name
+**              and the address it leads to.
+** ---------------------
+*/
+export function parseElsewhere(text = '', warn = () => {}) {
+  return text.split(/,\s+/).map(part => part.trim()).filter(Boolean).flatMap(part => {
+    const match = part.match(/^(.+?)\s+((?:https?:\/\/|mailto:)\S+)$/)
+    if (!match) warn(`site.json has "${part}" under elsewhere, which is not a name and an address`)
+
+    return match ? [{ label: match[1], url: match[2] }] : []
+  })
+}
+
+export const readElsewhere = ({ warn } = {}) => parseElsewhere(SITE.elsewhere, warn)
 
 /*
 ** Colophon

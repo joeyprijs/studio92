@@ -399,6 +399,45 @@ house-md-upload {
 }
 
 /*
+** Order
+** Description: Where a folder stands among the folders beside it, and
+**              the buttons that move it: on its own form, and for the
+**              folders at the top on the settings page
+** ---------------------
+*/
+.form_place {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp--100);
+}
+
+.order {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp--100);
+  margin: 0;
+  padding: 0;
+}
+
+.order_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp--200);
+}
+
+.order_moves {
+  display: flex;
+  gap: var(--sp--100);
+
+  /* The first cannot go up, nor the last down */
+  & .button:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+
+/*
 ** Notices and output
 ** ---------------------
 */

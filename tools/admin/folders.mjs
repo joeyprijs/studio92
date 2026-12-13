@@ -24,12 +24,54 @@ import { adminHref, layout, page, redirect } from './layout.mjs'
 
 const SEARCH = 'Shown by search engines, not on the page'
 
-const ORDER  = 'Where it stands among the folders beside it, in the menu: 1 first. '
-  + 'Without one, it comes after those that have one, by its name.'
-
 // What a folder holds, besides its folder.md: entries, folders, pictures
 const held = path => readdirSync(join(CONTENT, path))
   .filter(name => name !== 'folder.md' && name !== '.DS_Store')
+
+// folder.md says only what the name on disk does not. lines: the lines to
+// set, and an empty one to take out. The others it has stay as they are.
+function describe(path, lines) {
+  const { head } = read(path, 'folder.md')
+
+  for (const [line, value] of Object.entries(lines)) {
+    if (value) head[line] = value
+    else delete head[line]
+  }
+
+  if (Object.keys(head).length) write([path, 'folder.md'], head, '')
+  else rmSync(join(CONTENT, path, 'folder.md'), { force: true })
+}
+
+// The buttons that move a folder a place up or down among the folders beside
+// it (beside, in their order). back: the admin page to come back to.
+export function moveButtons(folder, beside, back) {
+  const at     = beside.indexOf(folder)
+  const button = (step, label, end) => {
+    const named = `aria-label="Move ${escape(folder.title)} ${step}"${end ? ' disabled' : ''}`
+
+    return `<form method="post" action="/admin/folder/move">
+  ${hidden({ path: folder.path, step, back })}
+  <button class="button" type="submit" ${named}>${label}</button>
+</form>`
+  }
+
+  return `<span class="order_moves">
+${button('up', 'Up', at === 0)}
+${button('down', 'Down', at === beside.length - 1)}
+</span>`
+}
+
+// Where a folder stands among the folders beside it, and the way to move it
+function place(folder, site) {
+  const beside = folder.parent ? folder.parent.folders : site.folders
+  const back   = `/admin/folder?path=${encodeURIComponent(folder.path)}`
+
+  return `<div class="form_place">
+  <p class="form_group">Place</p>
+  ${moveButtons(folder, beside, back)}
+  <p class="field_hint">Among the folders beside it, as the menu shows them.</p>
+</div>`
+}
 
 // One page for a new folder (in: the folder it starts in) and one that exists
 function folderPage(site, { folder, values, said = '', status = 200 }) {
@@ -55,14 +97,13 @@ function folderPage(site, { folder, values, said = '', status = 200 }) {
 
   ${field('Name', 'name', values.name, `required${folder ? '' : ' autofocus'} placeholder="Notes"`)}
   ${field('Description', 'description', values.description, '', SEARCH)}
-  ${field('Order', 'order', values.order, 'type="number" min="1" step="1"', ORDER)}
 
   ${details(where, values, 'folder', 'the name')}
 
   ${actions(['<button class="button button--primary" type="submit">Save</button>',
     folder && `<a class="button" href="${adminHref(folder)}">Its entries</a>`])}
 </form>
-${folder ? removal : ''}`,
+${folder ? `${place(folder, site)}\n${removal}` : ''}`,
   }))
 }
 
@@ -83,8 +124,8 @@ export function folderForm(url) {
 }
 
 // What the form of a folder is filled in with
-const valuesOf = ({ title, description, order, slug, parent }) => (
-  { name: title, description, order: order ?? '', slug, in: parent?.path ?? '' }
+const valuesOf = ({ title, description, slug, parent }) => (
+  { name: title, description, slug, in: parent?.path ?? '' }
 )
 
 /*
@@ -129,21 +170,7 @@ export function folderSave(form) {
   if (!folder) mkdirSync(join(CONTENT, path), { recursive: true })
   else if (path !== asked) renameSync(join(CONTENT, asked), join(CONTENT, path))
 
-  // folder.md says only what the name on disk does not
-  const { head } = read(path, 'folder.md')
-  const lines    = {
-    title:       name === nameOf(slug) ? '' : name,
-    description: trimmed(form, 'description'),
-    order:       /^\d+$/.test(trimmed(form, 'order')) ? String(Number(trimmed(form, 'order'))) : '',
-  }
-
-  for (const [line, value] of Object.entries(lines)) {
-    if (value) head[line] = value
-    else delete head[line]
-  }
-
-  if (Object.keys(head).length) write([path, 'folder.md'], head, '')
-  else rmSync(join(CONTENT, path, 'folder.md'), { force: true })
+  describe(path, { title: name === nameOf(slug) ? '' : name, description: trimmed(form, 'description') })
 
   return redirect(`/admin/folder?path=${encodeURIComponent(path)}&saved`)
 }
@@ -163,4 +190,25 @@ export function folderDelete(form) {
 
   rmSync(join(CONTENT, path), { recursive: true })
   return redirect(folder.parent ? adminHref(folder.parent) : '/admin/')
+}
+
+// Up or down a place among the folders beside it (step). Each of them is
+// given its place in its folder.md, so the order stays as it is shown.
+export function folderMove(form) {
+  const site   = readSite({ drafts: true })
+  const folder = site.each.find(candidate => candidate.path === trimmed(form, 'path'))
+  const back   = trimmed(form, 'back').startsWith('/admin/') ? trimmed(form, 'back') : '/admin/'
+
+  if (!folder) return redirect(back)
+
+  const beside = [...(folder.parent ? folder.parent.folders : site.folders)]
+  const at     = beside.indexOf(folder)
+  const to     = at + (form.get('step') === 'up' ? -1 : 1)
+
+  if (to < 0 || to >= beside.length) return redirect(back)
+
+  ;[beside[at], beside[to]] = [beside[to], beside[at]]
+  beside.forEach((each, index) => describe(each.path, { order: String(index + 1) }))
+
+  return redirect(back)
 }

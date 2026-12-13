@@ -55,10 +55,19 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 1. **Your writing:** `cp -R example content`. From then on `content/` is what gets
    built. This repository ignores that folder, so your writing stays yours: keep
    it private, or make it a repository of its own.
-2. **Name and address:** `content/site.json` holds the site's name and its
-   address. The address goes into the feed, the sitemap and the tags for pasted
-   links. Nothing of yours is in the
-   code, so pulling a newer version never touches it.
+2. **Name and address:** `content/site.json` holds the site's name, its
+   address, and your places on other sites (`elsewhere`), which the menu shows
+   as a group of its own. The address goes into the feed, the sitemap and the
+   tags for pasted links. The admin's Settings page edits all three. Nothing of
+   yours is in the code, so pulling a newer version never touches it.
+
+   ```json
+   {
+     "name": "studio92",
+     "url": "https://studio92.dev",
+     "elsewhere": "GitHub https://github.com/you, Mastodon https://example.social/@you"
+   }
+   ```
 3. **Colours, fonts and sizes:** `assets/stylesheets/setup/theme.css`. See
    [The look](#the-look).
 4. **Icons:** `assets/images/favicon.svg` and `apple-touch-icon.png` (180 by 180,
@@ -86,7 +95,10 @@ The admin is laid out like the site: the same menu and keys, the same lists,
 and forms in the column the site's text sits in. A row in a list leads to the
 form of what it lists. Over a folder's list, + Entry starts an entry in it and
 Folder opens the folder's own form: its name, the folder it is in, its address,
-and the lines of its `folder.md`. + Folder in the menu starts a new one.
+and the lines of its `folder.md`, with Up and Down to move it among the
+folders beside it. + Folder in the menu starts a new one. Settings holds the
+site's name, its address, your places elsewhere, and the order of the folders
+at the top.
 
 Long texts are written in [House](https://github.com/basecamp/writebook), the
 Markdown editor from 37signals: a toolbar, Cmd+B and Cmd+I, and pictures by
@@ -139,9 +151,10 @@ order: 2
 place among the folders beside it, in the menu and in the choice over a list: 1
 comes first, and the folders without one come after those that have one, by
 their names. The number keys follow the menu. The admin writes
-this file for you, and only when there is something to say. A top folder cannot
-be called `about`, `admin`, `all`, `assets`, `colophon`, `edit`, `entry`, `feed`,
-`folder`, `publish` or `upload`: the site and the admin have pages there.
+this file for you, and only when there is something to say; its Up and Down give
+every folder beside the one you move its `order`. A top folder cannot be called
+`about`, `admin`, `all`, `assets`, `colophon`, `edit`, `entry`, `feed`, `folder`,
+`publish`, `settings` or `upload`: the site and the admin have pages there.
 
 ### Entries: `content/writing/notes/2026-12-04-a-title.md`
 
@@ -219,12 +232,6 @@ lies over such an entry. What a scope cannot hold, `@font-face` and
 The home page: your text, as long as you like, and under it one line with the
 day something was last added to the site.
 Header: `title`, `lede` and `description` (for search engines).
-`elsewhere` lists your places on other sites, which the menu shows as a group
-of its own: a name and an address each, with commas between.
-
-```
-elsewhere: GitHub https://github.com/you, Mastodon https://example.social/@you
-```
 
 ### Colophon: `content/colophon.md`
 
@@ -381,7 +388,7 @@ There is no framework and no bundler: Node reads files and writes files.
 | File | What it does |
 |---|---|
 | `s92` | The one command. Hands over to one of the tools below |
-| `tools/site.mjs` | Where the site is on this machine, and its name and address from `content/site.json` |
+| `tools/site.mjs` | Where the site is on this machine, and its name, address and places elsewhere from `content/site.json` |
 | `tools/text.mjs` | Small helpers for words and dates: text made safe for a page, a title made into an address |
 | `tools/markdown.mjs` | Markdown to HTML, with what the site adds: code marked up by kind, notes, headings with an id, pictures with a size |
 | `tools/content.mjs` | Reads `content/` into plain data: the folders, the entries in them, the two single pages |

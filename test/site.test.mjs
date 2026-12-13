@@ -115,14 +115,11 @@ const favorites = () => folder('favorites', [], [
   ]),
 ])
 
-const about = {
-  title: 'Hello', lede: '', description: 'A site',
-  elsewhere: [{ label: 'Elsewhere', url: 'https://example.com/me' }],
-  html: '<p>About.</p>',
-}
+const about     = { title: 'Hello', lede: '', description: 'A site', html: '<p>About.</p>' }
+const elsewhere = [{ label: 'Elsewhere', url: 'https://example.com/me' }]
 
 const built = (top = [writing(), favorites()], extra = {}) => Object.fromEntries(pages({
-  about, colophon: null, changed: '2026-03-03', site: siteOf(...top), ...extra,
+  about, elsewhere, colophon: null, changed: '2026-03-03', site: siteOf(...top), ...extra,
 }))
 const page  = path => built()[path]
 const links = html => [...html.matchAll(/<a\s[^>]*>/g)].map(match => match[0])
@@ -627,13 +624,15 @@ test('the admin makes, names and moves a folder with what is in it, and deletes 
   writeFileSync(file('writing', 'notes', '2026-05-05-kept.md'), '---\ntitle: Kept\n---\n')
 
   // Moved to the top and named in its own way: folder.md says the name, and the entry came along
-  const named = { path: 'writing/notes', name: 'NOTES', in: '', slug: 'notes', order: '1' }
+  const named = { path: 'writing/notes', name: 'NOTES', in: '', slug: 'notes' }
 
   await post('/admin/folder/save', named)
-  const said = readFileSync(file('notes', 'folder.md'), 'utf8')
+  assert.equal(readFileSync(file('notes', 'folder.md'), 'utf8'), '---\ntitle: NOTES\n---\n')
 
-  assert.equal(said, '---\ntitle: NOTES\norder: 1\n---\n')
-  assert.equal(readSite().folders[0].path, 'notes', 'first in the menu, before those first by name')
+  // A step up, before the folder that came first by its name: each beside it is given its place
+  await post('/admin/folder/move', { path: 'notes', step: 'up', back: '/admin/settings/' })
+  assert.deepEqual(readSite().folders.map(each => each.path), ['notes', 'favorites', 'work', 'writing'])
+  assert.equal(readFileSync(file('notes', 'folder.md'), 'utf8'), '---\ntitle: NOTES\norder: 1\n---\n')
   assert.ok(existsSync(file('notes', '2026-05-05-kept.md')))
 
   const reserved = await post('/admin/folder/save', { name: 'Feed', in: '' })
@@ -645,6 +644,17 @@ test('the admin makes, names and moves a folder with what is in it, and deletes 
   rmSync(file('notes', '2026-05-05-kept.md'))
   await post('/admin/folder/delete', { path: 'notes', sure: 'on' })
   assert.ok(!existsSync(file('notes')))
+})
+
+test('the admin\'s settings go into site.json, and only when they make sense', async () => {
+  const settings = { name: 'Other', url: 'https://example.org/', elsewhere: 'Mastodon https://m.example/@me' }
+  const saved    = () => JSON.parse(readFileSync(file('site.json'), 'utf8'))
+
+  assert.equal((await post('/admin/settings/save', { ...settings, url: 'example.org' })).status, 400)
+  assert.equal((await post('/admin/settings/save', { ...settings, elsewhere: 'Mastodon' })).status, 400)
+
+  await post('/admin/settings/save', settings)
+  assert.deepEqual(saved(), { ...settings, url: 'https://example.org' })
 })
 
 test('an entry that moved is led to from where it was published', () => {

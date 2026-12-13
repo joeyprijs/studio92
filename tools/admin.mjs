@@ -13,11 +13,12 @@ import { basename, join } from 'node:path'
 import { readSite } from './content.mjs'
 import { ROOT } from './site.mjs'
 import { entryDelete, entryForm, entrySave, folderPage, formOf, newEntry } from './admin/entries.mjs'
-import { folderDelete, folderForm, folderSave } from './admin/folders.mjs'
+import { folderDelete, folderForm, folderMove, folderSave } from './admin/folders.mjs'
 import { notice } from './admin/form.mjs'
 import { PLAIN, TOKEN, adminHref, layout, page, redirect } from './admin/layout.mjs'
 import { multipart, upload } from './admin/pictures.mjs'
 import { publishNow, publishPreview } from './admin/publish.mjs'
+import { settingsPage, settingsSave } from './admin/settings.mjs'
 import { singlePage, singleSave } from './admin/single.mjs'
 
 const NO_CONTENT = 'There is no content/ folder yet. '
@@ -80,6 +81,7 @@ export async function admin(request, url, origins) {
     if (path === '/admin/about') return singlePage('about', url)
     if (path === '/admin/colophon') return singlePage('colophon', url)
     if (path === '/admin/publish') return publishPreview()
+    if (path === '/admin/settings') return settingsPage(url)
 
     if (path === '/admin/entry') return entryForm(url)
     if (path === '/admin/entry/new') return newEntry(url)
@@ -113,6 +115,8 @@ export async function admin(request, url, origins) {
     if (path === '/admin/entry/delete') return entryDelete(form)
     if (path === '/admin/folder/save') return folderSave(form)
     if (path === '/admin/folder/delete') return folderDelete(form)
+    if (path === '/admin/folder/move') return folderMove(form)
+    if (path === '/admin/settings/save') return settingsSave(url, form)
     if (path === '/admin/about/save') return singleSave('about', form)
     if (path === '/admin/colophon/save') return singleSave('colophon', form)
     if (path === '/admin/publish') return publishNow()

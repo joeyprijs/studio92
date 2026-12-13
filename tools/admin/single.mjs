@@ -2,8 +2,7 @@
 ** ---------------------
 ** Title: single.mjs
 ** Description: The two pages that are one file each: the home page, and
-**              how the site is made. The home page also holds the places
-**              elsewhere that the menu shows.
+**              how the site is made.
 ** ---------------------
 */
 import { read, write } from '../content.mjs'
@@ -25,19 +24,9 @@ const SINGLE = {
   },
 }
 
-// Your places on other sites: what the empty field shows, and the line under it
-const ELSEWHERE = {
-  example: 'placeholder="GitHub https://github.com/you, Mastodon https://example.social/@you"',
-  hint:    'Your places on other sites, shown in the menu. A name and an address each, with commas between',
-}
-
 export function singlePage(name, url) {
   const { file, title, kind, view } = SINGLE[name]
   const { head, body } = read(file)
-
-  const elsewhere = name === 'about'
-    ? field('Elsewhere', 'elsewhere', head.elsewhere, ELSEWHERE.example, ELSEWHERE.hint)
-    : ''
 
   return page(200, layout({
     title,
@@ -55,7 +44,6 @@ export function singlePage(name, url) {
   <fieldset class="form_details">
     <legend class="form_group">Details</legend>
     ${field('Description', 'description', head.description, '', 'Shown by search engines, not on the page')}
-    ${elsewhere}
   </fieldset>
 
   ${actions(['<button class="button button--primary" type="submit">Save</button>',
@@ -69,7 +57,7 @@ export function singleSave(name, form) {
   const { file } = SINGLE[name]
   const { head } = read(file)
 
-  for (const line of ['title', 'description', 'lede', ...(name === 'about' ? ['elsewhere'] : [])]) {
+  for (const line of ['title', 'description', 'lede']) {
     if (trimmed(form, line)) head[line] = trimmed(form, line)
     else delete head[line]
   }

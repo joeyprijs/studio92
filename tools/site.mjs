@@ -19,8 +19,11 @@ const settings = folder => {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
 }
 
-// The site's name and address. What your own site.json leaves out is taken from the example's.
-export const SITE = { ...settings(join(ROOT, 'example')), ...settings(CONTENT) }
+// The site's name and address, and your places elsewhere. What your own
+// site.json leaves out is taken from the example's, but for your places: those are yours alone.
+const own = settings(CONTENT)
+
+export const SITE = { ...settings(join(ROOT, 'example')), ...own, elsewhere: own.elsewhere ?? '' }
 
 // The address without https://
 export const DOMAIN = new URL(SITE.url).hostname

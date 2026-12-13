@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { redirects } from './addresses.mjs'
-import { lastChange, readAbout, readColophon, readSite } from './content.mjs'
+import { lastChange, readAbout, readColophon, readElsewhere, readSite } from './content.mjs'
 import { feed, robots, searchIndex, sitemap } from './feeds.mjs'
 import { pages } from './pages.mjs'
 import { CONTENT, ROOT, dotted } from './site.mjs'
@@ -55,10 +55,11 @@ export function build({ preview = false } = {}) {
   const warn     = message => warnings.push(message)
 
   const content  = {
-    about:    readAbout({ warn }),
-    colophon: readColophon(),
-    site:     readSite({ drafts, warn }),
-    changed:  lastChange({ drafts }),
+    about:     readAbout(),
+    elsewhere: readElsewhere({ warn }),
+    colophon:  readColophon(),
+    site:      readSite({ drafts, warn }),
+    changed:   lastChange({ drafts }),
   }
   const site     = pages(content)
   const entries  = content.site.entries.filter(entry => !entry.draft)
