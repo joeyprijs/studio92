@@ -125,9 +125,8 @@ header line is a name, a colon and a value.
 Every folder in `content/` is a folder of the site, with its address made of its
 path: `content/writing/notes/` is `/writing/notes/`. A folder's name is written as
 an address is: small letters, numbers and dashes. Folders can be as deep as you
-like. The site's name at the top of the menu leads home, after a small house lit
-in the colour of the bright week of the page's ribbon: the month of the entry,
-or of a folder's newest entry. The folders at the top are the menu's sections; each folder in one stands a
+like. The site's name at the top of the menu, after a small house, leads home.
+The folders at the top are the menu's sections; each folder in one stands a
 step in under it, in a group the arrow at the start of its row opens and closes.
 A group opens where you go, and stays as you leave it: one you opened stays
 open, from page to page and visit to visit, until you close it, as in the

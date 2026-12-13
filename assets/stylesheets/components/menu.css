@@ -79,14 +79,10 @@
   }
 }
 
-/* The house: the way home, lit in the colour of the bright week of the page's ribbon (templates.mjs) */
+/* The house: the way home, quiet as the arrows and the marks of links that leave */
 .menu_house {
   flex: none;
   color: var(--co_mute);
-
-  [data-lit] > & {
-    color: var(--lit);
-  }
 }
 
 .menu_list {

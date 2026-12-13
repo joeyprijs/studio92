@@ -57,10 +57,7 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
       + `${escape(folder.title)}${amount}</a>`
   }
   const items = menuRows([...folders, colophon], here, row)
-  // The admin has no ribbon: its house is lit in this month
-  const brand = brandLink('/admin/about/', `${SITE.name}<span> admin</span>`, folders, {
-    home: here === 'about', month: new Date().getMonth() + 1,
-  })
+  const brand = brandLink('/admin/about/', `${SITE.name}<span> admin</span>`, folders, here === 'about')
 
   // The way to start a folder at the top, under the folders there are
   const adding = here === 'folder/new' ? ' aria-current="page"' : ''
