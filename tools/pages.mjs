@@ -7,7 +7,7 @@
 */
 import { SITE } from './site.mjs'
 import {
-  LIST_LIMIT, entryArticle, filled, folderList, lately, onward, render, titled,
+  LIST_LIMIT, entryArticle, filled, folderList, lastAdded, onward, render, titled,
 } from './templates.mjs'
 import { count, escape, fullDay, weekIndex } from './text.mjs'
 
@@ -71,9 +71,9 @@ export function pages({ about, colophon, site, changed }) {
   const shared  = { elsewhere: about.elsewhere, folders, colophon: Boolean(colophon), added, changed }
   const page    = options => render({ ...options, shared })
 
-  // The home page: the About text, and under it what was added lately. Its
-  // place in the year is the day the content last changed.
-  const latest = lately(site.folders)
+  // The home page: the About text, and under it the day something was last
+  // added. Its place in the year is the day the content last changed.
+  const latest = lastAdded(entries)
 
   out.push(['/', page({
     path: '/', view: 'home', here: 'about',

@@ -10,7 +10,7 @@
 **              holds nothing.
 **              folder.md is only there when it says something the name on
 **              disk does not: the name, when the-site would not read as
-**              The site, a description, a place in the order, or a verb.
+**              The site, a description, or a place in the order.
 ** ---------------------
 */
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs'
@@ -23,8 +23,6 @@ import { actions, deleteForm, details, field, folderField, hidden, notice, trimm
 import { adminHref, layout, page, redirect } from './layout.mjs'
 
 const SEARCH = 'Shown by search engines, not on the page'
-const VERB   = 'How the home page tells what was added here, as “wrote” or “listened to”. '
-  + 'Without one, the nearest folder above it that has one tells it, or else it says “added”.'
 
 const ORDER  = 'Where it stands among the folders beside it, in the menu: 1 first. '
   + 'Without one, it comes after those that have one, by its name.'
@@ -57,7 +55,6 @@ function folderPage(site, { folder, values, said = '', status = 200 }) {
 
   ${field('Name', 'name', values.name, `required${folder ? '' : ' autofocus'} placeholder="Notes"`)}
   ${field('Description', 'description', values.description, '', SEARCH)}
-  ${field('Verb', 'verb', values.verb, 'placeholder="wrote"', VERB)}
   ${field('Order', 'order', values.order, 'type="number" min="1" step="1"', ORDER)}
 
   ${details(where, values, 'folder', 'the name')}
@@ -86,8 +83,8 @@ export function folderForm(url) {
 }
 
 // What the form of a folder is filled in with
-const valuesOf = ({ title, description, verb, order, slug, parent }) => (
-  { name: title, description, verb, order: order ?? '', slug, in: parent?.path ?? '' }
+const valuesOf = ({ title, description, order, slug, parent }) => (
+  { name: title, description, order: order ?? '', slug, in: parent?.path ?? '' }
 )
 
 /*
@@ -137,7 +134,6 @@ export function folderSave(form) {
   const lines    = {
     title:       name === nameOf(slug) ? '' : name,
     description: trimmed(form, 'description'),
-    verb:        trimmed(form, 'verb'),
     order:       /^\d+$/.test(trimmed(form, 'order')) ? String(Number(trimmed(form, 'order'))) : '',
   }
 

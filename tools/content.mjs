@@ -110,9 +110,8 @@ export function lastChange({ drafts = false } = {}) {
 **              (order: 1 first), and those without one after them, by name.
 **              A folder is called by its name on disk: the-site is The
 **              site. A folder.md in it may name it otherwise (title), say
-**              a line about it for search engines (description), give its
-**              place among the folders beside it (order), and say
-**              how the home page tells what was added to it (verb: wrote).
+**              a line about it for search engines (description), and give
+**              its place among the folders beside it (order).
 ** ---------------------
 */
 // Names a folder at the top may not have: those of the site's own pages
@@ -222,7 +221,6 @@ function readFolder(path, parent, options) {
     href:        `/${path}/`,
     title:       head.title || nameOf(slug),
     description: head.description || '',
-    verb:        head.verb || '',
     order:       /^\d+$/.test(head.order ?? '') ? Number(head.order) : undefined,
   }
 
@@ -273,9 +271,6 @@ export function readSite({ drafts = false, warn = () => {} } = {}) {
 
   return { folders, each, entries: folders.flatMap(folder => folder.entries).sort(newestFirst) }
 }
-
-// The folders a folder is in, the outermost first, and itself
-export const trail = folder => (folder ? [...trail(folder.parent), folder] : [])
 
 /*
 ** About

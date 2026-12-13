@@ -7,9 +7,8 @@
 **              there are.
 ** ---------------------
 */
-import { trail } from './content.mjs'
 import { DOMAIN, SITE } from './site.mjs'
-import { count, curly, day, escape, fullDay, month, span, weekIndex, weekMonth } from './text.mjs'
+import { count, curly, day, escape, fullDay, month, weekIndex, weekMonth } from './text.mjs'
 
 // The brand: the name, with the rest of the address set smaller
 const BRAND = DOMAIN.startsWith(SITE.name)
@@ -361,33 +360,15 @@ export function onward(...rows) {
 }
 
 /*
-** Lately
-** Description: Under the About text on the home page, one sentence: the
-**              newest of each folder at the top, and under it the days
-**              they were added between. Each is told with the verb of the
-**              nearest folder it is in that names one (folder.md, verb:
-**              wrote), or else as added to its folder.
+** Last added
+** Description: Under the About text on the home page, one line: the day
+**              something was last added to the site. A draft does not count.
 ** ---------------------
 */
-export function lately(folders) {
-  const newest = folders.map(folder => folder.entries.find(entry => !entry.draft)).filter(Boolean)
-  if (!newest.length) return ''
+export function lastAdded(entries) {
+  const newest = entries.find(entry => !entry.draft)
 
-  const told = entry => {
-    const link = `<a href="${entry.href}">${escape(entry.title)}</a>`
-    const path = trail(entry.folder)
-    const verb = path.findLast(folder => folder.verb)?.verb
-
-    return verb ? `${escape(verb)} ${link}` : `added ${link} to the ${escape(path[0].title.toLowerCase())}`
-  }
-
-  const parts = newest.map(told)
-  const said  = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0]
-  const days  = newest.map(entry => entry.date).sort()
-
-  return `<h2>Lately</h2>
-<p>I ${said}.</p>
-<p class="prose_meta">${span(days[0], days.at(-1))}</p>`
+  return newest ? `<p class="prose_meta">Last added to on ${dated(newest.date)}</p>` : ''
 }
 
 /*

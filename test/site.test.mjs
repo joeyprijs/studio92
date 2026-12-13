@@ -69,7 +69,7 @@ const entry = (slug, date, words, extra = {}) => ({
 function folder(path, own = [], folders = [], extra = {}) {
   const made = {
     path, slug: path.split('/').at(-1), href: `/${path}/`, title: nameOf(path.split('/').at(-1)),
-    description: '', verb: '', parent: null, folders, ...extra,
+    description: '', parent: null, folders, ...extra,
   }
 
   made.own = own.map(each => ({
@@ -105,14 +105,14 @@ const writing = () => folder('writing', [
   entry('newest', '2026-03-03', newest),
   entry('middle', '2026-02-02', text('A claim.[^b] Another.[^a]', '', '[^a]: Second.', '[^b]: First.')),
   entry('oldest', '2026-01-01', 'Plain.'),
-], [], { verb: 'wrote' })
+])
 
 const tool_ = { url: 'https://www.tool.example/path/deeper', host: 'tool.example/path', lede: 'A note.' }
 
 const favorites = () => folder('favorites', [], [
   folder('favorites/links', [], [
     folder('favorites/links/tools', [entry('a-tool', '2026-02-20', 'Why it is kept.', tool_)]),
-  ], { verb: 'kept a link to' }),
+  ]),
 ])
 
 const about = {
@@ -359,16 +359,12 @@ test('a folder\'s own address shows its newest entry beside the list', () => {
   assert.match(html, /<h1>About newest<\/h1>/)
 })
 
-test('the home page is the About text, and under it one sentence of what was added lately', () => {
-  const work = folder('work', [entry('one', '2026-02-10', 'Made.')])
-  const home = built([favorites(), work, writing()])['/']
+test('the home page is the About text, and under it the day something was last added', () => {
+  const draft = folder('drafts', [entry('later', '2026-04-04', 'Not yet.', { draft: true })])
+  const home  = built([favorites(), draft, writing()])['/']
+  const last  = /<p>About\.<\/p>\s*<p class="prose_meta">Last added to on <time datetime="2026-03-03">/
 
-  assert.match(home, /<h1>Hello<\/h1>\s*<p>About\.<\/p>\s*<h2>Lately<\/h2>/)
-  assert.ok(home.includes('<p>I kept a link to <a href="/favorites/links/tools/a-tool/">About a-tool</a>, '
-    + 'added <a href="/work/one/">About one</a> to the work '
-    + 'and wrote <a href="/writing/newest/">About newest</a>.</p>'),
-  'the newest of each folder at the top, told by the nearest verb')
-  assert.match(home, /Between 10 Feb and 3 Mar 2026/)
+  assert.match(home, last, 'a draft does not count')
   assert.doesNotMatch(home, /class="rows|class="list_row" href/)
 })
 
@@ -624,19 +620,19 @@ test('the admin saves an entry, moves it with what lies beside it, and deletes i
 })
 
 test('the admin makes, names and moves a folder with what is in it, and deletes it when empty', async () => {
-  await post('/admin/folder/save', { name: 'Notes', in: 'writing', description: '', verb: '' })
+  await post('/admin/folder/save', { name: 'Notes', in: 'writing', description: '' })
   assert.ok(existsSync(file('writing', 'notes')))
   assert.ok(!existsSync(file('writing', 'notes', 'folder.md')), 'its name on disk says all there is to say')
 
   writeFileSync(file('writing', 'notes', '2026-05-05-kept.md'), '---\ntitle: Kept\n---\n')
 
   // Moved to the top and named in its own way: folder.md says the name, and the entry came along
-  const named = { path: 'writing/notes', name: 'NOTES', in: '', slug: 'notes', verb: 'noted', order: '1' }
+  const named = { path: 'writing/notes', name: 'NOTES', in: '', slug: 'notes', order: '1' }
 
   await post('/admin/folder/save', named)
   const said = readFileSync(file('notes', 'folder.md'), 'utf8')
 
-  assert.equal(said, '---\ntitle: NOTES\nverb: noted\norder: 1\n---\n')
+  assert.equal(said, '---\ntitle: NOTES\norder: 1\n---\n')
   assert.equal(readSite().folders[0].path, 'notes', 'first in the menu, before those first by name')
   assert.ok(existsSync(file('notes', '2026-05-05-kept.md')))
 

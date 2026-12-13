@@ -13,8 +13,8 @@ It runs [studio92.dev](https://studio92.dev).
   the menu slides in from a button, and an entry slides in over its list.
 - **Folders:** the site is the folders of your content, as deep as you like.
   Each has its own address and its own list, and the menu is their tree. The
-  example has writing, work and favorites, with folders in them. A home page
-  says what you added lately, and a colophon is there once you write one.
+  example has writing, work and favorites, with folders in them. The home page
+  is your own text, and a colophon is there once you write one.
 - **One kind of entry:** a text, a link you keep, a song, a thing you made: all
   are a file in a folder, kept the same way. One with a link has a page with
   what it is, why you kept it in your own words, and a button that opens it.
@@ -130,14 +130,12 @@ it can say more, in its header:
 ---
 title: 3D Models
 description: Models to download and use.
-verb: made
 order: 2
 ---
 ```
 
 `title` is its name where the one on disk does not say it (`3d-models` would be
-3d models). `description` is for search engines. `verb` is how the home page
-tells what was added to it (see [About](#about-contentaboutmd)). `order` is its
+3d models). `description` is for search engines. `order` is its
 place among the folders beside it, in the menu and in the choice over a list: 1
 comes first, and the folders without one come after those that have one, by
 their names. The number keys follow the menu. The admin writes
@@ -218,10 +216,8 @@ lies over such an entry. What a scope cannot hold, `@font-face` and
 
 ### About: `content/about.md`
 
-The home page: your text, and under it one sentence of what you added lately,
-written by the site: the newest entry of each folder at the top, and the days
-they span. Each is told with the `verb` of the nearest folder it is in that
-names one ("I wrote …, listened to …"), or else as "added … to the work".
+The home page: your text, as long as you like, and under it one line with the
+day something was last added to the site.
 Header: `title`, `lede` and `description` (for search engines).
 `elsewhere` lists your places on other sites, which the menu shows as a group
 of its own: a name and an address each, with commas between.
