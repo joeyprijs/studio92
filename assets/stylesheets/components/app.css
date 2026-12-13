@@ -227,9 +227,12 @@ h1, h2, h3, h4 {
   }
 }
 
+/* It keeps its words on one line: the crumbs beside it give way, and end in dots */
 .pane_back {
   display: inline-flex;
+  flex: none;
   align-items: center;
+  white-space: nowrap;
   gap: var(--sp--100);
   min-height: var(--sp--600);
   font-weight: var(--fw--medium);
@@ -267,6 +270,13 @@ h1, h2, h3, h4 {
   line-height: inherit;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* On the site the title has the row to itself, beside the menu's button: it
+   takes what is left of it and ends in dots, so the row never wraps. The
+   admin's row has a count and actions too, which may wrap under it. */
+.app:not(.app--admin) .pane_title {
+  flex: 1;
 }
 
 /* In the title of a list, the folder it is in, which leads up to it, and the
