@@ -132,6 +132,11 @@
   white-space: nowrap;
 }
 
+/* In a list it stands a little apart from the title, so the two do not run together */
+.list .list_kind {
+  margin-block-start: calc(var(--sp--50) / 2);
+}
+
 /* A long one, such as the name of a folder, ends in dots and leaves the title its half */
 .list_meta {
   grid-area: 1 / 2;
