@@ -223,15 +223,17 @@ matchMedia('(width >= 64em)').addEventListener('change', putBack)
 <a class="pane_back" href="/writing/">Writing</a>
 ** ---------------------
 */
-const back = document.querySelector('.pane_back')
+function goBack(pane) {
+  const back = pane.querySelector('.pane_back')
 
-back?.addEventListener('click', event => {
-  if (event.metaKey || event.ctrlKey || event.shiftKey) return
-  if (document.referrer !== back.href || history.length < 2) return
+  back?.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return
+    if (document.referrer !== back.href || history.length < 2) return
 
-  event.preventDefault()
-  history.back()
-})
+    event.preventDefault()
+    history.back()
+  })
+}
 
 /*
 ** Hotkeys
@@ -275,10 +277,12 @@ document.addEventListener('keydown', event => {
 </main>
 ** ---------------------
 */
-const bar     = document.querySelector('.pane--content > .pane_bar')
-const heading = document.querySelector('.pane_body h1')
+function titleInBar(pane) {
+  const bar     = pane.querySelector(':scope > .pane_bar')
+  const heading = pane.querySelector('.pane_body h1')
 
-if (bar && heading) {
+  if (!bar || !heading) return
+
   const title = document.createElement('span')
 
   title.className   = 'pane_now'
@@ -314,8 +318,10 @@ const icon = path => '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidde
 const sheets = icon('M6.75 6.75h6.5v6.5h-6.5zM4.25 9.25h-1.5v-6.5h6.5v1.5')
 const tick   = icon('M3 8.5l3.25 3.25L13 5')
 
-if (navigator.clipboard) {
-  for (const pre of document.querySelectorAll('.prose pre')) {
+function copyButtons(pane) {
+  if (!navigator.clipboard) return
+
+  for (const pre of pane.querySelectorAll('.prose pre')) {
     const box    = document.createElement('div')
     const button = document.createElement('button')
     const say    = (label, picture) => {
@@ -360,19 +366,18 @@ if (navigator.clipboard) {
 </dialog>
 ** ---------------------
 */
-const zooms = document.querySelectorAll('a.zoom')
+const view    = document.createElement('dialog')
+const picture = document.createElement('img')
+const words   = document.createElement('p')
 
-if (zooms.length) {
-  const view    = document.createElement('dialog')
-  const picture = document.createElement('img')
-  const words   = document.createElement('p')
+view.className  = 'zoom_view'
+words.className = 'zoom_words'
+view.append(picture, words)
+view.addEventListener('click', () => view.close())
 
-  view.className  = 'zoom_view'
-  words.className = 'zoom_words'
-  view.append(picture, words)
-  document.body.append(view)
-
-  view.addEventListener('click', () => view.close())
+function zoomPictures(pane) {
+  const zooms = pane.querySelectorAll('a.zoom')
+  if (zooms.length && !view.isConnected) document.body.append(view)
 
   for (const zoom of zooms) {
     zoom.addEventListener('click', event => {
@@ -492,4 +497,78 @@ if (list) {
   } else {
     settle()
   }
+}
+
+/*
+** The reading pane
+** Description: What the text beside the list needs once it is there: the
+**              way back, its title in the bar, copy buttons on its code,
+**              and pictures that open large. Done for the page's own text,
+**              and again for each text put in its place (below).
+** ---------------------
+*/
+const readyText = pane => [goBack, titleInBar, copyButtons, zoomPictures].forEach(ready => ready(pane))
+
+readyText(document.querySelector('.pane--content'))
+
+/*
+** Beside the list you are in
+** Description: An entry has one address, in the folder its file is in.
+**              Where the list and the text stand side by side, a row of
+**              the list opens its entry in the text's place only: the
+**              list, its place and the menu stay as they are, so a list
+**              of every favorite stays that list while you read through
+**              it. The address becomes the entry's own, so it can be kept
+**              and shared, and back and forward go through what you read.
+**              An entry with a design of its own has the whole window, so
+**              it is opened as a page. Without script, on a small screen,
+**              or after a reload, an entry stands beside its own folder's
+**              list: the same page, by its own way.
+** ---------------------
+<section class="pane pane--list"><ol class="list"><li><a class="list_row" href="/favorites/…/"></li></ol></section>
+<main class="pane pane--content">…</main>
+** ---------------------
+*/
+const wide = matchMedia('(width >= 64em)')
+
+if (list && document.querySelector('.pane--content')) {
+  const rows = () => [...list.querySelectorAll('.list_row:not([data-list-more])')]
+
+  const open = async (href, remember) => {
+    const response = await fetch(href)
+    if (!response.ok) throw response
+
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html')
+    const text = page.querySelector('.pane--content')
+    if (!text || page.querySelector('.app--stage')) throw page // a design of its own: its own page
+
+    const shown = page.querySelector('.pane--list [aria-current]')?.getAttribute('href') ?? href
+    for (const row of rows()) row.toggleAttribute('aria-current', row.getAttribute('href') === shown)
+    list.querySelector('[aria-current]')?.setAttribute('aria-current', 'page')
+
+    document.adoptNode(text)
+    document.querySelector('.pane--content').replaceWith(text)
+    document.title = page.title
+    readyText(text)
+
+    if (remember) history.pushState({ text: true }, '', href)
+  }
+
+  document.addEventListener('click', event => {
+    const link = event.target.closest('.pane--list .list_row')
+    if (!wide.matches || !link || link.matches('[data-list-more]') || link.origin !== location.origin) return
+    if (document.querySelector('.app--stage')) return // the list lies over a design of its own: go as a page
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    event.preventDefault()
+    open(link.pathname, true).catch(() => location.assign(link.href))
+  })
+
+  // Back and forward: the text that was there, in the list that is here
+  history.replaceState({ text: true }, '')
+  addEventListener('popstate', event => {
+    if (!event.state?.text) return
+    if (!wide.matches) return location.reload()
+    open(location.pathname, false).catch(() => location.reload())
+  })
 }

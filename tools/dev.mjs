@@ -49,8 +49,11 @@ const EXTRAS = `<script>
       const changes = new EventSource('/__reload')
       changes.onmessage = () => location.reload()
       changes.onerror = () => { changes.onopen = () => location.reload() }
-      document.body.insertAdjacentHTML('beforeend',
-        '<a href="/admin/edit?path=' + encodeURIComponent(location.pathname) + '" style="${EDIT}">Edit</a>')
+      document.body.insertAdjacentHTML('beforeend', '<a href="/admin/edit" style="${EDIT}">Edit</a>')
+      // The address at the moment it is pressed: a text can take another's place without a new page
+      document.body.lastElementChild.addEventListener('click', event => {
+        event.currentTarget.href = '/admin/edit?path=' + encodeURIComponent(location.pathname)
+      })
     </script>`
 
 export function dev({ port = 8092 } = {}) {

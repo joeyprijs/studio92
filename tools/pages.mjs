@@ -5,7 +5,6 @@
 **              a page is made of are in templates.mjs.
 ** ---------------------
 */
-import { placeIn } from './content.mjs'
 import { SITE } from './site.mjs'
 import {
   LIST_LIMIT, entryArticle, filled, folderList, lastAdded, onward, render, titled,
@@ -47,12 +46,9 @@ const missingPage = folders => {
 
 /*
 ** Pages
-** Description: Every page of the site, as [path, html, copy]. A path that
-**              ends in / is a folder with an index.html in it. A folder's
-**              own address shows its list and, beside it, the newest entry.
-**              copy: the page shows an entry that has an address of its
-**              own, here beside the list of a folder it is in (the
-**              sitemap leaves such pages out).
+** Description: Every page of the site, as [path, html]. A path that ends
+**              in / is a folder with an index.html in it. A folder's own
+**              address shows its list and, beside it, the newest entry.
 **              site: what content.mjs read (readSite). changed: the day
 **              the content last changed, as 2026-12-04.
 ** ---------------------
@@ -88,20 +84,18 @@ export function pages({ about, elsewhere = [], colophon, site, changed }) {
     day: changed,
   })])
 
-  // Each folder: its list, with the newest entry beside it, and each entry
-  // in it or under it, with that list beside it: so the list you open an
-  // entry from stays where it is, and so do Newer, Older and the way back.
-  // Beside the list of a folder at the top, that is the entry's own address.
+  // Each folder: its list, with the newest entry beside it, and the page of
+  // each entry in it, with that list beside it. An entry in a folder under
+  // this one has its page there, in its own folder.
   for (const folder of each.filter(candidate => candidate.entries.length)) {
     const { href, path, title, description } = folder
-    const all   = folder.entries
-    const place = entry => placeIn(folder, entry)
+    const all = folder.entries
 
     // What stands in the third pane: one entry of the list, the rows on
     // either side of it, its day (for the ribbon) and its own design, if it has one
     const at = index => {
       const entry = all[index]
-      const row   = (label, other) => other && [label, place(other), other.title]
+      const row   = (label, other) => other && [label, other.href, other.title]
 
       return {
         article:  entryArticle(entry) + onward(row('Newer', all[index - 1]), row('Older', all[index + 1])),
@@ -115,9 +109,9 @@ export function pages({ about, elsewhere = [], colophon, site, changed }) {
       path: address, view: 'list', here: path,
       title: `${whole ? 'Every entry · ' : ''}${title} · ${SITE.name}`,
       description: description || `${title}: ${count(all.length, 'entry', 'entries')}, the newest first.`,
-      list: folderList(folder, place(all[0]), false, whole),
+      list: folderList(folder, all[0].href, false, whole),
       ...at(0),
-      crumb: all[0].slug, // the entry beside the list
+      crumb: all[0].href.slice(href.length, -1), // the entry beside the list, from this folder down
     })
 
     out.push([href, listPage(href, false)])
@@ -126,16 +120,16 @@ export function pages({ about, elsewhere = [], colophon, site, changed }) {
     if (all.length > LIST_LIMIT) out.push([`${href}all/`, listPage(`${href}all/`, true)])
 
     all.forEach((entry, index) => {
-      const address = place(entry)
+      if (entry.folder.path !== path) return
 
-      out.push([address, page({
-        path: address, view: 'entry', here: path, canonical: entry.href,
+      out.push([entry.href, page({
+        path: entry.href, view: 'entry', here: path,
         title: `${entry.title} · ${SITE.name}`,
         description: entry.sub || entry.title,
-        list: folderList(folder, address, true),
+        list: folderList(folder, entry.href, true),
         back: [href, escape(title)],
         ...at(index),
-      }), address !== entry.href])
+      })])
     })
   }
 

@@ -7,7 +7,6 @@
 **              there are.
 ** ---------------------
 */
-import { placeIn } from './content.mjs'
 import { DOMAIN, SITE } from './site.mjs'
 import { curly, day, escape, fullDay, month, weekIndex, weekMonth } from './text.mjs'
 
@@ -245,21 +244,17 @@ export const listPath = (folder, hrefOf = each => each.href) => {
 }
 
 // The list pane of a folder: everything in it and under it, the newest first.
-// A row opens its entry in this folder, beside this list. currentHref: the
-// row that is marked. whole: every row, however many: that is the page a list
-// that is cut short leads to.
+// currentHref: the row that is marked. whole: every row, however many: that
+// is the page a list that is cut short leads to.
 export function folderList(folder, currentHref, exact, whole = false) {
   const { entries } = folder
   const newestYear  = newestOf(entries)
   const cut         = !whole && entries.length > LIST_LIMIT
-  const row         = entry => {
-    const href = placeIn(folder, entry)
-    return entryRow(entry, { newestYear, href, mark: current(href === currentHref, exact) })
-  }
+  const mark        = entry => current(entry.href === currentHref, exact)
 
   return listPane({
     title: listPath(folder),
-    rows:  entries.map(row),
+    rows:  entries.map(entry => entryRow(entry, { newestYear, mark: mark(entry) })),
     all:   cut ? [`${folder.href}all/`, `All ${entries.length} entries`] : undefined,
   })
 }
@@ -456,12 +451,10 @@ const outgoing = html => html.replace(/<a\s[^>]*?href="(https?:\/\/[^"]*)"[^>]*>
 // rule of the text wins. Such a text always has the stage: the whole window,
 // with the menu and the list beside it only when asked for (stage.css).
 // listName: what the list beside it is called. crumb: the last part of the
-// address, when it is not the last part of path. canonical: the address of
-// what the page shows, when it is shown at more addresses than this one.
+// address, when it is not the last part of path.
 // shared: what every page has the same: see pages.mjs.
 export function render({
   path, title, description, view, here, list, back, article, shared, day, style = '', listName = '', crumb,
-  canonical = path,
 }) {
   const content = contentPane({ path, back, article, day, listName: style && listName, shared, crumb })
   const panes   = [menu(here, path, shared), list, content]
@@ -485,12 +478,11 @@ export function render({
 
     <meta property="og:title" content="${escape(pasted)}">
     <meta property="og:description" content="${escape(description)}">
-    <meta property="og:url" content="${SITE.url}${canonical}">
+    <meta property="og:url" content="${SITE.url}${path}">
     <meta property="og:site_name" content="${SITE.name}">
 
     <script src="/assets/javascript/theme.js"></script>
     <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="canonical" href="${SITE.url}${canonical}">
     <link rel="stylesheet" href="/assets/stylesheets/application.css">${own}
     <link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">

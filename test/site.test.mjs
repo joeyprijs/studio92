@@ -43,7 +43,7 @@ const { TOKEN }                      = await tool('admin/layout.mjs')
 const { youtubeStills }              = await tool('admin/covers.mjs')
 const { DIST, build }                = await tool('build.mjs')
 const { nameOf, readSite }           = await tool('content.mjs')
-const { feed, searchIndex } = await tool('feeds.mjs')
+const { feed, searchIndex, sitemap } = await tool('feeds.mjs')
 const { markdown }                   = await tool('markdown.mjs')
 const { pages }                      = await tool('pages.mjs')
 const { plan }                       = await tool('publish.mjs')
@@ -73,7 +73,8 @@ function folder(path, own = [], folders = [], extra = {}) {
   }
 
   made.own = own.map(each => ({
-    ...each, folder: made, file: `${path}/${each.stem}`, html: markdown(each.words, made.href),
+    ...each, folder: made, file: `${path}/${each.stem}`, href: `${made.href}${each.slug}/`,
+    html: markdown(each.words, made.href),
   }))
   folders.forEach(sub => { sub.parent = made })
   made.entries = [...made.own, ...folders.flatMap(sub => sub.entries)]
@@ -82,12 +83,11 @@ function folder(path, own = [], folders = [], extra = {}) {
   return made
 }
 
-// The site the folders at the top make. An entry's address is its folder at the top and its name.
+// The site the folders at the top make
 function siteOf(...top) {
   const each = []
   const walk = one => each.push(one) && one.folders.forEach(walk)
   top.forEach(walk)
-  top.forEach(one => one.entries.forEach(item => { item.href = `${one.href}${item.slug}/` }))
 
   const entries = top.flatMap(one => one.entries).sort((a, b) => b.date.localeCompare(a.date))
 
@@ -288,7 +288,7 @@ test('a picture larger than the text leads to its own file, once', () => {
 ** Pages
 ** ---------------------
 */
-test('every folder has a page, and an entry one beside each list it is in, and there is a 404', () => {
+test('every folder and entry has a page, an entry only in its own folder, and there is a 404', () => {
   assert.deepEqual(Object.keys(built()), [
     '/',
     '/writing/',
@@ -296,23 +296,12 @@ test('every folder has a page, and an entry one beside each list it is in, and t
     '/writing/middle/',
     '/writing/oldest/',
     '/favorites/',
-    '/favorites/a-tool/',
     '/favorites/links/',
-    '/favorites/links/a-tool/',
     '/favorites/links/tools/',
     '/favorites/links/tools/a-tool/',
     '/feed/',
     '/404.html',
   ])
-})
-
-test('an entry shown below the top stays in that list, and names its own address', () => {
-  const html = page('/favorites/links/a-tool/')
-  const own  = `<link rel="canonical" href="${SITE.url}/favorites/a-tool/">`
-
-  assert.ok(html.includes(own), 'its own address is the one at the top')
-  assert.match(html, /<a class="pane_back" href="\/favorites\/links\/">Links<\/a>/, 'back is to this list')
-  assert.match(html, /class="list_row" href="\/favorites\/links\/a-tool\/" aria-current/, 'marked in it')
 })
 
 test('a link that leaves the site opens in a new tab, and no other does', () => {
@@ -389,8 +378,8 @@ test('a folder lists all under it, says where it is, and the menu opens only whe
   const path    = /id="list-title"><span class="pane_path"><a class="pane_up" href="\/writing\/">writing<\/a>/
   const tools   = /<li style="--depth: 2"><a class="menu_item" href="\/favorites\/links\/tools\/">Tools <span/
 
-  assert.ok(kept['/writing/kerning/'] && kept['/writing/type/kerning/'], 'an entry is beside each list')
-  assert.match(kept['/writing/'], /href="\/writing\/kerning\/"/, 'and a row opens it beside its list')
+  assert.ok(kept['/writing/type/kerning/'] && !kept['/writing/kerning/'], 'an entry is in its own folder')
+  assert.match(kept['/writing/'], /href="\/writing\/type\/kerning\/"/, 'and in the list of the one above')
   assert.match(kept['/writing/type/'], path, 'whose list it leads up to')
   assert.match(kept['/writing/'], /<\/time> – Type<\/span>/, 'a row says its folder')
   assert.match(group(kept['/writing/type/kerning/']), /<details class="menu_subs" open>/, 'open here')
@@ -516,12 +505,11 @@ test('the feed holds the newest entries in full, with whole addresses and no new
   assert.ok(far.includes('src=&quot;//cdn.example/p.png&quot;'), 'an address on another host is left alone')
 })
 
-test('the sitemap lists pages, not the 404 nor an entry shown again below the top', () => {
-  build()
-  const xml = readFileSync(join(DIST, 'sitemap.xml'), 'utf8')
+test('the sitemap lists pages, not the 404', () => {
+  const xml = sitemap(Object.keys(built()).filter(path => path.endsWith('/')))
 
-  assert.doesNotMatch(xml, /\/writing\/type\/honor-content\//)
-  assert.ok(xml.includes(`<loc>${SITE.url}/writing/honor-content/</loc>`))
+  assert.equal(xml.match(/<loc>/g).length, 10)
+  assert.ok(xml.includes(`<loc>${SITE.url}/writing/oldest/</loc>`))
   assert.doesNotMatch(xml, /404/)
 })
 
@@ -678,16 +666,16 @@ test('the admin\'s settings go into site.json, and only when they make sense', a
 
 test('an entry that moved is led to from where it was published', () => {
   writeFileSync(file('addresses.json'), JSON.stringify({
-    '2026-11-28-honor-content': ['/writing/gone/honor-content/', '/writing/type/honor-content/'],
+    '2026-11-28-honor-content': ['/writing/honor-content/', '/writing/type/honor-content/'],
   }))
   build()
 
   const rules = readFileSync(join(DIST, '.htaccess'), 'utf8')
 
-  const led   = /\nRewriteRule \^writing\/gone\/honor-content\/\?\$ \/writing\/honor-content\/ \[R=301,L\]\n/
+  const led   = /\nRewriteRule \^writing\/honor-content\/\?\$ \/writing\/type\/honor-content\/ \[R=301,L\]\n/
 
   assert.match(rules, led)
-  assert.doesNotMatch(rules, /\^writing\/type\/honor-content/, 'not from where it is shown still')
+  assert.doesNotMatch(rules, /\^writing\/type\/honor-content/, 'not from where it is')
   rmSync(file('addresses.json'))
 })
 

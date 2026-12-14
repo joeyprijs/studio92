@@ -139,7 +139,11 @@ end of the bar.
 
 A folder's page lists everything in it and in the folders under it, the newest
 first, with the newest entry beside the list. Its title says the folder it is
-in, as *Favorites / Links*, and that name leads up to it.
+in, as *Favorites / Links*, and that name leads up to it. Where the list stands
+beside the text, a row opens its entry in the text's place only: the list you
+are in stays, and the address becomes the entry's own, in its own folder.
+Without script, or after a reload, the entry stands beside its own folder's
+list.
 
 A folder is called by its name on disk: `the-site` is The site. A `folder.md` in
 it can say more, in its header:
@@ -165,13 +169,7 @@ every folder beside the one you move its `order`. A top folder cannot be called
 ### Entries: `content/writing/notes/2026-12-04-a-title.md`
 
 Every entry is a file in a folder, whatever it is about. The file name gives the
-date and the address: the folder at the top and the name (`/writing/a-title/`),
-so the address stays when the file moves to another folder. The entry is also
-shown beside the list of each folder it is in (`/writing/notes/a-title/`): a
-row opens its entry beside the list you clicked it in, and Newer, Older, the
-keys and the way back follow that list. Those pages name the entry's own
-address as the one to keep. Two entries under one folder at the top cannot
-share a name. The header has a `title` and,
+date and the address (`/writing/notes/a-title/`). The header has a `title` and,
 if you like:
 
 - `lede`: the line under the title, which the list shows under it too.
@@ -201,13 +199,11 @@ for sharing. It is fetched once and kept with your content, so the build asks
 nobody and a reader's browser is sent nowhere for it. The example has none: a
 picture is someone's work, and not ours to hand out.
 
-**Moving.** An entry's own address stays when it moves to another folder, but
-the pages that show it beside a folder's list change with it, and its own one
-changes when it moves to another folder at the top. Publishing keeps every
-address an entry had in `content/addresses.json`, by its file name, and the next
-build gives the host a rule (`.htaccess`) that leads each old address that is no
-page any more to the entry's own. An entry that gets another name or day starts
-over.
+**Moving.** An entry's address changes when it moves to another folder or a
+folder it is in is renamed. Publishing keeps every address an entry had in
+`content/addresses.json`, by its file name, and the next build gives the host a
+rule (`.htaccess`) that leads each old address to the new one. An entry that gets
+another name or day starts over.
 
 Under the bar of every page lies a ribbon: the year in its 52 weeks, each in
 the colour of its month. The colours go once round the wheel in a year: blue in
@@ -314,8 +310,7 @@ No key does anything while you type.
   leads to a page that says what a feed is for and gives its address.
 - **`search.json`:** everything the search box can find: the folders, and the
   entries, each by any word in its text and the host its link leads to.
-- **`sitemap.xml`**, the address of every page but those that show an entry
-  again beside the list of a folder below the top, and a `robots.txt` that tells
+- **`sitemap.xml`**, the address of every page, and a `robots.txt` that tells
   search engines where it is. A `robots.txt` of your own in `root/` takes its
   place.
 - **`assets/`:** scripts, fonts and images as they are, and the stylesheets
