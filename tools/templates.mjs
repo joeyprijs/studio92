@@ -136,11 +136,11 @@ function menu(here, path, { elsewhere = [], folders = [], colophon = false } = {
   ]
   const list = rows => rows.map(row => `<li>${row}</li>`).join('\n')
 
-  // The foot of the menu, apart from the folders: your places elsewhere,
-  // under their name, and the rows of the site itself
+  // The foot of the menu, apart from the folders: your places elsewhere, and
+  // under a rule the rows of the site itself. The places need no heading: the
+  // mark of a link that leaves says it, and the list is named for a reader.
   const elsewhereRows = places.length ? `
-    <p class="menu_label" id="menu-elsewhere">Elsewhere</p>
-    <ul class="menu_list" role="list" aria-labelledby="menu-elsewhere">
+    <ul class="menu_list" role="list" aria-label="Elsewhere">
 ${indent(list(places), 6)}
     </ul>
 ` : ''

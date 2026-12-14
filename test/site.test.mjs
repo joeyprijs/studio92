@@ -476,7 +476,7 @@ test('read across, the bars say the address: the brand, the list\'s folders, the
 })
 
 test('the foot of the menu holds the places elsewhere and then the site\'s own rows', () => {
-  const foot = /<\/ul>\s*<div class="menu_base">\s*<p class="menu_label"[^>]*>Elsewhere<\/p>[\s\S]*?rel="me"/
+  const foot = /<\/ul>\s*<div class="menu_base">\s*<ul class="menu_list" role="list" aria-label="Elsewhere">[\s\S]*?rel="me"/
   const ends = /aria-label="Site">[\s\S]*?RSS feed<\/a><\/li>\s*<\/ul>\s*<\/div>\s*<\/nav>/
 
   assert.match(page('/'), foot)

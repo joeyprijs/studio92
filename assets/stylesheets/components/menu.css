@@ -152,12 +152,13 @@
   position: relative;
 }
 
-/* The foot of the menu: your places elsewhere under their name, and the rows
-   of the site itself, under a rule from edge to edge. Beside the page, when
-   the folders do not fit, they scroll and the foot stays, as at the foot of
-   an app's sidebar. Where the menu lies over the page, on a small screen, it
-   scrolls with the rest. Each row has an icon where a folder has its arrow,
-   so its words stand where the folders' names do. */
+/* The foot of the menu, under a rule from edge to edge: your places
+   elsewhere, and under a rule of their own the rows of the site itself.
+   Beside the page, when the folders do not fit, they scroll and the foot
+   stays, as at the foot of an app's sidebar. Where the menu lies over the
+   page, on a small screen, it scrolls with the rest. Each row has an icon
+   where a folder has its arrow, so its words stand where the folders'
+   names do. */
 .menu_base {
   display: flex;
   flex-direction: column;
@@ -191,14 +192,6 @@
   top: 50%;
   left: var(--sp--100);
   translate: 0 -50%;
-  color: var(--co_mute);
-}
-
-.menu_label {
-  margin: 0;
-  padding-inline: var(--sp--100);
-  font-weight: var(--fw--medium);
-  line-height: var(--sp--600); /* as tall as a row */
   color: var(--co_mute);
 }
 
@@ -317,10 +310,6 @@ button.menu_item {
   .menu_item,
   .menu_toggle {
     min-height: var(--sp--400);
-  }
-
-  .menu_label {
-    line-height: var(--sp--400);
   }
 
   .menu_toggle {
