@@ -175,7 +175,7 @@ const DRAWN = {
   // A link that leaves: the window, and the corner of the one behind it, as in arrow.css
   out:      '<path d="M2.75 6.75h6.5v6.5h-6.5zM6.75 4.25v-1.5h6.5v6.5h-1.5"/>',
   search:   '<path d="M5 2.25h3.5l2.25 2.25v3.5L8.5 10.25H5L2.75 8V4.5zM10 10l4.25 4.25"/>',
-  colophon: '<path d="M3.25 1.75h6.25l3.25 3.25v9.25h-9.5zM9.25 1.75v3.5h3.5"/>'
+  colophon: '<path d="M3.25 1.75h6.25l3.25 3.25v9.25h-9.5z"/>'
     + solid('M5.5 10.5h5v1.5h-5z'),
   feed:     `<path d="M2.75 2.75h4l6.5 6.5v4M2.75 7h1.5l4.75 4.75v1.5"/>${solid('M2 11.5h2.5v2.5H2z')}`,
   menu:     '<path d="M2 4.75h12M2 8.25h12M2 11.75h12"/>',
