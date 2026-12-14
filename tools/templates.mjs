@@ -125,7 +125,9 @@ function menu(here, path, { elsewhere = [], folders = [], colophon = false } = {
     `<a class="menu_item external" href="${escape(link.url)}" rel="me">${escape(link.label)}</a>`
   ))
 
-  // The colophon has a row of its own when the site has one
+  // The rows of the site itself, at the foot of the menu, apart from the
+  // folders. Search and Theme wait for script (application.js). The colophon
+  // has a row of its own when the site has one.
   const at   = name => current(here === name, true)
   const site = [
     '<button class="menu_item menu_search" type="button" data-search hidden>Search</button>',
@@ -134,29 +136,30 @@ function menu(here, path, { elsewhere = [], folders = [], colophon = false } = {
     '<button class="menu_item menu_theme" type="button" data-theme-switch data-hotkey="t" '
       + 'aria-keyshortcuts="t" hidden>Theme <span class="menu_value" data-theme-label>Auto</span></button>',
   ]
-  // Search and Theme wait for script, so Site counts them only once they are shown (application.js)
   const outside = places.length ? menuGroup('Elsewhere', places) : ''
-  const groups  = [menuGroup('Site', site, site.length - 2, false), outside]
 
   return `<nav class="pane pane--menu menu" id="menu" popover aria-label="Main">
   ${brandLink('/', BRAND, folders, here === 'about')}
   <button class="menu_close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close the menu">×</button>
 
   <ul class="menu_list menu_list--folders" role="list">
-${indent([items, ...groups].filter(Boolean).join('\n'), 4)}
+${indent([items, outside].filter(Boolean).join('\n'), 4)}
+  </ul>
+
+  <ul class="menu_list menu_site" role="list" aria-label="Site">
+${indent(site.map(row => `<li>${row}</li>`).join('\n'), 4)}
   </ul>
 </nav>`
 }
 
 // A group of the menu that is no folder, such as the places elsewhere: its
 // name stands as a folder does, with an arrow and a count, and its rows stand
-// a step in. It has no page, so its whole row opens and closes it. Elsewhere
-// is open on every page; Site starts closed, and once opened application.js
-// keeps it open, as it does a folder.
-function menuGroup(name, rows, shown = rows.length, open = true) {
+// a step in. It has no page, so its whole row opens and closes it. It is
+// open on every page: application.js does not keep it closed.
+function menuGroup(name, rows) {
   return `<li class="menu_group">
-  <details class="menu_subs" data-group="${name.toLowerCase()}"${open ? ' open' : ''}>
-    <summary class="menu_item menu_heading">${CHEVRON}${name} ${menuValue(shown)}</summary>
+  <details class="menu_subs" data-group="${name.toLowerCase()}" open>
+    <summary class="menu_item menu_heading">${CHEVRON}${name} ${menuValue(rows.length)}</summary>
     <ul class="menu_list" role="list">
 ${indent(rows.map(row => `<li style="--depth: 1">${row}</li>`).join('\n'), 6)}
     </ul>
@@ -165,11 +168,18 @@ ${indent(rows.map(row => `<li style="--depth: 1">${row}</li>`).join('\n'), 6)}
 }
 
 /*
-** Menu button
-** Description: Opens the menu on small screens, where it has no pane of
-**              its own. It works without script: the menu is a popover.
+** Menu and search buttons
+** Description: On small screens, where the menu has no pane of its own.
+**              The menu button works without script: the menu is a popover.
 ** ---------------------
 */
+// Opens the search box where the menu, with Search at its foot, is out of sight.
+// It waits hidden for script, as Search in the menu does.
+const searchButton = '<button class="pane_menu pane_search" type="button" aria-label="Search" '
+  + `data-search hidden>
+  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+</button>`
+
 const menuButton = `<button class="pane_menu" type="button" popovertarget="menu" aria-label="Menu">
   <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
 </button>`
@@ -305,6 +315,7 @@ function contentPane({ path, back, article, day, listName, shared, crumb }) {
     back ? `<a class="pane_back" href="${back[0]}">${back[1]}</a>` : menuButton,
     opener,
     `<p class="crumbs"><span class="crumbs_slash">/</span>${last}</p>`,
+    searchButton,
     band,
   ]
 

@@ -72,7 +72,7 @@ if (search) {
   const none    = search.querySelector('.search_none')
   const failed  = search.querySelector('[data-search-failed]')
   const row     = search.querySelector('template').content
-  const button  = document.querySelector('[data-search]')
+  const buttons = document.querySelectorAll('[data-search]') // in the menu, and in the bar on a small screen
 
   let items
 
@@ -164,24 +164,10 @@ if (search) {
   // The foot of the box names the keys that open it: on a Mac, the Mac's own
   if (/Mac/.test(navigator.platform)) search.querySelector('[data-search-key]').textContent = '⌘K'
 
-  if (button) {
+  for (const button of buttons) {
     button.addEventListener('click', open)
     button.hidden = false
   }
-}
-
-/*
-** Counts of the menu's groups
-** Description: Search and Theme need script, and wait hidden without it.
-**              The count of their group is made without them: now that
-**              they are shown, it says what is there.
-** ---------------------
-<summary class="menu_item menu_heading">Site <span class="menu_value">2</span></summary>
-** ---------------------
-*/
-for (const heading of document.querySelectorAll('.menu_heading')) {
-  const rows = heading.nextElementSibling.querySelectorAll(':scope > li:not(:has(> [hidden]))')
-  heading.querySelector('.menu_value').textContent = rows.length
 }
 
 /*
@@ -208,8 +194,8 @@ if (document.querySelector('[data-missing]')) {
 **              too when you go on: a group closes only when you close it.
 **              The ones you opened before are opened here. A group is
 **              known by the address of its row.
-**              A group that is no folder (Elsewhere, Site: data-group)
-**              is known by its name, after a #.
+**              A group that is no folder (Elsewhere: data-group)
+**              is left out: it is open on every page.
 ** ---------------------
 <li class="menu_group">
   <a class="menu_item" href="/favorites/">Favorites</a>
@@ -219,12 +205,11 @@ if (document.querySelector('[data-missing]')) {
 </li>
 ** ---------------------
 */
-const groups = document.querySelectorAll('.menu_subs')
+const groups = document.querySelectorAll('.menu_subs:not([data-group])')
 
 if (groups.length) {
   const kept   = 'menu: open'
-  const nameOf = group => (group.dataset.group ? `#${group.dataset.group}`
-    : group.previousElementSibling.getAttribute('href'))
+  const nameOf = group => group.previousElementSibling.getAttribute('href')
 
   let opened = []
   try { opened = JSON.parse(localStorage.getItem(kept)) ?? [] } catch {}
@@ -335,7 +320,7 @@ if (bar && heading) {
   title.className   = 'pane_now'
   title.textContent = heading.textContent
   title.setAttribute('aria-hidden', 'true') // the heading itself is still in the page
-  bar.append(title)
+  bar.querySelector('.crumbs').after(title) // in its place, before the search button
 
   // Out of view above the bar, not waiting below the fold
   new IntersectionObserver(([entry]) => {

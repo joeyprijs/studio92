@@ -133,7 +133,11 @@ open, from page to page and visit to visit, until you close it, as in the
 sidebar of an app. Without JavaScript only the groups on the way to where you
 are are open. Every row says how many entries are in it and
 under it. Folders stand in the order of their names, unless a `folder.md` gives them
-a place (`order`, below), and one shows only once something is in it.
+a place (`order`, below), and one shows only once something is in it. Your places
+elsewhere follow the folders, as a group of their own. Search, the colophon, the
+feed and the theme stand apart at the foot of the menu, and stay there while the
+folders scroll above them; on a small screen the search also has a button at the
+end of the bar.
 
 A folder's page lists everything in it and in the folders under it, the newest
 first, with the newest entry beside the list. Its title says the folder it is

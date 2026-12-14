@@ -446,6 +446,18 @@ h1, h2, h3, h4 {
   }
 }
 
+/* The search button at the end of the bar, where the menu is out of sight:
+   the address, or the title in its place, stands right beside it */
+.pane_search {
+  margin-inline: 0 calc(var(--sp--100) * -1);
+}
+
+@media (width < 64em) {
+  .pane_bar > :is(.crumbs, .pane_now) {
+    margin-inline-start: auto;
+  }
+}
+
 /*
 ** Over the page
 ** Description: A pane with no place of its own beside the others waits off

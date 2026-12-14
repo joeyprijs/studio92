@@ -152,13 +152,25 @@
   position: relative;
 }
 
-/* The first group that is no folder (Site)
+/* The first group that is no folder (Elsewhere)
    is set apart from the folders by a rule from edge to edge, as the brand is */
 .menu_list--folders > :not(:has(> [data-group])) + :has(> [data-group]) {
   margin-block-start: var(--sp--100);
   margin-inline: calc(var(--sp--100) * -1);
   padding: var(--sp--100) var(--sp--100) 0;
   border-top: 1px solid var(--co_line);
+}
+
+/* The rows of the site itself: at the foot of the menu, under a rule from
+   edge to edge. When the folders do not fit, they scroll and these stay,
+   as at the foot of an app's sidebar. */
+.menu_site {
+  position: sticky;
+  bottom: calc(var(--sp--100) * -1); /* down over the menu's own room under it */
+  margin: auto calc(var(--sp--100) * -1) calc(var(--sp--100) * -1);
+  padding: var(--sp--100);
+  border-top: 1px solid var(--co_line);
+  background: var(--co_code);
 }
 
 .menu_subs > .menu_list {
