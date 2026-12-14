@@ -28,8 +28,7 @@ It runs [studio92.dev](https://studio92.dev).
   mark: two windows.
 - **A design of its own** for an entry that wants one: give it a stylesheet and
   its page gets the whole window, as the art-directed articles of 2008 did.
-- **One colour scheme, Tokyo Night:** Day where the system is light, Night
-  where it is dark.
+- **One colour scheme, dark:** Tokyo Night's Night, whatever the system says.
 - **For others' machines:** an Atom feed, a sitemap, and a title and description
   for a link pasted in a chat.
 - **An admin** on your own machine: forms in the browser for everything above,
@@ -379,13 +378,13 @@ ignore both.
   Both are in `assets/fonts`, so no page asks another site for anything.
 - **Insets:** two distances that words keep from an edge, each under one name:
   in a row you can pick, and in a pane.
-- **Colours:** Tokyo Night, Day for light and Night for dark, each colour given
-  once for both. Three are the surfaces, a step of brightness apart: the menu
-  lies furthest back, the list in between, the text nearest. One is an accent,
-  used for links and little else. Code and the ribbon's twelve months take
-  the scheme's own colours too. Day's text colours are a step darker than the
-  scheme has them, so that every text reads at 4.5 to 1 or more on what it
-  lies on.
+- **Colours:** Tokyo Night's Night, always: `color-scheme` is dark. Three are
+  the surfaces, a step of brightness apart: the menu lies furthest back, the
+  list in between, the text nearest. One is an accent, used for links and
+  little else. Code and the ribbon's twelve months take the scheme's own
+  colours too. Each colour is still given for Day as well, so letting light
+  back in is one line; Day's text colours are a step darker than the scheme
+  has them, so that every text reads at 4.5 to 1 or more on what it lies on.
 
 The stylesheets are plain CSS in layers: Grillplate's reset and variables, then
 the colours and sizes, then one file for each component (`app`, `menu`, `list`,

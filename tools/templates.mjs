@@ -481,7 +481,7 @@ export function render({
 
     <title>${curly(escape(title))}</title>
     <meta name="description" content="${escape(description)}">
-    <meta name="color-scheme" content="light dark">
+    <meta name="color-scheme" content="dark">
 
     <meta property="og:title" content="${escape(pasted)}">
     <meta property="og:description" content="${escape(description)}">

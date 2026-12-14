@@ -32,4 +32,4 @@ Set in [Inter](https://rsms.me/inter/) by Rasmus Andersson, with [JetBrains Mono
 
 ## Colour
 
-The colours are [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme), enkia's scheme, with the values of [folke's port](https://github.com/folke/tokyonight.nvim): Day when your system is light, Night when it is dark. Code and the ribbon under the bar take its colours too. Day's text is a step darker than the scheme has it, so that it reads well at the sizes here.
+The colours are [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme), enkia's scheme, in the values of [folke's port](https://github.com/folke/tokyonight.nvim): its Night, whether your system is light or dark. Code and the ribbon under the bar take its colours too.

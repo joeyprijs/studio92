@@ -61,11 +61,13 @@
 
   /*
   ** Colors
-  ** Description: Tokyo Night, by enkia and folke: Day where the system
-  **              is light, Night where it is dark. light-dark(light,
-  **              dark) follows color-scheme, which Grillplate sets to
-  **              follow the system. It is the site's one scheme: an
-  **              entry with a design of its own brings its own colours.
+  ** Description: Tokyo Night, by enkia and folke. The site is dark, Night,
+  **              whatever the system says: color-scheme is dark here,
+  **              where Grillplate lets it follow the system. Each colour
+  **              is still given as light-dark(Day, Night), so letting
+  **              light back in is that one line. It is the site's one
+  **              scheme: an entry with a design of its own brings its
+  **              own colours.
   **              Three of them are the surfaces, from furthest back to
   **              nearest: --co_code (the menu, and a block of code),
   **              --co_pane (the list) and --co_paper (the text): its
@@ -76,6 +78,8 @@
   **              github.com/folke/tokyonight.nvim (extras/lua)
   ** ---------------------
   */
+  color-scheme: dark;
+
   --co_code:   light-dark(#c1c9df, #0c0e14); /* bg_dark1 */
   --co_pane:   light-dark(#d0d5e3, #16161e); /* bg_dark */
   --co_paper:  light-dark(#e1e2e7, #1a1b26); /* bg */
