@@ -61,48 +61,69 @@
 
   /*
   ** Colors
-  ** Description: light-dark(light, dark) follows color-scheme,
-  **              which Grillplate sets to follow the system.
+  ** Description: Tokyo Night, by enkia and folke: Day where the system
+  **              is light, Night where it is dark. light-dark(light,
+  **              dark) follows color-scheme, which Grillplate sets to
+  **              follow the system. It is the site's one scheme: an
+  **              entry with a design of its own brings its own colours.
   **              Three of them are the surfaces, from furthest back to
   **              nearest: --co_code (the menu, and a block of code),
-  **              --co_pane (the list) and --co_paper (the text).
-  **              Light is Radix Colors' Sand, a warm grey, kept bright:
-  **              step 2 and 1 behind white, 6 for a line, 11 for quiet
-  **              text and 12 for text. Its links are Radix Indigo 11.
-  **              https://www.radix-ui.com/colors
+  **              --co_pane (the list) and --co_paper (the text): its
+  **              bg_dark1, bg_dark and bg.
+  **              Day's text colours are its own, a step darker: as the
+  **              scheme has them, none reads at 4.5 to 1 on the menu.
+  **              Each is darkened in its own hue until it does.
+  **              github.com/folke/tokyonight.nvim (extras/lua)
   ** ---------------------
   */
-  --co_pane:   light-dark(#fdfdfc, #141518); /* sand 1 */
-  --co_paper:  light-dark(#ffffff, #181a1d);
-  --co_code:   light-dark(#f9f9f8, #0f1012); /* sand 2 */
-  --co_line:   light-dark(#dad9d6, #2b2e34); /* sand 6 */
-  --co_ink:    light-dark(#21201c, #ecedef); /* sand 12 */
-  --co_body:   light-dark(#21201c, #d2d4d9); /* sand 12 */
-  --co_mute:   light-dark(#63635e, #9da1ab); /* sand 11 */
-  --co_accent: light-dark(#3a5bc7, #8aa8ff); /* indigo 11 */
+  --co_code:   light-dark(#c1c9df, #0c0e14); /* bg_dark1 */
+  --co_pane:   light-dark(#d0d5e3, #16161e); /* bg_dark */
+  --co_paper:  light-dark(#e1e2e7, #1a1b26); /* bg */
+  --co_line:   light-dark(#a8aecb, #292e42); /* Day: fg_gutter, as bg_highlight hides on the menu */
+  --co_ink:    light-dark(#284fac, #c0caf5); /* fg */
+  --co_body:   light-dark(#42518c, #a9b1d6); /* fg_dark, the editor's foreground */
+  --co_mute:   light-dark(#4b527a, #9aa5ce); /* dark5; its text colour for prose */
+  --co_accent: light-dark(#0058c1, #7aa2f7); /* blue */
+
+  /*
+  ** Code
+  ** Description: Tokyo Night's own colours for code (prose.css), Day's a
+  **              step darker as above
+  ** ---------------------
+  */
+  --sx_comment: light-dark(#4b527a, #737aa2); /* dark5 */
+  --sx_keyword: light-dark(#7425c5, #bb9af7); /* magenta */
+  --sx_name:    light-dark(#004fb7, #7aa2f7); /* blue */
+  --sx_type:    light-dark(#005d6f, #2ac3de); /* blue1 */
+  --sx_string:  light-dark(#425d21, #9ece6a); /* green */
+  --sx_number:  light-dark(#8e3c00, #ff9e64); /* orange */
+  --sx_attr:    light-dark(#255e57, #73daca); /* green1 */
+
+  /*
+  ** The ribbon
+  ** Description: Its twelve months, once round the scheme (ribbon.css)
+  ** ---------------------
+  */
+  --ribbon_1:  light-dark(#2e7de9, #7aa2f7); /* blue */
+  --ribbon_2:  light-dark(#007197, #7dcfff); /* cyan */
+  --ribbon_3:  light-dark(#188092, #2ac3de); /* blue1 */
+  --ribbon_4:  light-dark(#387068, #73daca); /* green1 */
+  --ribbon_5:  light-dark(#118c74, #1abc9c); /* teal */
+  --ribbon_6:  light-dark(#587539, #9ece6a); /* green */
+  --ribbon_7:  light-dark(#8c6c3e, #e0af68); /* yellow */
+  --ribbon_8:  light-dark(#b15c00, #ff9e64); /* orange */
+  --ribbon_9:  light-dark(#c64343, #db4b4b); /* red1 */
+  --ribbon_10: light-dark(#f52a65, #f7768e); /* red */
+  --ribbon_11: light-dark(#9854f1, #bb9af7); /* magenta */
+  --ribbon_12: light-dark(#7847bd, #9d7cd8); /* purple */
 
   /*
   ** Colors - States
   ** Description: The same everywhere something can be picked. Hover is a
   **              light wash of the ink, so it works on any surface.
-  **              Pressed and current: in light a stronger wash, so the
-  **              step is the same on the menu as on the list, and in
-  **              dark one solid colour.
+  **              Pressed and current: the scheme's bg_highlight.
   ** ---------------------
   */
-  --co_hover:  color-mix(in srgb, var(--co_ink) 4%, transparent);
-  --co_select: light-dark(color-mix(in srgb, var(--co_ink) 9%, transparent), #282b31);
-}
-
-/*
-** Theme switch
-** Description: Set by assets/javascript/theme.js. No attribute follows the system.
-** ---------------------
-*/
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-  color-scheme: dark;
+  --co_hover:  color-mix(in srgb, var(--co_ink) 6%, transparent);
+  --co_select: light-dark(#c4c8da, #292e42); /* bg_highlight */
 }

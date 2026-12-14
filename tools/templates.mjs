@@ -126,15 +126,13 @@ function menu(here, path, { elsewhere = [], folders = [], colophon = false } = {
   ))
 
   // The rows of the site itself, at the foot of the menu, apart from the
-  // folders. Search and Theme wait for script (application.js). The colophon
+  // folders. Search waits for script (application.js). The colophon
   // has a row of its own when the site has one.
   const at   = name => current(here === name, true)
   const site = [
     '<button class="menu_item menu_search" type="button" data-search hidden>Search</button>',
     ...colophon ? [`<a class="menu_item" href="/colophon/"${at('colophon')}>Colophon</a>`] : [],
     `<a class="menu_item" href="/feed/"${at('feed')}>RSS feed</a>`,
-    '<button class="menu_item menu_theme" type="button" data-theme-switch data-hotkey="t" '
-      + 'aria-keyshortcuts="t" hidden>Theme <span class="menu_value" data-theme-label>Auto</span></button>',
   ]
   // The places elsewhere, after the folders: a name and the links, with no
   // arrow or count, as they are no folder and lead off the site
@@ -411,7 +409,6 @@ const searchBox = keys => `<dialog class="search" aria-label="Search">
     <span><kbd>1</kbd>–<kbd>${keys}</kbd> Home and folders</span>
     <span><kbd>J</kbd> <kbd>K</kbd> List</span>
     <span><kbd data-search-key>Ctrl K</kbd> Search</span>
-    <span><kbd>T</kbd> Theme</span>
   </p>
 
   <template>

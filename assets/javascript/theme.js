@@ -7,16 +7,6 @@
 */
 
 /*
-** Theme
-** Description: Applies a saved theme
-** ---------------------
-*/
-try {
-  const theme = localStorage.getItem('theme')
-  if (theme) document.documentElement.dataset.theme = theme
-} catch {}
-
-/*
 ** Page changes
 ** Description: Says which way a change of page goes: deeper, from a list
 **              into one of its entries, or back out to the list. On a

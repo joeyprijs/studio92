@@ -487,7 +487,7 @@ test('read across, the bars say the address: the brand, the list\'s folders, the
 
 test('after the folders the places elsewhere, and at the foot of the menu the site\'s own rows', () => {
   const after = /<\/ul>\s*<div class="menu_elsewhere">\s*<p class="menu_label"[^>]*>Elsewhere<\/p>/
-  const foot  = /rel="me"[^\n]*\s*<\/ul>\s*<\/div>\s*<ul class="menu_list menu_site"[\s\S]*?Theme[^\n]*\s*<\/ul>\s*<\/nav>/
+  const foot  = /rel="me"[^\n]*\s*<\/ul>\s*<\/div>\s*<ul class="menu_list menu_site"[\s\S]*?RSS feed[^\n]*\s*<\/ul>\s*<\/nav>/
 
   assert.match(page('/'), after)
   assert.match(page('/'), foot)

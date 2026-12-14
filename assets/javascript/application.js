@@ -6,44 +6,6 @@
 */
 
 /*
-** Theme switch
-** Description: Goes through auto, light and dark, and then the themes that
-**              themes.css names in --themes. Auto follows the system.
-** ---------------------
-<button type="button" data-theme-switch hidden>
-  Theme <span data-theme-label>Auto</span>
-</button>
-** ---------------------
-*/
-const themeSwitch = document.querySelector('[data-theme-switch]')
-
-if (themeSwitch) {
-  const root   = document.documentElement
-  const label  = themeSwitch.querySelector('[data-theme-label]')
-  const named  = getComputedStyle(root).getPropertyValue('--themes').split(/\s+/).filter(Boolean)
-  const themes = ['auto', 'light', 'dark', ...named]
-
-  const currentTheme = () => root.dataset.theme || 'auto'
-
-  themeSwitch.addEventListener('click', () => {
-    const theme = themes[(themes.indexOf(currentTheme()) + 1) % themes.length]
-
-    if (theme === 'auto') delete root.dataset.theme
-    else root.dataset.theme = theme
-
-    try {
-      if (theme === 'auto') localStorage.removeItem('theme')
-      else localStorage.setItem('theme', theme)
-    } catch {}
-
-    label.textContent = theme.replaceAll('-', ' ')
-  })
-
-  label.textContent = currentTheme().replaceAll('-', ' ')
-  themeSwitch.hidden = false
-}
-
-/*
 ** Search
 ** Description: A box over the page that finds a page by its words. It opens
 **              from its row in the menu, or with Cmd+K (Ctrl+K off a Mac).

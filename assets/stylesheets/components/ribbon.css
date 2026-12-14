@@ -34,31 +34,6 @@
 </nav>
 ** ---------------------
 */
-/*
-** The months' colours
-** Description: Twelve hues of Radix Colors, once round the wheel: blue in
-**              January, green in spring, gold in summer, red and plum in
-**              autumn, violet in December. Each is step 11, the strong
-**              one of its scale, light and dark. A theme of themes.css
-**              gives the twelve from its own colours instead.
-**              https://www.radix-ui.com/colors
-** ---------------------
-*/
-:root {
-  --ribbon_1:  light-dark(#0d74ce, #70b8ff); /* blue */
-  --ribbon_2:  light-dark(#107d98, #4ccce6); /* cyan */
-  --ribbon_3:  light-dark(#008573, #0bd8b6); /* teal */
-  --ribbon_4:  light-dark(#2a7e3b, #71d083); /* grass */
-  --ribbon_5:  light-dark(#5c7c2f, #bde56c); /* lime */
-  --ribbon_6:  light-dark(#9e6c00, #f5e147); /* yellow */
-  --ribbon_7:  light-dark(#ab6400, #ffca16); /* amber */
-  --ribbon_8:  light-dark(#cc4e00, #ffa057); /* orange */
-  --ribbon_9:  light-dark(#d13415, #ff977d); /* tomato */
-  --ribbon_10: light-dark(#cb1d63, #ff92ad); /* crimson */
-  --ribbon_11: light-dark(#953ea3, #e796f3); /* plum */
-  --ribbon_12: light-dark(#6550b9, #baa7ff); /* violet */
-}
-
 /* On a small screen the bar sticks, and is above the page already */
 .pane_bar:has(> .ribbon) {
   position: relative;
@@ -75,13 +50,13 @@
   pointer-events: none;
 
   /* A month holds its weeks. It draws nothing itself, and only gives them its two colours:
-     bright, which is the month's colour (--ribbon_1 to --ribbon_12, below and in themes.css),
-     and at rest, which is that colour near the paper: a pale tint on light paper, deep on
-     dark, as strong as it is in the scheme. */
+     bright, which is the month's colour (--ribbon_1 to --ribbon_12, in theme.css),
+     and at rest, which is that colour near the paper: on light paper a tint of it, mixed into
+     the paper of the theme, whatever its shade; on dark, deep, as strong as it is in the scheme. */
   > span {
     display: contents;
     --rest: light-dark(
-      oklch(from var(--lit) 0.89 min(c, 0.075) h),
+      color-mix(in oklch, var(--lit) 40%, var(--co_paper)),
       oklch(from var(--lit) 0.46 c h)
     );
   }

@@ -232,13 +232,12 @@
   }
 }
 
-/* What a row has to say at its far end: a count, or the theme in use */
+/* What a row has to say at its far end: a count */
 .menu_value {
   font-variant-numeric: tabular-nums;
   font-size: var(--fs--label);
   line-height: var(--lh--label);
   font-weight: var(--fw--regular);
-  text-transform: capitalize;
   color: var(--co_mute);
 }
 
@@ -248,8 +247,8 @@
   margin-top: auto;
 }
 
-/* A row that is a button is made to look like the links beside it: two
-   in Site, and the folders a list lets you pick from */
+/* A row that is a button is made to look like the links beside it: Search
+   at the foot, and the folders a list lets you pick from */
 button.menu_item {
   width: 100%;
   border: 0;

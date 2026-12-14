@@ -228,13 +228,9 @@
   /*
   ** Code - Words by kind
   ** Description: The build marks the words of a block of code that names
-  **              its language. Three tones, all from the theme: comments
-  **              step back, the language's own words stand out by weight,
-  **              and what is written out, a string or a number, takes
-  **              the accent.
-  **              A theme that has colours of its own for code gives them
-  **              as --sx_ values (themes.css), and they take the place of
-  **              these.
+  **              its language. Its colours are Tokyo Night's for code, as
+  **              --sx_ values in theme.css: comments step back, and the
+  **              kinds of words each have their own.
   ** ---------------------
   <pre><code class="language-js">
     <span class="hljs-keyword">const</span> rows = <span class="hljs-number">12</span>
@@ -242,37 +238,34 @@
   ** ---------------------
   */
   & :is(.hljs-comment, .hljs-quote, .hljs-meta, .hljs-doctag) {
-    color: var(--sx_comment, var(--co_mute));
+    color: var(--sx_comment);
   }
 
   & :is(.hljs-keyword, .hljs-selector-tag, .hljs-name, .hljs-section) {
-    font-weight: var(--sx_weight, var(--fw--semibold));
-    color: var(--sx_keyword, var(--co_ink));
+    color: var(--sx_keyword);
   }
 
   & .hljs-title {
-    font-weight: var(--sx_weight, var(--fw--semibold));
-    color: var(--sx_name, var(--co_ink));
+    color: var(--sx_name);
   }
 
   & .hljs-type {
-    font-weight: var(--sx_weight, var(--fw--semibold));
-    color: var(--sx_type, var(--co_ink));
+    color: var(--sx_type);
   }
 
   & :is(.hljs-string, .hljs-regexp, .hljs-symbol, .hljs-bullet, .hljs-link) {
-    color: var(--sx_string, var(--co_accent));
+    color: var(--sx_string);
   }
 
   & :is(.hljs-number, .hljs-literal) {
-    color: var(--sx_number, var(--co_accent));
+    color: var(--sx_number);
   }
 
   & :is(
     .hljs-attr, .hljs-attribute, .hljs-property,
     .hljs-built_in, .hljs-selector-class, .hljs-selector-pseudo
   ) {
-    color: var(--sx_attr, inherit);
+    color: var(--sx_attr);
   }
 
   /*

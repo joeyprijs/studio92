@@ -28,9 +28,8 @@ It runs [studio92.dev](https://studio92.dev).
   mark: two windows.
 - **A design of its own** for an entry that wants one: give it a stylesheet and
   its page gets the whole window, as the art-directed articles of 2008 did.
-- **Light and dark**, following the system, with a switch in the menu, and six
-  themes after them: Flexoki, Gruvbox, Everforest, Rosé Pine, Catppuccin Mocha
-  and Tokyo Night.
+- **One colour scheme, Tokyo Night:** Day where the system is light, Night
+  where it is dark.
 - **For others' machines:** an Atom feed, a sitemap, and a title and description
   for a link pasted in a chat.
 - **An admin** on your own machine: forms in the browser for everything above,
@@ -134,8 +133,8 @@ sidebar of an app. Without JavaScript only the groups on the way to where you
 are are open. Every row says how many entries are in it and
 under it. Folders stand in the order of their names, unless a `folder.md` gives them
 a place (`order`, below), and one shows only once something is in it. Your places
-elsewhere follow the folders, as a group of their own. Search, the colophon, the
-feed and the theme stand apart at the foot of the menu, and stay there while the
+elsewhere follow the folders, under a name of their own. Search, the colophon
+and the feed stand apart at the foot of the menu, and stay there while the
 folders scroll above them; on a small screen the search also has a button at the
 end of the bar.
 
@@ -297,7 +296,6 @@ The example's writing has an entry that uses each of these once.
 | ↑ ↓ and Enter | In the search: choose a find and open it |
 | 1, 2, 3… | Home, by the site's name at the top of the menu, then each folder at the top, in the order of the menu. The folders in them have no number: there may be many |
 | J and K | Down and up the list in the second pane |
-| T | Switches the theme: auto, light, dark, and then the themes |
 
 The foot of the search box lists them, so the site itself says what they are.
 No key does anything while you type.
@@ -381,22 +379,17 @@ ignore both.
   Both are in `assets/fonts`, so no page asks another site for anything.
 - **Insets:** two distances that words keep from an edge, each under one name:
   in a row you can pick, and in a pane.
-- **Colours:** ten, each given once for light and once for dark. Three are the
-  surfaces, a step of brightness apart: the menu lies furthest back, the list
-  in between, the text nearest. One is an accent, used for links and little
-  else.
-
-- **Themes:** `assets/stylesheets/setup/themes.css` holds the themes the switch
-  offers after light and dark. Each is a colour scheme by someone else, with
-  its own values and its own rules for what a colour is for, down to the
-  colours of code. A theme is its name in `--themes` and one block that gives
-  the colours other values; add both and the switch has it. Every text in
-  every theme has a contrast of at least 4.5 to 1 with what it lies on.
+- **Colours:** Tokyo Night, Day for light and Night for dark, each colour given
+  once for both. Three are the surfaces, a step of brightness apart: the menu
+  lies furthest back, the list in between, the text nearest. One is an accent,
+  used for links and little else. Code and the ribbon's twelve months take
+  the scheme's own colours too. Day's text colours are a step darker than the
+  scheme has them, so that every text reads at 4.5 to 1 or more on what it
+  lies on.
 
 The stylesheets are plain CSS in layers: Grillplate's reset and variables, then
-the theme, then one file for each component (`app`, `menu`, `list`, `prose`,
-`ribbon`, `stage`, `button`, `search`, `arrow`), and the themes last, so a
-theme can change anything. Under 64em wide there is one pane at a time; from
+the colours and sizes, then one file for each component (`app`, `menu`, `list`,
+`prose`, `ribbon`, `stage`, `button`, `search`, `arrow`). Under 64em wide there is one pane at a time; from
 64em the panes sit side by side.
 
 ## How it is put together
@@ -422,8 +415,8 @@ There is no framework and no bundler: Node reads files and writes files.
 | `tools/new.mjs` | Starts an entry in a folder |
 | `test/site.test.mjs` | The tests: pages built from made-up content, one real build of the example, the admin's saves, and what a publish sends |
 
-In the browser, `assets/javascript/theme.js` runs before a page is drawn (the
-saved theme, and which way a change of page goes) and `application.js` after
+In the browser, `assets/javascript/theme.js` runs before a page is drawn
+(which way a change of page goes) and `application.js` after
 it (the search, the keys, the list's place, the title in the bar).
 
 The pages lean on things browsers have only had for a few years: popovers for
@@ -460,14 +453,10 @@ own beside its list like any other, pages that change without a fade.
   the SIL Open Font License. The licences sit next to the files in `assets/fonts`.
 - Markdown is read by [marked](https://marked.js.org), and code is marked up
   by [highlight.js](https://highlightjs.org).
-- The themes are other people's colour schemes, used with their own values:
-  [Flexoki](https://stephango.com/flexoki) by Steph Ango,
-  [Gruvbox](https://github.com/morhetz/gruvbox) by Pavel Pertsev,
-  [Everforest](https://github.com/sainnhe/everforest) by sainnhe,
-  [Rosé Pine](https://rosepinetheme.com),
-  [Catppuccin](https://catppuccin.com) and
-  [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme) by
-  enkia. All are under the MIT licence.
+- The colours are [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme)
+  by enkia, with Day's and Night's values from
+  [folke's port](https://github.com/folke/tokyonight.nvim), both under the MIT
+  licence.
 - The admin's Markdown editor is House (MD) by 37signals, copied from
   [Writebook](https://github.com/basecamp/writebook) under the MIT licence:
   `vendor/javascript/house.min.js` as of commit `2dc8ec0` (24 June 2024),
