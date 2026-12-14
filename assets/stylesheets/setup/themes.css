@@ -11,6 +11,8 @@
 **              first, from furthest back to nearest: the menu (and a
 **              block of code), the list, the text. The --sx_ colours are
 **              for code: without them code keeps its three plain tones.
+**              The --ribbon_ colours are the twelve months of the ribbon,
+**              from the scheme's own colours (ribbon.css).
 **              To add a theme, add both here: nothing else needs to know.
 **
 **              Every text in every theme has a contrast of 4.5 to 1 or
@@ -56,6 +58,20 @@
   --sx_number:  #4f3685; /* purple-700 */
   --sx_attr:    #1a4f8c; /* blue-700 */
   --sx_weight:  var(--fw--regular);
+
+  /* The ribbon: its eight 600 inks, two months to blue, green, yellow and purple */
+  --ribbon_1:  #205ea6; /* blue-600 */
+  --ribbon_2:  #205ea6; /* blue-600 */
+  --ribbon_3:  #24837b; /* cyan-600 */
+  --ribbon_4:  #66800b; /* green-600 */
+  --ribbon_5:  #66800b; /* green-600 */
+  --ribbon_6:  #ad8301; /* yellow-600 */
+  --ribbon_7:  #ad8301; /* yellow-600 */
+  --ribbon_8:  #bc5215; /* orange-600 */
+  --ribbon_9:  #af3029; /* red-600 */
+  --ribbon_10: #a02f6f; /* magenta-600 */
+  --ribbon_11: #5e409d; /* purple-600 */
+  --ribbon_12: #5e409d; /* purple-600 */
 }
 
 /*
@@ -88,6 +104,20 @@
   --sx_number:  #d3869b; /* bright purple */
   --sx_attr:    #83a598; /* bright blue */
   --sx_weight:  var(--fw--regular);
+
+  /* The ribbon: its seven bright colours, by season */
+  --ribbon_1:  #83a598; /* bright blue */
+  --ribbon_2:  #83a598; /* bright blue */
+  --ribbon_3:  #8ec07c; /* bright aqua */
+  --ribbon_4:  #b8bb26; /* bright green */
+  --ribbon_5:  #b8bb26; /* bright green */
+  --ribbon_6:  #fabd2f; /* bright yellow */
+  --ribbon_7:  #fabd2f; /* bright yellow */
+  --ribbon_8:  #fe8019; /* bright orange */
+  --ribbon_9:  #fb4934; /* bright red */
+  --ribbon_10: #fb4934; /* bright red */
+  --ribbon_11: #d3869b; /* bright purple */
+  --ribbon_12: #d3869b; /* bright purple */
 }
 
 /*
@@ -122,6 +152,20 @@
   --sx_number:  #d699b6; /* purple */
   --sx_attr:    #7fbbb3; /* blue */
   --sx_weight:  var(--fw--regular);
+
+  /* The ribbon: its seven colours, by season */
+  --ribbon_1:  #7fbbb3; /* blue */
+  --ribbon_2:  #7fbbb3; /* blue */
+  --ribbon_3:  #83c092; /* aqua */
+  --ribbon_4:  #a7c080; /* green */
+  --ribbon_5:  #a7c080; /* green */
+  --ribbon_6:  #dbbc7f; /* yellow */
+  --ribbon_7:  #dbbc7f; /* yellow */
+  --ribbon_8:  #e69875; /* orange */
+  --ribbon_9:  #e67e80; /* red */
+  --ribbon_10: #e67e80; /* red */
+  --ribbon_11: #d699b6; /* purple */
+  --ribbon_12: #d699b6; /* purple */
 }
 
 /*
@@ -157,6 +201,20 @@
   --sx_number:  #f6c177; /* gold */
   --sx_attr:    #9ccfd8; /* foam */
   --sx_weight:  var(--fw--regular);
+
+  /* The ribbon: its six colours, two months each */
+  --ribbon_1:  #31748f; /* pine */
+  --ribbon_2:  #31748f; /* pine */
+  --ribbon_3:  #9ccfd8; /* foam */
+  --ribbon_4:  #9ccfd8; /* foam */
+  --ribbon_5:  #f6c177; /* gold */
+  --ribbon_6:  #f6c177; /* gold */
+  --ribbon_7:  #ebbcba; /* rose */
+  --ribbon_8:  #ebbcba; /* rose */
+  --ribbon_9:  #eb6f92; /* love */
+  --ribbon_10: #eb6f92; /* love */
+  --ribbon_11: #c4a7e7; /* iris */
+  --ribbon_12: #c4a7e7; /* iris */
 }
 
 /*
@@ -190,6 +248,20 @@
   --sx_number:  #fab387; /* peach */
   --sx_attr:    #94e2d5; /* teal */
   --sx_weight:  var(--fw--regular);
+
+  /* The ribbon: twelve of its fourteen accents, once round */
+  --ribbon_1:  #89b4fa; /* blue */
+  --ribbon_2:  #74c7ec; /* sapphire */
+  --ribbon_3:  #89dceb; /* sky */
+  --ribbon_4:  #94e2d5; /* teal */
+  --ribbon_5:  #a6e3a1; /* green */
+  --ribbon_6:  #f9e2af; /* yellow */
+  --ribbon_7:  #fab387; /* peach */
+  --ribbon_8:  #eba0ac; /* maroon */
+  --ribbon_9:  #f38ba8; /* red */
+  --ribbon_10: #f5c2e7; /* pink */
+  --ribbon_11: #cba6f7; /* mauve */
+  --ribbon_12: #b4befe; /* lavender */
 }
 
 /*
@@ -225,6 +297,20 @@
   --sx_number:  #ff9e64; /* orange */
   --sx_attr:    #73daca; /* green1 */
   --sx_weight:  var(--fw--regular);
+
+  /* The ribbon: twelve of its colours, once round */
+  --ribbon_1:  #7aa2f7; /* blue */
+  --ribbon_2:  #7dcfff; /* cyan */
+  --ribbon_3:  #2ac3de; /* blue1 */
+  --ribbon_4:  #73daca; /* green1 */
+  --ribbon_5:  #1abc9c; /* teal */
+  --ribbon_6:  #9ece6a; /* green */
+  --ribbon_7:  #e0af68; /* yellow */
+  --ribbon_8:  #ff9e64; /* orange */
+  --ribbon_9:  #db4b4b; /* red1 */
+  --ribbon_10: #f7768e; /* red */
+  --ribbon_11: #bb9af7; /* magenta */
+  --ribbon_12: #9d7cd8; /* purple */
 }
 
 /*

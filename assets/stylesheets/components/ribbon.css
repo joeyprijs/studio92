@@ -31,6 +31,31 @@
 </nav>
 ** ---------------------
 */
+/*
+** The months' colours
+** Description: Twelve hues of Radix Colors, once round the wheel: blue in
+**              January, green in spring, gold in summer, red and plum in
+**              autumn, violet in December. Each is step 11, the strong
+**              one of its scale, light and dark. A theme of themes.css
+**              gives the twelve from its own colours instead.
+**              https://www.radix-ui.com/colors
+** ---------------------
+*/
+:root {
+  --ribbon_1:  light-dark(#0d74ce, #70b8ff); /* blue */
+  --ribbon_2:  light-dark(#107d98, #4ccce6); /* cyan */
+  --ribbon_3:  light-dark(#008573, #0bd8b6); /* teal */
+  --ribbon_4:  light-dark(#2a7e3b, #71d083); /* grass */
+  --ribbon_5:  light-dark(#5c7c2f, #bde56c); /* lime */
+  --ribbon_6:  light-dark(#9e6c00, #f5e147); /* yellow */
+  --ribbon_7:  light-dark(#ab6400, #ffca16); /* amber */
+  --ribbon_8:  light-dark(#cc4e00, #ffa057); /* orange */
+  --ribbon_9:  light-dark(#d13415, #ff977d); /* tomato */
+  --ribbon_10: light-dark(#cb1d63, #ff92ad); /* crimson */
+  --ribbon_11: light-dark(#953ea3, #e796f3); /* plum */
+  --ribbon_12: light-dark(#6550b9, #baa7ff); /* violet */
+}
+
 /* On a small screen the bar sticks, and is above the page already */
 .pane_bar:has(> .ribbon) {
   position: relative;
@@ -46,71 +71,64 @@
   background: var(--co_paper);
   pointer-events: none;
 
-  /* A month holds its weeks. It draws nothing itself, and only gives them its two colours: at
-     rest, and bright. At rest a month sits near the paper; bright, it is as strong as a screen
-     can show it at that lightness. On dark a month at rest has four fifths of that strength. */
+  /* A month holds its weeks. It draws nothing itself, and only gives them its two colours:
+     bright, which is the month's colour (--ribbon_1 to --ribbon_12, below and in themes.css),
+     and at rest, which is that colour near the paper: a pale tint on light paper, deep on
+     dark, as strong as it is in the scheme. */
   > span {
     display: contents;
+    --rest: light-dark(
+      oklch(from var(--lit) 0.89 min(c, 0.075) h),
+      oklch(from var(--lit) 0.46 c h)
+    );
   }
 
   > :nth-child(1) { /* January */
-    --rest: light-dark(oklch(0.89 0.075 249), oklch(0.46 0.132 249));
-    --lit: light-dark(oklch(0.6 0.206 249), oklch(0.8 0.11 249));
+    --lit: var(--ribbon_1);
   }
 
   > :nth-child(2) { /* February */
-    --rest: light-dark(oklch(0.89 0.075 219), oklch(0.46 0.088 219));
-    --lit: light-dark(oklch(0.6 0.138 219), oklch(0.8 0.156 219));
+    --lit: var(--ribbon_2);
   }
 
   > :nth-child(3) { /* March */
-    --rest: light-dark(oklch(0.89 0.075 189), oklch(0.46 0.086 189));
-    --lit: light-dark(oklch(0.6 0.134 189), oklch(0.8 0.179 189));
+    --lit: var(--ribbon_3);
   }
 
   > :nth-child(4) { /* April */
-    --rest: light-dark(oklch(0.89 0.075 159), oklch(0.46 0.117 159));
-    --lit: light-dark(oklch(0.6 0.183 159), oklch(0.8 0.243 159));
+    --lit: var(--ribbon_4);
   }
 
   > :nth-child(5) { /* May */
-    --rest: light-dark(oklch(0.89 0.075 129), oklch(0.46 0.115 129));
-    --lit: light-dark(oklch(0.6 0.179 129), oklch(0.8 0.238 129));
+    --lit: var(--ribbon_5);
   }
 
   > :nth-child(6) { /* June */
-    --rest: light-dark(oklch(0.89 0.075 99), oklch(0.46 0.088 99));
-    --lit: light-dark(oklch(0.6 0.138 99), oklch(0.8 0.184 99));
+    --lit: var(--ribbon_6);
   }
 
   > :nth-child(7) { /* July */
-    --rest: light-dark(oklch(0.89 0.075 69), oklch(0.46 0.092 69));
-    --lit: light-dark(oklch(0.6 0.144 69), oklch(0.8 0.192 69));
+    --lit: var(--ribbon_7);
   }
 
   > :nth-child(8) { /* August */
-    --rest: light-dark(oklch(0.89 0.075 39), oklch(0.46 0.134 39));
-    --lit: light-dark(oklch(0.6 0.209 39), oklch(0.8 0.145 39));
+    --lit: var(--ribbon_8);
   }
 
   > :nth-child(9) { /* September */
-    --rest: light-dark(oklch(0.89 0.075 9), oklch(0.46 0.166 9));
-    --lit: light-dark(oklch(0.6 0.26 9), oklch(0.8 0.147 9));
+    --lit: var(--ribbon_9);
   }
 
   > :nth-child(10) { /* October */
-    --rest: light-dark(oklch(0.89 0.075 339), oklch(0.46 0.178 339));
-    --lit: light-dark(oklch(0.6 0.279 339), oklch(0.8 0.201 339));
+    --lit: var(--ribbon_10);
   }
 
   > :nth-child(11) { /* November */
-    --rest: light-dark(oklch(0.89 0.075 309), oklch(0.46 0.198 309));
-    --lit: light-dark(oklch(0.6 0.302 309), oklch(0.8 0.141 309));
+    --lit: var(--ribbon_11);
   }
 
   > :nth-child(12) { /* December */
-    --rest: light-dark(oklch(0.89 0.075 279), oklch(0.46 0.227 279));
-    --lit: light-dark(oklch(0.6 0.228 279), oklch(0.8 0.107 279));
+    --lit: var(--ribbon_12);
   }
 
   /* A week: faint when nothing was added in it. On light paper the tints are pale already, so
