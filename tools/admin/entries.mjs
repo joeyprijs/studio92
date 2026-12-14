@@ -7,7 +7,7 @@
 **              kept, a thing that was made.
 ** ---------------------
 */
-import { read, readSite, removeText, saveText } from '../content.mjs'
+import { clashes, read, readSite, removeText, saveText, topOf } from '../content.mjs'
 import { entryRow, listPath, newestOf } from '../templates.mjs'
 import { count, escape, fullDay, isDay, slugify, today } from '../text.mjs'
 import { fetchCover, hasCover, removeCover } from './covers.mjs'
@@ -194,12 +194,9 @@ export async function entrySave(form) {
   if (!folder) return back('Not saved: pick the folder it goes in.')
 
   // One address, one page: not that of another entry, of a folder, or of the list of every entry
-  const taken = slug === 'all'
-    || folder.folders.some(each => each.slug === slug)
-    || folder.own.some(each => each.slug === slug && each.file !== original)
-
-  if (taken) {
-    return back(`Not saved: ${folder.href}${escape(slug)}/ is taken. Change the address under Details.`)
+  if (clashes(folder, slug, original)) {
+    const taken = `${topOf(folder).href}${escape(slug)}/`
+    return back(`Not saved: ${taken} is taken. Change the address under Details.`)
   }
 
   let address = ''

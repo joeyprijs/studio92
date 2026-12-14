@@ -84,9 +84,10 @@ export function build({ preview = false } = {}) {
     `${name}="${stamps[path] ??= stamp(path)}"`
   ))
 
-  // Every page that has a folder of its own, which leaves out the 404 page.
+  // Every page that has a folder of its own, which leaves out the 404 page, and
+  // that is not an entry shown again beside another list (a copy: pages.mjs).
   // A robots.txt of your own in root/ takes the place of this one.
-  const folders = site.map(([path]) => path).filter(path => path.endsWith('/'))
+  const folders = site.filter(([path, , copy]) => path.endsWith('/') && !copy).map(([path]) => path)
 
   writeFileSync(join(out, 'sitemap.xml'), sitemap(folders))
   writeFileSync(join(out, 'robots.txt'), robots)

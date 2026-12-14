@@ -10,7 +10,7 @@
 */
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { readSite } from './content.mjs'
+import { placesOf, readSite } from './content.mjs'
 import { ROOT } from './site.mjs'
 import { entryDelete, entryForm, entrySave, folderPage, formOf, newEntry } from './admin/entries.mjs'
 import { folderDelete, folderForm, folderMove, folderSave } from './admin/folders.mjs'
@@ -35,7 +35,7 @@ const FILES = {
 // A folder's own page, or its page with every entry, leads to its list.
 function editorFor(path) {
   const site   = readSite({ drafts: true })
-  const entry  = site.entries.find(candidate => candidate.href === path)
+  const entry  = site.entries.find(candidate => placesOf(candidate).includes(path))
   const folder = site.each.find(candidate => [candidate.href, `${candidate.href}all/`].includes(path))
 
   if (entry) return formOf(entry)

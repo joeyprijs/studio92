@@ -144,7 +144,11 @@ function foldersIn(path, warn) {
 ** Entries
 ** Description: An entry is a file in a folder, as
 **              writing/type/2026-12-04-a-title.md. The name gives the date
-**              and the address, /writing/type/a-title/. The header gives
+**              and the address, /writing/a-title/: the folder at the top
+**              and the name, so it stays where it is when the file moves
+**              to another folder. It is also shown in each folder it is
+**              in, with that folder's list (/writing/type/a-title/: see
+**              placesOf). The header gives
 **              a title, a lede (the line under it), and an url, where
 **              what it is about can be had: a link that is kept, or a
 **              download. Its page ends with the button to it. The text
@@ -189,7 +193,7 @@ function readEntry(folder, name, warn) {
 
   return {
     file, stem, slug, date, draft: Boolean(draft), folder,
-    href: `${folder.href}${slug}/`,
+    href: `${topOf(folder).href}${slug}/`,
     title: head.title || slug, lede, sub: plain(lede),
     url: host ? head.url : '', host,
     html: markdown(body, folder.href),
@@ -204,6 +208,34 @@ function coverOf(file, href) {
   const size = kind && pictureSize(join(CONTENT, `${file}.${kind}`))
 
   return size ? { src: `${href}${basename(file)}.${kind}`, width: size[0], height: size[1] } : null
+}
+
+// The folder at the top that a folder is in, or the folder itself
+export const topOf = folder => (folder.parent ? topOf(folder.parent) : folder)
+
+// Where an entry is on the site: its own address, and the same entry with the
+// list of each folder above it, from the folder it is in up to the top (whose
+// place is the entry's own address). folder: one of those, for one place alone.
+export const placeIn = (folder, entry) => `${folder.href}${entry.slug}/`
+
+export function placesOf(entry) {
+  const places = []
+  for (let folder = entry.folder; folder; folder = folder.parent) places.push(placeIn(folder, entry))
+
+  return places
+}
+
+// Whether an entry of this name, in this folder, would take an address that
+// is had already: in a folder it is in, that of a folder in it or of its list
+// of every entry, and at the top that of another entry (file: the entry's
+// own, which it may keep)
+export function clashes(folder, slug, file) {
+  for (let each = folder; each; each = each.parent) {
+    if (slug === 'all' || each.folders.some(other => other.slug === slug)) return true
+    if (!each.parent && each.entries.some(other => other.slug === slug && other.file !== file)) return true
+  }
+
+  return false
 }
 
 const newestFirst = (a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug)
@@ -236,15 +268,6 @@ function readFolder(path, parent, options) {
     .map(name => readFolder(`${path}/${name}`, folder, options))
     .sort(inOrder)
 
-  // An address is one page: two entries of one name, or an entry and a folder, cannot share it
-  const taken = new Set(folder.folders.map(each => each.slug))
-  for (const entry of folder.own) {
-    if (taken.has(entry.slug) || entry.slug === 'all') {
-      warn(`${path}/${entry.stem}.md has the address ${entry.href}, which is taken`)
-    }
-    taken.add(entry.slug)
-  }
-
   folder.entries = [...folder.own, ...folder.folders.flatMap(each => each.entries)].sort(newestFirst)
 
   return folder
@@ -262,6 +285,14 @@ export function readSite({ drafts = false, warn = () => {} } = {}) {
 
   const folders = top.map(name => readFolder(name, null, { drafts, warn }))
     .sort(inOrder)
+
+  // An address is one page: two entries of one name under one folder at the
+  // top, or an entry and a folder, cannot share it
+  for (const entry of folders.flatMap(folder => folder.entries)) {
+    if (clashes(entry.folder, entry.slug, entry.file)) {
+      warn(`${entry.file}.md has the address ${entry.href}, which is taken`)
+    }
+  }
 
   const each   = []
   const gather = folder => {
