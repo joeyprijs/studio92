@@ -202,10 +202,12 @@ ${shown.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
 </section>`
 }
 
-// One row of a list: the title of an entry, its lede, and under them one
-// line: a draft says so, then the folder it is in and its day. The admin
-// shows the same rows: there a row leads to a form (href). mark: what says
-// that a row is the current one. A day from the newest year of the list
+// One row of a list: the title of an entry, and under it one line: a draft
+// says so, then the folder it is in and its day. The lede is left out: the
+// entry is open beside the list, and a list reads more evenly without it.
+// Search still shows it (its row template, below). The admin shows the same
+// rows: there a row leads to a form (href). mark: what says that a row is the
+// current one. A day from the newest year of the list
 // (newestYear) is said as 7 Dec, an older one as Aug 2025.
 export const newestOf = entries => entries.map(entry => entry.date).sort().at(-1)?.slice(0, 4)
 
@@ -218,10 +220,9 @@ export function entryRow(entry, { newestYear, mark = '', href = entry.href }) {
     escape(entry.folder.title),
     `<time datetime="${entry.date}">${when}</time>`,
   ].filter(Boolean)
-  const sub = entry.sub ? `\n  <span class="list_sub">${escape(entry.sub)}</span>` : ''
 
   return `<a class="list_row" href="${href}"${mark}>
-  <span class="list_title">${escape(entry.title)}</span>${sub}
+  <span class="list_title">${escape(entry.title)}</span>
   <span class="list_kind">${said.join(' · ')}</span>
 </a>`
 }

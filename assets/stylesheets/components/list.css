@@ -124,7 +124,7 @@
   line-height: var(--lh--ui);
 }
 
-/* The line under the title and the short text: what it is, where and when. A long one ends in dots. */
+/* The line under the title: what it is, where and when. A long one ends in dots. */
 .list_kind {
   grid-column: 1 / -1;
   overflow: hidden;
