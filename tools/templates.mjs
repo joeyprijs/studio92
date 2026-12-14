@@ -185,7 +185,7 @@ const menuButton = `<button class="pane_menu" type="button" popovertarget="menu"
 // with script the list simply goes on.
 export const LIST_LIMIT = 30
 
-function listPane({ title, rows, all }) {
+function listPane({ title, rows, all, intro = '' }) {
   const more = all && `<a class="list_row list_row--more" href="${all[0]}" data-list-more>
   <span class="list_title">${all[1]}</span>
 </a>`
@@ -196,8 +196,9 @@ function listPane({ title, rows, all }) {
   <header class="pane_header">
 ${indent(menuButton, 4)}
     <h2 class="pane_title" id="list-title">${title}</h2>
+${indent(searchButton, 4)}
   </header>
-
+${intro && `\n${indent(intro, 2)}\n`}
   <ol class="list" role="list">
 ${shown.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
   </ol>
@@ -206,8 +207,9 @@ ${shown.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
 
 // One row of a list: the title of an entry, and under it one line: a draft
 // says so, then its day and the folder it is in. The day comes first: days are
-// near enough one width, so the folders after them start in one place. The lede is left out: the
-// entry is open beside the list, and a list reads more evenly without it.
+// near enough one width, so the folders after them start in one place. The
+// lede is left out: the entry is open beside the list, and a list reads more
+// evenly without it.
 // Search still shows it (its row template, below). The admin shows the same
 // rows: there a row leads to a form (href). mark: what says that a row is the
 // current one. A day from the newest year of the list
@@ -254,6 +256,7 @@ export function folderList(folder, currentHref, exact, whole = false) {
 
   return listPane({
     title: listPath(folder),
+    intro: listIntro(folder),
     rows:  entries.map(entry => entryRow(entry, { newestYear, mark: mark(entry) })),
     all:   cut ? [`${folder.href}all/`, `All ${entries.length} entries`] : undefined,
   })
@@ -383,15 +386,27 @@ export function folderArticle(folder) {
   const newest = all.find(entry => !entry.draft) ?? all[0]
   const held   = `${count(all.length, 'entry', 'entries')}, the newest from ${dated(newest.date)}`
   const lede   = escape(folder.description || 'Pick something from the list.')
-  const links  = folder.folders.filter(each => each.entries.length)
+  const inside = subfolders(folder) && `\n\n<p>${subfolders(folder)}</p>`
+
+  return `<p class="prose_meta">${held}</p>\n${titled({ title: folder.title, lede })}${inside}`
+}
+
+// The folders in a folder that hold something, as one line of links
+function subfolders(folder) {
+  const links = folder.folders.filter(each => each.entries.length)
     .map(each => `<a href="${each.href}">${escape(each.title)}</a>`)
-  const named  = links.length > 1 ? `${links.slice(0, -1).join(', ')} and ${links.at(-1)}` : links[0]
-  const inside = named ? `
+  const named = links.length > 1 ? `${links.slice(0, -1).join(', ')} and ${links.at(-1)}` : links[0]
 
-<p>In folders of its own: ${named}.</p>` : ''
+  return named ? `In folders of its own: ${named}.` : ''
+}
 
-  return `<p class="prose_meta">${held}</p>
-${titled({ title: folder.title, lede })}${inside}`
+// The same, over the list where the text beside it is out of sight, on a
+// small screen: the line of its folder.md and the folders in it, if it has them
+function listIntro(folder) {
+  const said  = [folder.description && escape(folder.description), subfolders(folder)].filter(Boolean)
+  const lines = said.map(line => `  <p>${line}</p>`).join('\n')
+
+  return said.length ? `<div class="list_intro">\n${lines}\n</div>` : ''
 }
 
 /*

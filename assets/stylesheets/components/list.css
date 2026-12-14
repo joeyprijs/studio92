@@ -36,6 +36,42 @@
 }
 
 /*
+** Intro
+** Description: Over the list of a folder, where the text beside it is out
+**              of sight: the line of its folder.md and the folders in it.
+**              Where the list and the text stand side by side, the text
+**              says this, and it is left out here.
+** ---------------------
+<div class="list_intro"><p>Things found elsewhere.</p><p>In folders of its own: <a>…</a>.</p></div>
+** ---------------------
+*/
+.list_intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp--50);
+  padding: 0 var(--pane_inset) var(--sp--200);
+  font-size: var(--fs--ui);
+  line-height: var(--lh--ui);
+  color: var(--co_mute);
+
+  & p {
+    margin: 0;
+  }
+
+  /* As a link in a text */
+  & a {
+    color: var(--co_accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+
+  @media (width >= 64em) {
+    display: none;
+  }
+}
+
+/*
 ** Rules
 ** Description: A row that says more than its title, in a line over or
 **              under it or at its far end, gets a rule under it, as wide

@@ -216,17 +216,34 @@ matchMedia('(width >= 64em)').addEventListener('change', putBack)
 /*
 ** Back
 ** Description: On a small screen an entry has a link back to its list. If
-**              that list is where you came from, the link goes back the
-**              way the browser's own button does, so the list is where
-**              you left it and not at its top again.
+**              you came from a list higher up that holds it too, the link
+**              leads back to that one, by its name. If the list is where
+**              you came from, the link goes back the way the browser's own
+**              button does, so the list is where you left it and not at
+**              its top again.
 ** ---------------------
 <a class="pane_back" href="/writing/">Writing</a>
 ** ---------------------
 */
 function goBack(pane) {
   const back = pane.querySelector('.pane_back')
+  if (!back) return
 
-  back?.addEventListener('click', event => {
+  // Come from a list higher up that holds this entry, as every favorite: it is that list you
+  // go back to, by its name in the menu
+  let from
+  try { from = new URL(document.referrer) } catch {}
+
+  const above = from?.origin === location.origin && from.pathname !== location.pathname
+    && location.pathname.startsWith(from.pathname)
+  const name  = above && document.querySelector(`.menu a[href="${CSS.escape(from.pathname)}"]`)
+
+  if (name) {
+    back.href        = from.pathname
+    back.textContent = name.firstChild.textContent.trim()
+  }
+
+  back.addEventListener('click', event => {
     if (event.metaKey || event.ctrlKey || event.shiftKey) return
     if (document.referrer !== back.href || history.length < 2) return
 
