@@ -65,8 +65,9 @@ const within = (folder, here) => here === folder.path || here.startsWith(`${fold
 ** Menu
 ** ---------------------
 */
+// Its line is in the middle of its box, open or closed, so it stands under the house
 const CHEVRON = '<svg viewBox="0 0 10 15" width="10" height="15" aria-hidden="true">'
-  + '<path d="M3.25 3.25 7.5 7.5l-4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
+  + '<path d="M2.875 3.25 7.125 7.5l-4.25 4.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'
 
 // The rows of a menu, the site's or the admin's: the folders, each with the
 // folders in it (row: the link of one). A folder with folders in it is a
