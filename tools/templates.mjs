@@ -398,7 +398,10 @@ export function lastAdded(entries) {
 ** ---------------------
 */
 const searchBox = keys => `<dialog class="search" aria-label="Search">
-  <input class="search_field" type="text" placeholder="Search" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+  <div class="search_head">
+    <input class="search_field" type="text" placeholder="Search" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+    <button class="search_cancel" type="button">Cancel</button>
+  </div>
   <ol class="list search_results" role="list"></ol>
   <p class="search_none" hidden>Nothing with those words.</p>
   <p class="search_none" data-search-failed hidden>The search could not be loaded.</p>

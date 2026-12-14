@@ -152,6 +152,7 @@ if (search) {
   // A find that opens in another tab leaves this page as it was. A click beside the box closes it.
   results.addEventListener('click', () => search.close())
   search.addEventListener('click', event => { if (event.target === search) search.close() })
+  search.querySelector('.search_cancel').addEventListener('click', () => search.close())
 
   document.addEventListener('keydown', event => {
     if (event.key !== 'k' || !(event.metaKey || event.ctrlKey)) return
@@ -160,6 +161,9 @@ if (search) {
     if (search.open) search.close()
     else open()
   })
+
+  // On a touch screen, moving the list puts the keyboard away, so all of it can be seen
+  results.addEventListener('touchmove', () => field.blur(), { passive: true })
 
   // The foot of the box names the keys that open it: on a Mac, the Mac's own
   if (/Mac/.test(navigator.platform)) search.querySelector('[data-search-key]').textContent = '⌘K'

@@ -5,7 +5,7 @@
 **              the page. The list is the same list as in the second pane.
 ** ---------------------
 <dialog class="search">
-  <input class="search_field">
+  <div class="search_head"><input class="search_field"> <button class="search_cancel">Cancel</button></div>
   <ol class="list search_results">…</ol>
   <p class="search_none" hidden>Nothing with those words.</p>
   <p class="search_none" data-search-failed hidden>The search could not be loaded.</p>
@@ -35,9 +35,16 @@
   }
 }
 
+/* The field, and on a small screen the way out beside it */
+.search_head {
+  display: flex;
+  flex: none;
+}
+
 /* The only field in the box, so it needs no ring to show where typing goes */
 .search_field {
-  flex: none;
+  flex: 1;
+  min-width: 0;
   height: var(--sp--600);
   padding-inline: var(--pane_inset);
   border: 0;
@@ -100,17 +107,52 @@
 
 /*
 ** One at a time
-** Description: On a small screen the box lies along the top, edge to edge
-**              like the panes, and leaves room for the keyboard
+** Description: On a small screen the box is the whole screen, as a pane is,
+**              edge to edge. The list goes on under the keyboard, and the
+**              keyboard goes away when the list is scrolled.
 ** ---------------------
 */
 @media (width < 64em) {
   .search {
     width: 100%;
     max-width: none;
-    max-height: 50dvh;
+    height: 100dvh;
+    max-height: none;
     margin: 0;
-    border-width: 0 0 1px;
+    border: 0;
     border-radius: 0;
+  }
+
+  .search_results {
+    flex: 1;
+  }
+
+  /* The keys stay at the foot, also when little or nothing is found */
+  .search_keys {
+    margin-block-start: auto;
+  }
+}
+
+/* The box has the whole screen there, so nothing lies beside it to tap: it
+   closes with Cancel, as a search on a phone does. Where the box lies over
+   the page, the page beside it closes it. */
+.search_cancel {
+  flex: none;
+  padding: 0 var(--pane_inset);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--fw--medium);
+  color: var(--co_mute);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--co_ink);
+    }
+  }
+
+  @media (width >= 64em) {
+    display: none;
   }
 }
