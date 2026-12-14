@@ -474,12 +474,12 @@ test('read across, the bars say the address: the brand, the list\'s folders, the
   assert.deepEqual(['/', '/writing/', '/writing/newest/'].map(crumbs), ['index.html', 'newest', 'newest'])
 })
 
-test('Elsewhere and Site end the menu as groups of its one list, open on the page', () => {
-  const group  = /<details class="menu_subs" data-group="(\w+)" open>/g
-  const ends   = /hidden>Theme [^\n]*<\/li>\s*<\/ul>\s*<\/details>\s*<\/li>\s*<\/ul>\s*<\/nav>/
-  const groups = [...page('/').matchAll(group)].map(match => match[1])
+test('Site and Elsewhere end the menu as groups of its one list, and only Elsewhere starts open', () => {
+  const group  = /<details class="menu_subs" data-group="(\w+)"( open)?>/g
+  const ends   = /rel="me"[^\n]*<\/li>\s*<\/ul>\s*<\/details>\s*<\/li>\s*<\/ul>\s*<\/nav>/
+  const groups = [...page('/').matchAll(group)].map(match => match[1] + (match[2] ?? ''))
 
-  assert.deepEqual(groups, ['elsewhere', 'site'])
+  assert.deepEqual(groups, ['site', 'elsewhere open'])
   assert.match(page('/'), ends)
 })
 

@@ -134,7 +134,7 @@ function menu(here, path, { elsewhere = [], folders = [], colophon = false } = {
   ]
   // Search and Theme wait for script, so Site counts them only once they are shown (application.js)
   const outside = places.length ? menuGroup('Elsewhere', places) : ''
-  const groups  = [outside, menuGroup('Site', site, site.length - 2)]
+  const groups  = [menuGroup('Site', site, site.length - 2, false), outside]
 
   return `<nav class="pane pane--menu menu" id="menu" popover aria-label="Main">
   ${brandLink('/', BRAND, folders, here === 'about')}
@@ -148,11 +148,12 @@ ${indent([items, ...groups].filter(Boolean).join('\n'), 4)}
 
 // A group of the menu that is no folder, such as the places elsewhere: its
 // name stands as a folder does, with an arrow and a count, and its rows stand
-// a step in. It has no page, so its whole row opens and closes it. It is
-// open on every page: application.js does not keep it closed.
-function menuGroup(name, rows, shown = rows.length) {
+// a step in. It has no page, so its whole row opens and closes it. Elsewhere
+// is open on every page; Site starts closed, and once opened application.js
+// keeps it open, as it does a folder.
+function menuGroup(name, rows, shown = rows.length, open = true) {
   return `<li class="menu_group">
-  <details class="menu_subs" data-group="${name.toLowerCase()}" open>
+  <details class="menu_subs" data-group="${name.toLowerCase()}"${open ? ' open' : ''}>
     <summary class="menu_item menu_heading">${CHEVRON}${name} ${menuValue(shown)}</summary>
     <ul class="menu_list" role="list">
 ${indent(rows.map(row => `<li style="--depth: 1">${row}</li>`).join('\n'), 6)}

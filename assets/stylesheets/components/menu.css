@@ -152,7 +152,7 @@
   position: relative;
 }
 
-/* The first group that is no folder (Elsewhere, or Site if there is none)
+/* The first group that is no folder (Site)
    is set apart from the folders by a rule from edge to edge, as the brand is */
 .menu_list--folders > :not(:has(> [data-group])) + :has(> [data-group]) {
   margin-block-start: var(--sp--100);

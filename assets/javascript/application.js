@@ -209,7 +209,7 @@ if (document.querySelector('[data-missing]')) {
 **              The ones you opened before are opened here. A group is
 **              known by the address of its row.
 **              A group that is no folder (Elsewhere, Site: data-group)
-**              is left out: it is open on every page.
+**              is known by its name, after a #.
 ** ---------------------
 <li class="menu_group">
   <a class="menu_item" href="/favorites/">Favorites</a>
@@ -219,11 +219,12 @@ if (document.querySelector('[data-missing]')) {
 </li>
 ** ---------------------
 */
-const groups = document.querySelectorAll('.menu_subs:not([data-group])')
+const groups = document.querySelectorAll('.menu_subs')
 
 if (groups.length) {
   const kept   = 'menu: open'
-  const nameOf = group => group.previousElementSibling.getAttribute('href')
+  const nameOf = group => (group.dataset.group ? `#${group.dataset.group}`
+    : group.previousElementSibling.getAttribute('href'))
 
   let opened = []
   try { opened = JSON.parse(localStorage.getItem(kept)) ?? [] } catch {}
