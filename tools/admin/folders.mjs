@@ -93,7 +93,7 @@ function folderPage(site, { folder, values, said = '', status = 200 }) {
     main: `${said}
 <form method="post" action="/admin/folder/save">
   ${hidden(folder ? { path: folder.path } : {})}
-  <p class="form_kind">Folder${folder ? '' : ' · new'}</p>
+  <p class="form_kind">Folder${folder ? '' : ' – new'}</p>
 
   ${field('Name', 'name', values.name, `required${folder ? '' : ' autofocus'} placeholder="Notes"`)}
   ${field('Description', 'description', values.description, '', SEARCH)}

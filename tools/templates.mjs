@@ -223,7 +223,7 @@ export function entryRow(entry, { newestYear, mark = '', href = entry.href }) {
 
   return `<a class="list_row" href="${href}"${mark}>
   <span class="list_title">${escape(entry.title)}</span>
-  <span class="list_kind">${said.join(' · ')}</span>
+  <span class="list_kind">${said.join(' – ')}</span>
 </a>`
 }
 
@@ -344,11 +344,11 @@ function opening({ url, host, cover }) {
 // The page of one entry: the folder it is in and its day, its title and
 // lede, its text, and the way to what it is about when it has an url
 export function entryArticle(entry) {
-  const draft = entry.draft ? ' · Draft' : ''
+  const draft = entry.draft ? ' – Draft' : ''
   const open  = entry.url ? `\n\n${opening(entry)}` : ''
   const text  = entry.html ? `\n\n${entry.html}` : ''
 
-  return `<p class="prose_meta">${escape(entry.folder.title)} · ${dated(entry.date)}${draft}</p>
+  return `<p class="prose_meta">${escape(entry.folder.title)} – ${dated(entry.date)}${draft}</p>
 ${titled(entry)}${text}${open}`
 }
 

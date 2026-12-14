@@ -327,7 +327,7 @@ test('an entry with an url ends with the way to it, its picture small in the but
   const out   = '<a class="button button--filled external" href="https://www.tool.example/path/deeper" '
     + `target="_blank"><img class="button_picture" src="${cover.src}" width="640" height="640" alt="">tool`
 
-  const meta  = /<p class="prose_meta">Favorites · <time datetime="2026-02-20">20 Feb 2026<\/time><\/p>/
+  const meta  = /<p class="prose_meta">Favorites – <time datetime="2026-02-20">20 Feb 2026<\/time><\/p>/
 
   assert.match(html, meta)
   assert.match(html, /<p class="prose_lede">A note\.<\/p>\s*<p>Why it is kept\.<\/p>/)
@@ -381,7 +381,7 @@ test('a folder lists all under it, says where it is, and the menu opens only whe
   assert.ok(kept['/writing/type/kerning/'] && !kept['/writing/kerning/'], 'an entry is in its own folder')
   assert.match(kept['/writing/'], /href="\/writing\/type\/kerning\/"/, 'and in the list of the one above')
   assert.match(kept['/writing/type/'], path, 'whose list it leads up to')
-  assert.match(kept['/writing/'], /<span class="list_kind">Type · <time/, 'a row says its folder')
+  assert.match(kept['/writing/'], /<span class="list_kind">Type – <time/, 'a row says its folder')
   assert.match(group(kept['/writing/type/kerning/']), /<details class="menu_subs" open>/, 'open here')
   assert.match(group(kept['/favorites/']), /<details class="menu_subs">/, 'and closed elsewhere')
   const all     = /href="\/writing\/"[^>]*>Writing <span class="menu_value">4</
