@@ -194,8 +194,6 @@ if (document.querySelector('[data-missing]')) {
 **              too when you go on: a group closes only when you close it.
 **              The ones you opened before are opened here. A group is
 **              known by the address of its row.
-**              A group that is no folder (Elsewhere: data-group)
-**              is left out: it is open on every page.
 ** ---------------------
 <li class="menu_group">
   <a class="menu_item" href="/favorites/">Favorites</a>
@@ -205,7 +203,7 @@ if (document.querySelector('[data-missing]')) {
 </li>
 ** ---------------------
 */
-const groups = document.querySelectorAll('.menu_subs:not([data-group])')
+const groups = document.querySelectorAll('.menu_subs')
 
 if (groups.length) {
   const kept   = 'menu: open'

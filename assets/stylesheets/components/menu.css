@@ -152,13 +152,22 @@
   position: relative;
 }
 
-/* The first group that is no folder (Elsewhere)
-   is set apart from the folders by a rule from edge to edge, as the brand is */
-.menu_list--folders > :not(:has(> [data-group])) + :has(> [data-group]) {
-  margin-block-start: var(--sp--100);
+/* The places elsewhere: set apart from the folders by a rule from edge to
+   edge, as the brand is, under a name that is no row. Their rows start where
+   the name does: they are no folder, and have no arrow. */
+.menu_elsewhere {
+  margin-block-start: 3px; /* as between rows, with the menu's own gap */
   margin-inline: calc(var(--sp--100) * -1);
   padding: var(--sp--100) var(--sp--100) 0;
   border-top: 1px solid var(--co_line);
+}
+
+.menu_label {
+  margin: 0;
+  padding-inline: var(--sp--100);
+  font-weight: var(--fw--medium);
+  line-height: var(--sp--600); /* as tall as a row */
+  color: var(--co_mute);
 }
 
 /* The rows of the site itself: at the foot of the menu, under a rule from
@@ -218,44 +227,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     & svg {
-      transition: none;
-    }
-  }
-}
-
-/* The row of a group that is no folder, such as Site (menuGroup() in
-   templates.mjs): it has no page, so the whole row opens and closes it. Its
-   arrow stands where a folder's does. */
-.menu_heading {
-  position: relative;
-  list-style: none;
-  cursor: pointer;
-
-  &::-webkit-details-marker {
-    display: none;
-  }
-
-  & > svg {
-    position: absolute;
-    top: 50%;
-    left: 11px; /* in the middle of a folder's arrow (.menu_toggle) */
-    translate: 0 -50%;
-    color: var(--co_mute);
-    transition: rotate 0.15s ease;
-  }
-
-  [open] > & > svg {
-    rotate: 90deg;
-  }
-
-  @media (hover: hover) {
-    &:hover > svg {
-      color: var(--co_ink);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    & > svg {
       transition: none;
     }
   }
@@ -333,6 +304,10 @@ button.menu_item {
   .menu_item,
   .menu_toggle {
     min-height: var(--sp--400);
+  }
+
+  .menu_label {
+    line-height: var(--sp--400);
   }
 
   .menu_toggle {

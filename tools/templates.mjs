@@ -136,35 +136,29 @@ function menu(here, path, { elsewhere = [], folders = [], colophon = false } = {
     '<button class="menu_item menu_theme" type="button" data-theme-switch data-hotkey="t" '
       + 'aria-keyshortcuts="t" hidden>Theme <span class="menu_value" data-theme-label>Auto</span></button>',
   ]
-  const outside = places.length ? menuGroup('Elsewhere', places) : ''
+  // The places elsewhere, after the folders: a name and the links, with no
+  // arrow or count, as they are no folder and lead off the site
+  const outside = places.length ? `
+  <div class="menu_elsewhere">
+    <p class="menu_label" id="menu-elsewhere">Elsewhere</p>
+    <ul class="menu_list" role="list" aria-labelledby="menu-elsewhere">
+${indent(places.map(place => `<li>${place}</li>`).join('\n'), 6)}
+    </ul>
+  </div>
+` : ''
 
   return `<nav class="pane pane--menu menu" id="menu" popover aria-label="Main">
   ${brandLink('/', BRAND, folders, here === 'about')}
   <button class="menu_close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close the menu">×</button>
 
   <ul class="menu_list menu_list--folders" role="list">
-${indent([items, outside].filter(Boolean).join('\n'), 4)}
+${indent(items, 4)}
   </ul>
-
+${outside}
   <ul class="menu_list menu_site" role="list" aria-label="Site">
 ${indent(site.map(row => `<li>${row}</li>`).join('\n'), 4)}
   </ul>
 </nav>`
-}
-
-// A group of the menu that is no folder, such as the places elsewhere: its
-// name stands as a folder does, with an arrow and a count, and its rows stand
-// a step in. It has no page, so its whole row opens and closes it. It is
-// open on every page: application.js does not keep it closed.
-function menuGroup(name, rows) {
-  return `<li class="menu_group">
-  <details class="menu_subs" data-group="${name.toLowerCase()}" open>
-    <summary class="menu_item menu_heading">${CHEVRON}${name} ${menuValue(rows.length)}</summary>
-    <ul class="menu_list" role="list">
-${indent(rows.map(row => `<li style="--depth: 1">${row}</li>`).join('\n'), 6)}
-    </ul>
-  </details>
-</li>`
 }
 
 /*
