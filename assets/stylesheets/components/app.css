@@ -302,7 +302,7 @@ h1, h2, h3, h4 {
 /* The title of a list on the site is the folder's part of the address, in
    the face of the crumbs beside it, with nothing around its slashes */
 .pane_path {
-  font-family: var(--ff_code);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs--label);
   line-height: var(--lh--label);
   font-weight: var(--fw--regular);
@@ -313,7 +313,7 @@ h1, h2, h3, h4 {
 }
 
 .pane_count {
-  font-family: var(--ff_code);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs--label);
   line-height: var(--lh--label);
   color: var(--co_mute);
@@ -330,7 +330,7 @@ h1, h2, h3, h4 {
 .crumbs {
   min-width: 0;
   overflow: hidden;
-  font-family: var(--ff_code);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs--label);
   line-height: var(--lh--label);
   white-space: nowrap;

@@ -119,7 +119,7 @@
 
 .list_kind,
 .list_meta {
-  font-family: var(--ff_code);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs--label);
   line-height: var(--lh--label);
 }

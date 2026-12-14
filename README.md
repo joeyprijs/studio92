@@ -356,14 +356,15 @@ ignore both.
 
   | Name | Size / line | Used for |
   |---|---|---|
-  | label | 13 / 20 | The code face: dates, counts, addresses, code |
+  | label | 13 / 20 | Dates, counts, addresses; and code |
   | ui | 14 / 20 | The menu, the lists, small print |
   | text | 17 / 26 | Reading |
   | lede | 20 / 28 | The line under a title, a heading in a text |
   | head | 24 / 34 | A title on a small screen |
   | title | 30 / 42 | A title |
 
-- **Faces:** Inter for everything, JetBrains Mono for dates, addresses and code.
+- **Faces:** Inter for everything, with figures of one width in dates and counts;
+  JetBrains Mono for code.
   Both are in `assets/fonts`, so no page asks another site for anything.
 - **Insets:** two distances that words keep from an edge, each under one name:
   in a row you can pick, and in a pane.

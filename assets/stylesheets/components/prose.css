@@ -303,11 +303,11 @@
 ** Meta
 ** Description: The line above a title: an entry's date, or what it is.
 **              Set as a date or a folder is at the end of a row in the
-**              list beside it: in the code face, as it is written.
+**              list beside it.
 ** ---------------------
 */
 .prose_meta {
-  font-family: var(--ff_code);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs--label);
   line-height: var(--lh--label);
   color: var(--co_mute);
@@ -363,11 +363,11 @@
 
 /*
 ** Note
-** Description: A small line in the code face: a host, a colophon
+** Description: A small grey line: a host, a colophon
 ** ---------------------
 */
 .prose_note {
-  font-family: var(--ff_code);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs--label);
   line-height: var(--lh--label);
   color: var(--co_mute);
@@ -390,7 +390,7 @@
 ** ---------------------
 */
 .note_ref {
-  font-family: var(--ff_code);
+  font-variant-numeric: tabular-nums;
   font-size: 0.7em;
   line-height: 0;
 }

@@ -83,7 +83,7 @@
   gap: var(--sp--50) var(--sp--200);
   padding: var(--sp--100) var(--pane_inset);
   border-top: 1px solid var(--co_line);
-  font-family: var(--ff_code);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs--label);
   line-height: var(--lh--label);
   color: var(--co_mute);
