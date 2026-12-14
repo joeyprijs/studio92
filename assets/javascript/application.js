@@ -555,6 +555,15 @@ const wide = matchMedia('(width >= 64em)')
 if (list && document.querySelector('.pane--content')) {
   const rows = () => [...list.querySelectorAll('.list_row:not([data-list-more])')]
 
+  // The folder whose list this is: its row in the menu is the current one. Read across,
+  // the bars say the address: the list's folder, then the rest of it from there down.
+  const folder = document.querySelector('.menu [aria-current]')?.getAttribute('href')
+  const rest   = (text, href) => {
+    const crumb = text.querySelector('.crumbs')
+    if (!crumb || !folder || !href.startsWith(folder)) return
+    crumb.lastChild.textContent = href.slice(folder.length, -1)
+  }
+
   const open = async (href, remember) => {
     const response = await fetch(href)
     if (!response.ok) throw response
@@ -568,6 +577,7 @@ if (list && document.querySelector('.pane--content')) {
     list.querySelector('[aria-current]')?.setAttribute('aria-current', 'page')
 
     document.adoptNode(text)
+    if (page.querySelector('.app--entry')) rest(text, href) // a folder's own page keeps its index.html
     document.querySelector('.pane--content').replaceWith(text)
     document.title = page.title
     readyText(text)
