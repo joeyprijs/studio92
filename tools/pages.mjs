@@ -7,7 +7,7 @@
 */
 import { SITE } from './site.mjs'
 import {
-  LIST_LIMIT, entryArticle, filled, folderList, lastAdded, onward, render, titled,
+  LIST_LIMIT, entryArticle, filled, folderArticle, folderList, lastAdded, onward, render, titled,
 } from './templates.mjs'
 import { count, escape, fullDay, weekIndex } from './text.mjs'
 
@@ -84,8 +84,8 @@ export function pages({ about, elsewhere = [], colophon, site, changed }) {
     day: changed,
   })])
 
-  // Each folder: its list, with the newest entry beside it, and the page of
-  // each entry in it, with that list beside it. An entry in a folder under
+  // Each folder: its list, with a page about the folder beside it, and the
+  // page of each entry in it, with that list beside it. An entry in a folder under
   // this one has its page there, in its own folder.
   for (const folder of each.filter(candidate => candidate.entries.length)) {
     const { href, path, title, description } = folder
@@ -105,13 +105,16 @@ export function pages({ about, elsewhere = [], colophon, site, changed }) {
       }
     }
 
+    // Nothing in the list is picked: the folder itself stands beside it, and
+    // its day is that of the newest thing in it
     const listPage = (address, whole) => page({
       path: address, view: 'list', here: path,
       title: `${whole ? 'Every entry · ' : ''}${title} · ${SITE.name}`,
       description: description || `${title}: ${count(all.length, 'entry', 'entries')}, the newest first.`,
-      list: folderList(folder, all[0].href, false, whole),
-      ...at(0),
-      crumb: all[0].href.slice(href.length, -1), // the entry beside the list, from this folder down
+      list: folderList(folder, null, false, whole),
+      article: folderArticle(folder),
+      day: all[0].date,
+      crumb: 'index.html', // the address ends at the list's title: the bar names the file it is
     })
 
     out.push([href, listPage(href, false)])

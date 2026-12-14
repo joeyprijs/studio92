@@ -349,11 +349,13 @@ test('an entry page marks its row, and ends with the rows on either side', () =>
   assert.doesNotMatch(page('/favorites/links/tools/a-tool/'), /rows--onward/, 'one on its own has none')
 })
 
-test('a folder\'s own address shows its newest entry beside the list', () => {
-  const html = page('/writing/')
+test('a folder\'s own address shows the folder beside its list, with nothing in the list picked', () => {
+  const html = page('/favorites/')
 
-  assert.match(html, /<a class="list_row" href="\/writing\/newest\/" aria-current="true">/)
-  assert.match(html, /<h1>About newest<\/h1>/)
+  assert.doesNotMatch(html, /class="list_row"[^>]* aria-current/)
+  assert.match(html, /<p class="prose_meta">1 entry, the newest from <time datetime="2026-02-20">/)
+  assert.match(html, /<h1>Favorites<\/h1>\s*<p class="prose_lede">Pick something from the list\.<\/p>/)
+  assert.match(html, /In folders of its own: <a href="\/favorites\/links\/">Links<\/a>\./)
 })
 
 test('the home page is the About text, and under it the day something was last added', () => {
@@ -452,10 +454,7 @@ test('an entry with a stylesheet of its own has the whole window, and its rules 
   assert.match(kept['/writing/own/'], opener, 'the bar opens the list over it')
   assert.doesNotMatch(kept['/writing/own/'], /class="ribbon"/, 'no ribbon lies over it')
   assert.doesNotMatch(kept['/writing/older/'], /app--stage|@scope|pane_back--list/, 'others are as always')
-
-  // As the newest entry it is what the folder opens on, and has the whole window there too
-  assert.match(kept['/writing/'], /<div class="app app--list app--stage">/)
-  assert.match(kept['/writing/'], fenced)
+  assert.doesNotMatch(kept['/writing/'], /app--stage|@scope/, 'and the folder it is in too')
 })
 
 test('a small screen gets a list or an entry, in every folder', () => {
@@ -471,7 +470,7 @@ test('read across, the bars say the address: the brand, the list\'s folders, the
 
   assert.match(page('/'), /<span class="menu_name">[^<]+<span>[^<]*\/<\/span>/)
   assert.match(page('/writing/newest/'), /id="list-title"><span class="pane_path">writing<\/span>/)
-  assert.deepEqual(['/', '/writing/', '/writing/newest/'].map(crumbs), ['index.html', 'newest', 'newest'])
+  assert.deepEqual(['/', '/writing/', '/writing/newest/'].map(crumbs), ['index.html', 'index.html', 'newest'])
 })
 
 test('after the folders the places elsewhere, and at the foot of the menu the site\'s own rows', () => {

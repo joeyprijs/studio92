@@ -8,7 +8,7 @@
 ** ---------------------
 */
 import { DOMAIN, SITE } from './site.mjs'
-import { curly, day, escape, fullDay, month, weekIndex, weekMonth } from './text.mjs'
+import { count, curly, day, escape, fullDay, month, weekIndex, weekMonth } from './text.mjs'
 
 // The brand: the name, with the rest of the address set smaller. It ends in
 // the slash after the domain: read across, the bars beside it say the address.
@@ -367,6 +367,31 @@ export function onward(...rows) {
   if (!links.length) return ''
 
   return `\n\n<nav class="rows rows--onward" aria-label="More to read">\n${links.join('\n')}\n</nav>`
+}
+
+/*
+** A folder's own page
+** Description: What stands beside a folder's list at the folder's own
+**              address, where nothing in the list is picked yet: the
+**              folder itself. Above its name, how much is in it and since
+**              when; under it, the line its folder.md gives it, or a word
+**              on what to do; and the folders in it, if it has any.
+** ---------------------
+*/
+export function folderArticle(folder) {
+  const all    = folder.entries
+  const newest = all.find(entry => !entry.draft) ?? all[0]
+  const held   = `${count(all.length, 'entry', 'entries')}, the newest from ${dated(newest.date)}`
+  const lede   = escape(folder.description || 'Pick something from the list.')
+  const links  = folder.folders.filter(each => each.entries.length)
+    .map(each => `<a href="${each.href}">${escape(each.title)}</a>`)
+  const named  = links.length > 1 ? `${links.slice(0, -1).join(', ')} and ${links.at(-1)}` : links[0]
+  const inside = named ? `
+
+<p>In folders of its own: ${named}.</p>` : ''
+
+  return `<p class="prose_meta">${held}</p>
+${titled({ title: folder.title, lede })}${inside}`
 }
 
 /*

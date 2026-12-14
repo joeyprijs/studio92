@@ -258,8 +258,11 @@ document.addEventListener('keydown', event => {
   const step = { j: 'nextElementSibling', k: 'previousElementSibling' }[event.key]
 
   if (step) {
+    // From the row of what is open, or where nothing is yet, from the top
     const current = document.querySelector('.pane--list > .list [aria-current]')?.parentElement
-    current?.[step]?.querySelector('a')?.click()
+    const first   = document.querySelector('.pane--list > .list > li')
+    const next    = current ? current[step] : event.key === 'j' && first
+    next?.querySelector('a')?.click()
   } else {
     document.querySelector(`[data-hotkey="${CSS.escape(event.key)}"]`)?.click()
   }
@@ -492,7 +495,8 @@ if (list) {
 
     new IntersectionObserver(([row]) => { if (row.isIntersecting) load().catch(() => {}) }).observe(more)
 
-    if (list.querySelector('[aria-current]')) settle()
+    // An entry whose row is further down than the rows shown: they are fetched at once
+    if (list.querySelector('[aria-current]') || !document.querySelector('.app--entry')) settle()
     else load().then(settle, settle)
   } else {
     settle()

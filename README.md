@@ -138,7 +138,9 @@ folders scroll above them; on a small screen the search also has a button at the
 end of the bar.
 
 A folder's page lists everything in it and in the folders under it, the newest
-first, with the newest entry beside the list. Its title says the folder it is
+first, with nothing in the list picked yet: beside it stands the folder itself,
+with how much is in it and since when, the `description` of its `folder.md`,
+and the folders in it. Its title says the folder it is
 in, as *Favorites / Links*, and that name leads up to it. Where the list stands
 beside the text, a row opens its entry in the text's place only: the list you
 are in stays, and the address becomes the entry's own, in its own folder.
