@@ -121,27 +121,29 @@ function menu(here, path, { elsewhere = [], folders = [], colophon = false } = {
   // Your own places on other sites, from the About page. rel="me" tells
   // those sites that this one is yours too.
   const places = elsewhere.map(link => (
-    `<a class="menu_item external" href="${escape(link.url)}" rel="me">${escape(link.label)}</a>`
+    `<a class="menu_item external" href="${escape(link.url)}" rel="me">`
+      + `${ICONS.place}${escape(link.label)}</a>`
   ))
 
-  // The rows of the site itself, at the foot of the menu, apart from the
-  // folders. Search waits for script (application.js). The colophon
-  // has a row of its own when the site has one.
+  // The rows of the site itself. Search waits for script (application.js). The
+  // colophon has a row of its own when the site has one.
   const at   = name => current(here === name, true)
   const site = [
-    '<button class="menu_item menu_search" type="button" data-search hidden>Search</button>',
-    ...colophon ? [`<a class="menu_item" href="/colophon/"${at('colophon')}>Colophon</a>`] : [],
-    `<a class="menu_item" href="/feed/"${at('feed')}>RSS feed</a>`,
+    `<button class="menu_item menu_search" type="button" data-search hidden>${ICONS.search}Search</button>`,
+    ...colophon
+      ? [`<a class="menu_item" href="/colophon/"${at('colophon')}>${ICONS.colophon}Colophon</a>`]
+      : [],
+    `<a class="menu_item" href="/feed/"${at('feed')}>${ICONS.feed}RSS feed</a>`,
   ]
-  // The places elsewhere, after the folders: a name and the links, with no
-  // arrow or count, as they are no folder and lead off the site
-  const outside = places.length ? `
-  <div class="menu_elsewhere">
+  const list = rows => rows.map(row => `<li>${row}</li>`).join('\n')
+
+  // The foot of the menu, apart from the folders: your places elsewhere,
+  // under their name, and the rows of the site itself
+  const elsewhereRows = places.length ? `
     <p class="menu_label" id="menu-elsewhere">Elsewhere</p>
     <ul class="menu_list" role="list" aria-labelledby="menu-elsewhere">
-${indent(places.map(place => `<li>${place}</li>`).join('\n'), 6)}
+${indent(list(places), 6)}
     </ul>
-  </div>
 ` : ''
 
   return `<nav class="pane pane--menu menu" id="menu" popover aria-label="Main">
@@ -151,11 +153,27 @@ ${indent(places.map(place => `<li>${place}</li>`).join('\n'), 6)}
   <ul class="menu_list menu_list--folders" role="list">
 ${indent(items, 4)}
   </ul>
-${outside}
-  <ul class="menu_list menu_site" role="list" aria-label="Site">
-${indent(site.map(row => `<li>${row}</li>`).join('\n'), 4)}
-  </ul>
+
+  <div class="menu_base">${elsewhereRows}
+    <ul class="menu_list" role="list" aria-label="Site">
+${indent(list(site), 6)}
+    </ul>
+  </div>
 </nav>`
+}
+
+// The icons of the rows at the foot of the menu: in the column of the arrows
+// and the house, so their words stand where the folders' names do
+const icon = drawn => '<svg class="menu_icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" '
+  + `fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">${drawn}</svg>`
+
+const ICONS = {
+  place:    icon('<circle cx="8" cy="8" r="6"/>'
+    + '<path d="M2 8h12M8 2c-2.2 2.4-2.2 9.6 0 12M8 2c2.2 2.4 2.2 9.6 0 12"/>'),
+  search:   icon('<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/>'),
+  colophon: icon('<circle cx="8" cy="8" r="6"/><path d="M8 7.5v4M8 5v.01"/>'),
+  feed:     icon('<path d="M3 3a10 10 0 0 1 10 10M3 7a6 6 0 0 1 6 6"/>'
+    + '<circle cx="3.75" cy="12.25" r=".75"/>'),
 }
 
 /*

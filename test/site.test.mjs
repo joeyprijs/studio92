@@ -423,7 +423,7 @@ test('the colophon is there only when it is written', () => {
     written['/colophon/'],
     /Made by hand\.[\s\S]*Built from 4 entries in 4 folders\.<br>Last changed on 3 Mar 2026\./,
   )
-  assert.match(written['/'], /<a class="menu_item" href="\/colophon\/">Colophon<\/a>/)
+  assert.match(written['/'], /<a class="menu_item" href="\/colophon\/"><svg[^>]*>.*?<\/svg>Colophon<\/a>/)
 })
 
 test('the ribbon is the site’s year: the page’s week bright, each week as strong as its additions', () => {
@@ -473,12 +473,12 @@ test('read across, the bars say the address: the brand, the list\'s folders, the
   assert.deepEqual(['/', '/writing/', '/writing/newest/'].map(crumbs), ['index.html', 'index.html', 'newest'])
 })
 
-test('after the folders the places elsewhere, and at the foot of the menu the site\'s own rows', () => {
-  const after = /<\/ul>\s*<div class="menu_elsewhere">\s*<p class="menu_label"[^>]*>Elsewhere<\/p>/
-  const foot  = /rel="me"[^\n]*\s*<\/ul>\s*<\/div>\s*<ul class="menu_list menu_site"[\s\S]*?RSS feed[^\n]*\s*<\/ul>\s*<\/nav>/
+test('the foot of the menu holds the places elsewhere and then the site\'s own rows', () => {
+  const foot = /<\/ul>\s*<div class="menu_base">\s*<p class="menu_label"[^>]*>Elsewhere<\/p>[\s\S]*?rel="me"/
+  const ends = /aria-label="Site">[\s\S]*?RSS feed<\/a><\/li>\s*<\/ul>\s*<\/div>\s*<\/nav>/
 
-  assert.match(page('/'), after)
   assert.match(page('/'), foot)
+  assert.match(page('/'), ends)
 })
 
 /*

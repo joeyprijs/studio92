@@ -5,6 +5,9 @@
 ** ---------------------
 */
 .menu {
+  --menu_arrow: 26px; /* the arrow, and the room after it: a name starts where the site's does */
+  --menu_step: 8px; /* how far a folder stands in from the one it is in */
+
   display: flex;
   flex-direction: column;
   gap: var(--sp--100);
@@ -137,9 +140,6 @@
    so the names line up, and stands a step in for each folder it is in
    (--depth, menuRows() in templates.mjs) */
 .menu_list--folders {
-  --menu_arrow: 26px; /* the arrow, and the room after it: a name starts where the site's does */
-  --menu_step: 8px; /* how far a folder stands in from the one it is in */
-
   & .menu_item {
     padding-inline-start: calc(var(--sp--100) + var(--menu_arrow) + var(--depth, 0) * var(--menu_step));
   }
@@ -152,14 +152,43 @@
   position: relative;
 }
 
-/* The places elsewhere: set apart from the folders by a rule from edge to
-   edge, as the brand is, under a name that is no row. Their rows start where
-   the name does: they are no folder, and have no arrow. */
-.menu_elsewhere {
-  margin-block-start: 3px; /* as between rows, with the menu's own gap */
-  margin-inline: calc(var(--sp--100) * -1);
-  padding: var(--sp--100) var(--sp--100) 0;
+/* The foot of the menu: your places elsewhere under their name, and the rows
+   of the site itself, under a rule from edge to edge. Beside the page, when
+   the folders do not fit, they scroll and the foot stays, as at the foot of
+   an app's sidebar. Where the menu lies over the page, on a small screen, it
+   scrolls with the rest. Each row has an icon where a folder has its arrow,
+   so its words stand where the folders' names do. */
+.menu_base {
+  display: flex;
+  flex-direction: column;
+  margin: auto calc(var(--sp--100) * -1) calc(var(--sp--100) * -1);
+  padding: var(--sp--100);
   border-top: 1px solid var(--co_line);
+  background: var(--co_code);
+
+  & .menu_item {
+    position: relative;
+    padding-inline-start: calc(var(--sp--100) + var(--menu_arrow));
+  }
+
+  /* After the places elsewhere, the site's own rows stand a row's gap apart */
+  & .menu_list + .menu_list {
+    margin-block-start: var(--sp--100);
+  }
+
+  @media (width >= 64em) {
+    position: sticky;
+    bottom: calc(var(--sp--100) * -1); /* down over the menu's own room under it */
+  }
+}
+
+/* Under the house, as a folder's arrow is */
+.menu_icon {
+  position: absolute;
+  top: 50%;
+  left: var(--sp--100);
+  translate: 0 -50%;
+  color: var(--co_mute);
 }
 
 .menu_label {
@@ -168,18 +197,6 @@
   font-weight: var(--fw--medium);
   line-height: var(--sp--600); /* as tall as a row */
   color: var(--co_mute);
-}
-
-/* The rows of the site itself: at the foot of the menu, under a rule from
-   edge to edge. When the folders do not fit, they scroll and these stay,
-   as at the foot of an app's sidebar. */
-.menu_site {
-  position: sticky;
-  bottom: calc(var(--sp--100) * -1); /* down over the menu's own room under it */
-  margin: auto calc(var(--sp--100) * -1) calc(var(--sp--100) * -1);
-  padding: var(--sp--100);
-  border-top: 1px solid var(--co_line);
-  background: var(--co_code);
 }
 
 .menu_subs > .menu_list {
