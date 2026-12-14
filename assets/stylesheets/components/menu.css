@@ -207,7 +207,8 @@
 }
 
 /* The arrow fills the room before the name of its row, as tall as the row:
-   a target of its own, lit on its own when pointed at, apart from the row */
+   a target of its own. Pointed at, it brightens, as an arrow in an app's
+   sidebar does: no box of its own, which would stand in the row's box */
 .menu_toggle {
   display: grid;
   place-items: center;
@@ -235,7 +236,6 @@
 
   @media (hover: hover) {
     &:hover {
-      background: var(--co_hover);
       color: var(--co_ink);
     }
   }
