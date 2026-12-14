@@ -132,11 +132,6 @@
   white-space: nowrap;
 }
 
-/* In a list it closes the row: a step apart from the grey text above, so the two do not run together */
-.list .list_kind {
-  margin-block-start: var(--sp--50);
-}
-
 /* A long one, such as the name of a folder, ends in dots and leaves the title its half */
 .list_meta {
   grid-area: 1 / 2;
@@ -166,6 +161,7 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  color: var(--co_body); /* a step brighter than the grey line under it, so the two are told apart */
 
   /* With nothing to say it takes no room: the title is as far from the
      rule under it as from the one above */
