@@ -121,8 +121,7 @@ function menu(here, path, { elsewhere = [], folders = [], colophon = false } = {
   // Your own places on other sites, from the About page. rel="me" tells
   // those sites that this one is yours too.
   const places = elsewhere.map(link => (
-    `<a class="menu_item external" href="${escape(link.url)}" rel="me">`
-      + `${ICONS.place}${escape(link.label)}</a>`
+    `<a class="menu_item" href="${escape(link.url)}" rel="me">${ICONS.out}${escape(link.label)}</a>`
   ))
 
   // The rows of the site itself. Search waits for script (application.js). The
@@ -162,19 +161,29 @@ ${indent(list(site), 6)}
 </nav>`
 }
 
-// The icons of the rows at the foot of the menu: in the column of the arrows
-// and the house, so their words stand where the folders' names do
-const icon = drawn => '<svg class="menu_icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" '
-  + `fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">${drawn}</svg>`
+// The icons of the menu's foot and of the bar, drawn as the house, the
+// chevron and the marks of arrow.css are: straight lines of one weight with
+// square ends, on the half dots of a 16 grid so they stay sharp, corners cut
+// at the angle of the house's roof, and at most one solid block, as its door
+const glyph = (drawn, name = '') => `<svg${name && ` class="${name}"`} viewBox="0 0 16 16" width="16" `
+  + 'height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">'
+  + `${drawn}</svg>`
 
-const ICONS = {
-  place:    icon('<circle cx="8" cy="8" r="6"/>'
-    + '<path d="M2 8h12M8 2c-2.2 2.4-2.2 9.6 0 12M8 2c2.2 2.4 2.2 9.6 0 12"/>'),
-  search:   icon('<circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/>'),
-  colophon: icon('<circle cx="8" cy="8" r="6"/><path d="M8 7.5v4M8 5v.01"/>'),
-  feed:     icon('<path d="M3 3a10 10 0 0 1 10 10M3 7a6 6 0 0 1 6 6"/>'
-    + '<circle cx="3.75" cy="12.25" r=".75"/>'),
+const solid = box => `<path d="${box}" fill="currentColor" stroke="none"/>`
+
+const DRAWN = {
+  // A link that leaves: the window, and the corner of the one behind it, as in arrow.css
+  out:      '<path d="M2.75 6.75h6.5v6.5h-6.5zM6.75 4.25v-1.5h6.5v6.5h-1.5"/>',
+  search:   '<path d="M5 2.25h3.5l2.25 2.25v3.5L8.5 10.25H5L2.75 8V4.5zM10 10l4.25 4.25"/>',
+  colophon: '<path d="M3.25 1.75h6.25l3.25 3.25v9.25h-9.5zM9.25 1.75v3.5h3.5"/>'
+    + solid('M5.5 10.5h5v1.5h-5z'),
+  feed:     `<path d="M2.75 2.75h4l6.5 6.5v4M2.75 7h1.5l4.75 4.75v1.5"/>${solid('M2 11.5h2.5v2.5H2z')}`,
+  menu:     '<path d="M2 4.75h12M2 8.25h12M2 11.75h12"/>',
 }
+
+const ICONS = Object.fromEntries(
+  Object.entries(DRAWN).map(([key, drawn]) => [key, glyph(drawn, 'menu_icon')]),
+)
 
 /*
 ** Menu and search buttons
@@ -185,13 +194,10 @@ const ICONS = {
 // Opens the search box where the menu, with Search at its foot, is out of sight.
 // It waits hidden for script, as Search in the menu does.
 const searchButton = '<button class="pane_menu pane_search" type="button" aria-label="Search" '
-  + `data-search hidden>
-  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-</button>`
+  + `data-search hidden>\n  ${glyph(DRAWN.search)}\n</button>`
 
-const menuButton = `<button class="pane_menu" type="button" popovertarget="menu" aria-label="Menu">
-  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 4.5h12M2 8h12M2 11.5h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-</button>`
+const menuButton = '<button class="pane_menu" type="button" popovertarget="menu" aria-label="Menu">'
+  + `\n  ${glyph(DRAWN.menu)}\n</button>`
 
 /*
 ** List pane

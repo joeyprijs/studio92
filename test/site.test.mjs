@@ -309,7 +309,7 @@ test('a link that leaves the site opens in a new tab, and no other does', () => 
   const blank = links(html).filter(link => link.includes('target="_blank"'))
 
   assert.deepEqual(blank, [
-    '<a class="menu_item external" href="https://example.com/me" rel="me" target="_blank">',
+    '<a class="menu_item" href="https://example.com/me" rel="me" target="_blank">',
     '<a href="https://example.org/x" target="_blank">',
   ])
   assert.ok(
