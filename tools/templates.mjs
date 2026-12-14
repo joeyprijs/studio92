@@ -203,7 +203,8 @@ ${shown.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
 }
 
 // One row of a list: the title of an entry, and under it one line: a draft
-// says so, then the folder it is in and its day. The lede is left out: the
+// says so, then its day and the folder it is in. The day comes first: days are
+// near enough one width, so the folders after them start in one place. The lede is left out: the
 // entry is open beside the list, and a list reads more evenly without it.
 // Search still shows it (its row template, below). The admin shows the same
 // rows: there a row leads to a form (href). mark: what says that a row is the
@@ -217,8 +218,8 @@ export function entryRow(entry, { newestYear, mark = '', href = entry.href }) {
     : `${month(entry.date)} ${entry.date.slice(0, 4)}`
   const said = [
     entry.draft && 'Draft',
-    escape(entry.folder.title),
     `<time datetime="${entry.date}">${when}</time>`,
+    escape(entry.folder.title),
   ].filter(Boolean)
 
   return `<a class="list_row" href="${href}"${mark}>
@@ -341,14 +342,14 @@ function opening({ url, host, cover }) {
 </p>`
 }
 
-// The page of one entry: the folder it is in and its day, its title and
+// The page of one entry: its day and the folder it is in, its title and
 // lede, its text, and the way to what it is about when it has an url
 export function entryArticle(entry) {
   const draft = entry.draft ? ' – Draft' : ''
   const open  = entry.url ? `\n\n${opening(entry)}` : ''
   const text  = entry.html ? `\n\n${entry.html}` : ''
 
-  return `<p class="prose_meta">${escape(entry.folder.title)} – ${dated(entry.date)}${draft}</p>
+  return `<p class="prose_meta">${dated(entry.date)} – ${escape(entry.folder.title)}${draft}</p>
 ${titled(entry)}${text}${open}`
 }
 
