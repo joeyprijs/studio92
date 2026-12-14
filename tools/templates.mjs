@@ -179,9 +179,15 @@ const DRAWN = {
     + solid('M5.5 10.5h5v1.5h-5z'),
   feed:     `<path d="M2.75 2.75h4l6.5 6.5v4M2.75 7h1.5l4.75 4.75v1.5"/>${solid('M2 11.5h2.5v2.5H2z')}`,
   menu:     '<path d="M2 4.75h12M2 8.25h12M2 11.75h12"/>',
+
+  // The admin's foot: two sliders, the house of the site, and a sheet going up out of a tray
+  settings: '<path d="M2 4.75h7.75M13 4.75h1M9.75 2.75h2.5v4h-2.5zM2 11.25h1.5M7 11.25h7"/>'
+    + solid('M3.5 9.25h3v4h-3z'),
+  site:     '<path d="M1.75 6.75 8 1.5l6.25 5.25v7.5H1.75z"/>' + solid('M6.5 9.75h3v4.5h-3z'),
+  publish:  '<path d="M2.75 9.75v3.5h10.5v-3.5M7.75 10.5V2.75M4.5 6l3.25-3.25L11 6"/>',
 }
 
-const ICONS = Object.fromEntries(
+export const ICONS = Object.fromEntries(
   Object.entries(DRAWN).map(([key, drawn]) => [key, glyph(drawn, 'menu_icon')]),
 )
 

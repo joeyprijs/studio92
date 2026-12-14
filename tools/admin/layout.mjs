@@ -11,14 +11,14 @@ import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { readSite } from '../content.mjs'
 import { ROOT, SITE, dotted } from '../site.mjs'
-import { brandLink, hotkey, indent, menuRows, menuValue } from '../templates.mjs'
+import { ICONS, brandLink, hotkey, indent, menuRows, menuValue } from '../templates.mjs'
 import { escape } from '../text.mjs'
 
 // Every form carries this, and a save without it is refused. Another website
 // open in your browser cannot read it, so it cannot write to your files.
 export const TOKEN = randomBytes(16).toString('hex')
 
-// Where a folder is in the admin: its list, beside the form of its newest entry
+// Where a folder is in the admin: its list, beside its own form
 export const adminHref = folder => `/admin/${folder.path}/`
 
 // Has anything that ends up on the site changed since the last publish?
@@ -43,10 +43,8 @@ function waiting() {
 export function layout({ title, here, list = '', crumbs = [], main = '', article = '' }) {
   // The site's own folders in the site's own order, with the same number keys,
   // and how much each holds. Here drafts count too, and an empty folder has
-  // its row: it is where you fill it. The colophon comes after them: on the
-  // site it is a row at the foot of the menu.
+  // its row: it is where you fill it.
   const { folders } = readSite({ drafts: true })
-  const colophon    = { path: 'colophon', title: 'Colophon', folders: [] }
 
   const row = folder => {
     const mark   = folder.path === here ? ' aria-current="true"' : ''
@@ -56,7 +54,7 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
     return `<a class="menu_item" href="${adminHref(folder)}"${keys}${mark}>`
       + `${escape(folder.title)}${amount}</a>`
   }
-  const items = menuRows([...folders, colophon], here, row)
+  const items = menuRows(folders, here, row)
   const brand = brandLink('/admin/about/', `${SITE.name}<span> admin</span>`, folders, here === 'about')
 
   // The way to start a folder at the top, under the folders there are
@@ -64,9 +62,16 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
   const start  = `<li><a class="menu_item" href="/admin/folder/new"${adding}>+ Folder</a></li>`
 
   const crumb      = crumbs.length ? `/${escape(crumbs.at(-1))}` : 'admin' // as on the site: the last part
-  const publishing = here === 'publish' ? ' aria-current="page"' : ''
-  const setting    = here === 'settings' ? ' aria-current="page"' : ''
-  const changes    = waiting() ? ' <span class="menu_value">changes</span>' : ''
+  // The foot of the menu, as on the site: the colophon, which is a row there
+  // too, and what the admin does besides the folders, each with its icon
+  const at      = name => (here === name ? ' aria-current="page"' : '')
+  const changes = waiting() ? ' <span class="menu_value">changes</span>' : ''
+  const foot    = [
+    `<a class="menu_item" href="/admin/colophon/"${at('colophon')}>${ICONS.colophon}Colophon</a>`,
+    `<a class="menu_item" href="/admin/settings/"${at('settings')}>${ICONS.settings}Settings</a>`,
+    `<a class="menu_item" href="/">${ICONS.site}View the site</a>`,
+    `<a class="menu_item" href="/admin/publish/"${at('publish')}>${ICONS.publish}Publish${changes}</a>`,
+  ]
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -96,9 +101,11 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
 ${indent(`${items}\n${start}`, 10)}
         </ul>
 
-        <a class="menu_item menu_foot" href="/admin/settings/"${setting}>Settings</a>
-        <a class="menu_item" href="/">View the site</a>
-        <a class="menu_item" href="/admin/publish/"${publishing}>Publish${changes}</a>
+        <div class="menu_base">
+          <ul class="menu_list" role="list">
+${indent(foot.map(item => `<li>${item}</li>`).join('\n'), 12)}
+          </ul>
+        </div>
       </nav>
 
 ${indent(list, 6)}

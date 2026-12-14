@@ -22,7 +22,7 @@ import { folderList } from './entries.mjs'
 import { actions, deleteForm, details, field, folderField, hidden, notice, trimmed } from './form.mjs'
 import { adminHref, layout, page, redirect } from './layout.mjs'
 
-const SEARCH = 'Shown by search engines, not on the page'
+const SEARCH = 'Shown beside its list, over it on a small screen, and by search engines'
 
 // What a folder holds, besides its folder.md: entries, folders, pictures
 const held = path => readdirSync(join(CONTENT, path))
@@ -64,7 +64,7 @@ ${button('down', 'Down', at === beside.length - 1)}
 // Where a folder stands among the folders beside it, and the way to move it
 function place(folder, site) {
   const beside = folder.parent ? folder.parent.folders : site.folders
-  const back   = `/admin/folder?path=${encodeURIComponent(folder.path)}`
+  const back   = adminHref(folder)
 
   return `<div class="form_place">
   <p class="form_group">Place</p>
@@ -100,13 +100,14 @@ function folderPage(site, { folder, values, said = '', status = 200 }) {
 
   ${details(where, values, 'folder', 'the name')}
 
-  ${actions(['<button class="button button--primary" type="submit">Save</button>',
-    folder && `<a class="button" href="${adminHref(folder)}">Its entries</a>`])}
+  ${actions(['<button class="button button--primary" type="submit">Save</button>'])}
 </form>
 ${folder ? `${place(folder, site)}\n${removal}` : ''}`,
   }))
 }
 
+// The form of a new folder. One that exists has its form at its own address
+// (folderAt): the form's old address leads there.
 export function folderForm(url) {
   const site   = readSite({ drafts: true })
   const fresh  = url.pathname.replace(/\/$/, '').endsWith('/new')
@@ -114,14 +115,26 @@ export function folderForm(url) {
 
   if (fresh) return folderPage(site, { values: { in: url.searchParams.get('in') || '' } })
 
-  if (!folder) {
-    const main = notice('That folder does not exist (any more).', 'problem')
-    return page(404, layout({ title: 'Not found', here: '', main }))
-  }
+  return folder ? redirect(adminHref(folder)) : gone()
+}
 
-  const said = url.searchParams.has('saved') ? notice('Saved.') : ''
+// A folder's own address in the admin: its form, beside its list, where
+// nothing is picked yet, as a folder's page on the site is
+export function folderAt(path, url) {
+  const site   = readSite({ drafts: true })
+  const folder = site.each.find(candidate => candidate.path === path)
+
+  if (!folder) return gone()
+
+  const said = url.searchParams.has('saved') ? notice('Saved.')
+    : url.searchParams.has('deleted') ? notice('Deleted.') : ''
+
   return folderPage(site, { folder, values: valuesOf(folder), said })
 }
+
+const gone = () => page(404, layout({
+  title: 'Not found', here: '', main: notice('That folder does not exist (any more).', 'problem'),
+}))
 
 // What the form of a folder is filled in with
 const valuesOf = ({ title, description, slug, parent }) => (
@@ -172,7 +185,7 @@ export function folderSave(form) {
 
   describe(path, { title: name === nameOf(slug) ? '' : name, description: trimmed(form, 'description') })
 
-  return redirect(`/admin/folder?path=${encodeURIComponent(path)}&saved`)
+  return redirect(`/admin/${path}/?saved`)
 }
 
 // Only an empty one goes, and only with the box ticked

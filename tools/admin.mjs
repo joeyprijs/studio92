@@ -12,8 +12,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { readSite } from './content.mjs'
 import { ROOT } from './site.mjs'
-import { entryDelete, entryForm, entrySave, folderPage, formOf, newEntry } from './admin/entries.mjs'
-import { folderDelete, folderForm, folderMove, folderSave } from './admin/folders.mjs'
+import { entryDelete, entryForm, entrySave, formOf, newEntry } from './admin/entries.mjs'
+import { folderAt, folderDelete, folderForm, folderMove, folderSave } from './admin/folders.mjs'
 import { notice } from './admin/form.mjs'
 import { PLAIN, TOKEN, adminHref, layout, page, redirect } from './admin/layout.mjs'
 import { multipart, upload } from './admin/pictures.mjs'
@@ -87,8 +87,8 @@ export async function admin(request, url, origins) {
     if (path === '/admin/entry/new') return newEntry(url)
     if (path === '/admin/folder' || path === '/admin/folder/new') return folderForm(url)
 
-    // Any other address is a folder's: its list, beside the form of its newest entry
-    return folderPage(path.slice('/admin/'.length), url)
+    // Any other address is a folder's: its list, beside the folder's own form
+    return folderAt(path.slice('/admin/'.length), url)
   }
 
   // Anything that changes a file: only from the admin's own pages, and only

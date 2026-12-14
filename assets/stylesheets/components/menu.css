@@ -261,12 +261,6 @@
   color: var(--co_mute);
 }
 
-/* The admin's last group has no label: its first link takes the room
-   above it, which puts the group at the foot of the menu */
-.menu_foot {
-  margin-top: auto;
-}
-
 /* A row that is a button is made to look like the links beside it: Search
    at the foot, and the folders a list lets you pick from */
 button.menu_item {

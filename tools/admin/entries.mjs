@@ -39,7 +39,6 @@ export function folderList(folder, current = '') {
     total: count(entries.length, 'entry', 'entries'),
     actions: [
       `<a class="tab" href="/admin/entry/new?folder=${encodeURIComponent(folder.path)}">+ Entry</a>`,
-      `<a class="tab" href="/admin/folder?path=${encodeURIComponent(folder.path)}">Folder</a>`,
     ],
     rows: entries.map(row),
   })
@@ -82,19 +81,6 @@ ${entry ? deleteForm('/admin/entry/delete', { file }, 'entry') : ''}`,
   }))
 }
 
-// What stands in the third pane when a folder holds nothing yet
-function emptyPage(folder, said = '') {
-  return page(200, layout({
-    title: folder.title,
-    here: folder.path,
-    list: folderList(folder),
-    crumbs: [folder.slug],
-    main: `${said}
-<p class="form_kind">${escape(folder.title)}</p>
-<p>Nothing in this folder yet. Start with the buttons above the list.</p>`,
-  }))
-}
-
 function missing(what) {
   return page(404, layout({
     title: 'Not found',
@@ -104,24 +90,11 @@ function missing(what) {
   }))
 }
 
-// A folder opens on its newest entry, as it does on the site
-export function folderPage(path, url) {
-  const site   = readSite({ drafts: true })
-  const folder = site.each.find(candidate => candidate.path === path)
-  const gone   = url.searchParams.has('deleted') ? notice('Deleted.') : ''
-
-  if (!folder) return missing('folder')
-  if (!folder.entries.length) return emptyPage(folder, gone)
-
-  return entryForm(url, folder.entries[0], folder, gone)
-}
-
-// The form of an entry, with the list of its folder beside it (or of the
-// folder it was opened from: in)
-export function entryForm(url, entry, from, said = '') {
+// The form of an entry, with the list of its folder beside it
+export function entryForm(url) {
   const site   = readSite({ drafts: true })
   const asked  = url.searchParams.get('file')
-  const opened = entry ?? site.entries.find(candidate => candidate.file === asked)
+  const opened = site.entries.find(candidate => candidate.file === asked)
 
   if (!opened) return missing('entry')
 
@@ -129,9 +102,9 @@ export function entryForm(url, entry, from, said = '') {
 
   return entryPage(site, {
     entry: opened,
-    folder: from ?? opened.folder,
+    folder: opened.folder,
     values: valuesOf(opened),
-    said: url.searchParams.has('saved') ? saved(opened.draft, opened.href) + cover : said,
+    said: url.searchParams.has('saved') ? saved(opened.draft, opened.href) + cover : '',
   })
 }
 
