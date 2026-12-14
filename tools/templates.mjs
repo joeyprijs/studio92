@@ -264,7 +264,9 @@ export function entryRow(entry, { newestYear, mark = '', href = entry.href }) {
 
 // The title of a list: the folder's part of the address, every folder in it
 // by its name on disk, each of those leading up to its own list (hrefOf: the
-// address of a folder's list, which in the admin is the admin's)
+// address of a folder's list, which in the admin is the admin's). It ends in
+// a slash, as the brand does: a slash ends a folder, and what is shown beside
+// it goes on from there.
 export const listPath = (folder, hrefOf = each => each.href) => {
   const slash = '<span class="pane_slash">/</span>'
   const up    = []
@@ -272,7 +274,7 @@ export const listPath = (folder, hrefOf = each => each.href) => {
     up.unshift(`<a class="pane_up" href="${hrefOf(each)}">${escape(each.slug)}</a>${slash}`)
   }
 
-  return `<span class="pane_path">${up.join('')}${escape(folder.slug)}</span>`
+  return `<span class="pane_path">${up.join('')}${escape(folder.slug)}${slash}</span>`
 }
 
 // The list pane of a folder: everything in it and under it, the newest first.

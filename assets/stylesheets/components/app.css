@@ -338,10 +338,11 @@ h1, h2, h3, h4 {
   color: var(--co_mute);
 }
 
-/* A page with no list beside it stands next to the brand, which ends in
-   the slash already. Where the brand is not beside it, the crumbs keep it. */
+/* Beside the brand or a list, whose titles end in the slash already, the
+   crumbs need none of their own. Where neither is beside them, on a small
+   screen or beside a text with the whole window, they keep it. */
 @media (width >= 64em) {
-  .app--home .crumbs_slash {
+  .app:not(.app--stage) .crumbs_slash {
     display: none;
   }
 }

@@ -89,7 +89,7 @@ function folderPage(site, { folder, values, said = '', status = 200 }) {
     title: folder ? folder.title : 'New folder',
     here: folder ? folder.path : 'folder/new',
     list: folder ? folderList(folder) : '',
-    crumbs: [folder ? folder.slug : 'new'],
+    crumbs: [folder ? 'folder.md' : 'new'], // the file this form writes, read across after the list's title
     main: `${said}
 <form method="post" action="/admin/folder/save">
   ${hidden(folder ? { path: folder.path } : {})}

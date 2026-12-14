@@ -61,7 +61,8 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
   const adding = here === 'folder/new' ? ' aria-current="page"' : ''
   const start  = `<li><a class="menu_item" href="/admin/folder/new"${adding}>+ Folder</a></li>`
 
-  const crumb      = crumbs.length ? `/${escape(crumbs.at(-1))}` : 'admin' // as on the site: the last part
+  // As on the site: the last part, after the list's title, which ends in the slash
+  const crumb      = crumbs.length ? `${list ? '' : '/'}${escape(crumbs.at(-1))}` : 'admin'
   // The foot of the menu, as on the site: the colophon, which is a row there
   // too, and what the admin does besides the folders, each with its icon
   const at      = name => (here === name ? ' aria-current="page"' : '')

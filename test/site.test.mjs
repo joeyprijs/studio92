@@ -469,7 +469,9 @@ test('read across, the bars say the address: the brand, the list\'s folders, the
   const crumbs = path => page(path).match(last)[1]
 
   assert.match(page('/'), /<span class="menu_name">[^<]+<span>[^<]*\/<\/span>/)
-  assert.match(page('/writing/newest/'), /id="list-title"><span class="pane_path">writing<\/span>/)
+  const title  = /id="list-title"><span class="pane_path">writing<span class="pane_slash">\/<\/span><\/span>/
+
+  assert.match(page('/writing/newest/'), title, 'a list\'s title ends in a slash, as the brand does')
   assert.deepEqual(['/', '/writing/', '/writing/newest/'].map(crumbs), ['index.html', 'index.html', 'newest'])
 })
 
