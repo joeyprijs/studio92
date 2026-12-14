@@ -171,9 +171,12 @@
     padding-inline-start: calc(var(--sp--100) + var(--menu_arrow));
   }
 
-  /* After the places elsewhere, the site's own rows stand a row's gap apart */
+  /* After the places elsewhere, the site's own rows, under a rule from edge
+     to edge, as the foot is from the folders */
   & .menu_list + .menu_list {
-    margin-block-start: var(--sp--100);
+    margin: var(--sp--100) calc(var(--sp--100) * -1) 0;
+    padding: var(--sp--100) var(--sp--100) 0;
+    border-top: 1px solid var(--co_line);
   }
 
   @media (width >= 64em) {
