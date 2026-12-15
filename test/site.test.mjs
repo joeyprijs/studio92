@@ -383,7 +383,8 @@ test('a folder lists all under it, says where it is, and the menu opens only whe
   assert.ok(kept['/writing/type/kerning/'] && !kept['/writing/kerning/'], 'an entry is in its own folder')
   assert.match(kept['/writing/'], /href="\/writing\/type\/kerning\/"/, 'and in the list of the one above')
   assert.match(kept['/writing/type/'], path, 'whose list it leads up to')
-  assert.match(kept['/writing/'], /<\/time> – Type<\/span>/, 'a row says its folder')
+  const said = /<span class="list_kind">Type<\/span>\s*<time class="list_when"/
+  assert.match(kept['/writing/'], said, 'a row says its folder, and its day at the far end')
   assert.match(group(kept['/writing/type/kerning/']), /<details class="menu_subs" open>/, 'open here')
   assert.match(group(kept['/favorites/']), /<details class="menu_subs">/, 'and closed elsewhere')
   const all     = /href="\/writing\/"[^>]*>Writing <span class="menu_value">4</

@@ -250,15 +250,13 @@ export function entryRow(entry, { newestYear, mark = '', href = entry.href }) {
   const when = entry.date.startsWith(newestYear)
     ? day(entry.date)
     : `${month(entry.date)} ${entry.date.slice(0, 4)}`
-  const said = [
-    entry.draft && 'Draft',
-    `<time datetime="${entry.date}">${when}</time>`,
-    escape(entry.folder.title),
-  ].filter(Boolean)
+  const said = [entry.draft && 'Draft', escape(entry.folder.title)].filter(Boolean)
 
+  // The folder under the title, the day at the far end of that line
   return `<a class="list_row" href="${href}"${mark}>
   <span class="list_title">${escape(entry.title)}</span>
   <span class="list_kind">${said.join(' – ')}</span>
+  <time class="list_when" datetime="${entry.date}">${when}</time>
 </a>`
 }
 

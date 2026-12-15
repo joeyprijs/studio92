@@ -169,8 +169,25 @@
 }
 
 /* In a list it stands a little apart from the title, so the two do not run together */
-.list .list_kind {
+.list .list_kind,
+.list_when {
   margin-block-start: calc(var(--sp--50) / 2);
+}
+
+/* With a day at its far end it leaves that end to the day */
+.list_row:has(.list_when) .list_kind {
+  grid-column: 1;
+}
+
+/* The day of an entry, at the far end of the line under its title: the days
+   of a list stand in a column */
+.list_when {
+  grid-area: 2 / 2;
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs--ui);
+  line-height: var(--lh--ui);
+  white-space: nowrap;
 }
 
 /* A long one, such as the name of a folder, ends in dots and leaves the title its half */
