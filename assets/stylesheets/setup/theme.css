@@ -61,73 +61,73 @@
 
   /*
   ** Colors
-  ** Description: Tokyo Night, by enkia and folke. The site is dark, Night,
-  **              whatever the system says: color-scheme is dark here,
-  **              where Grillplate lets it follow the system. Each colour
-  **              is still given as light-dark(Day, Night), so letting
-  **              light back in is that one line. It is the site's one
-  **              scheme: an entry with a design of its own brings its
-  **              own colours.
+  ** Description: Radix Colors, by WorkOS: Slate for the greys, Blue for
+  **              the accent. The site is dark whatever the system says:
+  **              color-scheme is dark here, where Grillplate lets it
+  **              follow the system. Each colour is still given as
+  **              light-dark(light, dark), from Radix's light and dark
+  **              scales, so letting light back in is that one line. It
+  **              is the site's one scheme: an entry with a design of its
+  **              own brings its own colours.
   **              Three of them are the surfaces, from furthest back to
   **              nearest: --co_code (the menu, and a block of code),
-  **              --co_pane (the list) and --co_paper (the text): its
-  **              bg_dark1, bg_dark and bg.
-  **              Day's text colours are its own, a step darker: as the
-  **              scheme has them, none reads at 4.5 to 1 on the menu.
-  **              Each is darkened in its own hue until it does.
-  **              github.com/folke/tokyonight.nvim (extras/lua)
+  **              --co_pane (the list) and --co_paper (the text). The
+  **              comments give each colour's Radix step.
+  **              github.com/radix-ui/colors
   ** ---------------------
   */
   color-scheme: dark;
 
-  --co_code:   light-dark(#c1c9df, #0c0e14); /* bg_dark1 */
-  --co_pane:   light-dark(#d0d5e3, #16161e); /* bg_dark */
-  --co_paper:  light-dark(#e1e2e7, #1a1b26); /* bg */
-  --co_line:   light-dark(#a8aecb, #292e42); /* Day: fg_gutter, as bg_highlight hides on the menu */
-  --co_ink:    light-dark(#284fac, #c0caf5); /* fg */
-  --co_body:   light-dark(#42518c, #a9b1d6); /* fg_dark, the editor's foreground */
-  --co_mute:   light-dark(#4b527a, #9aa5ce); /* dark5; its text colour for prose */
-  --co_accent: light-dark(#0058c1, #7aa2f7); /* blue */
+  --co_code:   light-dark(#f0f0f3, #111113); /* slate 3 / slate 1 */
+  --co_pane:   light-dark(#f9f9fb, #18191b); /* slate 2 */
+  --co_paper:  light-dark(#fcfcfd, #212225); /* slate 1 / slate 3 */
+  --co_line:   light-dark(#d9d9e0, #363a3f); /* slate 6 */
+  --co_ink:    light-dark(#1c2024, #edeef0); /* slate 12 */
+  --co_body:   light-dark(#1c2024, #edeef0); /* slate 12 */
+  --co_mute:   light-dark(#60646c, #b0b4ba); /* slate 11 */
+  --co_accent: light-dark(#0d74ce, #70b8ff); /* blue 11 */
 
   /*
   ** Code
-  ** Description: Tokyo Night's own colours for code (prose.css), Day's a
-  **              step darker as above
+  ** Description: Words by kind (prose.css), each in step 11 of a Radix
+  **              hue, the step Radix gives for text; comments in the
+  **              greys' own step 11, so they step back
   ** ---------------------
   */
-  --sx_comment: light-dark(#4b527a, #737aa2); /* dark5 */
-  --sx_keyword: light-dark(#7425c5, #bb9af7); /* magenta */
-  --sx_name:    light-dark(#004fb7, #7aa2f7); /* blue */
-  --sx_type:    light-dark(#005d6f, #2ac3de); /* blue1 */
-  --sx_string:  light-dark(#425d21, #9ece6a); /* green */
-  --sx_number:  light-dark(#8e3c00, #ff9e64); /* orange */
-  --sx_attr:    light-dark(#255e57, #73daca); /* green1 */
+  --sx_comment: light-dark(#60646c, #b0b4ba); /* slate 11 */
+  --sx_keyword: light-dark(#6550b9, #baa7ff); /* violet 11 */
+  --sx_name:    light-dark(#0d74ce, #70b8ff); /* blue 11 */
+  --sx_type:    light-dark(#107d98, #4ccce6); /* cyan 11 */
+  --sx_string:  light-dark(#2a7e3b, #71d083); /* grass 11 */
+  --sx_number:  light-dark(#cc4e00, #ffa057); /* orange 11 */
+  --sx_attr:    light-dark(#008573, #0bd8b6); /* teal 11 */
 
   /*
   ** The ribbon
-  ** Description: Its twelve months, once round the scheme (ribbon.css)
+  ** Description: Its twelve months, once round Radix's hues, each at
+  **              step 11 (ribbon.css)
   ** ---------------------
   */
-  --ribbon_1:  light-dark(#2e7de9, #7aa2f7); /* blue */
-  --ribbon_2:  light-dark(#007197, #7dcfff); /* cyan */
-  --ribbon_3:  light-dark(#188092, #2ac3de); /* blue1 */
-  --ribbon_4:  light-dark(#387068, #73daca); /* green1 */
-  --ribbon_5:  light-dark(#118c74, #1abc9c); /* teal */
-  --ribbon_6:  light-dark(#587539, #9ece6a); /* green */
-  --ribbon_7:  light-dark(#8c6c3e, #e0af68); /* yellow */
-  --ribbon_8:  light-dark(#b15c00, #ff9e64); /* orange */
-  --ribbon_9:  light-dark(#c64343, #db4b4b); /* red1 */
-  --ribbon_10: light-dark(#f52a65, #f7768e); /* red */
-  --ribbon_11: light-dark(#9854f1, #bb9af7); /* magenta */
-  --ribbon_12: light-dark(#7847bd, #9d7cd8); /* purple */
+  --ribbon_1:  light-dark(#0d74ce, #70b8ff); /* blue */
+  --ribbon_2:  light-dark(#107d98, #4ccce6); /* cyan */
+  --ribbon_3:  light-dark(#008573, #0bd8b6); /* teal */
+  --ribbon_4:  light-dark(#2a7e3b, #71d083); /* grass */
+  --ribbon_5:  light-dark(#5c7c2f, #bde56c); /* lime */
+  --ribbon_6:  light-dark(#9e6c00, #f5e147); /* yellow */
+  --ribbon_7:  light-dark(#ab6400, #ffca16); /* amber */
+  --ribbon_8:  light-dark(#cc4e00, #ffa057); /* orange */
+  --ribbon_9:  light-dark(#d13415, #ff977d); /* tomato */
+  --ribbon_10: light-dark(#cb1d63, #ff92ad); /* crimson */
+  --ribbon_11: light-dark(#953ea3, #e796f3); /* plum */
+  --ribbon_12: light-dark(#6550b9, #baa7ff); /* violet */
 
   /*
   ** Colors - States
   ** Description: The same everywhere something can be picked. Hover is a
   **              light wash of the ink, so it works on any surface.
-  **              Pressed and current: the scheme's bg_highlight.
+  **              Pressed and current: slate 5.
   ** ---------------------
   */
   --co_hover:  color-mix(in srgb, var(--co_ink) 6%, transparent);
-  --co_select: light-dark(#c4c8da, #292e42); /* bg_highlight */
+  --co_select: light-dark(#e0e1e6, #2e3135); /* slate 5 */
 }

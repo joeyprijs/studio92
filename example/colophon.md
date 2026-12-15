@@ -36,4 +36,4 @@ Set in [Inter](https://rsms.me/inter/) by Rasmus Andersson, with [JetBrains Mono
 
 ## Colour
 
-The colours are [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme), enkia's scheme, in the values of [folke's port](https://github.com/folke/tokyonight.nvim): its Night, whether your system is light or dark. Code and the ribbon under the bar take its colours too.
+The colours are [Radix Colors](https://github.com/radix-ui/colors): Slate for the greys and Blue for links, in their dark steps whether your system is light or dark. Code and the ribbon under the bar take Radix's other hues.
