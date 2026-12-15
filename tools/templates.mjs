@@ -250,12 +250,12 @@ export function entryRow(entry, { newestYear, mark = '', href = entry.href }) {
   const when = entry.date.startsWith(newestYear)
     ? day(entry.date)
     : `${month(entry.date)} ${entry.date.slice(0, 4)}`
-  const said = [entry.draft && 'Draft', escape(entry.folder.title)].filter(Boolean)
+  const said = escape(entry.folder.title) + (entry.draft ? ', a draft' : '')
 
   // The folder under the title, the day at the far end of that line
   return `<a class="list_row" href="${href}"${mark}>
   <span class="list_title">${escape(entry.title)}</span>
-  <span class="list_kind">${said.join(' – ')}</span>
+  <span class="list_kind">${said}</span>
   <time class="list_when" datetime="${entry.date}">${when}</time>
 </a>`
 }
@@ -381,11 +381,13 @@ function opening({ url, host, cover }) {
 // The page of one entry: its day and the folder it is in, its title and
 // lede, its text, and the way to what it is about when it has an url
 export function entryArticle(entry) {
-  const draft = entry.draft ? ' – Draft' : ''
+  const draft = entry.draft ? ', a draft' : ''
   const open  = entry.url ? `\n\n${opening(entry)}` : ''
   const text  = entry.html ? `\n\n${entry.html}` : ''
+  const where = `<a href="${entry.folder.href}">${escape(entry.folder.title)}</a>`
 
-  return `<p class="prose_meta">${dated(entry.date)} – ${escape(entry.folder.title)}${draft}</p>
+  // A sentence, as the line over a folder's page is: its day, and the folder it is in
+  return `<p class="prose_meta">${dated(entry.date)}, in ${where}${draft}</p>
 ${titled(entry)}${text}${open}`
 }
 

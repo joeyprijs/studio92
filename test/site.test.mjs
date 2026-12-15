@@ -327,7 +327,7 @@ test('an entry with an url ends with the way to it, its picture small in the but
   const out   = '<a class="button button--filled external" href="https://www.tool.example/path/deeper" '
     + `target="_blank"><img class="button_picture" src="${cover.src}" width="640" height="640" alt="">tool`
 
-  const meta  = /<p class="prose_meta"><time datetime="2026-02-20">20 Feb 2026<\/time> – Favorites<\/p>/
+  const meta  = /<p class="prose_meta"><time datetime="2026-02-20">20 Feb 2026<\/time>, in <a href="\/favorites\/">Favorites<\/a><\/p>/
 
   assert.match(html, meta)
   assert.match(html, /<p class="prose_lede">A note\.<\/p>\s*<p>Why it is kept\.<\/p>/)

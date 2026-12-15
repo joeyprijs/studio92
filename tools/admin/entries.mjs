@@ -49,7 +49,7 @@ export function folderList(folder, current = '') {
 function entryPage(site, { entry, folder, values, said = '', status = 200 }) {
   const file = entry ? entry.file : ''
   const kind = entry
-    ? `${fullDay(entry.date)} – ${escape(entry.folder.title)}${entry.draft ? ' – Draft' : ''}`
+    ? `${fullDay(entry.date)}, in ${escape(entry.folder.title)}${entry.draft ? ', a draft' : ''}`
     : 'New entry'
 
   const first = field('Date', 'date', values.date, 'type="date" required')
