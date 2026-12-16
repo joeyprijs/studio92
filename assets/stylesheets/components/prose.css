@@ -295,14 +295,16 @@
 /*
 ** Meta
 ** Description: The line above a title: an entry's date, or what it is.
-**              Set as a date or a folder is at the end of a row in the
-**              list beside it.
+**              Set in the reading size: beside a title and a lede, the
+**              interface's size read smaller than the same words in the
+**              list. On a small screen, where the lede is that size,
+**              it takes the interface's size again.
 ** ---------------------
 */
 .prose_meta {
   font-variant-numeric: tabular-nums;
-  font-size: var(--fs--ui);
-  line-height: var(--lh--ui);
+  font-size: var(--fs--text);
+  line-height: var(--lh--text);
   color: var(--co_mute);
 
   & + h1 {
@@ -414,6 +416,11 @@
 ** ---------------------
 */
 @media (width < 64em) {
+  .prose_meta {
+    font-size: var(--fs--ui);
+    line-height: var(--lh--ui);
+  }
+
   .prose h1 {
     font-size: var(--fs--head);
     line-height: var(--lh--head);
