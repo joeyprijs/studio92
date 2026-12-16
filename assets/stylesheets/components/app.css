@@ -302,7 +302,6 @@ h1, h2, h3, h4 {
 /* The title of a list on the site is the folder's part of the address, in
    the face of the crumbs beside it, with nothing around its slashes */
 .pane_path {
-  font-variant-numeric: tabular-nums;
   font-size: var(--fs--ui);
   line-height: var(--lh--ui);
   font-weight: var(--fw--regular);
@@ -330,7 +329,6 @@ h1, h2, h3, h4 {
 .crumbs {
   min-width: 0;
   overflow: hidden;
-  font-variant-numeric: tabular-nums;
   font-size: var(--fs--ui);
   line-height: var(--lh--ui);
   white-space: nowrap;

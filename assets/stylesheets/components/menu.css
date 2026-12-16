@@ -67,7 +67,6 @@
 
   /* The rest of the address, after the name */
   & .menu_name span {
-    font-variant-numeric: tabular-nums;
     font-size: var(--fs--label);
     line-height: var(--lh--label);
     font-weight: var(--fw--regular);
