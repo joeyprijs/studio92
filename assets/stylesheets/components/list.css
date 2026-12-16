@@ -9,8 +9,20 @@
   display: flex;
   flex-direction: column;
   gap: 3px; /* two highlighted rows side by side stay two; the rule under a row sits in the middle */
-  padding: var(--sp--100);
+  padding: var(--sp--100) 0;
   border-top: 1px solid var(--co_line);
+}
+
+/* In the list a highlighted row is a band from edge to edge, square, so it
+   is never wider than the rules between the rows, and its words stand as a
+   pane's do (--row_side). The menu's rows are the same. In a text a row
+   keeps its own rounded highlight: no edge of a pane lies beside it. */
+.list {
+  --row_side: var(--pane_inset);
+
+  & .list_row {
+    border-radius: 0;
+  }
 }
 
 .list_row {
@@ -18,7 +30,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) fit-content(50%); /* what stands at the far end takes half at most */
   gap: var(--sp--50) var(--sp--400); /* a title that would come closer to the far end goes on a second line */
-  padding: var(--row_inset);
+  padding: var(--row_inset) var(--row_side, var(--row_inset));
   border-radius: var(--br--medium);
   color: var(--co_mute);
   text-decoration: none;
@@ -88,7 +100,7 @@
   &::after {
     content: "";
     position: absolute;
-    inset: auto var(--row_inset) -2px;
+    inset: auto var(--row_side, var(--row_inset)) -2px;
     height: 1px;
     background: var(--co_line);
   }
@@ -116,6 +128,22 @@
 
 .list li:last-child .list_row::after {
   content: none;
+}
+
+/* The rules give way to a highlight in a short fade, as the highlight comes */
+@media (prefers-reduced-motion: no-preference) {
+  .list_row {
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+
+    &::after {
+      transition: opacity 0.15s ease;
+    }
+  }
+
+  .list_row:has(.list_sub, .list_meta),
+  .list .list_row:has(.list_kind) {
+    box-shadow: 0 -2px transparent; /* the cover over the rule above, unseen: so it can fade in */
+  }
 }
 
 /*

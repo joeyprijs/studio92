@@ -108,26 +108,39 @@
   /* None above or under: a button brings its own, uneven in Safari, and
      would sit higher than a link */
   padding: 0 var(--sp--100);
-  border-radius: var(--br--small);
+  /* A highlighted row is a band from edge to edge, as in the list: its
+     colour reaches out over the menu's room on either side (--band) */
+  box-shadow: calc(var(--sp--100) * -1) 0 var(--band), var(--sp--100) 0 var(--band);
   font-weight: var(--fw--medium);
   color: var(--co_body);
   text-decoration: none;
 
+  --band: transparent;
+
   @media (hover: hover) {
     &:hover {
-      background: var(--co_hover);
+      --band: var(--co_hover);
+
+      background: var(--band);
       color: var(--co_ink);
     }
   }
 
   &:active,
   &[aria-current] {
-    background: var(--co_select);
+    --band: var(--co_select);
+
+    background: var(--band);
   }
 
   &[aria-current] {
     font-weight: var(--fw--semibold);
     color: var(--co_ink);
+  }
+
+  /* As a row in the list does */
+  @media (prefers-reduced-motion: no-preference) {
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
   }
 }
 
