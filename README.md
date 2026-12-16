@@ -207,15 +207,15 @@ folder it is in is renamed. Publishing keeps every address an entry had in
 rule (`.htaccess`) that leads each old address to the new one. An entry that gets
 another name or day starts over.
 
-Under the bar of every page lies a ribbon: the year in its 52 weeks, each in
-the colour of its month. The colours go once round the wheel in a year: blue in
-January, then green, gold and plum. A week is as strong as what was added to the
-site in it: faint when nothing was, near the paper when something was (a tint on
-light paper, deep on dark), a step stronger from three things on. So the ribbon
-is the site's year at a glance. The week where the page stands is bright: the
-week of an entry's day, and on the home page the week the content last changed.
-A page with no day shows the year the content last changed, with no bright
-week. Drafts are not counted.
+Under the bar of every page lies a ribbon: the year in its 52 weeks, in the
+greys of the rules. A week is as strong as what was added to the site in it:
+faint when nothing was, as a rule when something was, a step stronger from three
+things on. So the ribbon is the site's year at a glance. The week where the page
+stands is in colour, its month's: the colours go once round the wheel in a year,
+blue in January, then green, gold and plum. That is the week of an entry's day,
+and on the home page the week the content last changed. A page with no day
+shows the year the content last changed, with no week in colour. Drafts are not
+counted.
 
 **A design of its own.** Put a stylesheet beside an entry, with the same name
 (`2026-12-04-a-title.css`), and it always has the whole window: on its own

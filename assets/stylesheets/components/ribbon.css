@@ -2,16 +2,15 @@
 ** ---------------------
 ** Title: ribbon.css
 ** Description: The ribbon under the bar of a page: the year, in its 52
-**              weeks from January to December. Each week is in the
-**              colour of its month, and the colours go once round the
-**              wheel in a year: blue in January, green in spring, gold
-**              in summer, plum in autumn.
+**              weeks from January to December, in the greys of the rules.
 **              A week is as strong as what was added to the site in it,
 **              so the ribbon is the site's year at a glance: faint where
-**              nothing was added, near the paper where something was (a
-**              tint on light paper, deep on dark), and a step stronger
-**              where three things or more were. The week where the page
-**              stands is bright: the week a text was written, a link was
+**              nothing was added, as a rule where something was, and a
+**              step stronger where three things or more were. The week
+**              where the page stands is the one in colour, its month's:
+**              the colours go once round the wheel in a year, blue in
+**              January, green in spring, gold in summer, plum in autumn.
+**              That week is the one a text was written, a link was
 **              added or a project was published, and on the home page
 **              the week the content last changed. The build says all of
 **              this in the markup. A page with no day has the ribbon of
@@ -49,16 +48,10 @@
   background: var(--co_paper);
   pointer-events: none;
 
-  /* A month holds its weeks. It draws nothing itself, and only gives them its two colours:
-     bright, which is the month's colour (--ribbon_1 to --ribbon_12, in theme.css),
-     and at rest, which is that colour near the paper: on light paper a tint of it, mixed into
-     the paper of the theme, whatever its shade; on dark, deep, as strong as it is in the scheme. */
+  /* A month holds its weeks. It draws nothing itself, and only gives them its colour, for the
+     week where the page stands (--ribbon_1 to --ribbon_12, in theme.css) */
   > span {
     display: contents;
-    --rest: light-dark(
-      color-mix(in oklch, var(--lit) 40%, var(--co_paper)),
-      oklch(from var(--lit) 0.46 c h)
-    );
   }
 
   > :nth-child(1) { /* January */
@@ -109,22 +102,18 @@
     --lit: var(--ribbon_12);
   }
 
-  /* A week: faint when nothing was added in it. On light paper the tints are pale already, so
-     less of one goes. */
+  /* A week: faint when nothing was added in it */
   i {
     flex: 1;
-    background: light-dark(
-      color-mix(in oklch, var(--rest), transparent 40%),
-      color-mix(in oklch, var(--rest), transparent 65%)
-    );
+    background: color-mix(in oklch, var(--co_line), transparent 45%);
   }
 
   [data-added="1"] {
-    background: var(--rest);
+    background: var(--co_line);
   }
 
   [data-added="2"] {
-    background: color-mix(in oklch, var(--rest), var(--lit) 50%);
+    background: color-mix(in oklch, var(--co_line), var(--co_mute) 40%);
   }
 
   [data-here] {

@@ -20,7 +20,7 @@ The small picture beside a link or a piece of music is borrowed too: it is the c
 
 ## What grew from there
 
-Much of what you see grew out of that start. Everything lives in folders inside folders, and each folder has a page of its own, with its list beside it. A list stays the list you chose while you read your way through it, and every entry has one address, in the folder it is kept in. The ribbon under the bar is the site's year in weeks, each in the colour of its month, lit where something was added and brightest at the week of the page you are on. The small icons are drawn to go with the house at the top of the menu, from straight lines of one weight.
+Much of what you see grew out of that start. Everything lives in folders inside folders, and each folder has a page of its own, with its list beside it. A list stays the list you chose while you read your way through it, and every entry has one address, in the folder it is kept in. The ribbon under the bar is the site's year in weeks, in grey, stronger where something was added, and in colour at the week of the page you are on. The small icons are drawn to go with the house at the top of the menu, from straight lines of one weight.
 
 ## How it is built
 
