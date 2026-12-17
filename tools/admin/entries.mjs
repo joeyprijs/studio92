@@ -11,17 +11,30 @@ import { copyFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { read, readSite, removeText, saveText } from '../content.mjs'
 import { CONTENT } from '../site.mjs'
-import { entryRow, listPath, newestOf } from '../templates.mjs'
+import { entryRow, icon, listPath, newestOf } from '../templates.mjs'
 import { count, escape, isDay, slugify, today } from '../text.mjs'
-import { fetchCover, hasCover, removeCover } from './covers.mjs'
+import { fetchCover, hasCover, keepCover, removeCover } from './covers.mjs'
 import {
-  FORM, addressProp, deleteDialog, docLede, docTitle, editor, folderSelect, hidden, moreDelete, moreLink,
-  notice, oneLine, prop, propInput, propSwitch, props, saved, stylesheet, tools, trimmed,
+  FORM, addressProp, deleteDialog, docLede, docTitle, editor, folderSelect, hidden, moreDelete,
+  moreFile, moreForm, notice, oneLine, prop, propDate, propInput, props, propSwitch, saved,
+  savedAt, stylesheet, toast, tools, trimmed,
 } from './form.mjs'
 import { adminHref, layout, listPane, page, redirect } from './layout.mjs'
 
 const LINK = 'What it is about, or where it can be had. The page ends with a button to it, '
   + 'and its picture is fetched from there.'
+
+// What is said once the picture of a link has changed (entryCover)
+const COVERED = {
+  fetched: 'The picture is fetched again.',
+  missing: 'No picture could be fetched for its link.',
+  removed: 'The picture is taken away.',
+  chosen:  'The picture you chose is kept.',
+}
+
+// The kinds of picture a link's picture can be: as a file picker asks for them, and by name
+const KINDS = 'image/jpeg,image/png,image/webp'
+const KIND  = { '.jpg': 'jpg', '.jpeg': 'jpg', '.png': 'png', '.webp': 'webp' }
 
 // Where the form of an entry is
 export const formOf = entry => `/admin/entry?file=${encodeURIComponent(entry.file)}`
@@ -50,12 +63,21 @@ export function folderList(folder, current = '') {
   })
 }
 
+// The link, and beside it the way to open it, once it is saved
+const linkField = (value, saved) => `<span class="prop_link">
+    ${propInput('url', value, 'type="url" placeholder="Empty"')}${saved ? `
+    <a class="prop_open" href="${escape(saved)}" target="_blank" rel="noreferrer" title="Open the link" `
+      + `aria-label="Open the link">${icon('out')}</a>` : ''}
+  </span>`
+
 // One page for a new entry, an existing one, and one that could not be saved.
 // It is laid out as the entry's page: its picture, title and lede, what is
 // set about it, and its text. folder: the folder whose list stands beside it.
 function entryPage(site, { entry, folder, values, said = '', status = 200 }) {
   const file  = entry ? entry.file : ''
-  const cover = entry?.cover ? `<img class="doc_cover" src="${entry.cover.src}" alt="">` : ''
+  // The picture as it is in content/, so one just chosen shows before the site is built again
+  const kind  = entry?.cover?.src.match(/\.\w+$/)?.[0]
+  const cover = entry?.cover ? `<img class="doc_cover" src="/admin/content/${entry.file}${kind}" alt="">` : ''
 
   return page(status, layout({
     title: entry ? entry.title : 'New entry',
@@ -65,7 +87,13 @@ function entryPage(site, { entry, folder, values, said = '', status = 200 }) {
     tools: tools({
       view: entry?.href,
       fresh: !entry,
-      more: entry && [entry.url && moreLink('Open the link', entry.url), moreDelete('entry')],
+      saved: entry && savedAt(`${entry.file}.md`),
+      more: entry && [
+        entry.url && moreForm('Fetch the picture again', '/admin/entry/cover', { file, act: 'fetch' }),
+        entry.url && moreFile('Choose a picture…', `/admin/cover?file=${encodeURIComponent(file)}`, KINDS),
+        entry.cover && moreForm('Take the picture away', '/admin/entry/cover', { file, act: 'remove' }),
+        moreDelete('entry'),
+      ],
     }),
     main: `${said}
 <form method="post" action="/admin/entry/save" id="${FORM}">
@@ -75,10 +103,10 @@ function entryPage(site, { entry, folder, values, said = '', status = 200 }) {
   ${docLede('lede', values.lede, 'Add a lede')}
 
   ${props([
-    prop('Date', 'date', propInput('date', values.date, 'type="date" required')),
+    prop('Date', 'date', propDate('date', values.date)),
     prop('Folder', 'folder', folderSelect('folder', site.folders, { chosen: values.folder })),
-    prop('Link', 'url', propInput('url', values.url, 'type="url" placeholder="Empty"'), entry ? '' : LINK),
-    addressProp(values, 'entry'),
+    prop('Link', 'url', linkField(values.url, entry?.url), entry ? '' : LINK),
+    addressProp(values, values.folder, 'entry'),
     prop('Draft', 'draft', propSwitch('draft', values.draft)),
   ])}
 
@@ -106,13 +134,14 @@ export function entryForm(url) {
 
   if (!opened) return missing('entry')
 
-  const cover = url.searchParams.has('nocover') ? notice('No picture could be fetched for its link.') : ''
+  const cover   = url.searchParams.has('nocover') ? notice('No picture could be fetched for its link.') : ''
+  const covered = COVERED[url.searchParams.get('cover')]
 
   return entryPage(site, {
     entry: opened,
     folder: opened.folder,
     values: valuesOf(opened),
-    said: url.searchParams.has('saved') ? saved(opened.draft) + cover : '',
+    said: url.searchParams.has('saved') ? saved(opened.draft) + cover : covered ? toast(covered) : '',
   })
 }
 
@@ -245,6 +274,34 @@ export function entryMove(form) {
   if (draft) sent.set('draft', 'on')
 
   return entrySave(sent)
+}
+
+// The picture of an entry's link: fetched again, or taken away (act)
+export async function entryCover(form) {
+  const entry = readSite({ drafts: true }).entries.find(candidate => candidate.file === form.get('file'))
+  if (!entry) return missing('entry')
+
+  let said = 'removed'
+  if (form.get('act') === 'fetch' && entry.url) {
+    said = (await fetchCover(entry.file, entry.url)).problem ? 'missing' : 'fetched'
+  } else {
+    removeCover(entry.file)
+  }
+
+  return redirect(`${formOf(entry)}&cover=${said}`)
+}
+
+// A picture chosen by hand for an entry's link, sent as a file from its menu
+export function coverUpload(url, given, bytes) {
+  const asked = url.searchParams.get('file')
+  const entry = readSite({ drafts: true }).entries.find(candidate => candidate.file === asked)
+  const kind  = KIND[(given.match(/\.\w+$/)?.[0] || '').toLowerCase()]
+
+  if (!entry) return missing('entry')
+  if (!kind) return page(415, 'A link\'s picture is a jpg, png or webp.', 'text/plain; charset=utf-8')
+
+  keepCover(entry.file, kind, bytes)
+  return page(200, JSON.stringify({ next: `${formOf(entry)}&cover=chosen` }), 'application/json')
 }
 
 // Deletes an entry, with what lies beside it, when the box is ticked

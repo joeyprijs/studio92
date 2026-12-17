@@ -14,7 +14,7 @@ import { join } from 'node:path'
 import { parseElsewhere } from '../content.mjs'
 import { CONTENT, SITE } from '../site.mjs'
 import {
-  FORM, docHeading, hidden, notice, prop, propInput, props, toast, tools, trimmed,
+  FORM, docHeading, hidden, notice, prop, propInput, props, savedAt, toast, tools, trimmed,
 } from './form.mjs'
 import { layout, page } from './layout.mjs'
 
@@ -25,8 +25,6 @@ const HINTS = {
   url:       'Where the site is published, as https://example.com. The feed and the sitemap '
     + 'give every page by it: another one makes a feed reader see every entry as new.',
   elsewhere: 'Your places on other sites, shown in the menu. A name and an address each, with commas between',
-  order:     'The folders are in the order of the menu. Drag one there, or press Alt and an arrow on it, '
-    + 'to move it.',
 }
 
 const ADDRESS = 'placeholder="https://"'
@@ -42,7 +40,7 @@ export function settingsPage(url, { values = SITE, said = '', status = 200 } = {
     title: 'Settings',
     here: 'settings',
     crumbs: ['settings'],
-    tools: tools(),
+    tools: tools({ saved: savedAt('site.json') }),
     main: `${said || saved}
 <form method="post" action="/admin/settings/save" id="${FORM}">
   ${hidden({})}
@@ -53,7 +51,6 @@ export function settingsPage(url, { values = SITE, said = '', status = 200 } = {
     prop('Address', 'url', propInput('url', values.url, `type="url" required ${ADDRESS}`), HINTS.url),
     prop('Elsewhere', 'elsewhere', propInput('elsewhere', values.elsewhere, PLACES), HINTS.elsewhere),
   ])}
-  <p class="field_hint">${HINTS.order}</p>
 </form>`,
   }))
 }

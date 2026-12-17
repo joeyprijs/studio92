@@ -193,6 +193,9 @@ export const ICONS = Object.fromEntries(
   Object.entries(DRAWN).map(([key, drawn]) => [key, glyph(drawn, 'menu_icon')]),
 )
 
+// One of the same icons, with a class of its own, for elsewhere (the admin's bar and fields)
+export const icon = (key, name) => glyph(DRAWN[key], name)
+
 /*
 ** Menu and search buttons
 ** Description: On small screens, where the menu has no pane of its own.

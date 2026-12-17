@@ -7,7 +7,7 @@
 */
 import { read, write } from '../content.mjs'
 import {
-  FORM, docLede, docTitle, editor, hidden, oneLine, prop, propInput, props, toast, tools, trimmed,
+  FORM, docLede, docTitle, editor, hidden, oneLine, prop, propInput, props, savedAt, toast, tools, trimmed,
 } from './form.mjs'
 import { layout, page, redirect } from './layout.mjs'
 
@@ -34,7 +34,7 @@ export function singlePage(name, url) {
     title,
     here: name,
     crumbs: [name],
-    tools: tools({ view }),
+    tools: tools({ view, saved: savedAt(file) }),
     main: `${url.searchParams.has('saved') ? toast('Saved. It is on the site once you publish.') : ''}
 <form method="post" action="/admin/${name}/save" id="${FORM}">
   ${hidden({})}

@@ -18,21 +18,64 @@ const slugify = text => text
   .replace(/[\s_-]+/g, '-')
   .replace(/^-|-$/g, '')
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
 /*
 ** Unsaved changes
-** Description: Once you have typed in a form, the bar says so, Save turns
-**              blue, and leaving the page asks first
+** Description: The bar says how long the text is and when the page was
+**              last saved. Once you have typed in a form, it says that
+**              it is unsaved instead, Save turns blue, the tab's title
+**              starts with a dot, and leaving the page asks first.
+** ---------------------
+<span data-state data-saved="2026-12-17T18:03:00.000Z"></span>
 ** ---------------------
 */
 let unsaved = false
 
 const state = document.querySelector('[data-state]')
+const title = document.title
+
+// When it was saved: just now, minutes ago, today at a time, or the day
+function when(iso) {
+  const then    = new Date(iso)
+  const minutes = Math.round((Date.now() - then) / 60000)
+
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes} min ago`
+  if (then.toDateString() === new Date().toDateString()) {
+    return `today at ${then.toTimeString().slice(0, 5)}`
+  }
+
+  return `on ${then.getDate()} ${MONTHS[then.getMonth()]}`
+}
+
+// How many words the text has, the signs of Markdown not counted
+const words = () => {
+  const text = document.querySelector('#form house-md, #form [name="body"]')?.value ?? ''
+  return text.split(/\s+/).filter(word => /[\p{L}\p{N}]/u.test(word)).length
+}
+
+function tell() {
+  if (!state || unsaved) return
+
+  const counted = words()
+  const saved   = state.dataset.saved
+
+  const length  = counted && `${counted} ${counted === 1 ? 'word' : 'words'}`
+  const said    = [length, saved && `Saved ${when(saved)}`]
+
+  state.textContent = said.filter(Boolean).join(' · ')
+}
 
 const markUnsaved = () => {
   unsaved = true
   document.documentElement.dataset.unsaved = ''
+  document.title = `• ${title}`
   if (state) state.textContent = 'Unsaved'
 }
+
+tell()
+setInterval(tell, 30000)
 
 const typed = event => {
   if (event.target.closest('.form form') && !unsaved) markUnsaved()
@@ -103,28 +146,50 @@ document.addEventListener('keydown', event => {
 })
 
 /*
-** Address
-** Description: Shows the link an entry or a folder will get, as you
-**              type its title or its address, in the folder that is picked
+** Day
+** Description: The day is written as the site writes it, over the field,
+**              and follows what is picked in it
 ** ---------------------
-<span data-address="example.com/" data-fallback="entry"></span>
+*/
+for (const day of document.querySelectorAll('.prop_day')) {
+  const field = day.querySelector('input')
+  const shown = day.querySelector('.prop_shown')
+
+  field.addEventListener('input', () => {
+    const [year, month, date] = field.value.split('-').map(Number)
+    shown.textContent = field.value ? `${date} ${MONTHS[month - 1]} ${year}` : ''
+  })
+}
+
+/*
+** Address
+** Description: The address reads as it will be: the site, the folder that
+**              is picked, and the last part. Left empty, that last part
+**              shows what it will be made of (from the title, the name or
+**              the first words) as they are typed. The field is as wide as
+**              what is in it, so the address reads as one line.
+** ---------------------
+<span data-address="example.com/" data-fallback="entry">
+  <span class="prop_start">example.com/writing/</span><input name="slug"><span>/</span>
+</span>
 ** ---------------------
 */
 const address = document.querySelector('[data-address]')
 
 if (address) {
-  const form = address.closest('form')
-  const text = name => form.elements[name]?.value || ''
+  const form  = address.closest('form')
+  const start = address.querySelector('.prop_start')
+  const slug  = form.elements.slug
+  const text  = name => form.elements[name]?.value || ''
 
   const show = () => {
     const first = text('body').split(/\s+/).slice(0, 5).join(' ')
-    const words = text('slug') || text('title') || text('name') || first
-    const slug  = slugify(words) || address.dataset.fallback
-
+    const words = text('title') || text('name') || first
     const into  = text('folder') || text('in') // an entry's folder, or the one a folder is in
-    const under = into ? `${into}/` : ''
 
-    address.textContent = `${address.dataset.address}${under}${slug}/`
+    start.textContent = `${address.dataset.address}${into ? `${into}/` : ''}`
+    slug.placeholder  = slugify(words) || address.dataset.fallback
+    slug.size         = Math.max((slug.value || slug.placeholder).length, 4) + 1
   }
 
   form.addEventListener('input', show)
@@ -168,6 +233,35 @@ if (link && !link.form.elements.original?.value) {
 
   // A paste is a change at once, without leaving the field
   link.addEventListener('paste', () => setTimeout(() => link.dispatchEvent(new Event('change'))))
+}
+
+/*
+** A file from the menu
+** Description: A row of the menu that picks a file, such as a link's own
+**              picture, sends it once it is picked, and the page comes
+**              back with it. What went wrong is said in the bar.
+** ---------------------
+<label class="more_item">
+  Choose a picture…<input type="file" data-send="/admin/cover?file=…" hidden>
+</label>
+** ---------------------
+*/
+for (const picker of document.querySelectorAll('input[type="file"][data-send]')) {
+  picker.addEventListener('change', async () => {
+    const body = new FormData()
+    body.append('token', document.querySelector('meta[name="csrf-token"]').content)
+    body.append('file', picker.files[0])
+
+    if (state) state.textContent = 'Sending…'
+
+    try {
+      const response = await fetch(picker.dataset.send, { method: 'POST', body })
+      if (response.ok) return location.assign((await response.json()).next)
+      if (state) state.textContent = await response.text()
+    } catch {
+      if (state) state.textContent = 'It could not be sent.'
+    }
+  })
 }
 
 /*

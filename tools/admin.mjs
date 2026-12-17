@@ -13,7 +13,9 @@ import { basename, join } from 'node:path'
 import { readColophon, readSite } from './content.mjs'
 import { searchIndex } from './feeds.mjs'
 import { ROOT } from './site.mjs'
-import { entryDelete, entryForm, entryMove, entrySave, formOf, newEntry } from './admin/entries.mjs'
+import {
+  coverUpload, entryCover, entryDelete, entryForm, entryMove, entrySave, formOf, newEntry,
+} from './admin/entries.mjs'
 import { folderAt, folderDelete, folderForm, folderMove, folderSave } from './admin/folders.mjs'
 import { notice } from './admin/form.mjs'
 import { PLAIN, TOKEN, adminHref, layout, page, redirect } from './admin/layout.mjs'
@@ -113,7 +115,8 @@ export async function admin(request, url, origins) {
   if (!bytes) return page(413, 'That is too large: the admin takes 30 MB at most.', PLAIN)
 
   const posted = request.method === 'POST'
-  const sent   = posted && path === '/admin/upload' ? multipart(bytes, request.headers['content-type']) : null
+  const files  = ['/admin/upload', '/admin/cover'].includes(path)
+  const sent   = posted && files ? multipart(bytes, request.headers['content-type']) : null
   const form   = new URLSearchParams(posted && !sent ? bytes.toString('utf8') : '')
   const token  = form.get('token') || sent?.fields.token
 
@@ -122,13 +125,16 @@ export async function admin(request, url, origins) {
   }
 
   if (sent) {
-    return sent.file ? upload(url, sent.file.name, sent.file.bytes) : page(400, 'No file was sent.', PLAIN)
+    if (!sent.file) return page(400, 'No file was sent.', PLAIN)
+    return path === '/admin/cover' ? coverUpload(url, sent.file.name, sent.file.bytes)
+      : upload(url, sent.file.name, sent.file.bytes)
   }
 
   if (posted) {
     if (path === '/admin/entry/save') return entrySave(form)
     if (path === '/admin/entry/delete') return entryDelete(form)
     if (path === '/admin/entry/move') return entryMove(form)
+    if (path === '/admin/entry/cover') return entryCover(form)
     if (path === '/admin/folder/save') return folderSave(form)
     if (path === '/admin/folder/delete') return folderDelete(form)
     if (path === '/admin/folder/move') return folderMove(form)

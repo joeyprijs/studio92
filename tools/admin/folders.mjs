@@ -17,15 +17,16 @@ import { existsSync, mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { RESERVED, nameOf, read, readSite, write } from '../content.mjs'
 import { CONTENT } from '../site.mjs'
-import { count, slugify } from '../text.mjs'
+import { count, escape, fullDay, slugify } from '../text.mjs'
 import { folderList } from './entries.mjs'
 import {
-  FORM, addressProp, deleteDialog, docLede, docTitle, folderSelect, hidden, moreDelete, notice, oneLine, prop,
-  props, toast, tools, trimmed,
+  FORM, addressProp, deleteDialog, docLede, docTitle, folderSelect, hidden, moreDelete, notice,
+  oneLine, prop, props, savedAt, toast, tools, trimmed,
 } from './form.mjs'
 import { adminHref, layout, page, redirect } from './layout.mjs'
 
-const SEARCH = 'The description is shown beside its list, over it on a small screen, and by search engines.'
+// What the description is for, said while it is empty
+const DESCRIBE = 'Add a description, shown beside its list and by search engines'
 
 // What a folder holds, besides its folder.md: entries, folders, pictures
 const held = path => readdirSync(join(CONTENT, path))
@@ -43,6 +44,30 @@ function describe(path, lines) {
 
   if (Object.keys(head).length) write([path, 'folder.md'], head, '')
   else rmSync(join(CONTENT, path, 'folder.md'), { force: true })
+}
+
+// What is in a folder, under its form: the folders in it, each with how
+// much it holds, and in a line its entries, drafts and the last one added
+function overview(folder) {
+  const drafts = folder.entries.filter(entry => entry.draft).length
+  const newest = folder.entries.find(entry => !entry.draft)
+  const said   = [
+    count(folder.entries.length, 'entry', 'entries'),
+    drafts && count(drafts, 'draft', 'drafts'),
+    newest && `the last added on ${fullDay(newest.date)}`,
+  ].filter(Boolean).join(', ')
+
+  const rows = folder.folders.map(each => `<li><a href="${adminHref(each)}">${escape(each.title)}</a>`
+    + `<span>${count(each.entries.length, 'entry', 'entries')}</span></li>`)
+
+  return `<section class="doc_in" aria-labelledby="in-title">
+  <h2 class="doc_group" id="in-title">In ${escape(folder.title)}</h2>
+  <p class="field_hint">${said[0].toUpperCase()}${said.slice(1)}.</p>${rows.length ? `
+  <ul class="changes" role="list">
+    ${rows.join('\n    ')}
+  </ul>` : ''}
+  <a class="tab" href="/admin/folder/new?in=${encodeURIComponent(folder.path)}">+ Folder in it</a>
+</section>`
 }
 
 // Where it stands among the folders beside it, and buttons that move it a
@@ -82,21 +107,22 @@ function folderPage(site, { folder, values, said = '', status = 200 }) {
     tools: tools({
       view: folder?.href,
       fresh: !folder,
+      saved: folder && savedAt(`${folder.path}/folder.md`),
       more: folder && [moreDelete('folder', empty && `Not while ${empty}`)],
     }),
     main: `${said}
 <form method="post" action="/admin/folder/save" id="${FORM}">
   ${hidden(folder ? { path: folder.path, back: adminHref(folder) } : {})}
   ${docTitle('name', values.name, 'Name', `required${folder ? '' : ' autofocus'}`)}
-  ${docLede('description', values.description, 'Add a description')}
+  ${docLede('description', values.description, DESCRIBE)}
 
   ${props([
     prop('In', 'in', where),
-    addressProp(values, 'folder', 'the name'),
+    addressProp(values, values.in, 'folder', 'the name'),
     folder && place(folder, site),
   ])}
-  <p class="field_hint">${SEARCH}</p>
 </form>
+${folder ? overview(folder) : ''}
 ${folder && !holds ? deleteDialog('/admin/folder/delete', { path: folder.path }, 'folder') : ''}`,
   }))
 }

@@ -9,8 +9,10 @@
 **              save went.
 ** ---------------------
 */
-import { DOMAIN } from '../site.mjs'
-import { escape } from '../text.mjs'
+import { existsSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { CONTENT, DOMAIN } from '../site.mjs'
+import { escape, fullDay, isDay } from '../text.mjs'
 import { TOKEN } from './layout.mjs'
 
 // Every form of a page has this id, so the Save button in the bar can send it
@@ -71,6 +73,13 @@ export const propInput = (name, value = '', extra = '') => (
   `<input class="prop_input" name="${name}" ${named(name)} value="${escape(value ?? '')}" ${extra}>`
 )
 
+// A day, written as the site writes it (4 Dec 2026) over the browser's own
+// field, which shows once it is picked or typed in
+export const propDate = (name, value = '') => `<span class="prop_day">
+    ${propInput(name, value, 'type="date" required')}
+    <span class="prop_shown" aria-hidden="true">${isDay(value) ? fullDay(value) : ''}</span>
+  </span>`
+
 // On or off, as a switch
 export const propSwitch = (name, on) => `<input class="prop_switch" type="checkbox" role="switch" `
   + `name="${name}" ${named(name)}${on ? ' checked' : ''}>`
@@ -95,19 +104,21 @@ export function folderSelect(name, folders, { chosen = '', top = '', leave = '' 
     + `${[...none, ...options(folders, [])].join('')}</select>`
 }
 
-// The address: the last part of the link, which can be left to be made.
-// Under it is the link it will get, in the folder that is picked, filled in
-// as you type (admin.js). fallback: the word when nothing makes one.
-// made: what the address is made of when it is left empty.
-export function addressProp(values, fallback, made = 'the title') {
-  const input = propInput('slug', values.slug, `placeholder="Made from ${made}"`)
-  const link  = `<span class="prop_hint form_address" id="prop-slug-hint" data-address="${DOMAIN}/" `
-    + `data-fallback="${fallback}"></span>`
+// The address, read as it will be: the site and the folder it is in, and
+// the last part, which is the field. Left empty, that part is made from the
+// title, and the field shows what it will be (admin.js), as it follows the
+// folder that is picked. under: the path of that folder. fallback: the word
+// when nothing makes one. made: what the address is made of.
+export function addressProp(values, under, fallback, made = 'the title') {
+  const size  = `size="${(values.slug || fallback).length + 1}"`
+  const from = `title="Made from ${made} if empty"`
+  const input = propInput('slug', values.slug, `placeholder="${fallback}" ${size} ${from}`)
+  const start = `${DOMAIN}/${under ? `${under}/` : ''}`
 
   return `<div class="prop">
   <label class="prop_name" for="prop-slug">Address</label>
-  ${input}
-  ${link}
+  <span class="prop_address" data-address="${DOMAIN}/" data-fallback="${fallback}">`
+    + `<span class="prop_start">${escape(start)}</span><span class="prop_slug">${input}/</span></span>
 </div>`
 }
 
@@ -183,15 +194,16 @@ export function saved(isDraft) {
 const MORE = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor">'
   + '<path d="M2.5 7h2v2h-2zM7 7h2v2H7zM11.5 7h2v2h-2z"/></svg>'
 
-// view: where the page is in the preview. more: the rows of the menu (moreLink, moreDelete).
-// label: what the button says, when it is not Save.
-export function tools({ view = '', more = [], fresh = false, label = 'Save' } = {}) {
+// view: where the page is in the preview. more: the rows of the menu (moreForm, moreDelete).
+// label: what the button says, when it is not Save. saved: when its file was last written.
+export function tools({ view = '', more = [], fresh = false, label = 'Save', saved = null } = {}) {
   const items = more.filter(Boolean)
   const save  = `button button--small button--save${fresh ? ' button--primary' : ''}`
   const keys  = label === 'Save' ? ' title="Save (⌘S)"' : ''
 
   return [
-    '<span class="pane_state" data-state aria-live="polite"></span>',
+    `<span class="pane_state" data-state${saved ? ` data-saved="${saved.toISOString()}"` : ''} `
+      + '></span>',
     view && `<a class="button button--small" href="${escape(view)}">View</a>`,
     `<button class="${save}" type="submit" form="${FORM}"${keys}>${label}</button>`,
     items.length && `<button class="button button--small button--icon" type="button" popovertarget="more" `
@@ -202,7 +214,16 @@ export function tools({ view = '', more = [], fresh = false, label = 'Save' } = 
   ].filter(Boolean).join('\n')
 }
 
-export const moreLink = (label, href) => `<a class="more_item" href="${escape(href)}">${label}</a>`
+// When a file in content/ was last written, for the bar to say (tools)
+export const savedAt = path => (existsSync(join(CONTENT, path)) ? statSync(join(CONTENT, path)).mtime : null)
+
+// A row of the menu that sends a small form of its own
+export const moreForm = (label, action, fields) => `<form method="post" action="${action}">${hidden(fields)}`
+  + `<button class="more_item" type="submit">${label}</button></form>`
+
+// A row of the menu that picks a file, which admin.js sends (data-send: where to)
+export const moreFile = (label, send, accept) => `<label class="more_item">${label}`
+  + `<input type="file" accept="${accept}" data-send="${escape(send)}" hidden></label>`
 
 // The way to delete: a row of the menu that asks first, in a dialog (deleteDialog)
 export const moreDelete = (what, why = '') => (why

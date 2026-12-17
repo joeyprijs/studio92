@@ -106,6 +106,12 @@ export async function fetchCover(file, address) {
   }
 }
 
+// A picture chosen by hand, in place of the one that was fetched. kind: jpg, png or webp.
+export function keepCover(file, kind, bytes) {
+  removeCover(file)
+  writeFileSync(fileOf(file, kind), bytes)
+}
+
 export function removeCover(file) {
   for (const kind of COVER_KINDS) rmSync(fileOf(file, kind), { force: true })
 }

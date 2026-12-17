@@ -302,6 +302,89 @@ select.prop_input {
   color: var(--co_mute);
 }
 
+/* A day: the site's way of writing it lies over the browser's field, which
+   shows its own once it has the focus */
+.prop_day {
+  position: relative;
+  display: block;
+
+  & .prop_input:not(:focus) {
+    color: transparent;
+  }
+}
+
+.prop_shown {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  translate: 0 -50%;
+  color: var(--co_ink);
+  pointer-events: none;
+
+  .prop_day:focus-within & {
+    display: none;
+  }
+}
+
+/* The address as one line: the site and the folder in grey, the last part
+   as a field as wide as what is in it, and the slash after it */
+.prop_address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  min-width: 0;
+  color: var(--co_mute);
+  overflow-wrap: anywhere;
+
+  & .prop_input {
+    width: auto;
+    min-width: 2ch;
+    margin: 0;
+    padding-inline: 2px;
+    color: var(--co_ink);
+    field-sizing: content; /* as wide as what is in it; the size admin.js gives it elsewhere */
+  }
+}
+
+/* The last part and its slash stay together on a line */
+.prop_slug {
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+/* The link, and the way to open it at its end */
+.prop_link {
+  display: flex;
+  align-items: center;
+  gap: var(--sp--50);
+  min-width: 0;
+
+  & .prop_input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.prop_open {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--sp--400);
+  height: var(--sp--400);
+  border-radius: var(--br--small);
+  color: var(--co_mute);
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--co_hover);
+      color: var(--co_ink);
+    }
+  }
+
+}
+
 /* A folder's place: two small buttons, on the line of the value */
 .prop_moves {
   display: flex;
@@ -313,11 +396,6 @@ select.prop_input {
     opacity: 0.4;
     pointer-events: none;
   }
-}
-
-/* The link it will get, filled in once admin.js is there */
-.form_address:empty {
-  display: none;
 }
 
 /* On or off: a small track with its knob, blue when on */
@@ -811,6 +889,11 @@ house-md-upload {
   }
 }
 
+/* A row that sends a form of its own is a row like the others */
+.more form {
+  display: contents;
+}
+
 .more_item {
   display: flex;
   flex-direction: column;
@@ -924,6 +1007,35 @@ house-md-upload {
   & li > :last-child {
     color: var(--co_mute);
   }
+}
+
+/* What is in a folder, under its form: a heading as a group's, its count,
+   the folders in it as rows, and the way to start one */
+.doc_in {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp--100);
+
+  & .changes {
+    align-self: stretch;
+  }
+
+  & .changes a {
+    color: var(--co_ink);
+    text-decoration: none;
+  }
+
+  & .tab {
+    margin-inline-start: calc(var(--sp--100) * -1);
+  }
+}
+
+.doc_group {
+  font-size: var(--fs--ui);
+  line-height: var(--lh--ui);
+  font-weight: var(--fw--medium);
+  color: var(--co_mute);
 }
 
 /* How many changes wait for a publish, by its row in the menu */
