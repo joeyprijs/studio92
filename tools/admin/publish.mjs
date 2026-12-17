@@ -15,7 +15,8 @@ import { look, send } from '../publish.mjs'
 import { CONTENT } from '../site.mjs'
 import { count, escape } from '../text.mjs'
 import { FORM, docHeading, hidden, notice, toast, tools } from './form.mjs'
-import { edits, layout, page } from './layout.mjs'
+import { formOf } from './entries.mjs'
+import { adminHref, edits, layout, page } from './layout.mjs'
 
 const FAILED = 'It did not finish. Nothing is marked as published, so the next publish tries again.'
 
@@ -30,25 +31,29 @@ const printed = output => output
 
 // What changed since the last publish, by what it is on the site: an entry
 // with its picture and stylesheet as one, a folder, a page, the settings.
-// Each once, as a name and what it is.
+// Each once, as a name, what it is, and where its form is.
 function byName() {
   const site  = readSite({ drafts: true })
-  const pages = { 'about.md': 'About', 'colophon.md': 'Colophon', 'site.json': 'Settings' }
+  const pages = {
+    'about.md':    ['About', '/admin/about/'],
+    'colophon.md': ['Colophon', '/admin/colophon/'],
+    'site.json':   ['Settings', '/admin/settings/'],
+  }
 
   const named = path => {
     if (path === 'code') return ['The site\'s own stylesheets, scripts or tools', 'every page goes up']
-    if (pages[path]) return [pages[path], 'page']
+    if (pages[path]) return [...pages[path].slice(0, 1), 'page', pages[path][1]]
 
     const folder = site.each.find(each => path === `${each.path}/folder.md`)
     const entry  = site.entries.find(each => path.replace(/\.\w+$/, '') === each.file)
 
-    if (folder) return [folder.title, 'folder']
-    if (entry) return [entry.title, 'entry']
+    if (folder) return [folder.title, 'folder', adminHref(folder)]
+    if (entry) return [entry.title, 'entry', formOf(entry)]
     return [path, 'file']
   }
 
   const each = edits().map(path => named(path))
-  const seen = new Map(each.map(([name, kind]) => [`${kind} ${name}`, [name, kind]]))
+  const seen = new Map(each.map(found => [`${found[1]} ${found[0]}`, found]))
 
   return [...seen.values()]
 }
@@ -110,7 +115,8 @@ function publishPage(now) {
   const named = now ? [] : byName()
   const list  = named.length
     ? `<ul class="changes" role="list">
-  ${named.map(([name, kind]) => `<li><span>${escape(name)}</span><span>${kind}</span></li>`).join('\n  ')}
+  ${named.map(([name, kind, href]) => `<li>${href ? `<a href="${href}">${escape(name)}</a>` : escape(name)}`
+    + `<span>${kind}</span></li>`).join('\n  ')}
 </ul>`
     : ''
 

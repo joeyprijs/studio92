@@ -875,16 +875,25 @@ house-md-upload {
 
 .pane_tools {
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
   align-items: center;
   gap: var(--sp--100);
+  min-width: 0;
+
+  & > :not(.pane_state) {
+    flex: none;
+  }
 }
 
+/* What the bar says gives way first, in dots, where the bar is short */
 .pane_state {
+  min-width: 0;
+  overflow: hidden;
   font-size: var(--fs--label);
   line-height: var(--lh--label);
   color: var(--co_mute);
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .button--small {
@@ -1072,6 +1081,20 @@ house-md-upload {
   & li > :last-child {
     color: var(--co_mute);
   }
+
+}
+
+/* A row leads to a form, and reads as a name, not as a link in a text.
+   .form: as strong as the rule for those links. */
+.form .changes a {
+  color: var(--co_ink);
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 }
 
 /* What is in a folder, under its form: a heading as a group's, its count,
@@ -1084,11 +1107,6 @@ house-md-upload {
 
   & .changes {
     align-self: stretch;
-  }
-
-  & .changes a {
-    color: var(--co_ink);
-    text-decoration: none;
   }
 
   & .tab {
