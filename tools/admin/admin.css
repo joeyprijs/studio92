@@ -868,8 +868,9 @@ house-md-upload {
 **              Save, and the menu with the rest.
 ** ---------------------
 */
-/* The crumbs keep the left of the bar, on a small screen too */
-.app--admin .pane_bar > .crumbs {
+/* The crumbs keep the left of the bar, on a small screen too, and so does
+   the title that takes their place once it has scrolled out of view */
+.app--admin .pane_bar > :is(.crumbs, .pane_now) {
   flex: 1;
 }
 

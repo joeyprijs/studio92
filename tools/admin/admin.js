@@ -299,17 +299,45 @@ if (!('command' in HTMLButtonElement.prototype)) {
 /*
 ** Where you were
 ** Description: A save comes back to the same form, scrolled to where you
-**              were in it: on a wide screen the pane scrolls, on a small
-**              one the page. Kept for the one page that comes next.
+**              were in it (on a wide screen the pane scrolls, on a small
+**              one the page), with the caret where it was: in the text or
+**              in the field you were typing in. Kept for the one page that
+**              comes next.
 ** ---------------------
 */
 const pane = document.querySelector('.pane_body')
-const here = () => location.pathname + location.search.replace(/[?&](saved|nocover)\b/g, '')
+const here = () => location.pathname + location.search.replace(/[?&](saved|nocover|said=\w+)\b/g, '')
+
+// Where the caret is: the field, by its name, and how far into it
+function caret() {
+  const field  = document.activeElement
+  const editor = field?.closest('house-md')
+
+  if (editor) return { field: editor.getAttribute('name'), at: editor.document.currentSelection.end }
+  if (field?.form?.id === 'form' && field.name && 'selectionEnd' in field) {
+    try { return { field: field.name, at: field.selectionEnd ?? 0 } } catch {}
+  }
+
+  return null
+}
+
+function putCaret({ field, at }) {
+  const found = document.querySelector(`#form house-md[name="${field}"], #form [name="${field}"]`)
+  if (!found) return
+
+  if (found.matches('house-md')) {
+    found.contentWrapper.focus({ preventScroll: true })
+    found.document.select(at, at)
+  } else {
+    found.focus({ preventScroll: true })
+    try { found.setSelectionRange(at, at) } catch {}
+  }
+}
 
 document.addEventListener('submit', event => {
   if (event.target.id !== 'form') return
 
-  const place = { at: here(), pane: pane?.scrollTop ?? 0, page: scrollY }
+  const place = { at: here(), pane: pane?.scrollTop ?? 0, page: scrollY, caret: caret() }
   try { sessionStorage.setItem('admin:place', JSON.stringify(place)) } catch {}
 })
 
@@ -318,7 +346,34 @@ try {
   sessionStorage.removeItem('admin:place')
 
   if (place?.at === here()) {
+    if (place.caret) putCaret(place.caret)
     pane?.scrollTo(0, place.pane)
     scrollTo(0, place.page)
   }
 } catch {}
+
+/*
+** Title in the bar
+** Description: Once the title has scrolled out of view, it takes the place
+**              of the crumbs in the bar, as on the site, so you still see
+**              what you are writing. It follows what is typed in it.
+** ---------------------
+*/
+const heading = document.querySelector('#form .doc_title')
+const bar     = document.querySelector('.pane--content > .pane_bar')
+
+if (heading && bar) {
+  const now = document.createElement('span')
+  const say = () => { now.textContent = heading.value.trim() || heading.placeholder }
+
+  now.className = 'pane_now'
+  now.setAttribute('aria-hidden', 'true') // the title itself is still in the page
+  bar.querySelector('.crumbs').after(now)
+  heading.addEventListener('input', say)
+  say()
+
+  new IntersectionObserver(([entry]) => {
+    const above = entry.boundingClientRect.top < bar.getBoundingClientRect().bottom
+    bar.classList.toggle('pane_bar--titled', !entry.isIntersecting && above)
+  }, { rootMargin: `-${bar.offsetHeight}px 0px 0px` }).observe(heading)
+}
