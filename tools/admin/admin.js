@@ -63,17 +63,17 @@ window.addEventListener('beforeunload', event => {
 ** Description: Cmd+S or Ctrl+S saves the form you are typing in. It is
 **              caught on the way down, before the Markdown editor sees
 **              it: there the same keys would strike text through.
-**              It only ever saves: the forms that delete and publish
-**              are left to their own buttons.
+**              It only ever saves the page's own form: never the one
+**              in the dialog that asks before a delete, and never the
+**              publish, which are left to their own buttons.
 ** ---------------------
 */
 document.addEventListener('keydown', event => {
   const command = (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey
   if (!command || event.key.toLowerCase() !== 's') return
 
-  const saves = 'form:not(.form_delete, [action="/admin/publish/"])'
-  const form  = event.target.closest(saves) || document.querySelector(`.form ${saves}`)
-  if (!form) return
+  const form = document.getElementById('form')
+  if (!form || event.target.closest('dialog') || form.getAttribute('action') === '/admin/publish/') return
 
   event.preventDefault()
   event.stopPropagation()

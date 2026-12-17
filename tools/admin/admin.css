@@ -302,6 +302,19 @@ select.prop_input {
   color: var(--co_mute);
 }
 
+/* A folder's place: two small buttons, on the line of the value */
+.prop_moves {
+  display: flex;
+  gap: var(--sp--100);
+  padding-block: var(--sp--50);
+
+  /* The first cannot go up, nor the last down */
+  & .button:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+
 /* The link it will get, filled in once admin.js is there */
 .form_address:empty {
   display: none;

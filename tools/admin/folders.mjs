@@ -45,6 +45,26 @@ function describe(path, lines) {
   else rmSync(join(CONTENT, path, 'folder.md'), { force: true })
 }
 
+// Where it stands among the folders beside it, and buttons that move it a
+// place: the way to do it by the form, where dragging it in the menu (or
+// Alt and an arrow) cannot be. A button sends the form to the move instead.
+function place(folder, site) {
+  const beside = folder.parent ? folder.parent.folders : site.folders
+  const at     = beside.indexOf(folder)
+  const button = (step, label, end) => '<button class="button button--small" type="submit" '
+    + `formaction="/admin/folder/move" name="step" value="${step}"${end ? ' disabled' : ''}>`
+    + `${label}</button>`
+
+  return `<div class="prop">
+  <span class="prop_name">Place</span>
+  <span class="prop_moves">
+    ${button('up', 'Up', at === 0)}
+    ${button('down', 'Down', at === beside.length - 1)}
+  </span>
+  <span class="prop_hint">${at + 1} of ${beside.length} beside it. Or drag it in the menu.</span>
+</div>`
+}
+
 // One page for a new folder (in: the folder it starts in) and one that exists,
 // laid out as a folder's page on the site: its name, and the description
 // beside its list. It is moved among the folders beside it by dragging its
@@ -66,13 +86,14 @@ function folderPage(site, { folder, values, said = '', status = 200 }) {
     }),
     main: `${said}
 <form method="post" action="/admin/folder/save" id="${FORM}">
-  ${hidden(folder ? { path: folder.path } : {})}
+  ${hidden(folder ? { path: folder.path, back: adminHref(folder) } : {})}
   ${docTitle('name', values.name, 'Name', `required${folder ? '' : ' autofocus'}`)}
   ${docLede('description', values.description, 'Add a description')}
 
   ${props([
     prop('In', 'in', where),
     addressProp(values, 'folder', 'the name'),
+    folder && place(folder, site),
   ])}
   <p class="field_hint">${SEARCH}</p>
 </form>

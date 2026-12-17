@@ -100,7 +100,7 @@ for (const row of folders) {
 
     if (moving) {
       send('/admin/entry/move', { file: moving, folder: row.dataset.folder },
-        `Not moved: its address is taken in ${row.firstChild.textContent.trim()}`)
+        `Not moved to ${row.firstChild.textContent.trim()}: change its folder in its form to see why`)
       return
     }
 

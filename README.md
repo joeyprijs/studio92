@@ -99,7 +99,8 @@ asks first. A row in a list leads to the form of what it lists. Over a
 folder's list, + Entry (or N) starts an entry in it; a folder's own form has
 its name, its description, the folder it is in and its address. Drag a folder
 in the menu to move it among the folders beside it (or press Alt and an arrow
-on it), and an entry from the list onto a folder to move it there. In a new entry, a link typed or pasted while
+on it, or use Up and Down on its form), and an entry from the list onto a
+folder to move it there: the pictures its text shows go along. In a new entry, a link typed or pasted while
 the title is empty fills in the title and lede from the page it leads to. + Folder in the menu
 starts a new one. Settings holds the site's name, its address and your places
 elsewhere. Search in the menu (Cmd+K) finds every entry, drafts too, and

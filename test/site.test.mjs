@@ -638,9 +638,16 @@ test('the admin saves an entry, moves it with what lies beside it, and deletes i
 
   assert.deepEqual(named('writing/type'), beside)
 
-  // Dragged onto a folder in the menu: the same entry, back where it started
+  // Dragged onto a folder in the menu: the same entry, back where it started, with a copy of
+  // the picture it shows from beside it
+  writeFileSync(file('writing', 'type', 'shown.png'), 'a picture')
+  const showing = '---\ntitle: A test\n---\n\n![It](shown.png)\n'
+  writeFileSync(file('writing', 'type', '_2026-05-06-a-test.md'), showing)
   await post('/admin/entry/move', { file: 'writing/type/_2026-05-06-a-test', folder: 'writing' })
   assert.deepEqual(named('writing'), beside)
+  assert.ok(existsSync(file('writing', 'shown.png')) && existsSync(file('writing', 'type', 'shown.png')))
+  rmSync(file('writing', 'shown.png'))
+  rmSync(file('writing', 'type', 'shown.png'))
   await post('/admin/entry/move', { file: 'writing/_2026-05-06-a-test', folder: 'writing/type' })
 
   const taken = await post('/admin/entry/save', { ...entry, title: 'Honor content', folder: 'writing/type' })

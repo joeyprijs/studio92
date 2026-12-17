@@ -7,7 +7,10 @@
 **              kept, a thing that was made.
 ** ---------------------
 */
+import { copyFileSync, existsSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { read, readSite, removeText, saveText } from '../content.mjs'
+import { CONTENT } from '../site.mjs'
 import { entryRow, listPath, newestOf } from '../templates.mjs'
 import { count, escape, isDay, slugify, today } from '../text.mjs'
 import { fetchCover, hasCover, removeCover } from './covers.mjs'
@@ -140,6 +143,24 @@ export function newEntry(url) {
 ** Saving
 ** ---------------------
 */
+// A link as a browser writes it out: with its slash, its host in small letters
+function wholeLink(link = '') {
+  try { return new URL(link).href } catch { return link }
+}
+
+// The pictures a text shows from beside it go along to its new folder.
+// They are copied, as another text in the old folder may show them too.
+function bringPictures(body, from, to) {
+  if (from === to) return
+
+  for (const [, name] of body.matchAll(/!\[[^\]]*\]\(([^)\s/:]+)\)/g)) {
+    const was = join(CONTENT, from, name)
+    const now = join(CONTENT, to, name)
+
+    if (existsSync(was) && !existsSync(now)) copyFileSync(was, now)
+  }
+}
+
 export async function entrySave(form) {
   const site     = readSite({ drafts: true })
   const original = form.get('original') || ''
@@ -197,10 +218,12 @@ export async function entrySave(form) {
   }
 
   saveText(file, { head, body, style: form.get('style') || '' }, original || file)
+  if (entry) bringPictures(body, dirname(original), folder.path)
 
   // The picture of where it led before is not the picture of where it leads
-  // now. One is fetched when it has a link and no picture yet.
-  if (entry?.url !== address) removeCover(file)
+  // now. One is fetched when it has a link and no picture yet. The link as
+  // the file has it is read as the form sends it, so a slash is no change.
+  if (wholeLink(entry?.url) !== address) removeCover(file)
   const fetched = address && !hasCover(file) ? await fetchCover(file, address) : {}
 
   return redirect(`/admin/entry?file=${encodeURIComponent(file)}&saved${fetched.problem ? '&nocover' : ''}`)
