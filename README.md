@@ -1,4 +1,4 @@
-# studio92
+# Studio92
 
 A personal site laid out like an app: a menu, a list, and the thing you are
 reading, side by side. You write Markdown, and one command turns it into plain
@@ -61,7 +61,7 @@ That previews the example content at http://127.0.0.1:8092. Needs Node 22 or new
 
    ```json
    {
-     "name": "studio92",
+     "name": "Studio92",
      "url": "https://studio92.dev",
      "elsewhere": "GitHub https://github.com/you, Mastodon https://example.social/@you"
    }

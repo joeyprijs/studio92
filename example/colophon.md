@@ -1,7 +1,7 @@
 ---
 title: Colophon
 lede: How this site is made, who made it, and what it owes to others.
-description: How studio92 is made: who built it, the site it started from, the type and the tools.
+description: How Studio92 is made: who built it, the site it started from, the type and the tools.
 ---
 
 ## Who made it
@@ -26,7 +26,7 @@ Much of what you see grew out of that start. Everything lives in folders inside 
 
 The words are Markdown files. One command turns them into plain pages and sends them to the host. Nothing runs there: no database, no cookies, nothing that follows you around.
 
-The system is called studio92 and anyone may use it: [the source is on GitHub](https://github.com/joeyprijs/studio92). It leans on two packages. [marked](https://marked.js.org) reads the Markdown, and [highlight.js](https://highlightjs.org) marks up code. The texts are written in House, the Markdown editor from 37signals' [Writebook](https://github.com/basecamp/writebook), in an admin that only runs on our own machine.
+The system is called Studio92 and anyone may use it: [the source is on GitHub](https://github.com/joeyprijs/studio92). It leans on two packages. [marked](https://marked.js.org) reads the Markdown, and [highlight.js](https://highlightjs.org) marks up code. The texts are written in House, the Markdown editor from 37signals' [Writebook](https://github.com/basecamp/writebook), in an admin that only runs on our own machine.
 
 Every page works without JavaScript. With it you get the search, the keys and a few comforts.
 

@@ -12,8 +12,10 @@ import { count, curly, day, escape, fullDay, month, weekIndex, weekMonth } from 
 
 // The brand: the name, with the rest of the address set smaller. It ends in
 // the slash after the domain: read across, the bars beside it say the address.
-const BRAND = DOMAIN.startsWith(SITE.name)
-  ? `${SITE.name}<span>${DOMAIN.slice(SITE.name.length)}/</span>`
+// It is spelled as the address is, so a name in capitals ("Studio92") is not.
+const NAMED = DOMAIN.toLowerCase().startsWith(SITE.name.toLowerCase())
+const BRAND = NAMED
+  ? `${DOMAIN.slice(0, SITE.name.length)}<span>${DOMAIN.slice(SITE.name.length)}/</span>`
   : `${SITE.name}<span>/</span>`
 
 // The home page: the brand leads there, and takes the first number key
