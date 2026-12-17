@@ -171,6 +171,9 @@ function pasteLinks(editor) {
 **              the toolbar would: the text stays plain Markdown.
 ** ---------------------
 */
+// A table of two columns and an empty row, the caret in its first cell
+const TABLE = '| Name | Note |\n|------|------|\n|  |  |'
+
 const BLOCKS = [
   { name: 'Heading', mark: '## ', words: 'heading title h2' },
   { name: 'Small heading', mark: '### ', words: 'heading subheading h3' },
@@ -178,6 +181,7 @@ const BLOCKS = [
   { name: 'Numbered list', mark: '1. ', words: 'list numbered ordered' },
   { name: 'Quote', mark: '> ', words: 'quote' },
   { name: 'Code', mark: '```\n\n```', caret: 4, words: 'code block' },
+  { name: 'Table', mark: TABLE, caret: TABLE.length - 5, key: '| |', words: 'table grid columns' },
   { name: 'Rule', mark: '---\n', words: 'rule line divider' },
   { name: 'Picture', mark: '', key: 'drop', words: 'picture image photo upload' },
 ]

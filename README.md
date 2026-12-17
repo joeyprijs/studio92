@@ -92,32 +92,41 @@ Publish button. Every previewed page has an Edit link that opens its form.
 The admin is laid out like the site: the same menu and keys, the same lists,
 and the same column for what you write. A form looks like the page it makes:
 you type the title and the lede in their own sizes, with what is set about the
-page (its date, folder, link, address, whether it is a draft) as a short list
-under them, and then the text. The bar at the top says when there is something
-unsaved, and holds View, Save and a menu with the rest, such as Delete, which
-asks first. A row in a list leads to the form of what it lists. Over a
-folder's list, + Entry (or N) starts an entry in it; a folder's own form has
-its name, its description, the folder it is in and its address. Drag a folder
-in the menu to move it among the folders beside it (or press Alt and an arrow
-on it, or use Up and Down on its form), and an entry from the list onto a
-folder to move it there: the pictures its text shows go along. In a new entry, a link typed or pasted while
-the title is empty fills in the title and lede from the page it leads to. + Folder in the menu
-starts a new one. Settings holds the site's name, its address and your places
-elsewhere. Search in the menu (Cmd+K) finds every entry, drafts too, and
-opens its form. Publish says how many changes wait for it, and lists them by
-name before anything is sent.
+page as a short list under them (its day, folder, link, address, and whether
+it is a draft), and then the text. The address reads as it will be, and shows
+what it will be made of while it is left empty.
+
+The bar at the top says how long the text is and when it was last saved, or
+that it is unsaved; the tab's title then starts with a dot, and leaving asks
+first. It holds View, Save (Cmd+S) and a menu with the rest: Duplicate as a
+draft, Delete, and for a link entry, its picture fetched again, chosen by you
+or taken away. Delete asks first, and the toast that says it was deleted has
+Undo: a deleted entry is kept aside in `.s92/trash/` for a week.
+
+A row in a list leads to the form of what it lists. Over a folder's list,
++ Entry (or N) starts an entry in it. A folder's own form has its name, its
+description, the folder it is in and its address, and under it what it
+holds, with a way to start a folder in it. Drag a folder in the menu to move
+it among the folders beside it (or press Alt and an arrow on it, or use Up
+and Down on its form), and drag an entry from the list onto a folder to move
+it there: the pictures its text shows go along. In a new entry, a link typed
+or pasted while the title is empty fills in the title and lede from the page
+it leads to.
+
+Search in the menu (Cmd+K) finds every entry, drafts too, and the admin's own
+pages, and opens what it finds. Settings holds the site's name, its address
+and your places elsewhere. Publish says how many changes wait for it, and
+lists them by name before anything is sent.
 
 Texts are written in [House](https://github.com/basecamp/writebook), the
 Markdown editor from 37signals. Select words for a small toolbar, paste an
 address over them to make them a link, or type / at the start of a line for a
-heading, a list, a quote, code, a rule or a picture. Markdown's signs are
-faint beside the words, and a picture shows under its line. A picture that is
-added goes after the paragraph the caret is in, with its description selected
-to be typed: what it shows, for whoever cannot see it. Cmd+B and Cmd+I
-work, and a picture can be dropped on the text. What it saves is plain
-Markdown.
-
-Cmd+S saves the form you are in. The keys of the site work here too.
+heading, a list, a quote, code, a table, a rule or a picture. Markdown's signs
+are faint beside the words, code and quotes look as they will, and a link
+opens with Cmd and a click. A picture shows under its line; one that is added
+or dropped on the text goes after the paragraph the caret is in, with its
+description selected to be typed: what it shows, for whoever cannot see it.
+What it saves is plain Markdown. The keys of the site work here too.
 
 An entry with a design of its own has its stylesheet under + Page CSS. The
 admin keeps that file, and the picture of its link, with its text: they move
