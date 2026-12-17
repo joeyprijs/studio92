@@ -69,6 +69,23 @@ function plainLines(text) {
 
     for (const { match, name } of found) faint(line, match.index, match.index + match[0].length, name)
   }
+
+  const rows = [...text.querySelectorAll('.md_table')]
+  rows.forEach((row, index) => tableRow(row, rows[index + 1]))
+}
+
+// In a row of a table the bars between its cells are faint, and so is all
+// of the row of dashes under its head: the words are what is read. The row
+// over the dashes is the head.
+const dashes = row => /^[\s|:-]+$/.test(row?.textContent ?? '')
+
+function tableRow(row, next) {
+  const cells = row.firstChild
+  if (dashes(row)) return row.classList.add('md_bullet')
+  if (dashes(next)) row.classList.add('md_head')
+
+  const bars = [...cells.data.matchAll(/\|/g)].reverse()
+  for (const bar of bars) faint(cells, bar.index, bar.index + 1, 'md_bullet')
 }
 
 const fade = (text, pattern, atEnd, name) => {

@@ -620,10 +620,16 @@ house-md-toolbar {
     box-shadow: inset 2px 0 var(--co_line);
   }
 
-  /* A table's rows, in letters of one width so its columns line up */
+  /* A table's rows, in letters of one width so its columns line up, its head
+     a step heavier */
   & .md_table {
     font-family: var(--ff_code);
     font-size: 0.82em;
+  }
+
+  & .md_head {
+    font-weight: var(--fw--semibold);
+    color: var(--co_ink);
   }
 
   /* A picture under its line, small, as a reminder of what it is */
