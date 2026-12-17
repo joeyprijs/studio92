@@ -6,6 +6,7 @@
 **              Also what a request gets back: a page or a redirect.
 ** ---------------------
 */
+import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { join, sep } from 'node:path'
@@ -30,20 +31,35 @@ export const adminHref = folder => `/admin/${folder.path}/`
 // What changed since the last publish: the files under content/, by their
 // path there, without drafts (which stay here) and hidden files. A change to
 // the site's own code (assets, root, tools) is one more, named "code".
+// Where content/ keeps a history, which every publish saves, the changes are
+// what it has not saved: a file saved again as it was is not one. Elsewhere
+// they are the files saved since the last publish.
 export function edits() {
   const sent  = join(ROOT, '.s92', 'published.json')
   const since = existsSync(sent) ? statSync(sent).mtimeMs : 0
+  const kept  = name => !name.split(/[\\/]/).some(part => dotted(part) || part.startsWith('_'))
 
   const changed = folder => readdirSync(join(ROOT, folder), { recursive: true })
-    .filter(name => !name.split(sep).some(part => dotted(part) || part.startsWith('_')))
+    .filter(kept)
     .filter(name => statSync(join(ROOT, folder, name)).isFile())
     .filter(name => statSync(join(ROOT, folder, name)).mtimeMs > since)
 
-  const own  = existsSync(CONTENT) ? changed('content') : []
+  const own  = existsSync(join(CONTENT, '.git')) ? unsaved().filter(kept)
+    : existsSync(CONTENT) ? changed('content').map(name => name.split(sep).join('/'))
+    : []
   const code = ['assets', 'root', 'tools']
     .some(folder => existsSync(join(ROOT, folder)) && changed(folder).length)
 
-  return [...own.map(name => name.split(sep).join('/')), ...code ? ['code'] : []]
+  return [...own, ...code ? ['code'] : []]
+}
+
+// The files in content/ that its history has not saved: changed, new or gone.
+// A file that moved is named where it is now.
+function unsaved() {
+  const status = spawnSync('git', ['-C', CONTENT, 'status', '--porcelain', '-uall'], { encoding: 'utf8' })
+
+  return status.stdout.split('\n').filter(Boolean)
+    .map(line => line.slice(3).split(' -> ').at(-1).replace(/^"|"$/g, ''))
 }
 
 /*

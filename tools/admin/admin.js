@@ -134,9 +134,110 @@ if (address) {
 */
 const areas = document.querySelectorAll('textarea[data-house]')
 
+/*
+** Marks
+** Description: House shows the Markdown as it is typed, and marks what
+**              each part is. Here the signs that are not words (a
+**              heading's #, the stars around bold, a link's brackets and
+**              address) step back, and a picture shows itself under its
+**              line. Only the look changes: the text is the same text,
+**              letter for letter, so House finds its place in it as before.
+** ---------------------
+*/
+// For each part: the signs at its start, and at its end
+const MARKS = [
+  ['.h1, .h2, .h3, .h4, .h5, .h6', /^#+ /],
+  ['.ul-li', /^- /],
+  ['.ol-li', /^\d+\. /],
+  ['.quote', /^> ?/],
+  ['strong', /^(\*\*|__)/, /(\*\*|__)$/],
+  ['em', /^[*_]/, /[*_]$/],
+  ['s', /^~~/, /~~$/],
+  ['mark', /^==/, /==$/],
+  ['.code', /^`+\w*/, /`+$/],
+  ['.link', /^\[/, /\]\([^)]*\)$/],
+  ['.img', /^[\s\S]*$/],
+]
+
+// Letters from to to of a text, in a span of their own: faint by default
+function faint(text, from, to, name = 'md_mark') {
+  const signs = text.splitText(from)
+  signs.splitText(to - from)
+
+  const mark = document.createElement('span')
+  mark.className = name
+  signs.replaceWith(mark)
+  mark.append(signs)
+}
+
+// What House leaves as plain lines: the rows of a table, in letters of one
+// width so its columns stand under each other as they were typed, and the
+// sign of a list inside a list. From the last one up, so the places of the
+// ones above stay where they were.
+const LINES = [
+  [/^\|.*\|[ \t]*$/gm, 'md_table'],
+  [/^[ \t]+(?:-|\d+\.) /gm, 'md_mark'],
+]
+
+function plainLines(text) {
+  const lines = [...text.childNodes].filter(node => node.nodeType === Node.TEXT_NODE)
+
+  for (const line of lines) {
+    const found = LINES
+      .flatMap(([pattern, name]) => [...line.data.matchAll(pattern)].map(match => ({ match, name })))
+      .sort((a, b) => b.match.index - a.match.index)
+
+    for (const { match, name } of found) faint(line, match.index, match.index + match[0].length, name)
+  }
+}
+
+const fade = (text, pattern, atEnd) => {
+  const found = text?.nodeType === Node.TEXT_NODE && pattern?.exec(text.data)
+  if (!found || !found[0]) return
+
+  if (atEnd) faint(text, found.index, found.index + found[0].length)
+  else faint(text, 0, found[0].length)
+}
+
+// A picture is shown where its text is: the address is beside the text, in its folder on the site
+function picture(part, folder) {
+  const [, alt, src] = /!\[(.*?)\]\((.*?)\)/.exec(part.textContent) ?? []
+  if (!src) return
+
+  const shown = document.createElement('span')
+  const image = document.createElement('img')
+  const local = folder === 'home' ? '/' : `/${folder}/`
+
+  shown.className       = 'md_picture'
+  shown.contentEditable = 'false'
+  image.alt = alt
+  image.src = /^(https?:|\/)/.test(src) ? src : `${local}${src}`
+  shown.append(image)
+  part.after(shown)
+}
+
+function decorate(text, folder) {
+  plainLines(text)
+
+  for (const [selector, start, end] of MARKS) {
+    for (const part of text.querySelectorAll(selector)) {
+      if (part.matches('.img')) picture(part, folder)
+      fade(part.lastChild, end, true)
+      fade(part.firstChild, start, false)
+    }
+  }
+}
+
 if (areas.length) {
   try {
-    await import('/admin/house.min.js')
+    const { Document } = await import('/admin/house.min.js')
+
+    // Each time House writes out the text, it gets its marks
+    const render = Document.prototype.render
+    Document.prototype.render = function () {
+      render.call(this)
+      decorate(this.contentElement, this.element.dataset.folder)
+    }
 
     for (const area of areas) {
       const editor = document.createElement('house-md')
@@ -144,6 +245,7 @@ if (areas.length) {
 
       editor.id = area.id
       editor.setAttribute('name', area.name)
+      editor.dataset.folder     = area.dataset.house
       editor.dataset.uploadsUrl = `/admin/upload?folder=${area.dataset.house}`
       editor.style.setProperty('--rows', area.rows)
       editor.textContent = area.value
@@ -170,6 +272,44 @@ if (areas.length) {
   } catch (error) {
     console.error('The Markdown editor did not load, so the plain text boxes stay.', error)
   }
+}
+
+/*
+** A link that fills in
+** Description: In a new entry whose title is still empty, a link that is
+**              typed or pasted fills in the title, and the lede if it is
+**              empty too, with what the page it leads to says about
+**              itself (peek.mjs). What you typed yourself is never replaced.
+** ---------------------
+*/
+const link = document.querySelector('#form [name="url"]')
+
+if (link && !link.form.elements.original?.value) {
+  const title = link.form.elements.title
+  const lede  = link.form.elements.lede
+  const token = link.form.elements.token.value
+  let asked   = ''
+
+  link.addEventListener('change', async () => {
+    if (title.value.trim() || !link.validity.valid || !link.value || link.value === asked) return
+
+    asked = link.value
+    if (state) state.textContent = 'Looking at the link…'
+
+    try {
+      const body  = new URLSearchParams({ token, url: link.value })
+      const found = await (await fetch('/admin/peek', { method: 'POST', body })).json()
+
+      if (!title.value.trim() && found.title) title.value = found.title
+      if (!lede.value.trim() && found.lede) lede.value = found.lede
+      title.dispatchEvent(new Event('input', { bubbles: true }))
+    } catch {}
+
+    if (state) state.textContent = unsaved ? 'Unsaved' : ''
+  })
+
+  // A paste is a change at once, without leaving the field
+  link.addEventListener('paste', () => setTimeout(() => link.dispatchEvent(new Event('change'))))
 }
 
 /*
@@ -429,3 +569,30 @@ for (const row of rows) {
 
   row.addEventListener('dragend', () => { dragged = null })
 }
+
+/*
+** Where you were
+** Description: A save comes back to the same form, scrolled to where you
+**              were in it: on a wide screen the pane scrolls, on a small
+**              one the page. Kept for the one page that comes next.
+** ---------------------
+*/
+const pane = document.querySelector('.pane_body')
+const here = () => location.pathname + location.search.replace(/[?&](saved|nocover)\b/g, '')
+
+document.addEventListener('submit', event => {
+  if (event.target.id !== 'form') return
+
+  const place = { at: here(), pane: pane?.scrollTop ?? 0, page: scrollY }
+  try { sessionStorage.setItem('admin:place', JSON.stringify(place)) } catch {}
+})
+
+try {
+  const place = JSON.parse(sessionStorage.getItem('admin:place'))
+  sessionStorage.removeItem('admin:place')
+
+  if (place?.at === here()) {
+    pane?.scrollTo(0, place.pane)
+    scrollTo(0, place.page)
+  }
+} catch {}

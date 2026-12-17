@@ -17,6 +17,7 @@ import { entryDelete, entryForm, entrySave, formOf, newEntry } from './admin/ent
 import { folderAt, folderDelete, folderForm, folderMove, folderSave } from './admin/folders.mjs'
 import { notice } from './admin/form.mjs'
 import { PLAIN, TOKEN, adminHref, layout, page, redirect } from './admin/layout.mjs'
+import { peek } from './admin/peek.mjs'
 import { multipart, upload } from './admin/pictures.mjs'
 import { publishNow, publishPreview } from './admin/publish.mjs'
 import { settingsPage, settingsSave } from './admin/settings.mjs'
@@ -131,6 +132,7 @@ export async function admin(request, url, origins) {
     if (path === '/admin/about/save') return singleSave('about', form)
     if (path === '/admin/colophon/save') return singleSave('colophon', form)
     if (path === '/admin/publish') return publishNow()
+    if (path === '/admin/peek') return peek(form)
   }
 
   return page(404, 'Not found', PLAIN)

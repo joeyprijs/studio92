@@ -456,6 +456,33 @@ house-md-toolbar {
   & .hr {
     color: var(--co_mute);
   }
+
+  /* The signs that are not words, a step back (admin.js) */
+  & .md_mark {
+    color: var(--co_mute);
+    font-weight: var(--fw--regular);
+    opacity: 0.6;
+  }
+
+  /* A table's rows, in letters of one width so its columns line up */
+  & .md_table {
+    font-family: var(--ff_code);
+    font-size: 0.82em;
+  }
+
+  /* A picture under its line, small, as a reminder of what it is */
+  & .md_picture {
+    display: block;
+    margin-block-start: var(--sp--100);
+    user-select: none;
+  }
+
+  & .md_picture img {
+    display: block;
+    max-width: min(100%, 20rem);
+    max-height: 14rem;
+    border-radius: var(--br--small);
+  }
 }
 
 /* An empty text says what it can do, as the title and the lede do */
@@ -917,9 +944,10 @@ house-md-upload {
 
 /*
 ** Narrow windows
-** Description: The site hides panes when there is no room. The admin
-**              keeps them all: the sections become a bar, the list gets
-**              a height of its own, and the form follows.
+** Description: The site shows one pane at a time when there is no room.
+**              The admin keeps them all, under each other: the menu and
+**              the list each get a height of their own and scroll in it,
+**              and the form follows.
 ** ---------------------
 */
 @media (width < 64em) {
@@ -930,49 +958,19 @@ house-md-upload {
     }
 
     & .menu {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--sp--50);
-      padding: var(--sp--50) var(--sp--100);
+      flex: none;
+      max-height: 34dvh;
+      overflow-y: auto;
     }
 
-    /* In a bar the brand is one of the things in the row, with no rule of its own */
-    & .menu_brand {
-      align-self: center;
-      margin-inline: 0 var(--sp--100);
-      padding-inline: var(--sp--100);
-      border: 0;
-    }
-
-    & .menu_list {
-      flex-direction: row;
-    }
-
-    & .menu_item {
-      min-height: var(--sp--400);
-    }
-
-    /* The foot is the end of the bar: its rows at the right, as words alone */
+    /* The foot follows the folders, in the same scroll */
     & .menu_base {
       position: static;
-      margin: 0 0 0 auto;
-      padding: 0;
-      border: 0;
-      background: none;
-
-      & .menu_item {
-        padding-inline-start: var(--sp--100);
-      }
-
-      & .menu_icon {
-        display: none;
-      }
     }
 
     & .pane--list {
       flex: none;
-      max-height: 40dvh;
+      max-height: 34dvh;
       overflow-y: auto;
     }
 
