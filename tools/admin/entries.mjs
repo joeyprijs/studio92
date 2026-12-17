@@ -327,7 +327,7 @@ export function coverUpload(url, given, bytes) {
   const entry = readSite({ drafts: true }).entries.find(candidate => candidate.file === asked)
   const kind  = KIND[(given.match(/\.\w+$/)?.[0] || '').toLowerCase()]
 
-  if (!entry) return missing('entry')
+  if (!entry) return page(404, 'That entry does not exist (any more).', 'text/plain; charset=utf-8')
   if (!kind) return page(415, 'A link\'s picture is a jpg, png or webp.', 'text/plain; charset=utf-8')
 
   keepCover(entry.file, kind, bytes)
@@ -358,7 +358,18 @@ export function entryDelete(form) {
 
 // Puts a deleted entry back, from the toast that said it was deleted
 export function entryRestore(form) {
-  const file = untrash(form.get('stamp') || '')
+  const site = readSite({ drafts: true })
+
+  // Back into the folder it was in, if that is still there, at an address no other entry has now
+  const fits = file => {
+    const path   = file.split('/').slice(0, -1).join('/')
+    const slug   = file.split('/').at(-1).replace(/^_?\d{4}-\d\d-\d\d-/, '')
+    const folder = site.each.find(each => each.path === path)
+
+    return folder && ![...folder.own, ...folder.folders].some(each => each.slug === slug)
+  }
+
+  const file = untrash(form.get('stamp') || '', fits)
 
   if (!file) {
     return page(409, layout({

@@ -670,6 +670,11 @@ test('the admin saves an entry, moves it with what lies beside it, and deletes i
 
   // Undone from the toast: all of it back where it was, and then deleted for good measure
   const stamp = new URL(deleted.headers.Location, ORIGIN).searchParams.get('deleted')
+  // Not while another entry has taken its address in the meantime
+  writeFileSync(file('writing', 'type', '2026-01-01-a-test.md'), '---\ntitle: Taken\n---\n')
+  assert.equal((await post('/admin/entry/restore', { stamp })).status, 409)
+  rmSync(file('writing', 'type', '2026-01-01-a-test.md'))
+
   await post('/admin/entry/restore', { stamp })
   assert.deepEqual(named('writing/type'), beside)
   await post('/admin/entry/delete', { file: 'writing/type/_2026-05-06-a-test', sure: 'on' })

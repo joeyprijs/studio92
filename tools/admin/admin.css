@@ -321,9 +321,14 @@ select.prop_input {
   position: relative;
   display: block;
 
-  & .prop_input:not(:focus) {
+  /* Only where the script keeps it up to date; without, the field shows its own */
+  :root.scripted & .prop_input:not(:focus) {
     color: transparent;
   }
+}
+
+:root:not(.scripted) .prop_shown {
+  display: none;
 }
 
 .prop_shown {

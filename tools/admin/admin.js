@@ -306,7 +306,8 @@ if (!('command' in HTMLButtonElement.prototype)) {
 ** ---------------------
 */
 const pane = document.querySelector('.pane_body')
-const here = () => location.pathname + location.search.replace(/[?&](saved|nocover|said=\w+)\b/g, '')
+const DONE = /[?&](saved|nocover|said=\w+|deleted=\d*)\b/g // what a page is told after a change
+const here = () => location.pathname + location.search.replace(DONE, '')
 
 // Where the caret is: the field, by its name, and how far into it
 function caret() {
@@ -321,9 +322,13 @@ function caret() {
   return null
 }
 
-function putCaret({ field, at }) {
+function putCaret({ field, at: was }) {
   const found = document.querySelector(`#form house-md[name="${field}"], #form [name="${field}"]`)
   if (!found) return
+
+  // No further than its end: a save trims the room at the end of a text, and
+  // a place past the end would select all of it
+  const at = Math.min(was, found.value.length)
 
   if (found.matches('house-md')) {
     found.contentWrapper.focus({ preventScroll: true })

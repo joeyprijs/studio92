@@ -36,19 +36,23 @@ export function trash(file, kinds) {
 }
 
 // Puts them back where they were, unless something has taken their place
-// since. Gives back the entry's file, as trash() was given it, or nothing.
-export function untrash(stamp) {
+// since, or fits (given the entry's file) says it no longer fits there: its
+// folder is gone, or another entry has its address. Gives back the entry's
+// file, as trash() was given it, or nothing.
+export function untrash(stamp, fits) {
   const kept = join(TRASH, stamp)
   if (!/^\d+$/.test(stamp) || !existsSync(kept)) return ''
 
   const names = readdirSync(kept, { recursive: true }).filter(name => statSync(join(kept, name)).isFile())
-  if (!names.length || names.some(name => existsSync(join(CONTENT, name)))) return ''
+  const text  = names.find(name => name.endsWith('.md'))
+  const file  = text ? text.slice(0, -'.md'.length).split(sep).join('/') : ''
+
+  if (!file || !fits(file) || names.some(name => existsSync(join(CONTENT, name)))) return ''
 
   for (const name of names) move(join(kept, name), join(CONTENT, name))
   rmSync(kept, { recursive: true, force: true })
 
-  const text = names.find(name => name.endsWith('.md'))
-  return text ? text.slice(0, -'.md'.length).split(sep).join('/') : ''
+  return file
 }
 
 // What was deleted more than a week ago goes for good

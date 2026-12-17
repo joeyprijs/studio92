@@ -126,6 +126,7 @@ export function layout({ title, here, list = '', crumbs = [], tools = '', main =
 
     <script src="/assets/javascript/application.js" type="module"></script>
     <script src="/admin/admin.js" type="module"></script>
+    <script>document.documentElement.classList.add('scripted')</script>
   </head>
 
   <body>
