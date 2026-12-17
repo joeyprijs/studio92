@@ -73,6 +73,12 @@ export const propInput = (name, value = '', extra = '') => (
   `<input class="prop_input" name="${name}" ${named(name)} value="${escape(value ?? '')}" ${extra}>`
 )
 
+// A value that can be longer than its row, such as a description: it wraps
+// and grows, and stays one line when saved (oneLine)
+export const propText = (name, value = '', extra = '') => `<textarea class="prop_input prop_input--text" `
+  + `name="${name}" ${named(name)} rows="1" ${extra}>
+${escape(value ?? '')}</textarea>`
+
 // A day, written as the site writes it (4 Dec 2026) over the browser's own
 // field, which shows once it is picked or typed in
 export const propDate = (name, value = '') => `<span class="prop_day">
@@ -176,6 +182,14 @@ export const notice = (text, kind = 'done', field = '') => `<p class="notice not
   + `${field ? ` data-field="${field}"` : ''}>${text}</p>`
 
 export const toast = text => `<p class="toast" role="status">${text}</p>`
+
+// A toast with a way to take back what it says was done, as a small form of its own
+export const undoToast = (text, action, fields) => `<div class="toast toast--undo" role="status">${text}
+  <form method="post" action="${action}">
+    ${hidden(fields)}
+    <button class="toast_undo" type="submit">Undo</button>
+  </form>
+</div>`
 
 // What "Saved" means for the site: a draft stays here, anything else waits for a publish
 export function saved(isDraft) {

@@ -9,11 +9,12 @@
 */
 import { copyFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { COVER_KINDS, read, readSite, removeText, saveText } from '../content.mjs'
+import { COVER_KINDS, ENTRY_FILES, read, readSite, saveText } from '../content.mjs'
 import { CONTENT } from '../site.mjs'
 import { entryRow, icon, listPath, newestOf } from '../templates.mjs'
 import { count, escape, isDay, slugify, today } from '../text.mjs'
 import { fetchCover, hasCover, keepCover, removeCover } from './covers.mjs'
+import { trash, untrash } from './trash.mjs'
 import {
   FORM, addressProp, deleteDialog, docLede, docTitle, editor, folderSelect, hidden, moreDelete,
   moreFile, moreForm, notice, oneLine, prop, propDate, propInput, props, propSwitch, saved,
@@ -31,6 +32,7 @@ const SAID = {
   removed: 'The picture is taken away.',
   chosen:  'The picture you chose is kept.',
   copied:  'This is a copy, kept as a draft.',
+  restored: 'It is back.',
 }
 
 // The kinds of picture a link's picture can be: as a file picker asks for them, and by name
@@ -333,7 +335,8 @@ export function coverUpload(url, given, bytes) {
   return page(200, JSON.stringify({ next: `${formOf(entry)}&said=chosen` }), 'application/json')
 }
 
-// Deletes an entry, with what lies beside it, when the box is ticked
+// Deletes an entry, with what lies beside it, when it is asked to be sure.
+// It is kept aside for a week, to be put back (trash.mjs).
 export function entryDelete(form) {
   const site  = readSite({ drafts: true })
   const entry = site.entries.find(candidate => candidate.file === form.get('file'))
@@ -350,6 +353,21 @@ export function entryDelete(form) {
     })
   }
 
-  removeText(entry.file)
-  return redirect(`${adminHref(entry.folder)}?deleted`)
+  const stamp = trash(entry.file, ENTRY_FILES)
+  return redirect(`${adminHref(entry.folder)}?deleted=${stamp}`)
+}
+
+// Puts a deleted entry back, from the toast that said it was deleted
+export function entryRestore(form) {
+  const file = untrash(form.get('stamp') || '')
+
+  if (!file) {
+    return page(409, layout({
+      title: 'Not put back',
+      here: '',
+      main: notice('It could not be put back: it is gone, or something else has its place now.', 'problem'),
+    }))
+  }
+
+  return redirect(`/admin/entry?file=${encodeURIComponent(file)}&said=restored`)
 }

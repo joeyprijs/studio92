@@ -14,7 +14,7 @@ import { join } from 'node:path'
 import { parseElsewhere } from '../content.mjs'
 import { CONTENT, SITE } from '../site.mjs'
 import {
-  FORM, docHeading, hidden, notice, prop, propInput, props, savedAt, toast, tools, trimmed,
+  FORM, docHeading, hidden, notice, oneLine, prop, propInput, propText, props, savedAt, toast, tools, trimmed,
 } from './form.mjs'
 import { layout, page } from './layout.mjs'
 
@@ -49,7 +49,7 @@ export function settingsPage(url, { values = SITE, said = '', status = 200 } = {
   ${props([
     prop('Name', 'name', propInput('name', values.name, 'required'), HINTS.name),
     prop('Address', 'url', propInput('url', values.url, `type="url" required ${ADDRESS}`), HINTS.url),
-    prop('Elsewhere', 'elsewhere', propInput('elsewhere', values.elsewhere, PLACES), HINTS.elsewhere),
+    prop('Elsewhere', 'elsewhere', propText('elsewhere', values.elsewhere, PLACES), HINTS.elsewhere),
   ])}
 </form>`,
   }))
@@ -86,7 +86,7 @@ export function settingsSave(url, form) {
   let address
   try { address = new URL(trimmed(form, 'url')) } catch {}
 
-  parseElsewhere(trimmed(form, 'elsewhere'), problem => problems.push(problem))
+  parseElsewhere(oneLine(form, 'elsewhere'), problem => problems.push(problem))
 
   if (!trimmed(form, 'name')) return back('Not saved: the site needs a name.', 'name')
   if (!/^https?:$/.test(address?.protocol)) {
@@ -100,7 +100,7 @@ export function settingsSave(url, form) {
     url:  `${address.origin}${address.pathname.replace(/\/$/, '')}`,
   }
 
-  if (trimmed(form, 'elsewhere')) settings.elsewhere = trimmed(form, 'elsewhere')
+  if (trimmed(form, 'elsewhere')) settings.elsewhere = oneLine(form, 'elsewhere')
   else delete settings.elsewhere
 
   writeFileSync(FILE, `${JSON.stringify(settings, null, 2)}\n`)

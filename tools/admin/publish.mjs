@@ -36,7 +36,7 @@ function byName() {
   const pages = { 'about.md': 'About', 'colophon.md': 'Colophon', 'site.json': 'Settings' }
 
   const named = path => {
-    if (path === 'code') return ['The site itself', 'its stylesheets, scripts or tools']
+    if (path === 'code') return ['The site\'s own stylesheets, scripts or tools', 'every page goes up']
     if (pages[path]) return [pages[path], 'page']
 
     const folder = site.each.find(each => path === `${each.path}/folder.md`)

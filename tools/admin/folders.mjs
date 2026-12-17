@@ -21,7 +21,7 @@ import { count, escape, fullDay, slugify } from '../text.mjs'
 import { folderList } from './entries.mjs'
 import {
   FORM, addressProp, deleteDialog, docLede, docTitle, folderSelect, hidden, moreDelete, notice,
-  oneLine, prop, props, savedAt, toast, tools, trimmed,
+  oneLine, prop, props, savedAt, toast, tools, trimmed, undoToast,
 } from './form.mjs'
 import { adminHref, layout, page, redirect } from './layout.mjs'
 
@@ -148,6 +148,9 @@ export function folderAt(path, url) {
   if (!folder) return gone()
 
   const said = url.searchParams.has('saved') ? toast('Saved.')
+    : url.searchParams.get('deleted') ? undoToast('Deleted.', '/admin/entry/restore', {
+      stamp: url.searchParams.get('deleted'),
+    })
     : url.searchParams.has('deleted') ? toast('Deleted.') : ''
 
   return folderPage(site, { folder, values: valuesOf(folder), said })

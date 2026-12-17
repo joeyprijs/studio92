@@ -7,7 +7,7 @@
 */
 import { read, write } from '../content.mjs'
 import {
-  FORM, docLede, docTitle, editor, hidden, oneLine, prop, propInput, props, savedAt, toast, tools, trimmed,
+  FORM, docLede, docTitle, editor, hidden, oneLine, prop, propText, props, savedAt, toast, tools, trimmed,
 } from './form.mjs'
 import { layout, page, redirect } from './layout.mjs'
 
@@ -42,7 +42,7 @@ export function singlePage(name, url) {
   ${docLede('lede', head.lede, 'Add a lede. Links work here: [words](address)')}
 
   ${props([
-    prop('Description', 'description', propInput('description', head.description, 'placeholder="Empty"'),
+    prop('Description', 'description', propText('description', head.description, 'placeholder="Empty"'),
       'Shown by search engines, not on the page'),
   ])}
   ${editor('Text', 'body', body, { folder: 'home', rows: 14 })}

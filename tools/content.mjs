@@ -79,9 +79,8 @@ export function saveText(file, { head, body, style }, was = file) {
   if (style.trim()) write([`${file}.css`], {}, style)
 }
 
-export function removeText(file) {
-  for (const kind of ['md', ...BESIDE]) rmSync(join(CONTENT, `${file}.${kind}`), { force: true })
-}
+// The ends of the files of one entry: its text, and what lies beside it
+export const ENTRY_FILES = ['md', ...BESIDE]
 
 // Files in content/ that are not content: the settings, and the addresses entries had
 const SETTINGS = ['site.json', 'addresses.json']

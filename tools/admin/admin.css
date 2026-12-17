@@ -288,6 +288,15 @@
   }
 }
 
+/* A value that wraps: as tall as what is in it */
+.prop_input--text {
+  display: block;
+  padding-block: calc((var(--sp--400) - 1lh) / 2); /* one line as tall as a field's */
+  resize: none;
+  field-sizing: content;
+  white-space: pre-wrap;
+}
+
 select.prop_input {
   appearance: none;
   cursor: pointer;
@@ -1004,6 +1013,30 @@ house-md-upload {
   white-space: nowrap;
   animation: toast 0.3s ease 4s forwards;
   pointer-events: none;
+}
+
+/* A toast that can take back what it says stays longer, and while pointed at */
+.toast--undo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp--200);
+  pointer-events: auto;
+  animation-delay: 10s;
+
+  &:hover,
+  &:focus-within {
+    animation-play-state: paused;
+  }
+}
+
+.toast_undo {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: var(--fw--medium);
+  color: var(--co_accent);
+  cursor: pointer;
 }
 
 @keyframes toast {

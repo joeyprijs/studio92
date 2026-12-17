@@ -135,6 +135,8 @@ if (/Mac/.test(navigator.platform)) {
 ** ---------------------
 */
 document.addEventListener('keydown', event => {
+  if (event.target.matches('.prop_input--text') && event.key === 'Enter') event.preventDefault()
+
   const line = event.target.closest('.doc_title, .doc_lede')
   if (!line || event.key !== 'Enter' || event.isComposing) return
 
@@ -278,7 +280,7 @@ if (!CSS.supports('field-sizing', 'content')) {
     line.style.height = `${line.scrollHeight}px`
   }
 
-  for (const line of document.querySelectorAll('.doc_title, .doc_lede')) {
+  for (const line of document.querySelectorAll('.doc_title, .doc_lede, .prop_input--text')) {
     grow(line)
     line.addEventListener('input', () => grow(line))
   }

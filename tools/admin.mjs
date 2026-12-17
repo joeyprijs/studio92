@@ -14,7 +14,8 @@ import { readColophon, readSite } from './content.mjs'
 import { searchIndex } from './feeds.mjs'
 import { ROOT } from './site.mjs'
 import {
-  coverUpload, entryCover, entryDelete, entryDuplicate, entryForm, entryMove, entrySave, formOf, newEntry,
+  coverUpload, entryCover, entryDelete, entryDuplicate, entryForm, entryMove, entryRestore, entrySave, formOf,
+  newEntry,
 } from './admin/entries.mjs'
 import { folderAt, folderDelete, folderForm, folderMove, folderSave } from './admin/folders.mjs'
 import { notice } from './admin/form.mjs'
@@ -51,13 +52,22 @@ function editorFor(path) {
   return '/admin/about/'
 }
 
-// What the admin's search box finds: what the site's finds, and drafts. A
-// find leads to its form, through the same way as the Edit button.
+// The admin's own pages, which its search box finds too, by these words
+const PAGES = [
+  ['About', 'The home page', '/admin/about/', 'home start'],
+  ['Settings', 'The site’s name, its address, your places elsewhere', '/admin/settings/', 'name address'],
+  ['Publish', 'Send what changed to the site', '/admin/publish/', 'upload send live'],
+  ['New folder', 'Start a folder at the top', '/admin/folder/new', 'add create'],
+].map(([title, sub, url, text]) => ({ title, sub, url, kind: 'Admin', text }))
+
+// What the admin's search box finds: what the site's finds, and drafts, each
+// leading to its form through the same way as the Edit button, and the
+// admin's own pages
 function adminSearch() {
   const finds = JSON.parse(searchIndex({ colophon: readColophon(), site: readSite({ drafts: true }) }))
   const forms = finds.map(find => ({ ...find, url: `/admin/edit?path=${encodeURIComponent(find.url)}` }))
 
-  return page(200, JSON.stringify(forms), 'application/json; charset=utf-8')
+  return page(200, JSON.stringify([...forms, ...PAGES]), 'application/json; charset=utf-8')
 }
 
 // Everything a request sends, up to a size no form of the admin comes near.
@@ -136,6 +146,7 @@ export async function admin(request, url, origins) {
     if (path === '/admin/entry/move') return entryMove(form)
     if (path === '/admin/entry/cover') return entryCover(form)
     if (path === '/admin/entry/duplicate') return entryDuplicate(form)
+    if (path === '/admin/entry/restore') return entryRestore(form)
     if (path === '/admin/folder/save') return folderSave(form)
     if (path === '/admin/folder/delete') return folderDelete(form)
     if (path === '/admin/folder/move') return folderMove(form)

@@ -665,8 +665,14 @@ test('the admin saves an entry, moves it with what lies beside it, and deletes i
   await post('/admin/entry/delete', { file: 'writing/type/_2026-05-06-a-test' })
   assert.equal(named('writing/type').length, 3, 'not without the box ticked')
 
-  await post('/admin/entry/delete', { file: 'writing/type/_2026-05-06-a-test', sure: 'on' })
+  const deleted = await post('/admin/entry/delete', { file: 'writing/type/_2026-05-06-a-test', sure: 'on' })
   assert.deepEqual(named('writing/type'), [])
+
+  // Undone from the toast: all of it back where it was, and then deleted for good measure
+  const stamp = new URL(deleted.headers.Location, ORIGIN).searchParams.get('deleted')
+  await post('/admin/entry/restore', { stamp })
+  assert.deepEqual(named('writing/type'), beside)
+  await post('/admin/entry/delete', { file: 'writing/type/_2026-05-06-a-test', sure: 'on' })
 })
 
 test('the admin makes, names and moves a folder with what is in it, and deletes it when empty', async () => {
