@@ -233,6 +233,10 @@
 }
 
 .prop_name {
+  display: flex;
+  align-self: start;
+  align-items: center;
+  min-height: var(--sp--400); /* on the first line of its value, however many it has */
   font-weight: var(--fw--regular);
   line-height: inherit; /* the framework sets a label's tighter and bolder, for headings */
   color: var(--co_mute);
@@ -353,6 +357,11 @@ select.prop_input {
     color: var(--co_ink);
     field-sizing: content; /* as wide as what is in it; the size admin.js gives it elsewhere */
   }
+}
+
+/* The site and the folder: a line as tall as a field, wherever the address wraps */
+.prop_start {
+  padding-block: calc((var(--sp--400) - 1lh) / 2);
 }
 
 /* The last part and its slash stay together on a line */

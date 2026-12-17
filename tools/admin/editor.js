@@ -145,12 +145,34 @@ function floatToolbar(editor) {
 }
 
 /*
-** Pasting a link
-** Description: An address pasted over selected words makes them a link
+** Pasting
+** Description: An address pasted over selected words makes them a link. A
+**              picture that is pasted, such as a screenshot, is sent as a
+**              dropped one is, and goes into the text the same way.
 ** ---------------------
 */
-function pasteLinks(editor) {
+function pastes(editor) {
   editor.addEventListener('paste', event => {
+    const pictures = [...event.clipboardData.files].filter(file => file.type.startsWith('image/'))
+
+    if (pictures.length) {
+      event.preventDefault()
+      event.stopPropagation()
+
+      // House's own upload: it sends the file, then puts the picture in the text. A pasted
+      // picture has no name of its own (image.png), so it is named after the entry's address.
+      const slug = document.querySelector('#form [name="slug"]')
+      const name = slug?.value || slug?.placeholder || 'picture'
+
+      for (const file of pictures) {
+        const upload = document.createElement('house-md-upload')
+        upload.file       = new File([file], `${name}.${file.type.split('/')[1]}`, { type: file.type })
+        upload.uploadsURL = editor.dataset.uploadsUrl
+        editor.append(upload)
+      }
+      return
+    }
+
     const text = event.clipboardData.getData('text/plain').trim()
     const { start, end, selection } = editor.document.currentSelection
 
@@ -416,7 +438,7 @@ if (areas.length) {
 
 for (const editor of document.querySelectorAll('house-md')) {
   floatToolbar(editor)
-  pasteLinks(editor)
+  pastes(editor)
   blockMenu(editor)
   openLinks(editor)
   sayWhenEmpty(editor)

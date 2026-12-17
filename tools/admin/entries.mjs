@@ -22,8 +22,7 @@ import {
 } from './form.mjs'
 import { adminHref, layout, listPane, page, redirect } from './layout.mjs'
 
-const LINK = 'What it is about, or where it can be had. The page ends with a button to it, '
-  + 'and its picture is fetched from there.'
+const LINK = 'Where it can be had. The page ends with a button to it, with its picture.'
 
 // What is said after a change from the menu: to the picture of a link (entryCover), or a copy
 const SAID = {

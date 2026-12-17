@@ -22,8 +22,7 @@ const FILE = join(CONTENT, 'site.json')
 
 const HINTS = {
   name:      'In the menu, in the title of every page, and in the feed',
-  url:       'Where the site is published, as https://example.com. The feed and the sitemap '
-    + 'give every page by it: another one makes a feed reader see every entry as new.',
+  url:       'Where the site is published. Changing it makes feed readers see every entry as new.',
   elsewhere: 'Your places on other sites, shown in the menu. A name and an address each, with commas between',
 }
 
