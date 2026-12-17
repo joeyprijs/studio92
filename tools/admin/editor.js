@@ -398,6 +398,29 @@ function openLinks(editor) {
 }
 
 /*
+** Backspace at the start
+** Description: At the start of a list item, a heading or a quote, Backspace
+**              takes away its sign, which is out of sight, and leaves a line
+**              of plain text: one key, as in any editor, not one per sign
+** ---------------------
+*/
+function backspaces(editor) {
+  editor.addEventListener('keydown', event => {
+    if (event.key !== 'Backspace' || event.metaKey || event.ctrlKey || event.altKey) return
+
+    const { start, end } = editor.document.currentSelection
+    const text = editor.document.content
+    const from = text.lastIndexOf('\n', start - 1) + 1
+
+    if (start !== end || !/^[ \t]*(?:-|\d+\.|>|#{1,6}) $/.test(text.slice(from, start))) return
+
+    event.preventDefault()
+    event.stopPropagation()
+    editor.document.replaceText('', from, start)
+  }, true)
+}
+
+/*
 ** Empty text
 ** Description: An empty editor says what it can do, as the title and the
 **              lede do with their faint words
@@ -514,5 +537,6 @@ for (const editor of document.querySelectorAll('house-md')) {
   pastes(editor)
   blockMenu(editor)
   openLinks(editor)
+  backspaces(editor)
   sayWhenEmpty(editor)
 }
