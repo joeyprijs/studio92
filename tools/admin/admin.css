@@ -645,6 +645,12 @@ house-md-toolbar {
     line-height: var(--lh--ui);
   }
 
+  /* With its fences out of sight, the empty line the first leaves is its
+     room above; the last leaves none, so it gets a line's room below */
+  & .md_block:not(.md_open) {
+    padding-block: 0 1lh;
+  }
+
   & .quote {
     padding-inline-start: var(--sp--200);
     box-shadow: inset 2px 0 var(--co_line);
