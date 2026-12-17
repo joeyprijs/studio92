@@ -593,6 +593,19 @@ house-md-toolbar {
     opacity: 0.6;
   }
 
+  /* A list's dash is a bullet, until the caret is on its line. One in a list
+     is a step further in. */
+  & .ul-li:not(.md_open)::before {
+    content: "•";
+    display: inline-block;
+    width: 1.1em;
+    color: var(--co_mute);
+  }
+
+  & .md_nested:not(.md_open) {
+    padding-inline-start: 1.1em;
+  }
+
   /* A rule is drawn as one, until the caret is on it */
   & .hr:not(.md_open) {
     display: inline-block;

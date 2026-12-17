@@ -16,8 +16,8 @@
 **              heading's #, the stars around bold, a link's brackets and
 **              address) are out of sight, so bold reads as bold and a link
 **              as a link, until the caret is in that part: then they show,
-**              faint, to be changed. A list keeps its signs, as bullets, a
-**              rule is drawn as a line, and a picture shows itself under
+**              faint, to be changed. A list shows bullets, a numbered one
+**              its numbers, a rule is drawn as a line, and a picture shows itself under
 **              its line. Only the look changes: the text is the same text,
 **              letter for letter, so House finds its place in it as before.
 ** ---------------------
@@ -26,7 +26,8 @@
 // kept: out of sight until the caret is in the part (md_mark), or faint (md_bullet)
 const MARKS = [
   ['.h1, .h2, .h3, .h4, .h5, .h6', /^#+ /],
-  ['.ul-li', /^- /, null, 'md_bullet'],
+  ['.ul-li', /^- /],
+  ['.md_nested', /^[ \t]+- /],
   ['.ol-li', /^\d+\. /, null, 'md_bullet'],
   ['.hr', /^-+$/],
   ['.quote', /^> ?/],
@@ -56,7 +57,8 @@ function faint(text, from, to, name = 'md_mark') {
 // ones above stay where they were.
 const LINES = [
   [/^\|.*\|[ \t]*$/gm, 'md_table'],
-  [/^[ \t]+(?:-|\d+\.) /gm, 'md_bullet'],
+  [/^[ \t]+- .*$/gm, 'ul-li md_nested'], // a list in a list: House marks only the outer one
+  [/^[ \t]+\d+\. /gm, 'md_bullet'],
 ]
 
 function plainLines(text) {
@@ -434,6 +436,22 @@ if (areas.length) {
       render.call(this)
       decorate(this.contentElement, this.element.dataset.folder)
       reveal(this.contentElement)
+    }
+
+    // Return in a list starts the next item, with its indent and its sign, the
+    // next number for a numbered one. In one step, so the caret is where it is meant to be after it.
+    Document.prototype.insertParagraph = function (start, end) {
+      const from = this.content.lastIndexOf('\n', start - 1) + 1
+      const to   = this.content.indexOf('\n', start)
+      const line = this.content.slice(from, to === -1 ? this.content.length : to)
+      const item = /^([ \t]*)(?:-|(\d+)\.) /.exec(line)
+
+      if (!item) return this.replaceText('\n', start, end)
+      // An empty item ends the list, with an empty line after it, so what comes next is no part of it
+      if (line.trim() === item[0].trim()) return this.replaceText('\n', from, from + item[0].length)
+
+      const sign = item[2] ? `${Number(item[2]) + 1}. ` : '- '
+      this.replaceText(`\n${item[1]}${sign}`, start, end)
     }
 
     // A picture that is added goes on a line of its own, as a paragraph, not
