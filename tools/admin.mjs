@@ -18,7 +18,7 @@ import { folderAt, folderDelete, folderForm, folderMove, folderSave } from './ad
 import { notice } from './admin/form.mjs'
 import { PLAIN, TOKEN, adminHref, layout, page, redirect } from './admin/layout.mjs'
 import { peek } from './admin/peek.mjs'
-import { multipart, upload } from './admin/pictures.mjs'
+import { multipart, shown, upload } from './admin/pictures.mjs'
 import { publishNow, publishPreview } from './admin/publish.mjs'
 import { settingsPage, settingsSave } from './admin/settings.mjs'
 import { singlePage, singleSave } from './admin/single.mjs'
@@ -88,6 +88,7 @@ export async function admin(request, url, origins) {
   if (request.method === 'GET') {
     if (path === '/admin') return redirect('/admin/about/')
     if (path === '/admin/search.json') return adminSearch()
+    if (path.startsWith('/admin/content/')) return shown(path.slice('/admin/content/'.length))
     if (path === '/admin/edit') return redirect(editorFor(url.searchParams.get('path') || '/'))
 
     if (path === '/admin/about') return singlePage('about', url)

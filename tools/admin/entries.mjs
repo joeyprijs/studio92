@@ -72,11 +72,11 @@ function entryPage(site, { entry, folder, values, said = '', status = 200 }) {
   ${docLede('lede', values.lede, 'Add a lede')}
 
   ${props([
-    prop('Date', propInput('date', values.date, 'type="date" required')),
-    prop('Folder', folderSelect('folder', site.folders, { chosen: values.folder })),
-    prop('Link', propInput('url', values.url, 'type="url" placeholder="Empty"'), entry ? '' : LINK),
+    prop('Date', 'date', propInput('date', values.date, 'type="date" required')),
+    prop('Folder', 'folder', folderSelect('folder', site.folders, { chosen: values.folder })),
+    prop('Link', 'url', propInput('url', values.url, 'type="url" placeholder="Empty"'), entry ? '' : LINK),
     addressProp(values, 'entry'),
-    prop('Draft', propSwitch('draft', values.draft)),
+    prop('Draft', 'draft', propSwitch('draft', values.draft)),
   ])}
 
   ${editor('Text', 'body', values.body, { folder: values.folder })}
@@ -156,11 +156,11 @@ export async function entrySave(form) {
   const file  = folder && `${folder.path}/${form.has('draft') ? '_' : ''}${date}-${slug}`
 
   // Whatever goes wrong, the form comes back with what was typed
-  const back = text => entryPage(site, {
+  const back = (text, field) => entryPage(site, {
     entry,
     folder: folder ?? entry?.folder ?? site.each[0],
     values: { ...Object.fromEntries(form), draft: form.has('draft') },
-    said: notice(text, 'problem'),
+    said: notice(text, 'problem', field),
     status: 400,
   })
 
@@ -169,7 +169,7 @@ export async function entrySave(form) {
       + 'Save it again to keep it as a new entry.')
   }
 
-  if (!folder) return back('Not saved: pick the folder it goes in.')
+  if (!folder) return back('Not saved: pick the folder it goes in.', 'folder')
 
   // One address, one page: not that of another entry, of a folder, or of the list of every entry
   const taken = slug === 'all'
@@ -177,14 +177,14 @@ export async function entrySave(form) {
     || folder.own.some(each => each.slug === slug && each.file !== original)
 
   if (taken) {
-    return back(`Not saved: ${folder.href}${escape(slug)}/ is taken. Change the address under Details.`)
+    return back(`Not saved: ${folder.href}${escape(slug)}/ is taken. Give it another address.`, 'slug')
   }
 
   let address = ''
   try { address = trimmed(form, 'url') && new URL(trimmed(form, 'url')).href } catch {}
 
   if (trimmed(form, 'url') && !/^https?:/.test(address)) {
-    return back('Not saved: the link is not a full address. It should start with https://')
+    return back('Not saved: the link is not a full address. It should start with https://', 'url')
   }
 
   // Start from the lines the file already has, so ones the form does not know are kept

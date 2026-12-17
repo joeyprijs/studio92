@@ -25,12 +25,23 @@ let unsaved = false
 
 const state = document.querySelector('[data-state]')
 
-const typed = event => {
-  if (!event.target.closest('.form form') || unsaved) return
-
+const markUnsaved = () => {
   unsaved = true
   document.documentElement.dataset.unsaved = ''
   if (state) state.textContent = 'Unsaved'
+}
+
+const typed = event => {
+  if (event.target.closest('.form form') && !unsaved) markUnsaved()
+}
+
+// A save that was refused comes back with what was typed: that is not saved
+// yet either. The field it is about has the focus, to put it right.
+const refused = document.querySelector('.form > .notice--problem')
+
+if (refused && document.getElementById('form')) {
+  markUnsaved()
+  document.querySelector(`#form [name="${refused.dataset.field}"]`)?.focus()
 }
 
 document.addEventListener('input', typed)
@@ -199,20 +210,22 @@ const fade = (text, pattern, atEnd) => {
   else faint(text, 0, found[0].length)
 }
 
-// A picture is shown where its text is: the address is beside the text, in its folder on the site
+// A picture is shown where its text is. One beside the text is shown from content/ (pictures.mjs),
+// as it may not be on the site yet.
 function picture(part, folder) {
   const [, alt, src] = /!\[(.*?)\]\((.*?)\)/.exec(part.textContent) ?? []
   if (!src) return
 
   const shown = document.createElement('span')
   const image = document.createElement('img')
-  const local = folder === 'home' ? '/' : `/${folder}/`
+  const local = folder === 'home' ? '/admin/content/' : `/admin/content/${folder}/`
 
   shown.className       = 'md_picture'
   shown.contentEditable = 'false'
   image.alt = alt
   image.src = /^(https?:|\/)/.test(src) ? src : `${local}${src}`
   shown.append(image)
+
   part.after(shown)
 }
 
@@ -237,6 +250,24 @@ if (areas.length) {
     Document.prototype.render = function () {
       render.call(this)
       decorate(this.contentElement, this.element.dataset.folder)
+    }
+
+    // A picture that is added goes on a line of its own, as a paragraph, not
+    // into the words where the caret was. Its description is selected, to
+    // be typed over: what it shows, for whoever cannot see it.
+    Document.prototype.insertImage = function (name, address) {
+      const { end: caret } = this.currentSelection
+      const line  = this.content.indexOf('\n', caret)
+      const start = line === -1 ? this.content.length : line // after the paragraph the caret is in
+      const end   = start
+      const before = this.content.slice(0, start)
+      const after  = this.content.slice(end)
+      const lead   = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n'
+      const trail  = after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n'
+      const said   = name.replace(/\.\w+$/, '').replace(/[-_]+/g, ' ')
+
+      this.replaceText(`${lead}![${said}](${address})${trail}`, start, end)
+      this.select(start + lead.length + 2, start + lead.length + 2 + said.length)
     }
 
     for (const area of areas) {
@@ -357,11 +388,19 @@ function floatToolbar(editor) {
     editor.toolbar.toggleAttribute('data-shown', Boolean(inside))
     if (!inside) return
 
+    // Centred over the words, but within the text's edges, and under them
+    // where there is no room above them for it under the bar
     const box   = range.getBoundingClientRect()
     const frame = editor.getBoundingClientRect()
+    const top   = document.querySelector('.pane_bar')?.getBoundingClientRect().bottom ?? 0
+    const half  = editor.toolbar.offsetWidth / 2
+    const below = box.top - editor.toolbar.offsetHeight - 8 < top
 
-    editor.toolbar.style.left = `${box.left + box.width / 2 - frame.left}px`
-    editor.toolbar.style.top  = `${box.top - frame.top}px`
+    const left  = Math.min(Math.max(box.left + box.width / 2 - frame.left, half), frame.width - half)
+
+    editor.toolbar.toggleAttribute('data-below', below)
+    editor.toolbar.style.left = `${left}px`
+    editor.toolbar.style.top  = `${(below ? box.bottom : box.top) - frame.top}px`
   }
 
   document.addEventListener('selectionchange', place)
@@ -407,10 +446,23 @@ const BLOCKS = [
 
 function blockMenu(editor) {
   const menu = document.createElement('ul')
+  const text = editor.contentWrapper
   menu.className = 'slash'
+  menu.id        = `${editor.id}-blocks`
   menu.setAttribute('role', 'listbox')
+  menu.setAttribute('aria-label', 'Blocks')
   menu.hidden = true
   document.body.append(menu)
+
+  // The text says the menu is open, and which block is chosen in it, to a screen reader
+  const tell = open => {
+    text.setAttribute('aria-expanded', String(open))
+    if (open && found.length) text.setAttribute('aria-activedescendant', `${menu.id}-${at}`)
+    else text.removeAttribute('aria-activedescendant')
+  }
+
+  text.setAttribute('aria-controls', menu.id)
+  text.setAttribute('aria-autocomplete', 'list')
 
   let found = []
   let at    = 0
@@ -426,7 +478,10 @@ function blockMenu(editor) {
       : null
   }
 
-  const close = () => { menu.hidden = true }
+  const close = () => {
+    menu.hidden = true
+    tell(false)
+  }
 
   const show = () => {
     menu.replaceChildren(...found.map((block, index) => {
@@ -434,6 +489,7 @@ function blockMenu(editor) {
       const key  = document.createElement('kbd')
 
       item.className = 'slash_item'
+      item.id        = `${menu.id}-${index}`
       item.setAttribute('role', 'option')
       item.setAttribute('aria-selected', String(index === at))
       item.textContent = block.name
@@ -449,6 +505,7 @@ function blockMenu(editor) {
 
     if (!found.length) menu.innerHTML = '<li class="slash_none">Nothing by that name</li>'
     menu.children[at]?.scrollIntoView({ block: 'nearest' })
+    tell(true)
   }
 
   const put = block => {
@@ -468,11 +525,14 @@ function blockMenu(editor) {
     found = BLOCKS.filter(block => block.words.split(' ').some(word => word.startsWith(line.words)))
     at    = Math.min(at, Math.max(found.length - 1, 0))
 
+    // Under the caret, or over it where the window ends too soon
     const caret = getSelection().getRangeAt(0).getBoundingClientRect()
-    menu.style.left = `${caret.left}px`
-    menu.style.top  = `${caret.bottom + 6}px`
     menu.hidden = false
     show()
+
+    const over = caret.bottom + 6 + menu.offsetHeight > innerHeight
+    menu.style.left = `${Math.min(caret.left, innerWidth - menu.offsetWidth - 8)}px`
+    menu.style.top  = `${over ? caret.top - 6 - menu.offsetHeight : caret.bottom + 6}px`
   }
 
   editor.addEventListener('house-md:change', () => {
@@ -495,7 +555,7 @@ function blockMenu(editor) {
     event.stopPropagation()
   }, true)
 
-  editor.contentWrapper.addEventListener('blur', close)
+  text.addEventListener('blur', close)
   document.querySelector('.pane_body')?.addEventListener('scroll', close, { passive: true })
 }
 
@@ -541,11 +601,22 @@ let moving  // an entry's file
 
 // Sends a change, and goes where it leads. What went wrong is said in the bar.
 async function send(action, fields, problem) {
-  const response = await fetch(action, { method: 'POST', body: new URLSearchParams({ token, ...fields }) })
+  try {
+    const response = await fetch(action, { method: 'POST', body: new URLSearchParams({ token, ...fields }) })
+    if (response.ok) return location.assign(response.url)
+  } catch {}
 
-  if (response.ok) location.assign(response.url)
-  else if (state) state.textContent = problem
+  if (state) state.textContent = problem
 }
+
+// The row that was moved by the keyboard has the focus again once the page is back
+const moved = (() => {
+  try {
+    const path = sessionStorage.getItem('admin:moved')
+    sessionStorage.removeItem('admin:moved')
+    return path
+  } catch { return null }
+})()
 
 for (const row of entries) {
   row.addEventListener('dragstart', event => {
@@ -558,7 +629,20 @@ for (const row of entries) {
 
 for (const row of folders) {
   row.draggable = true
-  row.title     = 'Drag to move it among the folders beside it'
+  row.title     = 'Drag, or press Alt and an arrow, to move it among the folders beside it'
+
+  if (row.dataset.folder === moved) row.focus()
+
+  // Alt and an arrow: a place up or down, as a drag would
+  row.addEventListener('keydown', event => {
+    const step = { ArrowUp: 'up', ArrowDown: 'down' }[event.key]
+    if (!step || !event.altKey) return
+
+    event.preventDefault()
+    try { sessionStorage.setItem('admin:moved', row.dataset.folder) } catch {}
+    send('/admin/folder/move', { path: row.dataset.folder, step, back: location.pathname + location.search },
+      'Not moved')
+  })
 
   row.addEventListener('dragstart', event => {
     dragged = row

@@ -585,6 +585,29 @@ function post(path, fields, token = TOKEN) {
 
 const file = (...path) => join(COPY, 'content', ...path)
 
+// A page of the admin, as the browser asks for it
+const get = path => admin(Object.assign(Readable.from([]), { method: 'GET', headers: {} }),
+  new URL(path, ORIGIN), [ORIGIN])
+
+test('every kind of admin page opens, and its search finds drafts and leads to their forms', async () => {
+  const pages = ['/admin/about/', '/admin/colophon/', '/admin/settings/', '/admin/writing/',
+    '/admin/folder/new', '/admin/entry/new?folder=writing',
+    '/admin/entry?file=writing%2F2026-12-07-everything-a-text-can-hold']
+
+  for (const path of pages) assert.equal((await get(path)).status, 200, path)
+
+  // The editor's pictures come from content/: pictures alone, and nothing beside it
+  assert.equal((await get('/admin/content/..%2Fpackage.json')).status, 404)
+  assert.equal((await get('/admin/content/about.md')).status, 404)
+
+  writeFileSync(file('writing', '_2026-05-04-unseen.md'), '---\ntitle: Unseen\n---\n')
+  const finds = JSON.parse((await get('/admin/search.json')).body)
+  rmSync(file('writing', '_2026-05-04-unseen.md'))
+
+  const draft = finds.find(find => find.title === 'Unseen')
+  assert.equal(draft?.url, `/admin/edit?path=${encodeURIComponent('/writing/unseen/')}`)
+})
+
 
 test('the admin saves an entry, moves it with what lies beside it, and deletes it when sure', async () => {
   const entry = {

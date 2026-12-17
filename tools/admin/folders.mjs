@@ -71,7 +71,7 @@ function folderPage(site, { folder, values, said = '', status = 200 }) {
   ${docLede('description', values.description, 'Add a description')}
 
   ${props([
-    prop('In', where),
+    prop('In', 'in', where),
     addressProp(values, 'folder', 'the name'),
   ])}
   <p class="field_hint">${SEARCH}</p>
@@ -129,16 +129,16 @@ export function folderSave(form) {
   const slug   = slugify(trimmed(form, 'slug') || name)
   const path   = into ? `${into}/${slug}` : slug
 
-  const back = problem => folderPage(site, {
+  const back = (problem, field) => folderPage(site, {
     folder,
     values: Object.fromEntries(form),
-    said: notice(problem, 'problem'),
+    said: notice(problem, 'problem', field),
     status: 400,
   })
 
   if (asked && !folder) return back('That folder does not exist (any more).')
-  if (!name) return back('A folder needs a name.')
-  if (!slug) return back('That name makes no address. Use some letters or numbers.')
+  if (!name) return back('A folder needs a name.', 'name')
+  if (!slug) return back('That name makes no address. Use some letters or numbers.', 'slug')
   if (into && !parent) return back('The folder it should go in does not exist (any more).')
   if (asked && (into === asked || into.startsWith(`${asked}/`))) {
     return back('A folder cannot go into itself.')
@@ -151,7 +151,7 @@ export function folderSave(form) {
     || (parent?.own ?? []).some(entry => entry.slug === slug)
     || slug === 'all'
 
-  if (taken) return back(`The address /${path}/ is taken. Try another name.`)
+  if (taken) return back(`The address /${path}/ is taken. Try another name.`, 'slug')
 
   // A folder that moves takes everything in it along
   if (!folder) mkdirSync(join(CONTENT, path), { recursive: true })

@@ -27,7 +27,8 @@ const HINTS = {
   elsewhere: 'Your places on other sites, shown in the menu. A name and an address each, with commas between',
 }
 
-const PLACES = 'placeholder="GitHub https://github.com/you, Mastodon https://example.social/@you"'
+const ADDRESS = 'placeholder="https://"'
+const PLACES  = 'placeholder="GitHub https://github.com/you, Mastodon https://example.social/@you"'
 
 // Your site.json as it is: what the example gives is not yours to save
 const own = () => (existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : {})
@@ -46,9 +47,9 @@ export function settingsPage(url, { values = SITE, said = '', status = 200 } = {
   ${docHeading('Settings')}
 
   ${props([
-    prop('Name', propInput('name', values.name, 'required'), HINTS.name),
-    prop('Address', propInput('url', values.url, 'type="url" required placeholder="https://"'), HINTS.url),
-    prop('Elsewhere', propInput('elsewhere', values.elsewhere, PLACES), HINTS.elsewhere),
+    prop('Name', 'name', propInput('name', values.name, 'required'), HINTS.name),
+    prop('Address', 'url', propInput('url', values.url, `type="url" required ${ADDRESS}`), HINTS.url),
+    prop('Elsewhere', 'elsewhere', propInput('elsewhere', values.elsewhere, PLACES), HINTS.elsewhere),
   ])}
   <p class="field_hint">The folders are in the order of the menu. Drag one there to move it.</p>
 </form>`,
@@ -78,7 +79,9 @@ function restarting(to) {
 
 export function settingsSave(url, form) {
   const values   = Object.fromEntries(form)
-  const back     = problem => settingsPage(url, { values, said: notice(problem, 'problem'), status: 400 })
+  const back     = (problem, field) => settingsPage(url, {
+    values, said: notice(problem, 'problem', field), status: 400,
+  })
   const problems = []
 
   let address
@@ -86,9 +89,11 @@ export function settingsSave(url, form) {
 
   parseElsewhere(trimmed(form, 'elsewhere'), problem => problems.push(problem))
 
-  if (!trimmed(form, 'name')) return back('Not saved: the site needs a name.')
-  if (!/^https?:$/.test(address?.protocol)) return back('Not saved: the address should start with https://')
-  if (problems.length) return back('Not saved: under Elsewhere, each place is a name and then an address.')
+  if (!trimmed(form, 'name')) return back('Not saved: the site needs a name.', 'name')
+  if (!/^https?:$/.test(address?.protocol)) {
+    return back('Not saved: the address should start with https://', 'url')
+  }
+  if (problems.length) return back('Not saved: each place is a name and then an address.', 'elsewhere')
 
   const settings = {
     ...own(),

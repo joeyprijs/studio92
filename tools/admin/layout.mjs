@@ -22,7 +22,8 @@ export const TOKEN = randomBytes(16).toString('hex')
 // The admin's search box finds drafts too, and leads to forms. Its foot adds the admin's keys.
 const ADMIN_SEARCH = {
   index: '/admin/search.json',
-  more: '<span><kbd>N</kbd> New entry</span>\n<span><kbd data-save-key>Ctrl S</kbd> Save</span>',
+  more: ['<span><kbd>N</kbd> New entry</span>', '<span><kbd data-save-key>Ctrl S</kbd> Save</span>',
+    '<span><kbd>Alt</kbd> <kbd>↑</kbd> <kbd>↓</kbd> Move a folder</span>'].join('\n'),
 }
 
 // Where a folder is in the admin: its list, beside its own form

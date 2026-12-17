@@ -51,44 +51,48 @@ export const docHeading = text => `<h1 class="doc_heading">${text}</h1>`
 ** Properties
 ** Description: Everything about a page that is not its words, as rows:
 **              a name, and a value that reads as text until it is
-**              pointed at or picked. A hint goes under the row.
+**              pointed at or picked. A hint goes under the row, and is
+**              what a screen reader says after the name.
 ** ---------------------
 */
 export const props = rows => `<div class="props">
   ${rows.filter(Boolean).join('\n  ')}
 </div>`
 
-export const prop = (label, control, help = '') => `<label class="prop">
-  <span class="prop_name">${label}</span>
-  ${control}${help ? `\n  <span class="prop_hint">${help}</span>` : ''}
-</label>`
+// Each value has an id from its name, and is described by the hint of its row
+const named = name => `id="prop-${name}" aria-describedby="prop-${name}-hint"`
+
+export const prop = (label, name, control, help = '') => `<div class="prop">
+  <label class="prop_name" for="prop-${name}">${label}</label>
+  ${control}${help ? `\n  <span class="prop_hint" id="prop-${name}-hint">${help}</span>` : ''}
+</div>`
 
 export const propInput = (name, value = '', extra = '') => (
-  `<input class="prop_input" name="${name}" value="${escape(value ?? '')}" ${extra}>`
+  `<input class="prop_input" name="${name}" ${named(name)} value="${escape(value ?? '')}" ${extra}>`
 )
 
 // On or off, as a switch
-export const propSwitch = (name, on) => (
-  `<input class="prop_switch" type="checkbox" role="switch" name="${name}"${on ? ' checked' : ''}>`
-)
+export const propSwitch = (name, on) => `<input class="prop_switch" type="checkbox" role="switch" `
+  + `name="${name}" ${named(name)}${on ? ' checked' : ''}>`
 
-// A choice of folder: every folder, a step in under the one it is in.
+// A choice of folder: every folder, named with the folders it is in, as
+// Writing / The site, so it reads the same in the list and once picked.
 // folders: those at the top (readSite). chosen: the path of the one picked.
 // top: what the choice of no folder is called, when there is one.
 // leave: a folder that cannot be picked, and the ones in it: a folder cannot go into itself.
 export function folderSelect(name, folders, { chosen = '', top = '', leave = '' } = {}) {
-  const options = (list, depth) => list
+  const options = (list, above) => list
     .filter(folder => folder.path !== leave)
     .flatMap(folder => [
       `<option value="${folder.path}"${folder.path === chosen ? ' selected' : ''}>`
-        + `${' '.repeat(depth)}${escape(folder.title)}</option>`,
-      ...options(folder.folders, depth + 1),
+        + `${escape([...above, folder.title].join(' / '))}</option>`,
+      ...options(folder.folders, [...above, folder.title]),
     ])
 
   const none = top ? [`<option value="">${top}</option>`] : []
 
-  return `<select class="prop_input" name="${name}" required>`
-    + `${[...none, ...options(folders, top ? 1 : 0)].join('')}</select>`
+  return `<select class="prop_input" name="${name}" ${named(name)} required>`
+    + `${[...none, ...options(folders, [])].join('')}</select>`
 }
 
 // The address: the last part of the link, which can be left to be made.
@@ -97,14 +101,14 @@ export function folderSelect(name, folders, { chosen = '', top = '', leave = '' 
 // made: what the address is made of when it is left empty.
 export function addressProp(values, fallback, made = 'the title') {
   const input = propInput('slug', values.slug, `placeholder="Made from ${made}"`)
-  const link  = `<span class="prop_hint form_address" data-address="${DOMAIN}/" `
+  const link  = `<span class="prop_hint form_address" id="prop-slug-hint" data-address="${DOMAIN}/" `
     + `data-fallback="${fallback}"></span>`
 
-  return `<label class="prop">
-  <span class="prop_name">Address</span>
+  return `<div class="prop">
+  <label class="prop_name" for="prop-slug">Address</label>
   ${input}
   ${link}
-</label>`
+</div>`
 }
 
 // What a field that does not fit on one line has typed, without the room around it
@@ -156,7 +160,9 @@ ${escape(value ?? '')}</textarea>
 **              the foot of the window.
 ** ---------------------
 */
-export const notice = (text, kind = 'done') => `<p class="notice notice--${kind}" role="status">${text}</p>`
+// field: the name of the field it is about, which gets the focus (admin.js)
+export const notice = (text, kind = 'done', field = '') => `<p class="notice notice--${kind}" role="status"`
+  + `${field ? ` data-field="${field}"` : ''}>${text}</p>`
 
 export const toast = text => `<p class="toast" role="status">${text}</p>`
 

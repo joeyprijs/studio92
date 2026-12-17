@@ -42,7 +42,7 @@ export function singlePage(name, url) {
   ${docLede('lede', head.lede, 'Add a lede. Links work here: [words](address)')}
 
   ${props([
-    prop('Description', propInput('description', head.description, 'placeholder="Empty"'),
+    prop('Description', 'description', propInput('description', head.description, 'placeholder="Empty"'),
       'Shown by search engines, not on the page'),
   ])}
   ${editor('Text', 'body', body, { folder: 'home', rows: 14 })}

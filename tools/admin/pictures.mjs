@@ -2,11 +2,13 @@
 ** ---------------------
 ** Title: pictures.mjs
 ** Description: A picture is saved next to the text it belongs to. House,
-**              the editor, sends a form with the file in it.
+**              the editor, sends a form with the file in it. The editor
+**              shows it from content/ (shown), so a picture in a text that
+**              is not saved yet can be seen too.
 ** ---------------------
 */
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { basename, extname, join } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { basename, extname, join, resolve, sep } from 'node:path'
 import { readSite } from '../content.mjs'
 import { CONTENT } from '../site.mjs'
 import { slugify } from '../text.mjs'
@@ -45,6 +47,16 @@ export function upload(url, given, bytes) {
   const added = { fileName: name, fileUrl: name, mimetype: TYPES[type] }
 
   return page(200, JSON.stringify(added), 'application/json')
+}
+
+// A picture in content/, as the editor asks for it at /admin/content/ and
+// its path there. Pictures alone, and nothing outside content/.
+export function shown(path) {
+  const file = resolve(CONTENT, decodeURIComponent(path))
+  const type = TYPES[extname(file).toLowerCase()]
+  const kept = file.startsWith(`${CONTENT}${sep}`) && existsSync(file) && statSync(file).isFile()
+
+  return type && kept ? page(200, readFileSync(file), type) : page(404, 'Not found', PLAIN)
 }
 
 // The parts of a form that carries a file: its text fields, and the file.
