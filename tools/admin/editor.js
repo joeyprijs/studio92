@@ -93,12 +93,18 @@ function picture(part, folder) {
   part.after(shown)
 }
 
+const COMMAND = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'
+
+// A block of code, over more than one line, is a block of its own; a link
+// says how to open it
 function decorate(text, folder) {
   plainLines(text)
 
   for (const [selector, start, end] of MARKS) {
     for (const part of text.querySelectorAll(selector)) {
       if (part.matches('.img')) picture(part, folder)
+      if (part.matches('.code') && part.textContent.includes('\n')) part.classList.add('md_block')
+      if (part.matches('.link')) part.title = `${COMMAND}-click to open`
       fade(part.lastChild, end, true)
       fade(part.firstChild, start, false)
     }
@@ -292,6 +298,25 @@ function blockMenu(editor) {
 }
 
 /*
+** Opening a link
+** Description: A link in the text opens in a new tab with Cmd (or Ctrl)
+**              and a click, as in an editor; a plain click places the caret
+** ---------------------
+*/
+function openLinks(editor) {
+  editor.contentWrapper.addEventListener('click', event => {
+    const link = event.target.closest('.link')
+    if (!link || !(event.metaKey || event.ctrlKey)) return
+
+    const address = /\]\(([^)\s]+)/.exec(link.textContent)?.[1]
+    if (!address) return
+
+    event.preventDefault()
+    open(new URL(address, location.origin).href, '_blank', 'noreferrer')
+  })
+}
+
+/*
 ** Empty text
 ** Description: An empty editor says what it can do, as the title and the
 **              lede do with their faint words
@@ -389,5 +414,6 @@ for (const editor of document.querySelectorAll('house-md')) {
   floatToolbar(editor)
   pasteLinks(editor)
   blockMenu(editor)
+  openLinks(editor)
   sayWhenEmpty(editor)
 }

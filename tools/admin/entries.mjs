@@ -9,7 +9,7 @@
 */
 import { copyFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { read, readSite, removeText, saveText } from '../content.mjs'
+import { COVER_KINDS, read, readSite, removeText, saveText } from '../content.mjs'
 import { CONTENT } from '../site.mjs'
 import { entryRow, icon, listPath, newestOf } from '../templates.mjs'
 import { count, escape, isDay, slugify, today } from '../text.mjs'
@@ -24,12 +24,13 @@ import { adminHref, layout, listPane, page, redirect } from './layout.mjs'
 const LINK = 'What it is about, or where it can be had. The page ends with a button to it, '
   + 'and its picture is fetched from there.'
 
-// What is said once the picture of a link has changed (entryCover)
-const COVERED = {
+// What is said after a change from the menu: to the picture of a link (entryCover), or a copy
+const SAID = {
   fetched: 'The picture is fetched again.',
   missing: 'No picture could be fetched for its link.',
   removed: 'The picture is taken away.',
   chosen:  'The picture you chose is kept.',
+  copied:  'This is a copy, kept as a draft.',
 }
 
 // The kinds of picture a link's picture can be: as a file picker asks for them, and by name
@@ -92,6 +93,7 @@ function entryPage(site, { entry, folder, values, said = '', status = 200 }) {
         entry.url && moreForm('Fetch the picture again', '/admin/entry/cover', { file, act: 'fetch' }),
         entry.url && moreFile('Choose a picture…', `/admin/cover?file=${encodeURIComponent(file)}`, KINDS),
         entry.cover && moreForm('Take the picture away', '/admin/entry/cover', { file, act: 'remove' }),
+        moreForm('Duplicate as a draft', '/admin/entry/duplicate', { file }),
         moreDelete('entry'),
       ],
     }),
@@ -135,7 +137,7 @@ export function entryForm(url) {
   if (!opened) return missing('entry')
 
   const cover   = url.searchParams.has('nocover') ? notice('No picture could be fetched for its link.') : ''
-  const covered = COVERED[url.searchParams.get('cover')]
+  const covered = SAID[url.searchParams.get('said')]
 
   return entryPage(site, {
     entry: opened,
@@ -276,6 +278,33 @@ export function entryMove(form) {
   return entrySave(sent)
 }
 
+// A copy of an entry as a draft of today, in the same folder, with "copy" in
+// its title and its address, and its picture and stylesheet along with it
+export function entryDuplicate(form) {
+  const entry = readSite({ drafts: true }).entries.find(candidate => candidate.file === form.get('file'))
+  if (!entry) return missing('entry')
+
+  const folder = entry.folder.path
+  const taken  = slug => slug === 'all'
+    || [...entry.folder.own, ...entry.folder.folders].some(each => each.slug === slug)
+
+  let slug = `${entry.slug}-copy`
+  for (let number = 2; taken(slug); number++) slug = `${entry.slug}-copy-${number}`
+
+  const file = `${folder}/_${today()}-${slug}`
+  const { head, body } = read(`${entry.file}.md`)
+
+  const title = `${head.title || entry.title} (copy)`
+
+  saveText(file, { head: { ...head, title }, body, style: entry.style })
+  for (const kind of COVER_KINDS) {
+    const was = join(CONTENT, `${entry.file}.${kind}`)
+    if (existsSync(was)) copyFileSync(was, join(CONTENT, `${file}.${kind}`))
+  }
+
+  return redirect(`/admin/entry?file=${encodeURIComponent(file)}&said=copied`)
+}
+
 // The picture of an entry's link: fetched again, or taken away (act)
 export async function entryCover(form) {
   const entry = readSite({ drafts: true }).entries.find(candidate => candidate.file === form.get('file'))
@@ -288,7 +317,7 @@ export async function entryCover(form) {
     removeCover(entry.file)
   }
 
-  return redirect(`${formOf(entry)}&cover=${said}`)
+  return redirect(`${formOf(entry)}&said=${said}`)
 }
 
 // A picture chosen by hand for an entry's link, sent as a file from its menu
@@ -301,7 +330,7 @@ export function coverUpload(url, given, bytes) {
   if (!kind) return page(415, 'A link\'s picture is a jpg, png or webp.', 'text/plain; charset=utf-8')
 
   keepCover(entry.file, kind, bytes)
-  return page(200, JSON.stringify({ next: `${formOf(entry)}&cover=chosen` }), 'application/json')
+  return page(200, JSON.stringify({ next: `${formOf(entry)}&said=chosen` }), 'application/json')
 }
 
 // Deletes an entry, with what lies beside it, when the box is ticked

@@ -14,7 +14,7 @@ import { readColophon, readSite } from './content.mjs'
 import { searchIndex } from './feeds.mjs'
 import { ROOT } from './site.mjs'
 import {
-  coverUpload, entryCover, entryDelete, entryForm, entryMove, entrySave, formOf, newEntry,
+  coverUpload, entryCover, entryDelete, entryDuplicate, entryForm, entryMove, entrySave, formOf, newEntry,
 } from './admin/entries.mjs'
 import { folderAt, folderDelete, folderForm, folderMove, folderSave } from './admin/folders.mjs'
 import { notice } from './admin/form.mjs'
@@ -135,6 +135,7 @@ export async function admin(request, url, origins) {
     if (path === '/admin/entry/delete') return entryDelete(form)
     if (path === '/admin/entry/move') return entryMove(form)
     if (path === '/admin/entry/cover') return entryCover(form)
+    if (path === '/admin/entry/duplicate') return entryDuplicate(form)
     if (path === '/admin/folder/save') return folderSave(form)
     if (path === '/admin/folder/delete') return folderDelete(form)
     if (path === '/admin/folder/move') return folderMove(form)

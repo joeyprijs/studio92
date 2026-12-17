@@ -650,6 +650,15 @@ test('the admin saves an entry, moves it with what lies beside it, and deletes i
   rmSync(file('writing', 'type', 'shown.png'))
   await post('/admin/entry/move', { file: 'writing/_2026-05-06-a-test', folder: 'writing/type' })
 
+  // Duplicated: a draft of today beside it, with its stylesheet
+  const copied = (await post('/admin/entry/duplicate', { file: 'writing/type/_2026-05-06-a-test' }))
+    .headers.Location
+  const copy   = new URLSearchParams(copied.split('?')[1]).get('file')
+  assert.match(copy, /^writing\/type\/_\d{4}-\d\d-\d\d-a-test-copy$/)
+  assert.match(readFileSync(file(`${copy}.md`), 'utf8'), /title: A test \(copy\)/)
+  assert.ok(existsSync(file(`${copy}.css`)))
+  await post('/admin/entry/delete', { file: copy, sure: 'on' })
+
   const taken = await post('/admin/entry/save', { ...entry, title: 'Honor content', folder: 'writing/type' })
   assert.equal(taken.status, 400, 'not at an address another entry has')
 

@@ -560,6 +560,29 @@ house-md-toolbar {
     opacity: 0.6;
   }
 
+  /* A block of code on a ground of its own, as on the site; a quote with a
+     line beside it. Each is as wide as the text, so the line it ends with
+     ends there too. */
+  & .md_block,
+  & .quote {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  & .md_block {
+    padding: var(--sp--100) var(--sp--200);
+    border-radius: var(--br--small);
+    background: var(--co_code);
+    font-size: var(--fs--label);
+    line-height: var(--lh--ui);
+  }
+
+  & .quote {
+    padding-inline-start: var(--sp--200);
+    box-shadow: inset 2px 0 var(--co_line);
+  }
+
   /* A table's rows, in letters of one width so its columns line up */
   & .md_table {
     font-family: var(--ff_code);
