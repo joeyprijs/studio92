@@ -30,6 +30,8 @@ const NO_CONTENT = 'There is no content/ folder yet. '
 const FILES = {
   '/admin/admin.css':    'text/css; charset=utf-8',
   '/admin/admin.js':     'text/javascript; charset=utf-8',
+  '/admin/editor.js':    'text/javascript; charset=utf-8',
+  '/admin/order.js':     'text/javascript; charset=utf-8',
   '/admin/house.min.js': 'text/javascript; charset=utf-8',
 }
 

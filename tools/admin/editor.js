@@ -1,0 +1,393 @@
+/*
+** ---------------------
+** Title: editor.js
+** Description: The Markdown editor of the admin: House, 37signals' editor,
+**              in place of each long text box (admin.js brings it in).
+**              Here it gets its marks, a toolbar over what is selected, a
+**              menu of blocks on /, links by pasting an address over words,
+**              and a word for when the text is empty. What it saves is the
+**              same plain Markdown.
+** ---------------------
+*/
+/*
+** Marks
+** Description: House shows the Markdown as it is typed, and marks what
+**              each part is. Here the signs that are not words (a
+**              heading's #, the stars around bold, a link's brackets and
+**              address) step back, and a picture shows itself under its
+**              line. Only the look changes: the text is the same text,
+**              letter for letter, so House finds its place in it as before.
+** ---------------------
+*/
+// For each part: the signs at its start, and at its end
+const MARKS = [
+  ['.h1, .h2, .h3, .h4, .h5, .h6', /^#+ /],
+  ['.ul-li', /^- /],
+  ['.ol-li', /^\d+\. /],
+  ['.quote', /^> ?/],
+  ['strong', /^(\*\*|__)/, /(\*\*|__)$/],
+  ['em', /^[*_]/, /[*_]$/],
+  ['s', /^~~/, /~~$/],
+  ['mark', /^==/, /==$/],
+  ['.code', /^`+\w*/, /`+$/],
+  ['.link', /^\[/, /\]\([^)]*\)$/],
+  ['.img', /^[\s\S]*$/],
+]
+
+// Letters from to to of a text, in a span of their own: faint by default
+function faint(text, from, to, name = 'md_mark') {
+  const signs = text.splitText(from)
+  signs.splitText(to - from)
+
+  const mark = document.createElement('span')
+  mark.className = name
+  signs.replaceWith(mark)
+  mark.append(signs)
+}
+
+// What House leaves as plain lines: the rows of a table, in letters of one
+// width so its columns stand under each other as they were typed, and the
+// sign of a list inside a list. From the last one up, so the places of the
+// ones above stay where they were.
+const LINES = [
+  [/^\|.*\|[ \t]*$/gm, 'md_table'],
+  [/^[ \t]+(?:-|\d+\.) /gm, 'md_mark'],
+]
+
+function plainLines(text) {
+  const lines = [...text.childNodes].filter(node => node.nodeType === Node.TEXT_NODE)
+
+  for (const line of lines) {
+    const found = LINES
+      .flatMap(([pattern, name]) => [...line.data.matchAll(pattern)].map(match => ({ match, name })))
+      .sort((a, b) => b.match.index - a.match.index)
+
+    for (const { match, name } of found) faint(line, match.index, match.index + match[0].length, name)
+  }
+}
+
+const fade = (text, pattern, atEnd) => {
+  const found = text?.nodeType === Node.TEXT_NODE && pattern?.exec(text.data)
+  if (!found || !found[0]) return
+
+  if (atEnd) faint(text, found.index, found.index + found[0].length)
+  else faint(text, 0, found[0].length)
+}
+
+// A picture is shown where its text is. One beside the text is shown from content/ (pictures.mjs),
+// as it may not be on the site yet.
+function picture(part, folder) {
+  const [, alt, src] = /!\[(.*?)\]\((.*?)\)/.exec(part.textContent) ?? []
+  if (!src) return
+
+  const shown = document.createElement('span')
+  const image = document.createElement('img')
+  const local = folder === 'home' ? '/admin/content/' : `/admin/content/${folder}/`
+
+  shown.className       = 'md_picture'
+  shown.contentEditable = 'false'
+  image.alt = alt
+  image.src = /^(https?:|\/)/.test(src) ? src : `${local}${src}`
+  shown.append(image)
+
+  part.after(shown)
+}
+
+function decorate(text, folder) {
+  plainLines(text)
+
+  for (const [selector, start, end] of MARKS) {
+    for (const part of text.querySelectorAll(selector)) {
+      if (part.matches('.img')) picture(part, folder)
+      fade(part.lastChild, end, true)
+      fade(part.firstChild, start, false)
+    }
+  }
+}
+
+/*
+** Toolbar
+** Description: House's toolbar floats over the words that are selected,
+**              and is out of sight while nothing is
+** ---------------------
+*/
+function floatToolbar(editor) {
+  const place = () => {
+    const picked = getSelection()
+    const range  = picked.rangeCount && picked.getRangeAt(0)
+    const inside = range && !range.collapsed && editor.contentWrapper.contains(range.commonAncestorContainer)
+
+    editor.toolbar.toggleAttribute('data-shown', Boolean(inside))
+    if (!inside) return
+
+    // Centred over the words, but within the text's edges, and under them
+    // where there is no room above them for it under the bar
+    const box   = range.getBoundingClientRect()
+    const frame = editor.getBoundingClientRect()
+    const top   = document.querySelector('.pane_bar')?.getBoundingClientRect().bottom ?? 0
+    const half  = editor.toolbar.offsetWidth / 2
+    const below = box.top - editor.toolbar.offsetHeight - 8 < top
+
+    const left  = Math.min(Math.max(box.left + box.width / 2 - frame.left, half), frame.width - half)
+
+    editor.toolbar.toggleAttribute('data-below', below)
+    editor.toolbar.style.left = `${left}px`
+    editor.toolbar.style.top  = `${(below ? box.bottom : box.top) - frame.top}px`
+  }
+
+  document.addEventListener('selectionchange', place)
+}
+
+/*
+** Pasting a link
+** Description: An address pasted over selected words makes them a link
+** ---------------------
+*/
+function pasteLinks(editor) {
+  editor.addEventListener('paste', event => {
+    const text = event.clipboardData.getData('text/plain').trim()
+    const { start, end, selection } = editor.document.currentSelection
+
+    if (!selection || selection.includes('\n') || !/^https?:\/\/\S+$/.test(text)) return
+
+    event.preventDefault()
+    event.stopPropagation()
+    editor.document.replaceText(`[${selection}](${text})`, start, end)
+  }, true)
+}
+
+/*
+** Blocks
+** Description: A / at the start of a line opens a menu of what a line
+**              can be. What is typed after it narrows the menu; arrows
+**              move through it, Return or a click puts it in, and Escape
+**              or a space leaves the / as it is. It writes the Markdown
+**              the toolbar would: the text stays plain Markdown.
+** ---------------------
+*/
+const BLOCKS = [
+  { name: 'Heading', mark: '## ', words: 'heading title h2' },
+  { name: 'Small heading', mark: '### ', words: 'heading subheading h3' },
+  { name: 'List', mark: '- ', words: 'list bullet' },
+  { name: 'Numbered list', mark: '1. ', words: 'list numbered ordered' },
+  { name: 'Quote', mark: '> ', words: 'quote' },
+  { name: 'Code', mark: '```\n\n```', caret: 4, words: 'code block' },
+  { name: 'Rule', mark: '---\n', words: 'rule line divider' },
+  { name: 'Picture', mark: '', key: 'drop', words: 'picture image photo upload' },
+]
+
+function blockMenu(editor) {
+  const menu = document.createElement('ul')
+  const text = editor.contentWrapper
+  menu.className = 'slash'
+  menu.id        = `${editor.id}-blocks`
+  menu.setAttribute('role', 'listbox')
+  menu.setAttribute('aria-label', 'Blocks')
+  menu.hidden = true
+  document.body.append(menu)
+
+  // The text says the menu is open, and which block is chosen in it, to a screen reader
+  const tell = open => {
+    text.setAttribute('aria-expanded', String(open))
+    if (open && found.length) text.setAttribute('aria-activedescendant', `${menu.id}-${at}`)
+    else text.removeAttribute('aria-activedescendant')
+  }
+
+  text.setAttribute('aria-controls', menu.id)
+  text.setAttribute('aria-autocomplete', 'list')
+
+  let found = []
+  let at    = 0
+
+  // The line the caret is on, when it is a / and the words after it
+  const asked = () => {
+    const line  = editor.document.currentLine
+    const typed = line.content.replace(/\n$/, '')
+    const match = /^\/(\w*)$/.exec(typed)
+
+    return match && editor.document.currentSelection.end === line.start + typed.length
+      ? { start: line.start, end: line.start + typed.length, words: match[1].toLowerCase() }
+      : null
+  }
+
+  const close = () => {
+    menu.hidden = true
+    tell(false)
+  }
+
+  const show = () => {
+    menu.replaceChildren(...found.map((block, index) => {
+      const item = document.createElement('li')
+      const key  = document.createElement('kbd')
+
+      item.className = 'slash_item'
+      item.id        = `${menu.id}-${index}`
+      item.setAttribute('role', 'option')
+      item.setAttribute('aria-selected', String(index === at))
+      item.textContent = block.name
+      key.textContent  = block.key ?? block.mark.trim().split('\n')[0]
+      item.append(key)
+      item.addEventListener('mousedown', event => {
+        event.preventDefault() // the editor keeps the caret
+        put(block)
+      })
+
+      return item
+    }))
+
+    if (!found.length) menu.innerHTML = '<li class="slash_none">Nothing by that name</li>'
+    menu.children[at]?.scrollIntoView({ block: 'nearest' })
+    tell(true)
+  }
+
+  const put = block => {
+    const line = asked()
+    close()
+    if (!line) return
+
+    editor.document.replaceText(block.mark, line.start, line.end)
+    if (block.caret) editor.document.select(line.start + block.caret, line.start + block.caret)
+    if (block.name === 'Picture') editor.toolbar.querySelector('input[type="file"]')?.click()
+  }
+
+  const open = () => {
+    const line = asked()
+    if (!line) return close()
+
+    found = BLOCKS.filter(block => block.words.split(' ').some(word => word.startsWith(line.words)))
+    at    = Math.min(at, Math.max(found.length - 1, 0))
+
+    // Under the caret, or over it where the window ends too soon
+    const caret = getSelection().getRangeAt(0).getBoundingClientRect()
+    menu.hidden = false
+    show()
+
+    const over = caret.bottom + 6 + menu.offsetHeight > innerHeight
+    menu.style.left = `${Math.min(caret.left, innerWidth - menu.offsetWidth - 8)}px`
+    menu.style.top  = `${over ? caret.top - 6 - menu.offsetHeight : caret.bottom + 6}px`
+  }
+
+  editor.addEventListener('house-md:change', () => {
+    at = asked() && !menu.hidden ? at : 0
+    open()
+  })
+
+  // Caught on the way down, before House turns Return into a new line
+  editor.addEventListener('keydown', event => {
+    if (menu.hidden) return
+
+    if (event.key === 'Escape') close()
+    else if (event.key === 'Enter' && found.length) put(found[at])
+    else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      at = (at + (event.key === 'ArrowDown' ? 1 : -1) + found.length) % Math.max(found.length, 1)
+      show()
+    } else return
+
+    event.preventDefault()
+    event.stopPropagation()
+  }, true)
+
+  text.addEventListener('blur', close)
+  document.querySelector('.pane_body')?.addEventListener('scroll', close, { passive: true })
+}
+
+/*
+** Empty text
+** Description: An empty editor says what it can do, as the title and the
+**              lede do with their faint words
+** ---------------------
+*/
+function sayWhenEmpty(editor) {
+  const mark = () => editor.toggleAttribute('data-empty', editor.document.isEmpty)
+
+  editor.addEventListener('house-md:change', mark)
+  mark()
+}
+
+/*
+** Markdown editor
+** Description: Turns each long text box into House, 37signals' Markdown
+**              editor: a toolbar, Cmd+B and Cmd+I, and pictures by
+**              button or by dropping them on the text. The value stays
+**              plain Markdown. If House cannot load, the text boxes stay.
+**              data-house-tools keeps only the named toolbar buttons,
+**              for short texts.
+** ---------------------
+<label for="body">Text</label>
+<textarea id="body" name="body" rows="18" data-house="writing"></textarea>
+<textarea id="note" name="note" rows="3" data-house="writing" data-house-tools="bold italic link"></textarea>
+** ---------------------
+*/
+const areas = document.querySelectorAll('textarea[data-house]')
+
+if (areas.length) {
+  try {
+    const { Document } = await import('/admin/house.min.js')
+
+    // Each time House writes out the text, it gets its marks
+    const render = Document.prototype.render
+    Document.prototype.render = function () {
+      render.call(this)
+      decorate(this.contentElement, this.element.dataset.folder)
+    }
+
+    // A picture that is added goes on a line of its own, as a paragraph, not
+    // into the words where the caret was. Its description is selected, to
+    // be typed over: what it shows, for whoever cannot see it.
+    Document.prototype.insertImage = function (name, address) {
+      const { end: caret } = this.currentSelection
+      const line  = this.content.indexOf('\n', caret)
+      const start = line === -1 ? this.content.length : line // after the paragraph the caret is in
+      const end   = start
+      const before = this.content.slice(0, start)
+      const after  = this.content.slice(end)
+      const lead   = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n'
+      const trail  = after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n'
+      const said   = name.replace(/\.\w+$/, '').replace(/[-_]+/g, ' ')
+
+      this.replaceText(`${lead}![${said}](${address})${trail}`, start, end)
+      this.select(start + lead.length + 2, start + lead.length + 2 + said.length)
+    }
+
+    for (const area of areas) {
+      const editor = document.createElement('house-md')
+      const label  = area.labels[0]
+
+      editor.id = area.id
+      editor.setAttribute('name', area.name)
+      editor.dataset.folder     = area.dataset.house
+      editor.dataset.uploadsUrl = `/admin/upload?folder=${area.dataset.house}`
+      editor.style.setProperty('--rows', area.rows)
+      editor.textContent = area.value
+
+      if (area.required) editor.setAttribute('required', '')
+      if (area.autofocus) editor.setAttribute('autofocus', '')
+
+      if (label) {
+        label.id = `${area.id}-label`
+        editor.setAttribute('aria-labelledby', label.id)
+      }
+
+      area.replaceWith(editor)
+
+      // The toolbar exists once the editor is in the page
+      if (area.dataset.houseTools) {
+        const tools = area.dataset.houseTools.split(' ')
+
+        for (const tool of [...editor.toolbar.children]) {
+          if (!tools.includes(tool.dataset.houseMdAction)) tool.remove()
+        }
+      }
+    }
+  } catch (error) {
+    console.error('The Markdown editor did not load, so the plain text boxes stay.', error)
+  }
+}
+
+
+for (const editor of document.querySelectorAll('house-md')) {
+  floatToolbar(editor)
+  pasteLinks(editor)
+  blockMenu(editor)
+  sayWhenEmpty(editor)
+}

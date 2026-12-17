@@ -98,8 +98,8 @@ unsaved, and holds View, Save and a menu with the rest, such as Delete, which
 asks first. A row in a list leads to the form of what it lists. Over a
 folder's list, + Entry (or N) starts an entry in it; a folder's own form has
 its name, its description, the folder it is in and its address. Drag a folder
-in the menu to move it among the folders beside it, and an entry from the list
-onto a folder to move it there. In a new entry, a link typed or pasted while
+in the menu to move it among the folders beside it (or press Alt and an arrow
+on it), and an entry from the list onto a folder to move it there. In a new entry, a link typed or pasted while
 the title is empty fills in the title and lede from the page it leads to. + Folder in the menu
 starts a new one. Settings holds the site's name, its address and your places
 elsewhere. Search in the menu (Cmd+K) finds every entry, drafts too, and
@@ -110,7 +110,9 @@ Texts are written in [House](https://github.com/basecamp/writebook), the
 Markdown editor from 37signals. Select words for a small toolbar, paste an
 address over them to make them a link, or type / at the start of a line for a
 heading, a list, a quote, code, a rule or a picture. Markdown's signs are
-faint beside the words, and a picture shows under its line. Cmd+B and Cmd+I
+faint beside the words, and a picture shows under its line. A picture that is
+added goes after the paragraph the caret is in, with its description selected
+to be typed: what it shows, for whoever cannot see it. Cmd+B and Cmd+I
 work, and a picture can be dropped on the text. What it saves is plain
 Markdown.
 
@@ -418,7 +420,7 @@ There is no framework and no bundler: Node reads files and writes files.
 | `tools/publish.mjs` | Compares `dist/` with what was last sent, and uploads the difference over SFTP |
 | `tools/dev.mjs` | The preview: serves a build with drafts, builds again when a file changes, reloads the browser |
 | `tools/admin.mjs` | The admin: reads a request and hands it to the page it is for |
-| `tools/admin/` | The admin's pages and what its forms do to your files, one file a part. Its stylesheet, its script and the editor are here too |
+| `tools/admin/` | The admin's pages and what its forms do to your files, one file a part. Its stylesheet, its scripts (the forms, the editor, the order of things) and House are here too |
 | `tools/new.mjs` | Starts an entry in a folder |
 | `test/site.test.mjs` | The tests: pages built from made-up content, one real build of the example, the admin's saves, and what a publish sends |
 
