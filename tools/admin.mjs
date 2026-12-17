@@ -13,7 +13,7 @@ import { basename, join } from 'node:path'
 import { readColophon, readSite } from './content.mjs'
 import { searchIndex } from './feeds.mjs'
 import { ROOT } from './site.mjs'
-import { entryDelete, entryForm, entrySave, formOf, newEntry } from './admin/entries.mjs'
+import { entryDelete, entryForm, entryMove, entrySave, formOf, newEntry } from './admin/entries.mjs'
 import { folderAt, folderDelete, folderForm, folderMove, folderSave } from './admin/folders.mjs'
 import { notice } from './admin/form.mjs'
 import { PLAIN, TOKEN, adminHref, layout, page, redirect } from './admin/layout.mjs'
@@ -125,6 +125,7 @@ export async function admin(request, url, origins) {
   if (posted) {
     if (path === '/admin/entry/save') return entrySave(form)
     if (path === '/admin/entry/delete') return entryDelete(form)
+    if (path === '/admin/entry/move') return entryMove(form)
     if (path === '/admin/folder/save') return folderSave(form)
     if (path === '/admin/folder/delete') return folderDelete(form)
     if (path === '/admin/folder/move') return folderMove(form)

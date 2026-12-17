@@ -206,6 +206,24 @@ export async function entrySave(form) {
   return redirect(`/admin/entry?file=${encodeURIComponent(file)}&saved${fetched.problem ? '&nocover' : ''}`)
 }
 
+// Moves an entry into another folder, as a drag onto the folder in the menu
+// sends it: a save of the entry as it is, with only its folder changed, so
+// what lies beside it moves along and its address is checked as in any save
+export function entryMove(form) {
+  const site  = readSite({ drafts: true })
+  const entry = site.entries.find(candidate => candidate.file === form.get('file'))
+
+  if (!entry) return missing('entry')
+
+  const { title = '', lede = '', url = '', body, style, date, slug, draft } = valuesOf(entry)
+  const sent = new URLSearchParams({ original: entry.file, title, lede, url, body, style, date, slug })
+
+  sent.set('folder', form.get('folder') || '')
+  if (draft) sent.set('draft', 'on')
+
+  return entrySave(sent)
+}
+
 // Deletes an entry, with what lies beside it, when the box is ticked
 export function entryDelete(form) {
   const site  = readSite({ drafts: true })

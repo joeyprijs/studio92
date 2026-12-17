@@ -167,7 +167,7 @@ ${indent(searchBox(folders.length + 1, ADMIN_SEARCH), 4)}
 
 // The second pane: a title, how much there is, what can be started (actions),
 // and the rows. The rows are the site's own, from templates.mjs, and so is
-// a choice that stands with the count (pick).
+// a choice that stands with the count (pick). Without rows it says so.
 export function listPane({ title, total, actions, rows, pick }) {
   const count = [`<span class="pane_count">${total}</span>`, pick].filter(Boolean).join('\n')
 
@@ -181,9 +181,9 @@ ${indent(count, 4)}
 ${indent(actions.join('\n'), 4)}
   </nav>
 
-  <ol class="list" role="list">
+  ${rows.length ? `<ol class="list" role="list">
 ${rows.map(row => `    <li>\n${indent(row, 6)}\n    </li>`).join('\n')}
-  </ol>
+  </ol>` : '<p class="list_empty">Nothing here yet. + Entry, or N, starts the first.</p>'}
 </section>`
 }
 

@@ -615,6 +615,11 @@ test('the admin saves an entry, moves it with what lies beside it, and deletes i
 
   assert.deepEqual(named('writing/type'), beside)
 
+  // Dragged onto a folder in the menu: the same entry, back where it started
+  await post('/admin/entry/move', { file: 'writing/type/_2026-05-06-a-test', folder: 'writing' })
+  assert.deepEqual(named('writing'), beside)
+  await post('/admin/entry/move', { file: 'writing/_2026-05-06-a-test', folder: 'writing/type' })
+
   const taken = await post('/admin/entry/save', { ...entry, title: 'Honor content', folder: 'writing/type' })
   assert.equal(taken.status, 400, 'not at an address another entry has')
 

@@ -523,20 +523,40 @@ for (const editor of document.querySelectorAll('house-md')) {
 ** Order
 ** Description: A folder's row in the menu can be dragged to another place
 **              among the folders beside it: the ones in the same folder.
-**              The move is sent as the Up and Down buttons once sent it,
-**              with the place it goes to, and the page comes back with
-**              the new order.
+**              An entry's row in the list can be dragged onto a folder in
+**              the menu, and moves into it. Each is sent as its form
+**              would send it, and the page comes back with the change.
 ** ---------------------
 <a class="menu_item" href="/admin/writing/" data-folder="writing">Writing</a>
+<a class="list_row" href="/admin/entry?file=writing%2F2026-12-04-panes">…</a>
 ** ---------------------
 */
-const rows     = [...document.querySelectorAll('.menu [data-folder]')]
+const folders  = [...document.querySelectorAll('.menu [data-folder]')]
+const entries  = [...document.querySelectorAll('.pane--list .list_row[href^="/admin/entry?"]')]
 const parentOf = row => row.dataset.folder.split('/').slice(0, -1).join('/')
 const token    = document.querySelector('meta[name="csrf-token"]')?.content
 
-let dragged
+let dragged // a folder's row
+let moving  // an entry's file
 
-for (const row of rows) {
+// Sends a change, and goes where it leads. What went wrong is said in the bar.
+async function send(action, fields, problem) {
+  const response = await fetch(action, { method: 'POST', body: new URLSearchParams({ token, ...fields }) })
+
+  if (response.ok) location.assign(response.url)
+  else if (state) state.textContent = problem
+}
+
+for (const row of entries) {
+  row.addEventListener('dragstart', event => {
+    moving = new URL(row.href).searchParams.get('file')
+    event.dataTransfer.effectAllowed = 'move'
+  })
+
+  row.addEventListener('dragend', () => { moving = null })
+}
+
+for (const row of folders) {
   row.draggable = true
   row.title     = 'Drag to move it among the folders beside it'
 
@@ -546,6 +566,12 @@ for (const row of rows) {
   })
 
   row.addEventListener('dragover', event => {
+    if (moving) {
+      event.preventDefault()
+      row.dataset.drop = 'into'
+      return
+    }
+
     if (!dragged || row === dragged || parentOf(row) !== parentOf(dragged)) return
 
     event.preventDefault()
@@ -555,16 +581,22 @@ for (const row of rows) {
 
   row.addEventListener('dragleave', () => delete row.dataset.drop)
 
-  row.addEventListener('drop', async event => {
+  row.addEventListener('drop', event => {
     event.preventDefault()
-
-    const beside = rows.filter(each => parentOf(each) === parentOf(row) && each !== dragged)
-    const to     = beside.indexOf(row) + (row.dataset.drop === 'after' ? 1 : 0)
-    const body   = new URLSearchParams({ token, path: dragged.dataset.folder, to, back: '/admin/' })
-
+    const where = row.dataset.drop
     delete row.dataset.drop
-    await fetch('/admin/folder/move', { method: 'POST', body })
-    location.reload()
+
+    if (moving) {
+      send('/admin/entry/move', { file: moving, folder: row.dataset.folder },
+        `Not moved: its address is taken in ${row.firstChild.textContent.trim()}`)
+      return
+    }
+
+    const beside = folders.filter(each => parentOf(each) === parentOf(row) && each !== dragged)
+    const to     = beside.indexOf(row) + (where === 'after' ? 1 : 0)
+
+    const back = location.pathname + location.search
+    send('/admin/folder/move', { path: dragged.dataset.folder, to, back }, 'Not moved')
   })
 
   row.addEventListener('dragend', () => { dragged = null })

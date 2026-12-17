@@ -98,7 +98,9 @@ unsaved, and holds View, Save and a menu with the rest, such as Delete, which
 asks first. A row in a list leads to the form of what it lists. Over a
 folder's list, + Entry (or N) starts an entry in it; a folder's own form has
 its name, its description, the folder it is in and its address. Drag a folder
-in the menu to move it among the folders beside it. + Folder in the menu
+in the menu to move it among the folders beside it, and an entry from the list
+onto a folder to move it there. In a new entry, a link typed or pasted while
+the title is empty fills in the title and lede from the page it leads to. + Folder in the menu
 starts a new one. Settings holds the site's name, its address and your places
 elsewhere. Search in the menu (Cmd+K) finds every entry, drafts too, and
 opens its form. Publish says how many changes wait for it, and lists them by
@@ -107,8 +109,10 @@ name before anything is sent.
 Texts are written in [House](https://github.com/basecamp/writebook), the
 Markdown editor from 37signals. Select words for a small toolbar, paste an
 address over them to make them a link, or type / at the start of a line for a
-heading, a list, a quote, code, a rule or a picture. Cmd+B and Cmd+I work, and
-a picture can be dropped on the text. What it saves is plain Markdown.
+heading, a list, a quote, code, a rule or a picture. Markdown's signs are
+faint beside the words, and a picture shows under its line. Cmd+B and Cmd+I
+work, and a picture can be dropped on the text. What it saves is plain
+Markdown.
 
 Cmd+S saves the form you are in. The keys of the site work here too.
 
