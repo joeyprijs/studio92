@@ -91,7 +91,8 @@ function publishPage(now) {
 
   // The first line: how the publish went, or what one would do
   const summary = () => {
-    if (now) return went ? toast('Published.') : notice(FAILED, 'problem')
+    if (now && went) return `${toast('Published.')}\n<p class="doc_lede">The site is up to date.</p>`
+    if (now) return notice(FAILED, 'problem')
     if (!went) return ''
     if (nothing) return '<p class="doc_lede">The site is up to date.</p>'
 
