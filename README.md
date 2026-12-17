@@ -90,23 +90,31 @@ browser for every entry and folder, the home page and the colophon, with a
 Publish button. Every previewed page has an Edit link that opens its form.
 
 The admin is laid out like the site: the same menu and keys, the same lists,
-and forms in the column the site's text sits in. A row in a list leads to the
-form of what it lists. Over a folder's list, + Entry starts an entry in it and
-Folder opens the folder's own form: its name, the folder it is in, its address,
-and the lines of its `folder.md`, with Up and Down to move it among the
-folders beside it. + Folder in the menu starts a new one. Settings holds the
-site's name, its address, your places elsewhere, and the order of the folders
-at the top.
+and the same column for what you write. A form looks like the page it makes:
+you type the title and the lede in their own sizes, with what is set about the
+page (its date, folder, link, address, whether it is a draft) as a short list
+under them, and then the text. The bar at the top says when there is something
+unsaved, and holds View, Save and a menu with the rest, such as Delete, which
+asks first. A row in a list leads to the form of what it lists. Over a
+folder's list, + Entry (or N) starts an entry in it; a folder's own form has
+its name, its description, the folder it is in and its address. Drag a folder
+in the menu to move it among the folders beside it. + Folder in the menu
+starts a new one. Settings holds the site's name, its address and your places
+elsewhere. Search in the menu (Cmd+K) finds every entry, drafts too, and
+opens its form. Publish says how many changes wait for it, and lists them by
+name before anything is sent.
 
-Long texts are written in [House](https://github.com/basecamp/writebook), the
-Markdown editor from 37signals: a toolbar, Cmd+B and Cmd+I, and pictures by
-button or by dropping them on the text. What it saves is plain Markdown.
+Texts are written in [House](https://github.com/basecamp/writebook), the
+Markdown editor from 37signals. Select words for a small toolbar, paste an
+address over them to make them a link, or type / at the start of a line for a
+heading, a list, a quote, code, a rule or a picture. Cmd+B and Cmd+I work, and
+a picture can be dropped on the text. What it saves is plain Markdown.
 
 Cmd+S saves the form you are in. The keys of the site work here too.
 
-The form of an entry has a box for its stylesheet, for one with a design of its
-own. The admin keeps that file, and the picture of its link, with its text: they
-move when the text gets another name or another folder, and go when it is deleted.
+An entry with a design of its own has its stylesheet under + Page CSS. The
+admin keeps that file, and the picture of its link, with its text: they move
+when the text gets another name or another folder, and go when it is deleted.
 
 The admin only writes the files described below, so it and your editor can be
 used side by side. It runs on your machine alone, is never built into the
@@ -163,8 +171,8 @@ order: 2
 place among the folders beside it, in the menu: 1
 comes first, and the folders without one come after those that have one, by
 their names. The number keys follow the menu. The admin writes
-this file for you, and only when there is something to say; its Up and Down give
-every folder beside the one you move its `order`. A top folder cannot be called
+this file for you, and only when there is something to say; a folder dragged
+in its menu gives every folder beside it its `order`. A top folder cannot be called
 `about`, `admin`, `all`, `assets`, `colophon`, `edit`, `entry`, `feed`, `folder`,
 `publish`, `settings` or `upload`: the site and the admin have pages there.
 

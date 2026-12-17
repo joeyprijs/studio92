@@ -1,7 +1,8 @@
 /*
 ** ---------------------
 ** Title: publish.mjs
-** Description: The admin's publish page. It shows what would go up first.
+** Description: The admin's publish page. It shows what would go up first:
+**              what you changed, by name, and under that every file.
 **              Publishing takes the same steps as ./s92 publish, which
 **              also saves the history of content/.
 ** ---------------------
@@ -9,11 +10,12 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { readSite } from '../content.mjs'
 import { look, send } from '../publish.mjs'
 import { CONTENT } from '../site.mjs'
 import { count, escape } from '../text.mjs'
-import { hidden, notice } from './form.mjs'
-import { layout, page } from './layout.mjs'
+import { FORM, docHeading, hidden, notice, toast, tools } from './form.mjs'
+import { edits, layout, page } from './layout.mjs'
 
 const FAILED = 'It did not finish. Nothing is marked as published, so the next publish tries again.'
 
@@ -25,6 +27,31 @@ const printed = output => output
   .map(line => line.trimEnd())
   .filter(line => line && !line.startsWith('sftp>') && !line.startsWith('*'))
   .filter(line => !/^remote mkdir ".*": Failure$/.test(line))
+
+// What changed since the last publish, by what it is on the site: an entry
+// with its picture and stylesheet as one, a folder, a page, the settings.
+// Each once, as a name and what it is.
+function byName() {
+  const site  = readSite({ drafts: true })
+  const pages = { 'about.md': 'About', 'colophon.md': 'Colophon', 'site.json': 'Settings' }
+
+  const named = path => {
+    if (path === 'code') return ['The site itself', 'its stylesheets, scripts or tools']
+    if (pages[path]) return [pages[path], 'page']
+
+    const folder = site.each.find(each => path === `${each.path}/folder.md`)
+    const entry  = site.entries.find(each => path.replace(/\.\w+$/, '') === each.file)
+
+    if (folder) return [folder.title, 'folder']
+    if (entry) return [entry.title, 'entry']
+    return [path, 'file']
+  }
+
+  const each = edits().map(path => named(path))
+  const seen = new Map(each.map(([name, kind]) => [`${kind} ${name}`, [name, kind]]))
+
+  return [...seen.values()]
+}
 
 // How many files in content/ changed since its history was last saved
 function unsaved() {
@@ -64,39 +91,51 @@ function publishPage(now) {
 
   // The first line: how the publish went, or what one would do
   const summary = () => {
-    if (now) return went ? notice('Done.') : notice(FAILED, 'problem')
+    if (now) return went ? toast('Published.') : notice(FAILED, 'problem')
     if (!went) return ''
-    if (nothing) return notice('The site is up to date.')
+    if (nothing) return '<p class="doc_lede">The site is up to date.</p>'
 
-    return notice(`${count(changed.length, 'file', 'files')} to upload, `
-      + `${removed.length + emptied.length} to remove.`)
+    return `<p class="doc_lede">${count(changed.length, 'file', 'files')} to upload, `
+      + `${removed.length + emptied.length} to remove.</p>`
   }
 
   const waiting = !now && history
-    ? notice(`Your content history has ${count(history, 'unsaved change', 'unsaved changes')}. `
-      + `Publishing saves ${history === 1 ? 'it' : 'them'}.`)
+    ? '<p class="field_hint">Your content history has '
+      + `${count(history, 'unsaved change', 'unsaved changes')}. `
+      + `Publishing saves ${history === 1 ? 'it' : 'them'}.</p>`
+    : ''
+
+  // What you changed, by name. A publish that is done has nothing waiting.
+  const named = now ? [] : byName()
+  const list  = named.length
+    ? `<ul class="changes" role="list">
+  ${named.map(([name, kind]) => `<li><span>${escape(name)}</span><span>${kind}</span></li>`).join('\n  ')}
+</ul>`
     : ''
 
   // There is a button when a publish would do something: send files, or save the history
-  const label  = changes.length ? 'Publish' : 'Save the history'
-  const button = !now && went && (changes.length || history)
-    ? `<form method="post" action="/admin/publish/">
-  ${hidden({})}
-  <p class="form_actions"><button class="button button--primary" type="submit">${label}</button></p>
-</form>`
-    : ''
+  const label = changes.length ? 'Publish' : 'Save the history'
+  const ready = !now && went && (changes.length || history)
+  const form  = ready ? `<form method="post" action="/admin/publish/" id="${FORM}">${hidden({})}</form>` : ''
 
   return page(200, layout({
     title: 'Publish',
     here: 'publish',
     crumbs: ['publish'],
+    tools: ready ? tools({ label, fresh: true }) : '',
     main: [
-      '<p class="form_kind">Publish</p>',
+      docHeading('Publish'),
       summary(),
+      list,
       waiting,
       warnings.map(warning => notice(escape(`Warning: ${warning}`), 'problem')).join('\n'),
-      output.length ? `<pre class="output">${escape(output.join('\n'))}</pre>` : '',
-      button,
+      output.length
+        ? `<details class="doc_more"${problem || (now && !went) ? ' open' : ''}>
+  <summary class="doc_add">Every file</summary>
+  <pre class="output">${escape(output.join('\n'))}</pre>
+</details>`
+        : '',
+      form,
     ].join('\n'),
   }))
 }

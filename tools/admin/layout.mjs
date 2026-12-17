@@ -8,39 +8,54 @@
 */
 import { randomBytes } from 'node:crypto'
 import { existsSync, readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, sep } from 'node:path'
 import { readSite } from '../content.mjs'
-import { ROOT, SITE, dotted } from '../site.mjs'
-import { ICONS, brandLink, hotkey, indent, menuRows, menuValue } from '../templates.mjs'
+import { CONTENT, ROOT, SITE, dotted } from '../site.mjs'
+import { ICONS, brandLink, hotkey, indent, menuRows, menuValue, searchBox } from '../templates.mjs'
 import { escape } from '../text.mjs'
 
 // Every form carries this, and a save without it is refused. Another website
 // open in your browser cannot read it, so it cannot write to your files.
 export const TOKEN = randomBytes(16).toString('hex')
 
+// The admin's search box finds drafts too, and leads to forms. Its foot adds the admin's keys.
+const ADMIN_SEARCH = {
+  index: '/admin/search.json',
+  more: '<span><kbd>N</kbd> New entry</span>\n<span><kbd data-save-key>Ctrl S</kbd> Save</span>',
+}
+
 // Where a folder is in the admin: its list, beside its own form
 export const adminHref = folder => `/admin/${folder.path}/`
 
-// Has anything that ends up on the site changed since the last publish?
-function waiting() {
-  const sent = join(ROOT, '.s92', 'published.json')
-  if (!existsSync(sent)) return true
+// What changed since the last publish: the files under content/, by their
+// path there, without drafts (which stay here) and hidden files. A change to
+// the site's own code (assets, root, tools) is one more, named "code".
+export function edits() {
+  const sent  = join(ROOT, '.s92', 'published.json')
+  const since = existsSync(sent) ? statSync(sent).mtimeMs : 0
 
-  const since = statSync(sent).mtimeMs
-  const newer = (folder, name) => !dotted(name) && statSync(join(ROOT, folder, name)).mtimeMs > since
+  const changed = folder => readdirSync(join(ROOT, folder), { recursive: true })
+    .filter(name => !name.split(sep).some(part => dotted(part) || part.startsWith('_')))
+    .filter(name => statSync(join(ROOT, folder, name)).isFile())
+    .filter(name => statSync(join(ROOT, folder, name)).mtimeMs > since)
 
-  return ['content', 'assets', 'root', 'tools']
-    .filter(folder => existsSync(join(ROOT, folder)))
-    .some(folder => readdirSync(join(ROOT, folder), { recursive: true }).some(name => newer(folder, name)))
+  const own  = existsSync(CONTENT) ? changed('content') : []
+  const code = ['assets', 'root', 'tools']
+    .some(folder => existsSync(join(ROOT, folder)) && changed(folder).length)
+
+  return [...own.map(name => name.split(sep).join('/')), ...code ? ['code'] : []]
 }
 
 /*
 ** Layout
 ** Description: The third pane holds a form (main), or a page laid out by
-**              the site's own templates (article).
+**              the site's own templates (article). Its bar says where it
+**              is (crumbs) and holds the page's buttons (tools).
+**              A folder's row in the menu can be dragged to another place
+**              among the folders beside it (admin.js).
 ** ---------------------
 */
-export function layout({ title, here, list = '', crumbs = [], main = '', article = '' }) {
+export function layout({ title, here, list = '', crumbs = [], tools = '', main = '', article = '' }) {
   // The site's own folders in the site's own order, with the same number keys,
   // and how much each holds. Here drafts count too, and an empty folder has
   // its row: it is where you fill it.
@@ -51,7 +66,7 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
     const amount = folder.entries ? ` ${menuValue(folder.entries.length)}` : ''
     const keys   = hotkey(folder, folders)
 
-    return `<a class="menu_item" href="${adminHref(folder)}"${keys}${mark}>`
+    return `<a class="menu_item" href="${adminHref(folder)}" data-folder="${folder.path}"${keys}${mark}>`
       + `${escape(folder.title)}${amount}</a>`
   }
   const items = menuRows(folders, here, row)
@@ -63,11 +78,14 @@ export function layout({ title, here, list = '', crumbs = [], main = '', article
 
   // As on the site: the last part, after the list's title, which ends in the slash
   const crumb      = crumbs.length ? `${list ? '' : '/'}${escape(crumbs.at(-1))}` : 'admin'
-  // The foot of the menu, as on the site: the colophon, which is a row there
-  // too, and what the admin does besides the folders, each with its icon
+  // The foot of the menu, as on the site: search, the colophon, which is a
+  // row there too, and what the admin does besides the folders, each with
+  // its icon. Publish says how many changes wait for it.
   const at      = name => (here === name ? ' aria-current="page"' : '')
-  const changes = waiting() ? ' <span class="menu_value">changes</span>' : ''
+  const waiting = edits().length
+  const changes = waiting ? ` <span class="menu_value menu_value--waiting">${waiting}</span>` : ''
   const foot    = [
+    `<button class="menu_item menu_search" type="button" data-search hidden>${ICONS.search}Search</button>`,
     `<a class="menu_item" href="/admin/colophon/"${at('colophon')}>${ICONS.colophon}Colophon</a>`,
     `<a class="menu_item" href="/admin/settings/"${at('settings')}>${ICONS.settings}Settings</a>`,
     `<a class="menu_item" href="/">${ICONS.site}View the site</a>`,
@@ -112,15 +130,20 @@ ${indent(foot.map(item => `<li>${item}</li>`).join('\n'), 12)}
 ${indent(list, 6)}
 
       <main class="pane pane--content">
-        <nav class="pane_bar" aria-label="Breadcrumb">
-          <p class="crumbs">${crumb}</p>
-        </nav>
+        <div class="pane_bar">
+          <nav class="crumbs" aria-label="Breadcrumb">${crumb}</nav>${tools && `
+          <div class="pane_tools">
+${indent(tools, 12)}
+          </div>`}
+        </div>
 
         <div class="pane_body" id="content" tabindex="-1">
           ${article || `<div class="form">\n            ${main}\n          </div>`}
         </div>
       </main>
     </div>
+
+${indent(searchBox(folders.length + 1, ADMIN_SEARCH), 4)}
   </body>
 </html>
 `

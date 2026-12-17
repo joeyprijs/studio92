@@ -10,7 +10,8 @@
 */
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { readSite } from './content.mjs'
+import { readColophon, readSite } from './content.mjs'
+import { searchIndex } from './feeds.mjs'
 import { ROOT } from './site.mjs'
 import { entryDelete, entryForm, entrySave, formOf, newEntry } from './admin/entries.mjs'
 import { folderAt, folderDelete, folderForm, folderMove, folderSave } from './admin/folders.mjs'
@@ -45,6 +46,15 @@ function editorFor(path) {
   return '/admin/about/'
 }
 
+// What the admin's search box finds: what the site's finds, and drafts. A
+// find leads to its form, through the same way as the Edit button.
+function adminSearch() {
+  const finds = JSON.parse(searchIndex({ colophon: readColophon(), site: readSite({ drafts: true }) }))
+  const forms = finds.map(find => ({ ...find, url: `/admin/edit?path=${encodeURIComponent(find.url)}` }))
+
+  return page(200, JSON.stringify(forms), 'application/json; charset=utf-8')
+}
+
 // Everything a request sends, up to a size no form of the admin comes near.
 // More than that is not kept, and then there is nothing to give back.
 const LIMIT = 30 * 1024 * 1024
@@ -76,6 +86,7 @@ export async function admin(request, url, origins) {
 
   if (request.method === 'GET') {
     if (path === '/admin') return redirect('/admin/about/')
+    if (path === '/admin/search.json') return adminSearch()
     if (path === '/admin/edit') return redirect(editorFor(url.searchParams.get('path') || '/'))
 
     if (path === '/admin/about') return singlePage('about', url)

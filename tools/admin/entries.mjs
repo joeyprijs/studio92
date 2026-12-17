@@ -9,10 +9,11 @@
 */
 import { read, readSite, removeText, saveText } from '../content.mjs'
 import { entryRow, listPath, newestOf } from '../templates.mjs'
-import { count, escape, fullDay, isDay, slugify, today } from '../text.mjs'
+import { count, escape, isDay, slugify, today } from '../text.mjs'
 import { fetchCover, hasCover, removeCover } from './covers.mjs'
 import {
-  actions, deleteForm, details, editor, field, folderField, hidden, notice, saved, stylesheet, trimmed,
+  FORM, addressProp, deleteDialog, docLede, docTitle, editor, folderSelect, hidden, moreDelete, moreLink,
+  notice, oneLine, prop, propInput, propSwitch, props, saved, stylesheet, tools, trimmed,
 } from './form.mjs'
 import { adminHref, layout, listPane, page, redirect } from './layout.mjs'
 
@@ -23,7 +24,8 @@ const LINK = 'What it is about, or where it can be had. The page ends with a but
 export const formOf = entry => `/admin/entry?file=${encodeURIComponent(entry.file)}`
 
 // The site's own rows, of a folder and the folders in it. Here a row leads
-// to the entry's form. current: the file of the entry whose form is open.
+// to the entry's form. Over them is the way to start one: a link, and the
+// key N. current: the file of the entry whose form is open.
 export function folderList(folder, current = '') {
   const { entries } = folder
   const newestYear  = newestOf(entries)
@@ -38,46 +40,49 @@ export function folderList(folder, current = '') {
     title: listPath(folder, adminHref),
     total: count(entries.length, 'entry', 'entries'),
     actions: [
-      `<a class="tab" href="/admin/entry/new?folder=${encodeURIComponent(folder.path)}">+ Entry</a>`,
+      `<a class="tab" href="/admin/entry/new?folder=${encodeURIComponent(folder.path)}" `
+        + 'data-hotkey="n" aria-keyshortcuts="n">+ Entry <kbd>N</kbd></a>',
     ],
     rows: entries.map(row),
   })
 }
 
 // One page for a new entry, an existing one, and one that could not be saved.
-// folder: the folder whose list stands beside it.
+// It is laid out as the entry's page: its picture, title and lede, what is
+// set about it, and its text. folder: the folder whose list stands beside it.
 function entryPage(site, { entry, folder, values, said = '', status = 200 }) {
-  const file = entry ? entry.file : ''
-  const kind = entry
-    ? `${fullDay(entry.date)}, in ${escape(entry.folder.title)}${entry.draft ? ', a draft' : ''}`
-    : 'New entry'
-
-  const first = field('Date', 'date', values.date, 'type="date" required')
-    + folderField('Folder', 'folder', site.folders, { chosen: values.folder })
+  const file  = entry ? entry.file : ''
+  const cover = entry?.cover ? `<img class="doc_cover" src="${entry.cover.src}" alt="">` : ''
 
   return page(status, layout({
     title: entry ? entry.title : 'New entry',
     here: folder.path,
     list: folderList(folder, file),
     crumbs: [entry ? entry.slug : 'new'],
+    tools: tools({
+      view: entry?.href,
+      fresh: !entry,
+      more: entry && [entry.url && moreLink('Open the link', entry.url), moreDelete('entry')],
+    }),
     main: `${said}
-<form method="post" action="/admin/entry/save">
+<form method="post" action="/admin/entry/save" id="${FORM}">
   ${hidden({ original: file })}
-  <p class="form_kind">${kind}</p>
+  ${cover}
+  ${docTitle('title', values.title, 'Title', entry ? 'required' : 'required autofocus')}
+  ${docLede('lede', values.lede, 'Add a lede')}
 
-  ${field('Title', 'title', values.title, entry ? 'required' : 'required autofocus')}
-  ${field('Lede', 'lede', values.lede, '', 'The line under the title')}
-  ${field('Link', 'url', values.url, 'type="url" placeholder="https://"', LINK)}
+  ${props([
+    prop('Date', propInput('date', values.date, 'type="date" required')),
+    prop('Folder', folderSelect('folder', site.folders, { chosen: values.folder })),
+    prop('Link', propInput('url', values.url, 'type="url" placeholder="Empty"'), entry ? '' : LINK),
+    addressProp(values, 'entry'),
+    prop('Draft', propSwitch('draft', values.draft)),
+  ])}
+
   ${editor('Text', 'body', values.body, { folder: values.folder })}
   ${stylesheet(values.style)}
-
-  ${details(first, values, 'entry')}
-
-  ${actions(['<button class="button button--primary" type="submit">Save</button>',
-    entry && `<a class="button" href="${entry.href}">View</a>`,
-    entry?.url && `<a class="button" href="${escape(entry.url)}">Open the link</a>`], values.draft)}
 </form>
-${entry ? deleteForm('/admin/entry/delete', { file }, 'entry') : ''}`,
+${entry ? deleteDialog('/admin/entry/delete', { file }, 'entry') : ''}`,
   }))
 }
 
@@ -104,7 +109,7 @@ export function entryForm(url) {
     entry: opened,
     folder: opened.folder,
     values: valuesOf(opened),
-    said: url.searchParams.has('saved') ? saved(opened.draft, opened.href) + cover : '',
+    said: url.searchParams.has('saved') ? saved(opened.draft) + cover : '',
   })
 }
 
@@ -146,7 +151,7 @@ export async function entrySave(form) {
   // An address you did not touch stays as it is. A new one is made from what
   // was typed for it, or else from the title, or else from the first words.
   const given = form.get('slug') || ''
-  const words = given || form.get('title') || body.split(/\s+/).slice(0, 5).join(' ')
+  const words = given || oneLine(form, 'title') || body.split(/\s+/).slice(0, 5).join(' ')
   const slug  = entry && given === entry.slug ? given : slugify(words) || 'entry'
   const file  = folder && `${folder.path}/${form.has('draft') ? '_' : ''}${date}-${slug}`
 
@@ -184,7 +189,7 @@ export async function entrySave(form) {
 
   // Start from the lines the file already has, so ones the form does not know are kept
   const head  = entry ? read(`${original}.md`).head : {}
-  const lines = { title: trimmed(form, 'title'), lede: trimmed(form, 'lede'), url: address }
+  const lines = { title: oneLine(form, 'title'), lede: oneLine(form, 'lede'), url: address }
 
   for (const [name, value] of Object.entries(lines)) {
     if (value) head[name] = value

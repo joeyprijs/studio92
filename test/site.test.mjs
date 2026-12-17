@@ -644,6 +644,10 @@ test('the admin makes, names and moves a folder with what is in it, and deletes 
   assert.equal(readFileSync(file('notes', 'folder.md'), 'utf8'), '---\ntitle: NOTES\norder: 1\n---\n')
   assert.ok(existsSync(file('notes', '2026-05-05-kept.md')))
 
+  // Dragged in the menu to the end: a place counted from 0
+  await post('/admin/folder/move', { path: 'notes', to: '3', back: '/admin/' })
+  assert.deepEqual(readSite().folders.map(each => each.path), ['favorites', 'work', 'writing', 'notes'])
+
   const reserved = await post('/admin/folder/save', { name: 'Feed', in: '' })
   assert.equal(reserved.status, 400, 'not at an address the site has of its own')
 

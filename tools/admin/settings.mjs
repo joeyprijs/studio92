@@ -3,19 +3,19 @@
 ** Title: settings.mjs
 ** Description: What is set for the whole site, in the admin: its name, its
 **              address and your places elsewhere, kept in
-**              content/site.json, and the order of the folders at the top
-**              of the menu, kept in their folder.md (folders.mjs). A
-**              change to site.json starts the preview again (dev.mjs), so
-**              a save waits for it before it shows the page again.
+**              content/site.json. The order of the folders is set by
+**              dragging them in the menu (folders.mjs). A change to
+**              site.json starts the preview again (dev.mjs), so a save
+**              waits for it before it shows the page again.
 ** ---------------------
 */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseElsewhere, readSite } from '../content.mjs'
+import { parseElsewhere } from '../content.mjs'
 import { CONTENT, SITE } from '../site.mjs'
-import { escape } from '../text.mjs'
-import { moveButtons } from './folders.mjs'
-import { actions, field, hidden, notice, trimmed } from './form.mjs'
+import {
+  FORM, docHeading, hidden, notice, prop, propInput, props, toast, tools, trimmed,
+} from './form.mjs'
 import { layout, page } from './layout.mjs'
 
 const FILE = join(CONTENT, 'site.json')
@@ -25,7 +25,6 @@ const HINTS = {
   url:       'Where the site is published, as https://example.com. The feed and the sitemap '
     + 'give every page by it: another one makes a feed reader see every entry as new.',
   elsewhere: 'Your places on other sites, shown in the menu. A name and an address each, with commas between',
-  folders:   'The folders at the top, in the order of the menu. The number keys follow it.',
 }
 
 const PLACES = 'placeholder="GitHub https://github.com/you, Mastodon https://example.social/@you"'
@@ -34,37 +33,25 @@ const PLACES = 'placeholder="GitHub https://github.com/you, Mastodon https://exa
 const own = () => (existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : {})
 
 export function settingsPage(url, { values = SITE, said = '', status = 200 } = {}) {
-  const { folders } = readSite({ drafts: true })
-  const back        = '/admin/settings/'
-  const rows        = folders.map(folder => `<li class="order_row">
-  <span>${escape(folder.title)}</span>
-  ${moveButtons(folder, folders, back)}
-</li>`)
-
-  const saved = url.searchParams.has('saved') ? notice('Saved.') : ''
+  const saved = url.searchParams.has('saved') ? toast('Saved.') : ''
 
   return page(status, layout({
     title: 'Settings',
     here: 'settings',
     crumbs: ['settings'],
+    tools: tools(),
     main: `${said || saved}
-<form method="post" action="/admin/settings/save">
+<form method="post" action="/admin/settings/save" id="${FORM}">
   ${hidden({})}
-  <p class="form_kind">Settings</p>
+  ${docHeading('Settings')}
 
-  ${field('Name', 'name', values.name, 'required', HINTS.name)}
-  ${field('Address', 'url', values.url, 'type="url" required placeholder="https://"', HINTS.url)}
-  ${field('Elsewhere', 'elsewhere', values.elsewhere, PLACES, HINTS.elsewhere)}
-
-  ${actions(['<button class="button button--primary" type="submit">Save</button>'])}
-</form>
-<div class="form_place">
-  <p class="form_group">Menu</p>
-  <ol class="order" role="list">
-${rows.join('\n')}
-  </ol>
-  <p class="field_hint">${HINTS.folders}</p>
-</div>`,
+  ${props([
+    prop('Name', propInput('name', values.name, 'required'), HINTS.name),
+    prop('Address', propInput('url', values.url, 'type="url" required placeholder="https://"'), HINTS.url),
+    prop('Elsewhere', propInput('elsewhere', values.elsewhere, PLACES), HINTS.elsewhere),
+  ])}
+  <p class="field_hint">The folders are in the order of the menu. Drag one there to move it.</p>
+</form>`,
   }))
 }
 
@@ -75,7 +62,7 @@ function restarting(to) {
     title: 'Saving',
     here: 'settings',
     crumbs: ['settings'],
-    main: `${notice('Saved. The admin starts again with it…')}
+    main: `${toast('Saved. The admin starts again with it…')}
 <script type="module">
   const next = async () => {
     try {

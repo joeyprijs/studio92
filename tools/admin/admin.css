@@ -3,7 +3,10 @@
 ** Title: admin.css
 ** Description: Forms for the admin. The panes, lists and tabs are the
 **              site's own; this only adds what a form needs. A form sits
-**              in the column the site's text sits in. It is served by
+**              in the column the site's text sits in, and is laid out as
+**              the page it makes: its title, lede and text in their own
+**              sizes, and the rest as a short list of properties. It is
+**              served by
 **              ./s92 dev and never copied into the site.
 **              The admin's page brings it in as part of the site's
 **              components layer (see layout.mjs), so it wins from the
@@ -42,13 +45,6 @@
       text-decoration-color: currentColor;
     }
   }
-}
-
-.form_kind {
-  font-variant-numeric: tabular-nums;
-  font-size: var(--fs--label);
-  line-height: var(--lh--label);
-  color: var(--co_mute);
 }
 
 /*
@@ -127,30 +123,261 @@
 }
 
 /*
-** Markdown editor
-** Description: House, 37signals' Markdown editor, dressed as one of the
-**              fields. admin.js puts it in place of a long text box.
+** Page
+** Description: The parts of a form that are the page itself. Each is a
+**              field that looks like what it fills: no box, no label,
+**              and a faint word in it while it is empty.
 ** ---------------------
 */
-house-md {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--co_line);
-  border-radius: var(--br--small);
-  background: var(--co_pane);
+.doc_title,
+.doc_lede {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  resize: none;
+  field-sizing: content;
+  outline: 0;
 
-  &:focus-within {
-    outline: 2px solid var(--co_accent);
-    border-color: transparent;
+  &::placeholder {
+    color: var(--co_mute);
+    opacity: 0.6;
   }
 }
 
+.doc_title,
+.doc_heading {
+  font-size: var(--fs--title);
+  line-height: var(--lh--title);
+  font-weight: var(--fw--semibold);
+  letter-spacing: -0.022em;
+  color: var(--co_ink);
+}
+
+/* .form form: as strong as the rule that puts room between a form's lines */
+.form form .doc_lede,
+.form > .doc_lede {
+  margin-block-start: var(--sp--100);
+  font-size: var(--fs--lede);
+  line-height: var(--lh--lede);
+  color: var(--co_mute);
+}
+
+/* The picture of a link entry, small and over the title, as Notion's cover */
+.doc_cover {
+  display: block;
+  max-width: 10rem;
+  max-height: 10rem;
+  border-radius: var(--br--small);
+}
+
+/* The text's label is for screen readers: the text needs no word over it */
+.doc_label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* What only a few pages have, folded away: a word to open it */
+.doc_add {
+  width: fit-content;
+  color: var(--co_mute);
+  cursor: pointer;
+  list-style: none;
+
+  &::before {
+    content: "+ ";
+  }
+
+  .doc_more[open] > & {
+    margin-block-end: var(--sp--200);
+
+    &::before {
+      content: "– ";
+    }
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--co_ink);
+    }
+  }
+}
+
+/*
+** Properties
+** Description: What is set about a page, as rows under its title: a name
+**              in grey and a value that reads as text. A value shows its
+**              field when it is pointed at, and its ring when it is
+**              picked. A rule closes the list off from the text.
+** ---------------------
+*/
+.props {
+  display: grid;
+  grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr);
+  column-gap: var(--sp--300);
+  padding-block: var(--sp--200);
+  border-block: 1px solid var(--co_line);
+}
+
+.prop {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  font-weight: var(--fw--regular);
+  line-height: inherit; /* the framework sets a label's tighter and bolder, for headings */
+}
+
+.prop_name {
+  color: var(--co_mute);
+}
+
+.prop_input {
+  width: 100%;
+  min-height: var(--sp--400);
+  padding: var(--sp--50) var(--sp--100);
+  margin-inline-start: calc(var(--sp--100) * -1);
+  border: 0;
+  border-radius: var(--br--small);
+  background: none;
+  font: inherit;
+  color: var(--co_ink);
+  text-overflow: ellipsis;
+
+  &::placeholder {
+    color: var(--co_mute);
+    opacity: 0.6;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--co_hover);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--co_accent);
+    outline-offset: 0;
+    background: var(--co_pane);
+  }
+
+  /* A date's parts start where a text's words do (see .field_input) */
+  &::-webkit-datetime-edit,
+  &::-webkit-datetime-edit-fields-wrapper,
+  &::-webkit-datetime-edit-day-field,
+  &::-webkit-datetime-edit-month-field,
+  &::-webkit-datetime-edit-year-field,
+  &::-webkit-datetime-edit-text {
+    padding: 0;
+  }
+
+  /* The little calendar shows on hover, as a select's arrow would */
+  &::-webkit-calendar-picker-indicator {
+    opacity: 0;
+  }
+
+  &:hover::-webkit-calendar-picker-indicator,
+  &:focus::-webkit-calendar-picker-indicator {
+    opacity: 0.6;
+  }
+}
+
+select.prop_input {
+  appearance: none;
+  cursor: pointer;
+}
+
+/* Under its value, as a hint is under a field */
+.prop_hint {
+  grid-column: 2;
+  padding-block-end: var(--sp--100);
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
+  color: var(--co_mute);
+}
+
+/* The link it will get, filled in once admin.js is there */
+.form_address:empty {
+  display: none;
+}
+
+/* On or off: a small track with its knob, blue when on */
+.prop_switch {
+  appearance: none;
+  position: relative;
+  width: 1.75rem;
+  height: 1rem;
+  margin: var(--sp--100) 0;
+  border-radius: 0.5rem;
+  background: var(--co_line);
+  cursor: pointer;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 2px auto 2px 2px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--co_ink);
+  }
+
+  &:checked {
+    background: var(--co_accent);
+
+    &::after {
+      left: auto;
+      right: 2px;
+      background: var(--co_paper);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--co_accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .prop_input {
+    transition: background-color 0.15s ease;
+  }
+}
+
+/*
+** Markdown editor
+** Description: House, 37signals' Markdown editor, set as the page's
+**              text: in the reading size, with no frame, its headings in
+**              their sizes. Its toolbar floats over what is selected
+**              (admin.js), and the rest is typed or picked from the
+**              menu that / opens.
+** ---------------------
+*/
+house-md {
+  position: relative;
+  display: block;
+}
+
 house-md-toolbar {
+  position: absolute;
+  z-index: 3;
   display: flex;
-  flex-wrap: wrap;
   gap: 2px;
-  padding: var(--sp--50);
-  border-bottom: 1px solid var(--co_line);
+  padding: 3px;
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--medium);
+  background: var(--co_pane);
+  box-shadow: 0 0.75rem 2rem -0.75rem rgb(0 0 0 / 0.6);
+  translate: -50% calc(-100% - var(--sp--100));
+
+  &:not([data-shown]) {
+    display: none;
+  }
 
   & button,
   & label {
@@ -189,13 +416,106 @@ house-md-toolbar {
 
 .house-md-content {
   min-height: calc(var(--rows, 12) * 1lh);
-  padding: var(--sp--100) var(--row_inset);
   font-size: var(--fs--text);
   line-height: var(--lh--text);
   white-space: break-spaces;
-  color: var(--co_ink);
+  color: var(--co_body);
   caret-color: var(--co_accent);
   outline: 0;
+
+  /* What House marks in the Markdown, as the page will show it */
+  & .h1 {
+    font-size: var(--fs--title);
+    line-height: var(--lh--title);
+  }
+
+  & .h2 {
+    font-size: var(--fs--lede);
+    line-height: var(--lh--lede);
+  }
+
+  & :is(.h1, .h2, .h3, .h4, .h5, .h6) {
+    font-weight: var(--fw--semibold);
+    color: var(--co_ink);
+  }
+
+  & .quote,
+  & .comment {
+    color: var(--co_mute);
+  }
+
+  & .link {
+    color: var(--co_accent);
+  }
+
+  & .code {
+    font-family: var(--ff_code);
+    font-size: 0.88em;
+  }
+
+  & .hr {
+    color: var(--co_mute);
+  }
+}
+
+/* An empty text says what it can do, as the title and the lede do */
+house-md[data-empty] .house-md-content::before {
+  content: "Write, or type / for more";
+  position: absolute;
+  color: var(--co_mute);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Before House is there, or without it: the text box, as the page's text */
+.doc_text > .field_input--text {
+  padding: 0;
+  border: 0;
+  background: none;
+  min-height: 12lh;
+  outline: 0;
+}
+
+/* The menu that / opens at the start of a line: the blocks a text can have */
+.slash {
+  position: fixed;
+  z-index: 4;
+  width: 15rem;
+  max-height: 20rem;
+  margin: 0;
+  padding: var(--sp--50);
+  overflow-y: auto;
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--medium);
+  background: var(--co_pane);
+  box-shadow: 0 1rem 2.5rem -0.75rem rgb(0 0 0 / 0.6);
+  list-style: none;
+}
+
+.slash_item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp--100);
+  padding: var(--sp--50) var(--sp--100);
+  border-radius: var(--br--small);
+  color: var(--co_ink);
+  cursor: pointer;
+
+  & kbd {
+    margin-inline-start: auto;
+    font-family: var(--ff_code);
+    font-size: var(--fs--label);
+    color: var(--co_mute);
+  }
+
+  &[aria-selected="true"] {
+    background: var(--co_select);
+  }
+}
+
+.slash_none {
+  padding: var(--sp--50) var(--sp--100);
+  color: var(--co_mute);
 }
 
 /* A picture on its way up: its name, a bar, and what went wrong if it did */
@@ -241,94 +561,12 @@ house-md-upload {
   }
 }
 
-.field_pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
-  gap: var(--sp--200);
-}
-
-/* A select looks like the other fields, with its own small arrow */
-.field_select {
-  position: relative;
-
-  & select {
-    appearance: none;
-    padding-inline-end: var(--sp--400);
-    cursor: pointer;
-  }
-
-  &::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: var(--sp--200);
-    width: 0.45em;
-    height: 0.45em;
-    border: solid var(--co_mute);
-    border-width: 0 1.5px 1.5px 0;
-    translate: 0 -70%;
-    rotate: 45deg;
-    pointer-events: none;
-  }
-}
-
-.field--check {
-  flex-direction: row;
-  align-items: center;
-  cursor: pointer;
-
-  & input {
-    width: var(--sp--200);
-    height: var(--sp--200);
-    accent-color: var(--co_ink);
-  }
-}
-
-/*
-** Details
-** Description: The lines that decide the file's name: date, address.
-**              A group without a frame: its name, and the fields under it.
-**              The name is set as a group's name is in the menu: a word,
-**              medium and grey.
-** ---------------------
-*/
-.form_details {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp--200);
-  margin-inline: 0;
-
-  & legend {
-    padding: 0;
-    margin-block-end: var(--sp--200);
-  }
-}
-
-.form_group {
-  font-weight: var(--fw--medium);
-  color: var(--co_mute);
-}
-
-/* The end of a form, about the whole page: the draft box and the buttons,
-   under a rule as the way to delete is */
-.form_end {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp--300);
-  padding-block-start: var(--sp--300);
-  border-top: 1px solid var(--co_line);
-}
-
-/* The link the entry will get, filled in as you type. A hint like any other. */
-.form_address:empty {
-  display: none;
-}
-
 /*
 ** Buttons
 ** Description: The site's own button (button.css), and here the one
 **              place with colour. Blue is the thing the form is for, red
-**              deletes. Both turn towards the ink when hovered.
+**              deletes. Both turn towards the ink when hovered. Save is
+**              blue while there is something to save (admin.js).
 ** ---------------------
 */
 :root {
@@ -341,11 +579,12 @@ house-md-upload {
   gap: var(--sp--100);
 }
 
-.button--primary {
+.button--primary,
+.button--save {
   --co_button: var(--co_accent);
 }
 
-/* Delete is red, and filled once its box is ticked */
+/* Delete is red, and filled in the dialog that asks for it */
 .button--danger {
   --co_button: var(--co_danger);
   border-color: color-mix(in srgb, var(--co_danger) 45%, transparent);
@@ -359,7 +598,8 @@ house-md-upload {
 }
 
 .button--primary,
-.form_delete:has(:checked) .button--danger {
+:root[data-unsaved] .button--save,
+.confirm .button--danger {
   border-color: transparent;
   background: var(--co_button);
   color: var(--co_paper);
@@ -373,67 +613,6 @@ house-md-upload {
 
   &:active {
     background: color-mix(in srgb, var(--co_button) 70%, var(--co_ink));
-  }
-}
-
-/*
-** Delete
-** Description: Set apart from the form, and it needs its box ticked
-** ---------------------
-*/
-/* form.: as strong as the rule that puts room between a form's lines, which it undoes */
-.form form.form_delete {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp--200);
-  margin-block-start: var(--sp--800);
-  padding-block-start: var(--sp--300);
-  border-top: 1px solid var(--co_line);
-
-  /* Its box and its button stand on one line, with no room over either */
-  & > * {
-    margin: 0;
-  }
-}
-
-/*
-** Order
-** Description: Where a folder stands among the folders beside it, and
-**              the buttons that move it: on its own form, and for the
-**              folders at the top on the settings page
-** ---------------------
-*/
-.form_place {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp--100);
-}
-
-.order {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp--100);
-  margin: 0;
-  padding: 0;
-}
-
-.order_row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp--200);
-}
-
-.order_moves {
-  display: flex;
-  gap: var(--sp--100);
-
-  /* The first cannot go up, nor the last down */
-  & .button:disabled {
-    opacity: 0.4;
-    pointer-events: none;
   }
 }
 
@@ -510,6 +689,230 @@ house-md-upload {
 /* The tabs for "new" over a list: their words line up with the rows' */
 .pane--list > .tabs {
   padding: 0 var(--row_inset) var(--sp--100);
+}
+
+/*
+** The bar
+** Description: The page's buttons at the right of its bar, small enough
+**              to sit in it: whether there is something to save, View,
+**              Save, and the menu with the rest.
+** ---------------------
+*/
+/* The crumbs keep the left of the bar, on a small screen too */
+.app--admin .pane_bar > .crumbs {
+  flex: 1;
+}
+
+.pane_tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp--100);
+}
+
+.pane_state {
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
+  color: var(--co_mute);
+  white-space: nowrap;
+}
+
+.button--small {
+  min-height: var(--sp--400);
+  padding-inline: calc(var(--sp--100) + var(--sp--50));
+}
+
+.button--icon {
+  justify-content: center;
+  width: var(--sp--400);
+  padding: 0;
+}
+
+/* The menu of the rest, under its button, at the right edge. The button is
+   named as its anchor: not every browser ties a popover to its button. */
+.pane_tools [popovertarget="more"] {
+  anchor-name: --more;
+}
+
+.more {
+  position: fixed;
+  position-anchor: --more;
+  position-area: block-end span-inline-start;
+  inset: auto;
+  min-width: 12rem;
+  margin: var(--sp--50) 0 0;
+  padding: var(--sp--50);
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--medium);
+  background: var(--co_pane);
+  color: var(--co_ink);
+  box-shadow: 0 1rem 2.5rem -0.75rem rgb(0 0 0 / 0.6);
+
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Where the menu cannot be tied to its button, it stands under the bar */
+  @supports not (position-area: block-end) {
+    top: calc(var(--sp--600) + var(--sp--50));
+    right: var(--sp--200);
+  }
+}
+
+.more_item {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp--50) var(--sp--100);
+  border: 0;
+  border-radius: var(--br--small);
+  background: none;
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--co_hover);
+    }
+  }
+
+  & small {
+    font-size: var(--fs--label);
+    line-height: var(--lh--label);
+    color: var(--co_mute);
+  }
+}
+
+.more_item--danger {
+  margin-block-start: var(--sp--50);
+  color: var(--co_danger);
+}
+
+.more_item--off {
+  color: var(--co_mute);
+  cursor: default;
+
+  &:hover {
+    background: none;
+  }
+}
+
+/* What a delete asks, in a box over the page as the search box is */
+.confirm {
+  width: min(24rem, 100% - var(--sp--400));
+  padding: var(--sp--300);
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--medium);
+  background: var(--co_pane);
+  color: var(--co_body);
+
+  &::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+}
+
+.confirm_title {
+  font-size: var(--fs--text);
+  line-height: var(--lh--text);
+  font-weight: var(--fw--semibold);
+  color: var(--co_ink);
+}
+
+.confirm_text {
+  margin-block: var(--sp--100) var(--sp--300);
+  color: var(--co_mute);
+}
+
+.confirm_actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sp--100);
+}
+
+/* That a save went well, said at the foot of the window, and gone again */
+.toast {
+  position: fixed;
+  z-index: 5;
+  right: var(--sp--300);
+  bottom: var(--sp--300);
+  padding: var(--sp--100) var(--sp--200);
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--medium);
+  background: var(--co_pane);
+  color: var(--co_ink);
+  box-shadow: 0 1rem 2.5rem -0.75rem rgb(0 0 0 / 0.6);
+  white-space: nowrap;
+  animation: toast 0.3s ease 4s forwards;
+  pointer-events: none;
+}
+
+@keyframes toast {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* What changed since the last publish: a name, and what it is */
+.changes {
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--co_line);
+
+  & li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sp--200);
+    padding-block: var(--sp--100);
+    border-bottom: 1px solid var(--co_line);
+  }
+
+  & li > :last-child {
+    color: var(--co_mute);
+  }
+}
+
+/* How many changes wait for a publish, by its row in the menu */
+.menu_value--waiting {
+  min-width: 1.25rem;
+  padding-inline: var(--sp--50);
+  border-radius: 0.625rem;
+  background: var(--co_accent);
+  font-weight: var(--fw--semibold);
+  text-align: center;
+  color: var(--co_paper);
+}
+
+/* A key that does what a tab does, at its end */
+.tab kbd {
+  font: inherit;
+  font-size: var(--fs--label);
+  line-height: var(--lh--label);
+  padding-inline: 0.35em;
+  border: 1px solid var(--co_line);
+  border-radius: var(--br--small);
+  color: var(--co_mute);
+}
+
+/*
+** Order
+** Description: A folder's row in the menu is dragged to another place
+**              among the folders beside it. A line shows where it goes.
+** ---------------------
+*/
+.menu_item[draggable="true"] {
+  cursor: grab;
+}
+
+.menu_item[data-drop] {
+  box-shadow: inset 0 2px var(--co_accent);
+}
+
+.menu_item[data-drop="after"] {
+  box-shadow: inset 0 -2px var(--co_accent);
 }
 
 /*

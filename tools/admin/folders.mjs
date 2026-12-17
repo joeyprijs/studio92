@@ -17,12 +17,15 @@ import { existsSync, mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { RESERVED, nameOf, read, readSite, write } from '../content.mjs'
 import { CONTENT } from '../site.mjs'
-import { count, escape, slugify } from '../text.mjs'
+import { count, slugify } from '../text.mjs'
 import { folderList } from './entries.mjs'
-import { actions, deleteForm, details, field, folderField, hidden, notice, trimmed } from './form.mjs'
+import {
+  FORM, addressProp, deleteDialog, docLede, docTitle, folderSelect, hidden, moreDelete, notice, oneLine, prop,
+  props, toast, tools, trimmed,
+} from './form.mjs'
 import { adminHref, layout, page, redirect } from './layout.mjs'
 
-const SEARCH = 'Shown beside its list, over it on a small screen, and by search engines'
+const SEARCH = 'The description is shown beside its list, over it on a small screen, and by search engines.'
 
 // What a folder holds, besides its folder.md: entries, folders, pictures
 const held = path => readdirSync(join(CONTENT, path))
@@ -42,67 +45,38 @@ function describe(path, lines) {
   else rmSync(join(CONTENT, path, 'folder.md'), { force: true })
 }
 
-// The buttons that move a folder a place up or down among the folders beside
-// it (beside, in their order). back: the admin page to come back to.
-export function moveButtons(folder, beside, back) {
-  const at     = beside.indexOf(folder)
-  const button = (step, label, end) => {
-    const named = `aria-label="Move ${escape(folder.title)} ${step}"${end ? ' disabled' : ''}`
-
-    return `<form method="post" action="/admin/folder/move">
-  ${hidden({ path: folder.path, step, back })}
-  <button class="button" type="submit" ${named}>${label}</button>
-</form>`
-  }
-
-  return `<span class="order_moves">
-${button('up', 'Up', at === 0)}
-${button('down', 'Down', at === beside.length - 1)}
-</span>`
-}
-
-// Where a folder stands among the folders beside it, and the way to move it
-function place(folder, site) {
-  const beside = folder.parent ? folder.parent.folders : site.folders
-  const back   = adminHref(folder)
-
-  return `<div class="form_place">
-  <p class="form_group">Place</p>
-  ${moveButtons(folder, beside, back)}
-  <p class="field_hint">Among the folders beside it, as the menu shows them.</p>
-</div>`
-}
-
-// One page for a new folder (in: the folder it starts in) and one that exists
+// One page for a new folder (in: the folder it starts in) and one that exists,
+// laid out as a folder's page on the site: its name, and the description
+// beside its list. It is moved among the folders beside it by dragging its
+// row in the menu. One is deleted only once it is empty.
 function folderPage(site, { folder, values, said = '', status = 200 }) {
   const holds = folder && held(folder.path).length
-  const where = folderField('In', 'in', site.folders, {
-    chosen: values.in, top: 'The top', leave: folder?.path,
-  })
-
-  const removal = holds
-    ? `<p class="field_hint">It holds ${count(holds, 'file or folder', 'files and folders')}. `
-      + 'A folder can be deleted once it is empty.</p>'
-    : deleteForm('/admin/folder/delete', { path: folder?.path }, 'folder')
+  const where = folderSelect('in', site.folders, { chosen: values.in, top: 'The top', leave: folder?.path })
+  const empty = holds ? `it holds ${count(holds, 'file or folder', 'files and folders')}` : ''
 
   return page(status, layout({
     title: folder ? folder.title : 'New folder',
     here: folder ? folder.path : 'folder/new',
     list: folder ? folderList(folder) : '',
     crumbs: [folder ? 'folder.md' : 'new'], // the file this form writes, read across after the list's title
+    tools: tools({
+      view: folder?.href,
+      fresh: !folder,
+      more: folder && [moreDelete('folder', empty && `Not while ${empty}`)],
+    }),
     main: `${said}
-<form method="post" action="/admin/folder/save">
+<form method="post" action="/admin/folder/save" id="${FORM}">
   ${hidden(folder ? { path: folder.path } : {})}
-  <p class="form_kind">Folder${folder ? '' : ' – new'}</p>
+  ${docTitle('name', values.name, 'Name', `required${folder ? '' : ' autofocus'}`)}
+  ${docLede('description', values.description, 'Add a description')}
 
-  ${field('Name', 'name', values.name, `required${folder ? '' : ' autofocus'} placeholder="Notes"`)}
-  ${field('Description', 'description', values.description, '', SEARCH)}
-
-  ${details(where, values, 'folder', 'the name')}
-
-  ${actions(['<button class="button button--primary" type="submit">Save</button>'])}
+  ${props([
+    prop('In', where),
+    addressProp(values, 'folder', 'the name'),
+  ])}
+  <p class="field_hint">${SEARCH}</p>
 </form>
-${folder ? `${place(folder, site)}\n${removal}` : ''}`,
+${folder && !holds ? deleteDialog('/admin/folder/delete', { path: folder.path }, 'folder') : ''}`,
   }))
 }
 
@@ -126,8 +100,8 @@ export function folderAt(path, url) {
 
   if (!folder) return gone()
 
-  const said = url.searchParams.has('saved') ? notice('Saved.')
-    : url.searchParams.has('deleted') ? notice('Deleted.') : ''
+  const said = url.searchParams.has('saved') ? toast('Saved.')
+    : url.searchParams.has('deleted') ? toast('Deleted.') : ''
 
   return folderPage(site, { folder, values: valuesOf(folder), said })
 }
@@ -149,7 +123,7 @@ export function folderSave(form) {
   const site   = readSite({ drafts: true })
   const asked  = trimmed(form, 'path')
   const folder = site.each.find(candidate => candidate.path === asked)
-  const name   = trimmed(form, 'name')
+  const name   = oneLine(form, 'name')
   const into   = trimmed(form, 'in')
   const parent = site.each.find(candidate => candidate.path === into)
   const slug   = slugify(trimmed(form, 'slug') || name)
@@ -183,7 +157,7 @@ export function folderSave(form) {
   if (!folder) mkdirSync(join(CONTENT, path), { recursive: true })
   else if (path !== asked) renameSync(join(CONTENT, asked), join(CONTENT, path))
 
-  describe(path, { title: name === nameOf(slug) ? '' : name, description: trimmed(form, 'description') })
+  describe(path, { title: name === nameOf(slug) ? '' : name, description: oneLine(form, 'description') })
 
   return redirect(`/admin/${path}/?saved`)
 }
@@ -205,8 +179,9 @@ export function folderDelete(form) {
   return redirect(folder.parent ? adminHref(folder.parent) : '/admin/')
 }
 
-// Up or down a place among the folders beside it (step). Each of them is
-// given its place in its folder.md, so the order stays as it is shown.
+// To another place among the folders beside it: a step up or down (step),
+// or a place counted from 0 (to), as a drag in the menu sends it. Each of
+// them is given its place in its folder.md, so the order stays as it is shown.
 export function folderMove(form) {
   const site   = readSite({ drafts: true })
   const folder = site.each.find(candidate => candidate.path === trimmed(form, 'path'))
@@ -214,13 +189,13 @@ export function folderMove(form) {
 
   if (!folder) return redirect(back)
 
-  const beside = [...(folder.parent ? folder.parent.folders : site.folders)]
-  const at     = beside.indexOf(folder)
-  const to     = at + (form.get('step') === 'up' ? -1 : 1)
+  const beside = (folder.parent ? folder.parent.folders : site.folders).filter(each => each !== folder)
+  const at     = (folder.parent ? folder.parent.folders : site.folders).indexOf(folder)
+  const to     = form.has('to') ? Number(form.get('to')) : at + (form.get('step') === 'up' ? -1 : 1)
 
-  if (to < 0 || to >= beside.length) return redirect(back)
+  if (!Number.isInteger(to) || to < 0 || to > beside.length) return redirect(back)
 
-  ;[beside[at], beside[to]] = [beside[to], beside[at]]
+  beside.splice(to, 0, folder)
   beside.forEach((each, index) => describe(each.path, { order: String(index + 1) }))
 
   return redirect(back)

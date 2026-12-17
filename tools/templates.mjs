@@ -462,9 +462,12 @@ export function lastAdded(entries) {
 **              search.json, one row from the template for each find.
 **              At its foot are the keys that work anywhere on the site:
 **              the one place that shows them.
+**              The admin has the box too, with an index of its own and
+**              its own keys added at the foot (more).
 ** ---------------------
 */
-const searchBox = keys => `<dialog class="search" aria-label="Search">
+export const searchBox = (keys, { index = '/search.json', more = '' } = {}) => `<dialog class="search" `
+  + `aria-label="Search" data-index="${index}">
   <div class="search_head">
     <input class="search_field" type="text" placeholder="Search" aria-label="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
     <button class="search_cancel" type="button">Cancel</button>
@@ -477,7 +480,7 @@ const searchBox = keys => `<dialog class="search" aria-label="Search">
     Keys
     <span><kbd>1</kbd>–<kbd>${keys}</kbd> Home and folders</span>
     <span><kbd>J</kbd> <kbd>K</kbd> List</span>
-    <span><kbd data-search-key>Ctrl K</kbd> Search</span>
+    <span><kbd data-search-key>Ctrl K</kbd> Search</span>${more && `\n    ${more}`}
   </p>
 
   <template>

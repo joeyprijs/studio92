@@ -10,13 +10,14 @@
 ** Description: A box over the page that finds a page by its words. It opens
 **              from its row in the menu, or with Cmd+K (Ctrl+K off a Mac).
 **              What can be found is one file, made by the build and fetched
-**              when the box first opens. A find has every word you typed,
-**              and the finds with those words in their title come first.
+**              when the box first opens: the one its data-index names. A
+**              find has every word you typed, and the finds with those
+**              words in their title come first.
 **              The arrow keys choose a find and Enter opens it.
 ** ---------------------
 <button type="button" data-search hidden>Search</button>
 
-<dialog class="search">
+<dialog class="search" data-index="/search.json">
   <input class="search_field">
   <ol class="search_results"></ol>
   <p class="search_none" hidden>Nothing with those words.</p>
@@ -72,7 +73,7 @@ if (search) {
 
   // Everything that can be found, each with its words plainly, to look through
   const load = async () => {
-    const file = await fetch('/search.json')
+    const file = await fetch(search.dataset.index || '/search.json')
 
     return (await file.json()).map(item => ({
       ...item,
