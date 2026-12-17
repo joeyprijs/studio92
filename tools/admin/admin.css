@@ -571,11 +571,30 @@ house-md-toolbar {
     color: var(--co_mute);
   }
 
-  /* The signs that are not words, a step back (admin.js) */
+  /* The signs that are not words: out of sight, and faint where the caret
+     is in their part (editor.js). A list's signs stay, faint, as bullets. */
   & .md_mark {
+    display: none;
+  }
+
+  & .md_open > .md_mark {
+    display: inline;
+  }
+
+  & .md_mark,
+  & .md_bullet {
     color: var(--co_mute);
     font-weight: var(--fw--regular);
     opacity: 0.6;
+  }
+
+  /* A rule is drawn as one, until the caret is on it */
+  & .hr:not(.md_open) {
+    display: inline-block;
+    width: 100%;
+    height: 1lh;
+    vertical-align: top;
+    background: linear-gradient(var(--co_line), var(--co_line)) center / 100% 1px no-repeat;
   }
 
   /* A block of code on a ground of its own, as on the site; a quote with a

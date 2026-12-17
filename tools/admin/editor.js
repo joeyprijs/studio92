@@ -14,22 +14,27 @@
 ** Description: House shows the Markdown as it is typed, and marks what
 **              each part is. Here the signs that are not words (a
 **              heading's #, the stars around bold, a link's brackets and
-**              address) step back, and a picture shows itself under its
-**              line. Only the look changes: the text is the same text,
+**              address) are out of sight, so bold reads as bold and a link
+**              as a link, until the caret is in that part: then they show,
+**              faint, to be changed. A list keeps its signs, as bullets, a
+**              rule is drawn as a line, and a picture shows itself under
+**              its line. Only the look changes: the text is the same text,
 **              letter for letter, so House finds its place in it as before.
 ** ---------------------
 */
-// For each part: the signs at its start, and at its end
+// For each part: the signs at its start, and at its end, and how they are
+// kept: out of sight until the caret is in the part (md_mark), or faint (md_bullet)
 const MARKS = [
   ['.h1, .h2, .h3, .h4, .h5, .h6', /^#+ /],
-  ['.ul-li', /^- /],
-  ['.ol-li', /^\d+\. /],
+  ['.ul-li', /^- /, null, 'md_bullet'],
+  ['.ol-li', /^\d+\. /, null, 'md_bullet'],
+  ['.hr', /^-+$/],
   ['.quote', /^> ?/],
   ['strong', /^(\*\*|__)/, /(\*\*|__)$/],
   ['em', /^[*_]/, /[*_]$/],
   ['s', /^~~/, /~~$/],
   ['mark', /^==/, /==$/],
-  ['.code', /^`+\w*/, /`+$/],
+  ['.code', /^(```\w*|`+)/, /`+$/], // a block's fence takes its language along, inline code does not
   ['.link', /^\[/, /\]\([^)]*\)$/],
   ['.img', /^[\s\S]*$/],
 ]
@@ -51,7 +56,7 @@ function faint(text, from, to, name = 'md_mark') {
 // ones above stay where they were.
 const LINES = [
   [/^\|.*\|[ \t]*$/gm, 'md_table'],
-  [/^[ \t]+(?:-|\d+\.) /gm, 'md_mark'],
+  [/^[ \t]+(?:-|\d+\.) /gm, 'md_bullet'],
 ]
 
 function plainLines(text) {
@@ -66,12 +71,31 @@ function plainLines(text) {
   }
 }
 
-const fade = (text, pattern, atEnd) => {
+const fade = (text, pattern, atEnd, name) => {
   const found = text?.nodeType === Node.TEXT_NODE && pattern?.exec(text.data)
   if (!found || !found[0]) return
 
-  if (atEnd) faint(text, found.index, found.index + found[0].length)
-  else faint(text, 0, found[0].length)
+  if (atEnd) faint(text, found.index, found.index + found[0].length, name)
+  else faint(text, 0, found[0].length, name)
+}
+
+// The parts the caret is in (or the selection starts or ends in) show their
+// signs: each part from the caret up to the text that has signs of its own
+function reveal(text) {
+  for (const open of text.querySelectorAll('.md_open')) open.classList.remove('md_open')
+
+  const picked = getSelection()
+  if (!picked.rangeCount) return
+
+  const range = picked.getRangeAt(0)
+  for (const node of [range.startContainer, range.endContainer]) {
+    let part = node.nodeType === Node.TEXT_NODE ? node.parentElement : node
+
+    while (part && part !== text && text.contains(part)) {
+      if (part.querySelector(':scope > .md_mark')) part.classList.add('md_open')
+      part = part.parentElement
+    }
+  }
 }
 
 // A picture is shown where its text is. One beside the text is shown from content/ (pictures.mjs),
@@ -88,7 +112,19 @@ function picture(part, folder) {
   shown.contentEditable = 'false'
   image.alt = alt
   image.src = /^(https?:|\/)/.test(src) ? src : `${local}${src}`
+  shown.title = 'Click to change its description'
   shown.append(image)
+
+  // Its text is out of sight: a click selects it, which shows it, to be changed
+  shown.addEventListener('mousedown', event => {
+    const editor = part.closest('house-md')
+    const at     = editor.document.content.indexOf(part.textContent)
+    if (at < 0) return
+
+    event.preventDefault()
+    editor.contentWrapper.focus({ preventScroll: true })
+    editor.document.select(at + 2, at + 2 + alt.length)
+  })
 
   part.after(shown)
 }
@@ -100,13 +136,13 @@ const COMMAND = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl'
 function decorate(text, folder) {
   plainLines(text)
 
-  for (const [selector, start, end] of MARKS) {
+  for (const [selector, start, end, name = 'md_mark'] of MARKS) {
     for (const part of text.querySelectorAll(selector)) {
       if (part.matches('.img')) picture(part, folder)
       if (part.matches('.code') && part.textContent.includes('\n')) part.classList.add('md_block')
       if (part.matches('.link')) part.title = `${COMMAND}-click to open`
-      fade(part.lastChild, end, true)
-      fade(part.firstChild, start, false)
+      fade(part.lastChild, end, true, name)
+      fade(part.firstChild, start, false, name)
     }
   }
 }
@@ -380,6 +416,7 @@ if (areas.length) {
     Document.prototype.render = function () {
       render.call(this)
       decorate(this.contentElement, this.element.dataset.folder)
+      reveal(this.contentElement)
     }
 
     // A picture that is added goes on a line of its own, as a paragraph, not
@@ -437,6 +474,7 @@ if (areas.length) {
 
 
 for (const editor of document.querySelectorAll('house-md')) {
+  document.addEventListener('selectionchange', () => reveal(editor.contentWrapper))
   floatToolbar(editor)
   pastes(editor)
   blockMenu(editor)

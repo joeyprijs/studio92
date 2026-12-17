@@ -122,8 +122,10 @@ Texts are written in [House](https://github.com/basecamp/writebook), the
 Markdown editor from 37signals. Select words for a small toolbar, paste an
 address over them to make them a link, or type / at the start of a line for a
 heading, a list, a quote, code, a table, a rule or a picture. Markdown's signs
-are faint beside the words, code and quotes look as they will, and a link
-opens with Cmd and a click. A picture shows under its line; one that is added
+are out of sight, so bold reads as bold and a link as a link, until the caret
+is in that part: then they show, faint, to be changed. Code, quotes and rules
+look as they will, and a link opens with Cmd and a click. Click a picture to
+change its description. A picture shows under its line; one that is added
 or dropped on the text goes after the paragraph the caret is in, with its
 description selected to be typed: what it shows, for whoever cannot see it.
 What it saves is plain Markdown. The keys of the site work here too.
