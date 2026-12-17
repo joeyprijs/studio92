@@ -563,13 +563,25 @@ house-md-toolbar {
     color: var(--co_mute);
   }
 
+  /* As on the site: a link with a faint line under it, a word of code on a
+     ground of its own */
   & .link {
     color: var(--co_accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   }
 
   & .code {
     font-family: var(--ff_code);
     font-size: 0.88em;
+  }
+
+  & .code:not(.md_block) {
+    padding: 0.1em 0.3em;
+    border-radius: var(--br--small);
+    background: var(--co_code);
   }
 
   & .hr {
