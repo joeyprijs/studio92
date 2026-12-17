@@ -25,7 +25,8 @@ const HINTS = {
   url:       'Where the site is published, as https://example.com. The feed and the sitemap '
     + 'give every page by it: another one makes a feed reader see every entry as new.',
   elsewhere: 'Your places on other sites, shown in the menu. A name and an address each, with commas between',
-  order:     'The folders are in the order of the menu. Drag one there, or press Alt and an arrow on it, to move it.',
+  order:     'The folders are in the order of the menu. Drag one there, or press Alt and an arrow on it, '
+    + 'to move it.',
 }
 
 const ADDRESS = 'placeholder="https://"'
