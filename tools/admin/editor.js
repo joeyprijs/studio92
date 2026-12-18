@@ -40,6 +40,23 @@ const MARKS = [
   ['.img', /^[\s\S]*$/],
 ]
 
+// House finds its marks with patterns run over the whole text, so an underscore
+// in one paragraph or block of code could start italics that end in the next.
+// Here each paragraph is marked on its own, and code is not marked at all.
+const escape = text => text.replace(/[&<>"']/g, sign => `&#${sign.charCodeAt(0)};`)
+const code = text => `<span class="code">${escape(text)}</span>`
+
+function marked(text, mark) {
+  return text.split(/(^```.*?```$|\n{2,})/ms).map((piece, at) => {
+    if (at % 2) return piece.startsWith('`') ? code(piece) : piece
+
+    // Inline code is set aside while the paragraph is marked, then put back
+    const inline = []
+    const held = piece.replace(/`[^`\n]+`/g, part => `${inline.push(part) - 1}`)
+    return mark(held).replace(/(\d+)/g, (_, index) => code(inline[index]))
+  }).join('')
+}
+
 // Letters from to to of a text, in a span of their own: faint by default
 function faint(text, from, to, name = 'md_mark') {
   const signs = text.splitText(from)
@@ -453,10 +470,17 @@ if (areas.length) {
   try {
     const { Document } = await import('/admin/house.min.js')
 
-    // Each time House writes out the text, it gets its marks
+    // House marks a piece of text by writing it into an element of its own
     const render = Document.prototype.render
+    const mark = text => {
+      const piece = { content: `\n${text}\n`, contentElement: document.createElement('div') }
+      render.call(piece)
+      return piece.contentElement.innerHTML.replace(/<wbr>$/, '').slice(1, -1)
+    }
+
+    // Each time House writes out the text, it gets its marks
     Document.prototype.render = function () {
-      render.call(this)
+      this.contentElement.innerHTML = marked(this.content, mark) + '<wbr/>'
       decorate(this.contentElement, this.element.dataset.folder)
       reveal(this.contentElement)
     }
